@@ -47,7 +47,7 @@ interface LiveEngine {
   prepare_payment?(skHex: string, payeesJson: string, optsJson: string): string;
   mark_sent?(positionsJson: string, txidHex: string, outflow: bigint): void;
   unspent?(positionsJson: string): boolean;
-  vote_weight?(pollHex: string, excludeJson: string): string;
+  vote_weight?(pollHex: string, excludeJson: string, carriersJson: string): string;
   prepare_ballot?(skHex: string, pollHex: string, choice: number, positionsJson: string): string;
   prepare_carrier?(skHex: string, pollHex: string, ballotHex: string, votedJson: string): string;
   checkpoint(): Uint8Array;
@@ -122,7 +122,7 @@ async function submit(
   eng: LiveEngine & Required<Pick<LiveEngine, "mark_sent">>,
   cur: StartMessage,
   prepared: Prepared,
-): Promise<{ txid: string; feeSompi: number; merged?: number } | { error: string }> {
+): Promise<{ txid: string; feeSompi: number; merged?: number } | { error: string; parked?: string }> {
   const bytes = new Uint8Array(prepared.bundle_hex.match(/../g)!.map((h) => parseInt(h, 16)));
   let r: Response;
   try {
@@ -135,7 +135,7 @@ async function submit(
       eng.mark_sent(JSON.stringify(prepared.positions), prepared.txid, BigInt(prepared.outflow));
       await saveCheckpoint(cur.id, eng.checkpoint()).catch(() => false);
     }
-    return { error: "The connection dropped while this payment was being sent, so it is not known whether it went out. Check History in a minute; its coins are held back meanwhile, so trying again cannot pay twice." };
+    return { error: "The connection dropped while this payment was being sent, so it is not known whether it went out. Check History in a minute; its coins are held back meanwhile, so trying again cannot pay twice.", parked: prepared.txid || undefined };
   }
   if (!r.ok) return { error: (await r.text().catch(() => "")) || `The network refused the payment (${r.status}). Nothing was sent.` };
   const { txid } = (await r.json()) as { txid: string };
@@ -151,13 +151,15 @@ async function submit(
 interface VoteMessage {
   type: "vote";
   id: number;
-  op: "weight" | "ballot" | "post";
+  op: "weight" | "ballot" | "post" | "unspent";
   pollHex: string;
   skHex?: string;
   choice?: number;
   positions?: number[];
   /** `weight`: positions to leave out of the groups (coins already voted with). */
   exclude?: number[];
+  /** `weight`: ids of the transactions this wallet paid to post its own ballots in the poll. */
+  carriers?: string[];
   ballotHex?: string;
   /** `post`: positions of this wallet's coins that have voted in the poll, this ballot's
    *  included. Only those, or coins from after the snapshot, may pay the fee. */
@@ -167,13 +169,17 @@ interface VoteMessage {
 async function vote(msg: VoteMessage): Promise<{ json: string } | { error: string }> {
   const eng = live;
   if (!eng || !current) return { error: "The wallet is still starting in this browser; try again in a moment." };
-  if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || !eng.mark_sent) return { error: "This browser's wallet engine is out of date; reload the page." };
+  if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || eng.vote_weight.length < 3 || !eng.mark_sent || !eng.unspent) return { error: "This browser's wallet engine is out of date; reload the page." };
   try {
-    if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? [])) };
+    if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? []), JSON.stringify(msg.carriers ?? [])) };
+    if (msg.op === "unspent") return { json: JSON.stringify(eng.unspent(JSON.stringify(msg.positions ?? []))) };
     if (msg.op === "ballot") return { json: eng.prepare_ballot(msg.skHex ?? "", msg.pollHex, msg.choice ?? -1, JSON.stringify(msg.positions ?? [])) };
     const prepared = JSON.parse(eng.prepare_carrier(msg.skHex ?? "", msg.pollHex, msg.ballotHex ?? "", JSON.stringify(msg.voted ?? []))) as Prepared;
     const sent = await submit(eng as LiveEngine & Required<Pick<LiveEngine, "mark_sent">>, current, prepared);
-    return "error" in sent ? sent : { json: JSON.stringify({ txid: sent.txid, fee_sompi: sent.feeSompi }) };
+    // No answer to the submit: the carrier may be on its way. The caller gets the id it would
+    // have and the coin that pays it, so it can tell later which of the two happened.
+    if ("error" in sent) return sent.parked ? { json: JSON.stringify({ txid: sent.parked, fee_sompi: prepared.fee, positions: prepared.positions, lost: true }) } : sent;
+    return { json: JSON.stringify({ txid: sent.txid, fee_sompi: sent.feeSompi, positions: prepared.positions }) };
   } catch (e) {
     return { error: String((e as Error)?.message ?? e) };
   }

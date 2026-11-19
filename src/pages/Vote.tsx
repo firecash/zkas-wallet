@@ -7,7 +7,7 @@ import { safeText } from "../lib/safetext";
 import { networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
 import { browserModeChosen } from "../webengine";
-import { ballotOutcomes, castVote, listPolls, NotPosted, planVote, standing, voteServiceBase, VoteServiceError, type Poll, type Standing, type VotePlan, type VoteStage } from "../vote";
+import { ballotOutcomes, castVote, listPolls, NotPosted, planVote, settleRecord, standing, voteServiceBase, VoteServiceError, type Poll, type Standing, type VotePlan, type VoteStage } from "../vote";
 
 /** ZKAS with at most `decimals` places, trailing zeros dropped. Rounds down: a weight is never overstated. */
 function zkas(sompi: bigint, decimals = 2): string {
@@ -70,11 +70,16 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     try {
       const s = await standing(address, poll.info, poll.poll_hex);
       setMine(s);
-      if (s.cast.some((b) => b.txid)) setOutcomes(await ballotOutcomes(poll.id).catch(() => new Map()));
+      if (!s.cast.some((b) => b.txid)) return;
+      const seen = await ballotOutcomes(poll.id).catch(() => null);
+      if (!seen) return;
+      setOutcomes(seen);
+      // A ballot the count has seen is settled; one it should have seen by now is offered again.
+      if (settleRecord(address, poll.id, seen, poll.current === true)) setMine(await standing(address, poll.info, poll.poll_hex));
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [address, poll.id, poll.info, poll.poll_hex, synced]);
+  }, [address, poll.current, poll.id, poll.info, poll.poll_hex, synced]);
   useEffect(() => {
     void load();
   }, [load]);

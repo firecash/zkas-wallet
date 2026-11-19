@@ -15,7 +15,7 @@ import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { fvkHex, pollInfo, signBallot, type Network, type PollInfo } from "./signer";
-import { browserBallot, browserModeChosen, browserPostBallot, browserVoteWeight } from "./webengine";
+import { browserBallot, browserModeChosen, browserPostBallot, browserUnspent, browserVoteWeight } from "./webengine";
 
 const DEFAULT_VOTE_SERVICE = "https://zkas.info/vote";
 
@@ -92,6 +92,8 @@ export interface ListedPoll {
   ballots_counted: number;
   /** The service posts ballots for this poll right now. */
   relay: boolean;
+  /** The service's count has caught up with the chain (absent from an older service). */
+  current?: boolean;
 }
 
 /** A listed poll with its definition decoded on this device: `info` is what the user is shown. */
@@ -128,10 +130,17 @@ export interface CastBallot {
   weight_sompi: string;
   /** The transaction that carries it on chain, once posted. */
   txid?: string;
-  /** A finished ballot not yet known to be posted: kept so a retry posts the same ballot. */
+  /** When this device learned `txid` (ms). Cleared once the count has seen the ballot. */
+  posted_at?: number;
+  /** The finished ballot, kept until the count has seen it, so the same ballot can be handed in
+   *  again if its transaction is never mined. */
   ballot_hex?: string;
   /** These coins had already voted in another ballot (from another device or wallet copy). */
   elsewhere?: boolean;
+  /** The service's snapshot says this coin was already spent: no ballot with it can count. */
+  unusable?: boolean;
+  /** The payment this wallet itself made to post the ballot, and the coin that paid its fee. */
+  carrier?: { txid: string; positions: number[] };
   /**
    * Handed to the relay (or to the chain) and no answer came back: it may be on chain. Its coins
    * are never put in another ballot, since the count would keep whichever came first, and the
@@ -157,7 +166,40 @@ function saveRecord(address: string, pollId: string, record: CastBallot[]): void
   else removeLocal(recordKey(address, pollId));
 }
 
-const isDone = (b: CastBallot) => !!b.txid || !!b.elsewhere;
+const isDone = (b: CastBallot) => !!b.txid || !!b.elsewhere || !!b.unusable;
+/** Transactions this wallet paid to post its own ballots: not "coins spent since the snapshot". */
+const ownCarriers = (record: CastBallot[]) => record.flatMap((b) => (b.carrier && /^[0-9a-f]{64}$/i.test(b.carrier.txid) ? [b.carrier.txid] : []));
+
+/** How long a posted ballot may go uncounted before it is offered to be handed in again. A
+ *  mined ballot shows in the count within a minute or two. */
+const UNCOUNTED_MS = 45 * 60_000;
+
+/**
+ * Bring this device's record in line with the service's count (`outcomes`, from
+ * [`ballotOutcomes`]). A ballot the count has seen is settled and its copy is dropped. A ballot
+ * posted long ago that a caught-up count (`countCurrent`) still has not seen was probably never
+ * mined: it goes back to "handed in, no answer", so voting that choice again hands the same
+ * ballot in again. Returns whether anything changed.
+ */
+export function settleRecord(address: string, pollId: string, outcomes: Map<string, unknown>, countCurrent: boolean, now = Date.now()): boolean {
+  const record = castRecord(address, pollId);
+  let changed = false;
+  for (const b of record) {
+    if (!b.txid || !b.ballot_hex) continue;
+    if (outcomes.has(b.txid)) {
+      delete b.ballot_hex;
+      delete b.posted_at;
+      changed = true;
+    } else if (countCurrent && b.posted_at !== undefined && now - b.posted_at > UNCOUNTED_MS) {
+      delete b.txid;
+      delete b.posted_at;
+      b.handed = true;
+      changed = true;
+    }
+  }
+  if (changed) saveRecord(address, pollId, record);
+  return changed;
+}
 /** Its coins are spoken for: posted, voted elsewhere, or possibly posted. */
 const isCommitted = (b: CastBallot) => isDone(b) || !!b.handed;
 const sameCoins = (a: number[], b: number[]) => a.length === b.length && a.every((p, i) => p === b[i]);
@@ -180,8 +222,8 @@ interface Held {
 }
 
 /** The wallet's coins from the snapshot, grouped into ballots without the coins at `exclude`. */
-async function held(pollHex: string, exclude: number[]): Promise<Held> {
-  if (browserModeChosen()) return browserVoteWeight(pollHex, exclude);
+async function held(pollHex: string, exclude: number[], carriers: string[]): Promise<Held> {
+  if (browserModeChosen()) return browserVoteWeight(pollHex, exclude, carriers);
   try {
     return await api.voteWeight(pollHex, exclude);
   } catch (e) {
@@ -210,12 +252,12 @@ export interface Standing {
 /** Where this wallet stands in a poll: what it can vote with and what it already voted. */
 export async function standing(address: string, poll: PollInfo, pollHex: string): Promise<Standing> {
   const record = castRecord(address, poll.id);
-  const h = await held(pollHex, record.filter(isCommitted).flatMap((b) => b.positions));
+  const h = await held(pollHex, record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record));
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   return {
     heldSompi: BigInt(h.weight_sompi),
     coins: h.notes,
-    cast: record.filter(isDone),
+    cast: record.filter((b) => !!b.txid || !!b.elsewhere),
     unsettled: record.filter((b) => b.handed && !isDone(b)),
     freeSompi: h.groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
     freeBallots: h.groups.length,
@@ -249,7 +291,7 @@ const recordFor = (address: string, pollId: string, choice: number) => castRecor
 export async function planVote(address: string, poll: PollInfo, pollHex: string, choice: number, maxBallots = 8): Promise<VotePlan> {
   const record = recordFor(address, poll.id, choice);
   const pending: Group[] = record.filter((b) => !isDone(b) && b.choice === choice).map((b) => ({ positions: b.positions, weight_sompi: b.weight_sompi }));
-  const h = await held(pollHex, record.flatMap((b) => b.positions));
+  const h = await held(pollHex, record.flatMap((b) => b.positions), ownCarriers(record));
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   const all = [...pending, ...h.groups];
   const groups = all.slice(0, maxBallots);
@@ -280,10 +322,11 @@ export class NotPosted extends Error {
 
 /**
  * Whether a failed hand-in certainly left nothing on chain. Only an answer the vote service
- * gave itself, refusing the ballot, says so (or nothing being sent at all). A lost answer, a
- * timeout, or a server error may come after the carrier went out.
+ * gave itself says so: a refusal, or a failure it marks `not_posted` (busy, catching up; nothing
+ * was sent). So does nothing being sent at all. A lost answer, a timeout, or a server error
+ * without that mark may come after the carrier went out.
  */
-const certainlyNotPosted = (e: unknown) => e instanceof VoteServiceError && (e.status === 0 || (e.status >= 400 && e.status < 500));
+const certainlyNotPosted = (e: unknown) => e instanceof VoteServiceError && (e.status === 0 || e.code === "not_posted" || (e.status >= 400 && e.status < 500));
 
 /**
  * Cast the ballots of `plan` (from [`planVote`], shown to and confirmed by the user) for
@@ -309,7 +352,8 @@ export async function castVote(
   if (!Number.isInteger(choice) || choice < 0 || choice >= approved.choices.length) throw new Error("the poll has no such choice");
   const browser = browserModeChosen();
   const record = recordFor(address, approved.id, choice);
-  const groups = plan.groups;
+  // A copy: a group whose coins partly voted elsewhere is replaced by one ballot per coin below.
+  const groups = [...plan.groups];
   if (groups.length === 0 && record.length === 0) throw new Error("this wallet holds no coins from the poll's snapshot");
   const fvk = browser ? "" : await fvkHex(seed);
   const out: CastResult = { posted: 0, weightSompi: 0n, alreadyVoted: 0, remaining: plan.remaining };
@@ -350,8 +394,9 @@ export async function castVote(
           ballotHex = (await api.voteFinish(prep.session, signed.sigs)).ballot_hex;
           weight = signed.weightSompi;
         }
-        // The weight confirmed on screen is the weight cast.
-        if (weight.toString() !== g.weight_sompi) throw new Error("the ballot's weight differs from the amount you confirmed; nothing was posted");
+        // The weight confirmed on screen is the weight cast. (A coin voted on its own after its
+        // group was refused carries no figure of its own: the group's was confirmed.)
+        if (g.weight_sompi !== "" && weight.toString() !== g.weight_sompi) throw new Error("the ballot's weight differs from the amount you confirmed; nothing was posted");
         entry = { positions: g.positions, choice, weight_sompi: weight.toString(), ballot_hex: ballotHex };
       } catch (e) {
         return stop(i, e);
@@ -378,21 +423,49 @@ export async function castVote(
         if (!browser) throw new VoteServiceError("nobody posts ballots for this poll right now", 0, "no_relay");
         // The fee is paid from a coin that has voted (this ballot's own, or an earlier one's) or
         // came after the snapshot: a snapshot coin spent before it votes could no longer vote.
-        const voted = record.filter(isCommitted).flatMap((b) => b.positions);
-        txid = (await browserPostBallot(seed, pollHex, ballotHex, voted)).txid;
+        if (entry.carrier) {
+          // An earlier payment for this ballot got no answer. It is counted (done), still on its
+          // way (wait: a second payment would only buy a ballot the count drops), or was never
+          // mined and its coin has come back (pay again).
+          const counted = await ballotOutcomes(approved.id).catch(() => null);
+          if (counted?.has(entry.carrier.txid)) txid = entry.carrier.txid;
+          else if (await browserUnspent(entry.carrier.positions)) delete entry.carrier;
+          else throw new Error("An earlier attempt to post this ballot may still be on its way. Try again in a few minutes.");
+        }
+        if (txid === null) {
+          const voted = record.filter(isCommitted).flatMap((b) => b.positions);
+          const sent = await browserPostBallot(seed, pollHex, ballotHex, voted);
+          entry.carrier = { txid: sent.txid, positions: sent.positions };
+          saveRecord(address, approved.id, record);
+          if (sent.lost) throw new Error("The connection dropped while the ballot was being posted, so it is not known whether it went out. Try again in a few minutes.");
+          txid = sent.txid;
+        }
       }
+      // The ballot itself stays until the count has seen it (settleRecord).
       entry.txid = txid;
-      delete entry.ballot_hex;
+      entry.posted_at = Date.now();
       delete entry.handed;
       out.posted += 1;
       out.weightSompi += BigInt(entry.weight_sompi);
     } catch (e) {
-      if (e instanceof VoteServiceError && e.code === "already_voted") {
-        // Another ballot holds these coins; the relay answers a copy of THIS ballot with its txid.
-        entry.elsewhere = true;
+      const code = e instanceof VoteServiceError ? e.code : undefined;
+      if (code === "already_voted" || code === "spent_at_snapshot") {
+        // A coin of this ballot is in another counted ballot (the relay answers a copy of THIS
+        // ballot with its txid), or was spent at the snapshot. The refusal does not say which
+        // coin, so the others are not written off with it: each coin of the group is tried in a
+        // ballot of its own, right after this one, and only a coin refused alone is set aside.
         delete entry.ballot_hex;
         delete entry.handed;
-        out.alreadyVoted += 1;
+        if (entry.positions.length > 1) {
+          record.splice(record.indexOf(entry), 1);
+          groups.splice(i + 1, 0, ...entry.positions.map((p) => ({ positions: [p], weight_sompi: "" })));
+        } else if (code === "already_voted") {
+          entry.elsewhere = true;
+          out.alreadyVoted += 1;
+        } else {
+          entry.unusable = true;
+          out.stopped = (e as Error).message;
+        }
       } else {
         if (certainlyNotPosted(e)) delete entry.handed;
         // The relay checked the ballot and found it invalid: it is dropped, and the next press

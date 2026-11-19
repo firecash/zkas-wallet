@@ -12,7 +12,13 @@ const ballot = vi.fn(async (_s: string, _p: string, choice: number, positions: n
   weight_sompi: positions.reduce((s, p) => s + COINS[p], 0n).toString(),
   ballot_hex: `b${choice}:${positions.join(",")}`,
 }));
-const selfPost = vi.fn(async (_s: string, _p: string, ballotHex: string, _voted: number[]) => ({ txid: `self-${ballotHex}`, fee_sompi: 1 }));
+const selfPost = vi.fn(async (_s: string, _p: string, ballotHex: string, voted: number[]): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> => ({
+  txid: `self-${ballotHex}`,
+  fee_sompi: 1,
+  positions: [voted[0]],
+}));
+// Whether the coin that paid an earlier carrier is back in the wallet (the carrier was never mined).
+let feeCoinBack = false;
 vi.mock("../src/webengine", async (orig) => {
   const actual = await orig<typeof import("../src/webengine")>();
   return {
@@ -30,6 +36,7 @@ vi.mock("../src/webengine", async (orig) => {
     },
     browserBallot: (...a: [string, string, number, number[]]) => ballot(...a),
     browserPostBallot: (...a: [string, string, string, number[]]) => selfPost(...a),
+    browserUnspent: async () => feeCoinBack,
   };
 });
 vi.mock("../src/signer", async (orig) => {
@@ -50,7 +57,7 @@ vi.mock("../src/api", async (orig) => {
 });
 
 import "../src/i18n";
-import { castRecord, castVote, NotPosted, planVote, standing } from "../src/vote";
+import { castRecord, castVote, NotPosted, planVote, settleRecord, standing } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
@@ -58,15 +65,20 @@ const POLL = { id: "p1", choices: ["yes", "no"], mainnet: true } as PollInfo;
 type Answer = { status: number; body: unknown } | "lost";
 let answers: Answer[] = [];
 const relayed: string[] = [];
+let counted: string[] = [];
 
 beforeEach(() => {
   localStorage.clear();
   browser = true;
+  feeCoinBack = false;
   answers = [];
+  counted = [];
   relayed.length = 0;
   ballot.mockClear();
   selfPost.mockClear();
   globalThis.fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+    // GET /polls/:id, the count: `counted` lists the carriers it has seen.
+    if (!init?.body) return new Response(JSON.stringify({ ballots: counted.map((txid) => ({ txid, counted: true })) }), { status: 200 });
     relayed.push((JSON.parse(String(init?.body)) as { ballot_hex: string }).ballot_hex);
     const a = answers.shift() ?? { status: 200, body: { txid: `tx${relayed.length}` } };
     if (a === "lost") throw new TypeError("Failed to fetch");
@@ -109,7 +121,8 @@ describe("casting a vote", () => {
     expect(r.posted).toBe(1);
     expect(ballot).toHaveBeenCalledTimes(1);
     expect(relayed).toEqual(["b0:1,2,3,4", "b0:1,2,3,4"]);
-    expect(castRecord(ADDR, "p1")[0]).toEqual({ positions: [1, 2, 3, 4], choice: 0, weight_sompi: "1400", txid: "tx-first" });
+    expect(castRecord(ADDR, "p1")[0]).toMatchObject({ positions: [1, 2, 3, 4], choice: 0, weight_sompi: "1400", txid: "tx-first" });
+    expect(castRecord(ADDR, "p1")[0].handed).toBeUndefined();
   });
 
   it("treats a refusal the relay gave itself as not posted", async () => {
@@ -137,12 +150,87 @@ describe("casting a vote", () => {
     expect(ballot).toHaveBeenCalledTimes(2);
   });
 
-  it("records coins that voted in another ballot", async () => {
-    answers = [{ status: 409, body: { error: "a note of this ballot has already voted in another ballot", code: "already_voted" } }];
+  it("treats a failure the relay marks as not posted as not posted", async () => {
+    answers = [{ status: 503, body: { error: "the relay is busy checking other ballots; retry in a moment", code: "not_posted" } }];
+    await expect(vote(0, true, 1)).rejects.toBeInstanceOf(NotPosted);
+    const [entry] = castRecord(ADDR, "p1");
+    expect(entry.handed).toBeUndefined();
+    expect(entry.ballot_hex).toBe("b0:1,2,3,4");
+    // Nothing went out, so the coins are free for the other choice.
+    expect((await planVote(ADDR, POLL, "00", 1)).groups[0].positions).toEqual([1, 2, 3, 4]);
+  });
+
+  it("sets aside only the coin that voted in another ballot, and votes the rest of its group", async () => {
+    const refused = { status: 409, body: { error: "a note of this ballot has already voted in another ballot", code: "already_voted" } };
+    // The group of four is refused; alone, coin 2 is refused and coins 1, 3 and 4 are posted.
+    answers = [refused, { status: 200, body: { txid: "t1" } }, refused];
     const r = await vote(0, true, 1);
-    expect(r).toMatchObject({ posted: 0, alreadyVoted: 1 });
-    expect(castRecord(ADDR, "p1")[0]).toMatchObject({ elsewhere: true });
-    expect(castRecord(ADDR, "p1")[0].ballot_hex).toBeUndefined();
+    expect(relayed).toEqual(["b0:1,2,3,4", "b0:1", "b0:2", "b0:3", "b0:4"]);
+    expect(r).toMatchObject({ posted: 3, weightSompi: 1000n, alreadyVoted: 1 });
+    const record = castRecord(ADDR, "p1");
+    expect(record.filter((b) => b.elsewhere).map((b) => b.positions)).toEqual([[2]]);
+    expect(record.filter((b) => b.txid).map((b) => b.positions)).toEqual([[1], [3], [4]]);
+    // Coin 2 is not offered again; the rest of the wallet is.
+    expect((await planVote(ADDR, POLL, "00", 0)).groups.map((g) => g.positions)).toEqual([[5, 6, 7, 8], [9]]);
+  });
+
+  it("goes on to the other ballots when the service's snapshot has a coin as spent", async () => {
+    const spent = { status: 409, body: { error: "a note of this ballot was already spent at the snapshot", code: "spent_at_snapshot" } };
+    // Group 1-4 refused; alone, coin 1 is refused, 2-4 are posted; then group 5-8 is posted.
+    answers = [spent, spent];
+    const r = await vote(0, true, 2);
+    expect(r).toMatchObject({ posted: 4, alreadyVoted: 0, stopped: "a note of this ballot was already spent at the snapshot" });
+    expect(castRecord(ADDR, "p1").filter((b) => b.unusable).map((b) => b.positions)).toEqual([[1]]);
+    const s = await standing(ADDR, POLL, "00");
+    expect(s.cast.every((b) => !b.unusable)).toBe(true);
+    expect((await planVote(ADDR, POLL, "00", 0)).groups.map((g) => g.positions)).toEqual([[9]]);
+  });
+
+  it("drops its copy of a ballot once the count has seen it, and offers one the count never saw again", async () => {
+    await vote(0, true, 2);
+    const [a, b] = castRecord(ADDR, "p1");
+    expect([a.txid, b.txid, a.ballot_hex, b.ballot_hex]).toEqual(["tx1", "tx2", "b0:1,2,3,4", "b0:5,6,7,8"]);
+    const soon = a.posted_at! + 60_000;
+    const late = a.posted_at! + 46 * 60_000;
+    // Not long enough ago, or a count that is behind: nothing is concluded.
+    expect(settleRecord(ADDR, "p1", new Map(), true, soon)).toBe(false);
+    expect(settleRecord(ADDR, "p1", new Map(), false, late)).toBe(false);
+    // The count saw tx1 and, long after, still not tx2.
+    expect(settleRecord(ADDR, "p1", new Map([["tx1", {}]]), true, late)).toBe(true);
+    const [seen, missing] = castRecord(ADDR, "p1");
+    expect(seen).toEqual({ positions: [1, 2, 3, 4], choice: 0, weight_sompi: "1400", txid: "tx1" });
+    expect(missing).toMatchObject({ handed: true, ballot_hex: "b0:5,6,7,8" });
+    expect(missing.txid).toBeUndefined();
+    expect((await standing(ADDR, POLL, "00")).unsettled).toHaveLength(1);
+    // Voting that choice again hands the same ballot in again; its coins stayed out of other ballots.
+    ballot.mockClear();
+    const r = await vote(0, true, 1);
+    expect(r.posted).toBe(1);
+    expect(ballot).not.toHaveBeenCalled();
+    expect(relayed[relayed.length - 1]).toBe("b0:5,6,7,8");
+  });
+
+  it("does not pay for a second carrier while its own earlier one may still be on its way", async () => {
+    selfPost.mockResolvedValueOnce({ txid: "c1", fee_sompi: 1, positions: [4], lost: true });
+    await expect(vote(0, false, 1)).rejects.toThrow(/not known whether it went out/);
+    expect(castRecord(ADDR, "p1")[0]).toMatchObject({ handed: true, carrier: { txid: "c1", positions: [4] } });
+    // Its coin is still held back and the count has not seen it: wait.
+    await expect(vote(0, false, 1)).rejects.toThrow(/may still be on its way/);
+    expect(selfPost).toHaveBeenCalledTimes(1);
+    // The count has seen it: done, at no further cost.
+    counted = ["c1"];
+    expect(await vote(0, false, 1)).toMatchObject({ posted: 1 });
+    expect(selfPost).toHaveBeenCalledTimes(1);
+    expect(castRecord(ADDR, "p1")[0]).toMatchObject({ txid: "c1" });
+  });
+
+  it("pays again when its earlier carrier was never mined and the coin came back", async () => {
+    selfPost.mockResolvedValueOnce({ txid: "c1", fee_sompi: 1, positions: [4], lost: true });
+    await expect(vote(0, false, 1)).rejects.toBeInstanceOf(NotPosted);
+    feeCoinBack = true;
+    expect(await vote(0, false, 1)).toMatchObject({ posted: 1 });
+    expect(selfPost).toHaveBeenCalledTimes(2);
+    expect(castRecord(ADDR, "p1")[0]).toMatchObject({ txid: "self-b0:1,2,3,4", carrier: { txid: "self-b0:1,2,3,4" } });
   });
 
   it("reports the ballots already posted when a later one cannot be proven", async () => {

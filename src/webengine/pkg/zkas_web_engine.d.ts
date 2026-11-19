@@ -247,8 +247,11 @@ export class Engine {
    * `exclude_json` is a list of positions to leave out of the groups (notes already voted
    * with): the grouping shifts when the wallet spends a note, so a caller names what it has
    * used instead of remembering old groups. `weight_sompi` and `notes` cover every note.
+   * `carriers_json` lists the transaction ids (hex) of the payments this wallet made to post
+   * its own ballots in this poll: they spend coins that had voted, so they are not what
+   * `spent_since_snapshot` warns about.
    */
-  vote_weight(poll_hex: string, exclude_json: string): string;
+  vote_weight(poll_hex: string, exclude_json: string, carriers_json: string): string;
   /**
    * Counts only, for the diagnostic log: where the tree, its base and the anchor are, and how
    * many leaves the oldest coin not yet under the anchor still needs (0: all spendable).
@@ -457,7 +460,7 @@ export interface InitOutput {
   readonly engine_status: (a: number, b: number) => void;
   readonly engine_tip_frontier: (a: number, b: number) => void;
   readonly engine_unspent: (a: number, b: number, c: number) => number;
-  readonly engine_vote_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly engine_vote_weight: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly page_cursor: (a: number, b: number, c: number) => void;
   readonly page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;

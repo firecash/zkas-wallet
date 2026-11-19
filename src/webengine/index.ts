@@ -277,8 +277,18 @@ async function workerVote<T>(msg: Record<string, unknown>): Promise<T> {
 /** What the wallet in this browser can vote with in a poll: its coins from the poll's snapshot,
  *  as groups of tree positions (one ballot each), leaving out the coins at `exclude`. Nothing
  *  leaves the page. */
-export function browserVoteWeight(pollHex: string, exclude: number[] = []): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
-  return workerVote({ op: "weight", pollHex, exclude });
+export function browserVoteWeight(
+  pollHex: string,
+  exclude: number[] = [],
+  carriers: string[] = [],
+): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[]; spent_since_snapshot?: boolean }> {
+  return workerVote({ op: "weight", pollHex, exclude, carriers });
+}
+
+/** Whether every coin at `positions` is back in this wallet, unspent: a payment that parked
+ *  them was never mined. */
+export function browserUnspent(positions: number[]): Promise<boolean> {
+  return workerVote({ op: "unspent", pollHex: "", positions });
 }
 
 /** Build, prove and sign one ballot here, with this browser's key. Nothing is spent or sent. */
@@ -289,8 +299,16 @@ export async function browserBallot(secret: string, pollHex: string, choice: num
 /** Post a finished ballot on chain from this wallet: one ordinary payment whose only cost is
  *  its fee (0.13 to 0.21 ZKAS). `voted` lists the positions of this wallet's coins that have
  *  voted in the poll, this ballot's included: the fee is paid from one of those or from a coin
- *  received after the snapshot, never from a snapshot coin that still has to vote. */
-export async function browserPostBallot(secret: string, pollHex: string, ballotHex: string, voted: number[]): Promise<{ txid: string; fee_sompi: number }> {
+ *  received after the snapshot, never from a snapshot coin that still has to vote.
+ *
+ *  `positions` is the coin that pays. `lost` means the submit got no answer: the transaction
+ *  `txid` may or may not be on its way, and its coin is held back meanwhile. */
+export async function browserPostBallot(
+  secret: string,
+  pollHex: string,
+  ballotHex: string,
+  voted: number[],
+): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
   return workerVote({ op: "post", pollHex, skHex: await skOf(secret), ballotHex, voted });
 }
 
