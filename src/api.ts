@@ -652,6 +652,42 @@ export interface PrepareResp {
   }[];
 }
 
+export interface VoteWeightResp {
+  poll_id: string;
+  /// Value of every note the wallet still holds from the poll's snapshot.
+  weight_sompi: string;
+  notes: number;
+  /// Ballots needed to vote with all of them (all but the excluded ones).
+  ballots: number;
+  /// The notes as ballots: groups of up to 4 tree positions, largest notes first (at most 256
+  /// listed). One group is passed to `votePrepare` per ballot; positions never change, so
+  /// ballots never share a note.
+  groups: { positions: number[]; weight_sompi: string }[];
+  /// The wallet has sent since the snapshot: notes spent after it still count in the poll
+  /// but are not in `weight_sompi`.
+  spent_since_snapshot: boolean;
+}
+
+export interface VotePrepareResp {
+  session: string;
+  poll_id: string;
+  choice: number;
+  weight_sompi: string;
+  notes: number;
+  spent_since_snapshot: boolean;
+  /// The unsigned ballot bundle; the device signs it with `signBallot`.
+  bundle_hex: string;
+  spend_auth: { index: number; alpha: string }[];
+}
+
+export interface VoteFinishResp {
+  poll_id: string;
+  choice: number;
+  weight_sompi: string;
+  /// The finished ballot, to post to the ballot box.
+  ballot_hex: string;
+}
+
 /// Every request currently in flight, so `abortInFlight` can cut them loose.
 const inFlight = new Set<AbortController>();
 
@@ -892,6 +928,9 @@ async function reqInner<T>(method: string, path: string, body: unknown, timeoutM
   if (status < 200 || status >= 300) {
     throw Object.assign(new Error(typeof data.error === "string" ? data.error : `${status} ${statusText}`.trim()), {
       httpStatus: status,
+      // walletd explained the refusal itself. A 404 WITHOUT this is a route the service does not
+      // have (an older walletd), not a refusal by one that has it.
+      walletdError: typeof data.error === "string",
       // walletd's answer to a retried payment it already broadcast (idempotent sends).
       alreadySent: data.already_sent,
       // walletd could not tell whether a broadcast went out (the node's connection failed while
@@ -1215,6 +1254,13 @@ export const api = {
     ).then(saneSubmit),
   sign: (message: string) =>
     req<{ address: string; message: string; signature: string; note: string }>("POST", "/api/wallet/sign", { message }, 15_000),
+  // Coin-holder voting (walletd `vote` module). The daemon proves ballots; it never posts one
+  // and never spends anything for a vote. Sompi figures are decimal strings.
+  voteWeight: (poll_hex: string, exclude: number[] = []) => req<VoteWeightResp>("POST", "/api/vote/weight", { poll_hex, exclude }, 60_000),
+  votePrepare: (fvk_hex: string, poll_hex: string, choice: number, positions: number[]) =>
+    req<VotePrepareResp>("POST", "/api/vote/prepare", { fvk_hex, poll_hex, choice, positions }, 300_000),
+  voteFinish: (session: string, sigs: { index: number; sig: string }[]) =>
+    req<VoteFinishResp>("POST", "/api/vote/finish", { session, sigs }, 60_000),
   // Chain-derived history: recovered from the blocks themselves during scan
   // (coinbase mints, received notes, and — via the OVK — own sends), so unlike
   // the device-local send list it survives a seed restore and other devices.

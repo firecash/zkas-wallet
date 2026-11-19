@@ -1,4 +1,5 @@
 /* tslint:disable */
+/* eslint-disable */
 export const memory: WebAssembly.Memory;
 export const __wbg_get_mnemonicwallet_address: (a: number) => [number, number];
 export const __wbg_get_mnemonicwallet_mnemonic: (a: number) => [number, number];
@@ -14,7 +15,9 @@ export const fvk_hex: (a: number, b: number) => [number, number, number, number]
 export const is_valid_mnemonic: (a: number, b: number) => number;
 export const new_wallet: (a: number, b: number) => [number, number, number];
 export const new_wallet_mnemonic: (a: number, b: number) => [number, number, number];
+export const poll_info: (a: number, b: number) => [number, number, number, number];
 export const sign: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+export const sign_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];
 export const sign_spend_auth: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
 export const verify: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
 export const verify_and_sign_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: bigint, i: number, j: number, k: number, l: number, m: number, n: number) => [number, number, number, number];

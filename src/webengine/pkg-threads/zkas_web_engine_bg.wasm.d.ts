@@ -13,6 +13,8 @@ export const engine_ingest_segment: (a: number, b: number, c: number, d: number,
 export const engine_low: (a: number, b: number) => void;
 export const engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
 export const engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;
+export const engine_prepare_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+export const engine_prepare_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
 export const engine_prepare_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
 export const engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
@@ -22,6 +24,7 @@ export const engine_set_mempool: (a: number, b: number, c: number, d: number) =>
 export const engine_status: (a: number, b: number) => void;
 export const engine_tip_frontier: (a: number, b: number) => void;
 export const engine_unspent: (a: number, b: number, c: number) => number;
+export const engine_vote_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const page_cursor: (a: number, b: number, c: number) => void;
 export const page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
 export const segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;

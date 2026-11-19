@@ -239,6 +239,17 @@ export class Engine {
    */
   set_mempool(payloads_json: string): void;
   /**
+   * What this wallet can vote with in the poll `poll_hex` (`kaspa_shielded_core::vote`): the
+   * notes it still holds that were in the tree at the poll's snapshot. A note spent after the
+   * snapshot still counts in the poll, but is no longer in this wallet and is not included.
+   * Returns `{poll_id, weight_sompi, notes, groups: [{positions, weight_sompi}]}`: one group
+   * (up to 4 notes, largest first) per ballot, to pass to [`Engine::prepare_ballot`].
+   * `exclude_json` is a list of positions to leave out of the groups (notes already voted
+   * with): the grouping shifts when the wallet spends a note, so a caller names what it has
+   * used instead of remembering old groups. `weight_sompi` and `notes` cover every note.
+   */
+  vote_weight(poll_hex: string, exclude_json: string): string;
+  /**
    * Counts only, for the diagnostic log: where the tree, its base and the anchor are, and how
    * many leaves the oldest coin not yet under the anchor still needs (0: all spendable).
    */
@@ -263,6 +274,29 @@ export class Engine {
    * See [`Engine::segment`].
    */
   ingest_segment(bytes: Uint8Array, index: bigint, from_block_hex: string, to_boundary_json: string): string;
+  /**
+   * Build, prove and sign one ballot for `choice` (an index into the poll's choices) with the
+   * notes at `positions_json` (one group from [`Engine::vote_weight`]; positions never change,
+   * so ballots from different groups never share a note). `sk_hex` is used for this call only.
+   * Nothing is spent and nothing is submitted: the result's `ballot_hex` is posted to the
+   * ballot box by a relay, or by this wallet with [`Engine::prepare_carrier`].
+   *
+   * The ballot reveals its weight, its choice and the nullifiers of the notes it votes with,
+   * so a later spend of those notes can be linked to it.
+   */
+  prepare_ballot(sk_hex: string, poll_hex: string, choice: number, positions_json: string): string;
+  /**
+   * Build the ordinary payment that posts `ballot_hex` to the poll's ballot box, paid from
+   * one settled coin of this wallet (the fee only; the rest returns as change). Returns the
+   * shape of [`Engine::prepare_payment`], to submit and then [`Engine::mark_sent`]. The
+   * ballot is checked first, so the fee is never paid for one that cannot count.
+   *
+   * `voted_json` lists the positions of this wallet's coins that have already voted in this
+   * poll, including the ballot being posted. The fee is paid only with a coin received after
+   * the snapshot or one of those: a snapshot coin that has not voted yet would leave the wallet,
+   * and with it that coin's weight in every later ballot of this poll.
+   */
+  prepare_carrier(sk_hex: string, poll_hex: string, ballot_hex: string, voted_json: string): string;
   /**
    * The general form of [`Engine::prepare_send`]: several payees in one transaction
    * (`payees_json` = `[{to, amount_sompi, memo}]`), or a consolidation (`opts.consolidate`:
@@ -412,6 +446,8 @@ export interface InitOutput {
   readonly engine_low: (a: number, b: number) => void;
   readonly engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
   readonly engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;
+  readonly engine_prepare_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+  readonly engine_prepare_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
   readonly engine_prepare_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
   readonly engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
@@ -421,6 +457,7 @@ export interface InitOutput {
   readonly engine_status: (a: number, b: number) => void;
   readonly engine_tip_frontier: (a: number, b: number) => void;
   readonly engine_unspent: (a: number, b: number, c: number) => number;
+  readonly engine_vote_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly page_cursor: (a: number, b: number, c: number) => void;
   readonly page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;

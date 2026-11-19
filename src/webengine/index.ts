@@ -171,13 +171,21 @@ type SendResult = { txid: string; feeSompi: number; merged?: number } | { error:
 const sendWaiters = new Map<number, (r: SendResult) => void>();
 let sendId = 0;
 
-function onWorkerMessage(ev: MessageEvent<{ type: string; id?: number; json?: string; status?: BrowserSyncStatus; result?: SendResult }>) {
+type VoteResult = { json: string } | { error: string };
+const voteWaiters = new Map<number, (r: VoteResult) => void>();
+
+function onWorkerMessage(ev: MessageEvent<{ type: string; id?: number; json?: string; status?: BrowserSyncStatus; result?: SendResult | VoteResult }>) {
+  if (ev.data?.type === "voted" && ev.data.id !== undefined && ev.data.result) {
+    voteWaiters.get(ev.data.id)?.(ev.data.result as VoteResult);
+    voteWaiters.delete(ev.data.id);
+    return;
+  }
   if (ev.data?.type === "history" && ev.data.id !== undefined) {
     historyWaiters.get(ev.data.id)?.(ev.data.json ?? "");
     historyWaiters.delete(ev.data.id);
   }
   if (ev.data?.type === "sent" && ev.data.id !== undefined && ev.data.result) {
-    sendWaiters.get(ev.data.id)?.(ev.data.result);
+    sendWaiters.get(ev.data.id)?.(ev.data.result as SendResult);
     sendWaiters.delete(ev.data.id);
   }
 }
@@ -251,6 +259,41 @@ export async function browserConsolidate(secret: string): Promise<{ consolidated
   return { consolidated: merged, notes_remaining: Math.max(1, before - merged + 1), txid: r.txid };
 }
 
+async function workerVote<T>(msg: Record<string, unknown>): Promise<T> {
+  const w = worker;
+  if (!w || !running) throw new Error("The wallet is still starting in this browser; try again in a moment.");
+  const id = ++sendId;
+  const result = await new Promise<VoteResult>((resolve) => {
+    voteWaiters.set(id, resolve);
+    w.postMessage({ type: "vote", id, ...msg });
+    setTimeout(() => {
+      if (voteWaiters.delete(id)) resolve({ error: "The vote took too long to prepare in this browser." });
+    }, 600_000);
+  });
+  if ("error" in result) throw new Error(result.error);
+  return JSON.parse(result.json) as T;
+}
+
+/** What the wallet in this browser can vote with in a poll: its coins from the poll's snapshot,
+ *  as groups of tree positions (one ballot each), leaving out the coins at `exclude`. Nothing
+ *  leaves the page. */
+export function browserVoteWeight(pollHex: string, exclude: number[] = []): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
+  return workerVote({ op: "weight", pollHex, exclude });
+}
+
+/** Build, prove and sign one ballot here, with this browser's key. Nothing is spent or sent. */
+export async function browserBallot(secret: string, pollHex: string, choice: number, positions: number[]): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string }> {
+  return workerVote({ op: "ballot", pollHex, skHex: await skOf(secret), choice, positions });
+}
+
+/** Post a finished ballot on chain from this wallet: one ordinary payment whose only cost is
+ *  its fee (0.13 to 0.21 ZKAS). `voted` lists the positions of this wallet's coins that have
+ *  voted in the poll, this ballot's included: the fee is paid from one of those or from a coin
+ *  received after the snapshot, never from a snapshot coin that still has to vote. */
+export async function browserPostBallot(secret: string, pollHex: string, ballotHex: string, voted: number[]): Promise<{ txid: string; fee_sompi: number }> {
+  return workerVote({ op: "post", pollHex, skHex: await skOf(secret), ballotHex, voted });
+}
+
 /** Pay `amountFc` ZKAS to `to` from the wallet running in this browser: the payment is built
  *  and proven in the page's worker, signed with this browser's key, and submitted through the
  *  chain gateway. The same result shape as the service path, so History and the balance treat
@@ -316,6 +359,10 @@ function settleWaiters(): void {
   for (const [id, done] of sendWaiters) {
     sendWaiters.delete(id);
     done({ error: "The wallet in this browser was stopped or switched before the payment was sent. Nothing was sent." });
+  }
+  for (const [id, done] of voteWaiters) {
+    voteWaiters.delete(id);
+    done({ error: "The wallet in this browser was stopped or switched before the vote was finished." });
   }
   // "" = no answer: each waiter falls back to its wallet's last list (never stored as one).
   for (const [id, done] of historyWaiters) {

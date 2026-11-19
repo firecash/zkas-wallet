@@ -5339,11 +5339,11 @@ function Collapsible({
 }
 
 /** A Settings row that opens a wallet pane (`/?tab=…`), for screens a phone cannot reach from
- *  the hidden tab row. */
-function SettingsLink({ title, to, className }: { title: string; to: "tools"; className?: string }) {
+ *  the hidden tab row, or a page of its own (`/vote`). */
+function SettingsLink({ title, to, className }: { title: string; to: "tools" | "/vote"; className?: string }) {
   return (
     <div className={"card setrow" + (className ? ` ${className}` : "")}>
-      <button type="button" className="setrow-head" onClick={() => (window.location.hash = `#/?tab=${to}`)}>
+      <button type="button" className="setrow-head" onClick={() => (window.location.hash = to.startsWith("/") ? `#${to}` : `#/?tab=${to}`)}>
         <span className="setrow-title" title={title}>{title}</span>
         <span className="setrow-right">
           <ChevronDown className="setrow-chev setrow-chev-go" size={18} aria-hidden="true" />
@@ -5564,6 +5564,8 @@ function SettingsPane({ status }: { status: Status }) {
           the only way to Wallet tools on the web. It opens from here. (Signatures has its own
           card under Preferences on those widths.) */}
       {!viewOnly && !isNative() && <SettingsLink className="phone-only" title={t("walletTools.eyebrow")} to="tools" />}
+      {/* Coin-holder polls: a page of its own, on every platform. A view-only wallet cannot sign a ballot. */}
+      {!viewOnly && <SettingsLink title={t("vote.title")} to="/vote" />}
       {/* Desktop keeps node-source controls (it runs its own daemon). Web/mobile talk
           to the hosted service and do not need — and should not offer — a raw
           daemon-URL override in Settings: it confused users and did not work for the

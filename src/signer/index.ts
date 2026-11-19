@@ -19,6 +19,8 @@ import init, {
   fvk_hex as _fvk_hex,
   sign_spend_auth as _sign_spend_auth,
   verify_and_sign_payment as _verify_and_sign_payment,
+  poll_info as _poll_info,
+  sign_ballot as _sign_ballot,
 } from "./firecash_signer.js";
 import { error as diagError, event as diagEvent } from "../diag/log";
 
@@ -196,6 +198,55 @@ export async function verifyAndSignPayment(
     alphasJson,
   );
   return JSON.parse(out) as DeviceSig[];
+}
+
+/** A poll definition as decoded ON THE DEVICE: what the user is shown and what a ballot is signed for. */
+export interface PollInfo {
+  id: string;
+  title: string;
+  choices: string[];
+  text_hash: string;
+  snapshot_block: string;
+  snapshot_daa: number;
+  open_daa: number;
+  close_daa: number;
+  min_weight_sompi: string;
+  /** False for a poll of any other chain; the signer refuses those. */
+  mainnet: boolean;
+}
+
+/**
+ * Decode a poll definition on-device. Show the user THIS result, never a title or a list of
+ * choices that arrived beside the definition: the id here is the one `signBallot` signs for.
+ */
+export async function pollInfo(pollHex: string): Promise<PollInfo> {
+  await ensureSigner();
+  return JSON.parse(_poll_info(pollHex.trim())) as PollInfo;
+}
+
+/**
+ * Device half of a coin-holder vote: sign the unsigned ballot `bundleHex` a prover built, for
+ * the poll `pollHex` and the choice index the user approved. The device recomputes the hash
+ * from the poll definition under the poll's own domain, which no chain accepts as a payment, so
+ * this cannot move funds; it refuses a ballot for another poll, another choice or another
+ * snapshot. Returns the signatures and the weight the ballot declares.
+ *
+ * A posted ballot is public: its weight, its choice and the notes it votes with.
+ */
+export async function signBallot(
+  seedHex: string,
+  network: Network,
+  pollHex: string,
+  choice: number,
+  bundleHex: string,
+  alphasJson: string,
+): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
+  await ensureSigner();
+  const out = JSON.parse(_sign_ballot(seedHex.trim(), network, pollHex.trim(), choice, bundleHex, alphasJson)) as {
+    weight_sompi: string;
+    sigs: DeviceSig[];
+  };
+  return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
 }
 
 /**

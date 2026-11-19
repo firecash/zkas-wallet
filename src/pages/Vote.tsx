@@ -1,0 +1,236 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { api, type Status } from "../api";
+import { resolveDeviceSeed } from "../lib/deviceseed";
+import { safeText } from "../lib/safetext";
+import { networkOf } from "../lib/utils";
+import { isWatchOnly } from "../lib/watchonly";
+import { browserModeChosen } from "../webengine";
+import { ballotOutcomes, castVote, listPolls, NotPosted, planVote, standing, voteServiceBase, VoteServiceError, type Poll, type Standing, type VotePlan, type VoteStage } from "../vote";
+
+/** ZKAS with at most `decimals` places, trailing zeros dropped. Rounds down: a weight is never overstated. */
+function zkas(sompi: bigint, decimals = 2): string {
+  const whole = sompi / 100_000_000n;
+  const fraction = (sompi % 100_000_000n).toString().padStart(8, "0").slice(0, decimals).replace(/0+$/, "");
+  return `${whole}${fraction ? `.${fraction}` : ""}`;
+}
+
+/** A span of DAA scores as rough time. Mainnet makes one block a second. */
+function about(t: TFunction, seconds: number): string {
+  if (seconds >= 2 * 86_400) return t("vote.days", { count: Math.round(seconds / 86_400) });
+  if (seconds >= 2 * 3_600) return t("vote.hours", { count: Math.round(seconds / 3_600) });
+  return t("vote.minutes", { count: Math.max(1, Math.round(seconds / 60)) });
+}
+
+function stateLine(t: TFunction, p: Poll): string {
+  if (p.final) return t("vote.stateFinal");
+  if (p.closed || p.tip_daa >= p.info.close_daa) return t("vote.stateCounting");
+  if (p.tip_daa < p.info.open_daa) return t("vote.stateSoon", { time: about(t, p.info.open_daa - p.tip_daa) });
+  return t("vote.stateOpen", { time: about(t, p.info.close_daa - p.tip_daa) });
+}
+
+function Totals({ poll }: { poll: Poll }) {
+  const { t } = useTranslation();
+  const totals = poll.totals_sompi.map((v) => BigInt(v));
+  const sum = totals.reduce((a, b) => a + b, 0n);
+  return (
+    <div className="vote-totals">
+      {poll.info.choices.map((choice, i) => {
+        const percent = sum > 0n ? Number((totals[i] * 1000n) / sum) / 10 : 0;
+        return (
+          <div className="vote-total" key={i}>
+            <div className="vote-total-head"><strong dir="auto">{choice}</strong><span>{t("vote.choiceLine", { amount: zkas(totals[i]), percent })}</span></div>
+            <div className="vote-bar"><div style={{ width: `${percent}%` }} /></div>
+          </div>
+        );
+      })}
+      <p className="subtle">{poll.ready ? t("vote.counted", { count: poll.ballots_counted }) : t("vote.statePreparing")}</p>
+    </div>
+  );
+}
+
+function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null; onVoted: () => void }) {
+  const { t } = useTranslation();
+  const address = status?.address ?? "";
+  const browser = browserModeChosen();
+  const [mine, setMine] = useState<Standing | null>(null);
+  const [outcomes, setOutcomes] = useState<Map<string, { counted: boolean; reason?: string }>>(new Map());
+  const [choice, setChoice] = useState<number | null>(null);
+  // What the confirm button names is exactly what is cast: one press casts at most 8 ballots.
+  const [plan, setPlan] = useState<VotePlan | null>(null);
+  const [stage, setStage] = useState<{ stage: VoteStage; n: number; total: number } | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const busy = stage !== null;
+  const synced = !!status?.synced && !!address;
+
+  const load = useCallback(async () => {
+    if (!synced) return;
+    try {
+      const s = await standing(address, poll.info, poll.poll_hex);
+      setMine(s);
+      if (s.cast.some((b) => b.txid)) setOutcomes(await ballotOutcomes(poll.id).catch(() => new Map()));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [address, poll.id, poll.info, poll.poll_hex, synced]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const review = async () => {
+    if (choice === null) return;
+    setError("");
+    setMessage("");
+    try {
+      const p = await planVote(address, poll.info, poll.poll_hex, choice);
+      if (p.groups.length === 0) setError(t("vote.nothingFree", { choice: poll.info.choices[choice] }));
+      else setPlan(p);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const cast = async () => {
+    if (!plan) return;
+    const approved = plan;
+    setPlan(null);
+    setError("");
+    setMessage("");
+    setStage({ stage: "proving", n: 1, total: 1 });
+    try {
+      const seed = await resolveDeviceSeed(address);
+      const r = await castVote(seed, networkOf(status), address, poll.poll_hex, poll.relay, approved, (s, i, total) => setStage({ stage: s, n: i + 1, total }));
+      const parts: string[] = [];
+      if (r.posted) parts.push(t("vote.done", { count: r.posted, amount: zkas(r.weightSompi, 8) }));
+      if (r.alreadyVoted) parts.push(t("vote.alreadyVoted", { count: r.alreadyVoted }));
+      if (r.remaining) parts.push(t("vote.remaining", { count: r.remaining }));
+      setMessage(parts.join(" "));
+      if (r.stopped) setError(r.stopped);
+      onVoted();
+    } catch (e) {
+      const cause = e instanceof NotPosted ? e.reason : (e as Error);
+      const code = cause instanceof VoteServiceError ? cause.code : undefined;
+      if (code === "not_open") setError(t("vote.notOpen"));
+      else if (e instanceof NotPosted) setError(t("vote.savedNotPosted", { error: code === "no_relay" ? t("vote.noRelay") : cause.message }));
+      else setError(cause.message);
+    } finally {
+      setStage(null);
+      void load();
+    }
+  };
+
+  if (!synced) return <p className="subtle">{t("vote.notSynced")}</p>;
+  if (!mine) return error ? <div className="control-error">{error}</div> : <p className="subtle">{t("vote.checking")}</p>;
+  const posted = mine.cast.filter((b) => b.txid);
+  const elsewhere = mine.cast.filter((b) => b.elsewhere).reduce((s, b) => s + BigInt(b.weight_sompi), 0n);
+  const canPost = poll.relay || browser;
+  // Ballots handed in whose answer was lost, by choice: voting that choice again finishes them.
+  const unsettled = poll.info.choices
+    .map((name, i) => ({ name, weight: mine.unsettled.filter((b) => b.choice === i).reduce((s, b) => s + BigInt(b.weight_sompi), 0n) }))
+    .filter((u) => u.weight > 0n);
+  const canVote = mine.freeBallots > 0 || unsettled.length > 0;
+  return (
+    <div className="vote-mine">
+      {poll.info.choices.map((name, i) => {
+        const ballots = posted.filter((b) => b.choice === i);
+        if (!ballots.length) return null;
+        const weight = ballots.reduce((s, b) => s + BigInt(b.weight_sompi), 0n);
+        const seen = ballots.map((b) => outcomes.get(b.txid!));
+        const rejected = seen.find((o) => o && !o.counted);
+        const outcome = rejected ? t("vote.outcomeRejected", { reason: rejected.reason ?? "" }) : seen.every((o) => o?.counted) ? t("vote.outcomeCounted") : t("vote.outcomeWaiting");
+        return <div className="msg ok" key={i}>{t("vote.voted", { choice: name, amount: zkas(weight, 8) })} {outcome}</div>;
+      })}
+      {elsewhere > 0n && <p className="subtle">{t("vote.votedElsewhere", { amount: zkas(elsewhere, 8) })}</p>}
+      {unsettled.map((u) => <div className="inline-warning" key={u.name}>{t("vote.unsettled", { choice: u.name, amount: zkas(u.weight, 8) })}</div>)}
+      {mine.heldSompi === 0n && !mine.cast.length && <p className="subtle">{t("vote.noCoins")}</p>}
+      {mine.spentSinceSnapshot && <p className="subtle">{t("vote.spentSince")}</p>}
+      {canVote && (
+        <>
+          {mine.freeBallots > 0 && <p>{t("vote.yourWeight", { amount: zkas(mine.freeSompi, 8) })}{mine.freeBallots > 1 ? ` ${t("vote.ballotsNeeded", { count: mine.freeBallots })}` : ""}</p>}
+          <div className="vote-choices" role="radiogroup">
+            {poll.info.choices.map((name, i) => (
+              <label key={i} className={choice === i ? "vote-choice active" : "vote-choice"}>
+                <input type="radio" name={`vote-${poll.id}`} checked={choice === i} disabled={busy} onChange={() => { setChoice(i); setPlan(null); }} />
+                <span dir="auto">{name}</span>
+              </label>
+            ))}
+          </div>
+          <p className="subtle">{t("vote.publicNotice")}{browser ? "" : ` ${t("vote.serviceNotice")}`}</p>
+          {!poll.relay && <div className="inline-warning">{browser ? t("vote.selfPost") : t("vote.noRelay")}</div>}
+        </>
+      )}
+      {error && <div className="control-error">{error}</div>}
+      {message && <div className="msg ok">{message}</div>}
+      {canVote && (busy ? (
+        <button className="btn" disabled>{t(stage.stage === "proving" ? "vote.stageProving" : stage.stage === "signing" ? "vote.stageSigning" : "vote.stagePosting", { n: stage.n, total: stage.total })}</button>
+      ) : plan && plan.choice === choice && plan.groups.length > 0 ? (
+        <div className="vote-confirm">
+          <button className="btn" onClick={() => void cast()}>{t("vote.confirm", { choice: poll.info.choices[plan.choice], amount: zkas(plan.weightSompi, 8) })}</button>
+          <button className="btn ghost" onClick={() => setPlan(null)}>{t("vote.cancel")}</button>
+          {plan.remaining > 0 && <p className="subtle">{t("vote.remaining", { count: plan.remaining })}</p>}
+        </div>
+      ) : (
+        <button className="btn" disabled={choice === null || !canPost} onClick={() => void review()}>{choice === null ? t("vote.choose") : t("vote.voteButton", { choice: poll.info.choices[choice] })}</button>
+      ))}
+    </div>
+  );
+}
+
+/** The Vote page (`#/vote`): the polls the vote service lists, their running count, and this
+ *  wallet's ballot. Poll titles and choices are a stranger's text, shown through `safeText`. */
+export function Vote() {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<Status | null>(null);
+  const [polls, setPolls] = useState<Poll[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const reachable = voteServiceBase() !== null;
+  useEffect(() => {
+    let live = true;
+    const tick = () => void api.status().then((s) => live && setStatus(s)).catch(() => undefined);
+    tick();
+    const timer = window.setInterval(tick, 5_000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, []);
+  const refresh = useCallback(async () => {
+    if (!reachable || inFlight.current) return;
+    inFlight.current = true;
+    try {
+      const listed = (await listPolls()).map((p) => ({ ...p, info: { ...p.info, title: safeText(p.info.title), choices: p.info.choices.map(safeText) } }));
+      // Open polls first, then those about to open, then the finished ones, newest first.
+      const rank = (p: Poll) => (p.open ? 0 : p.tip_daa < p.info.open_daa ? 1 : 2);
+      listed.sort((a, b) => rank(a) - rank(b) || b.info.close_daa - a.info.close_daa);
+      setPolls(listed);
+      setFailed(false);
+    } catch {
+      // The last list stays on screen through a failed refresh.
+      setFailed(true);
+    } finally {
+      inFlight.current = false;
+    }
+  }, [reachable]);
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 30_000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+  const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? t("vote.none") : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
+  return (
+    <main className="control-page vote-page">
+      <div className="control-heading"><div><span className="eyebrow">{t("vote.eyebrow")}</span><h1>{t("vote.title")}</h1><p>{t("vote.intro")}</p></div></div>
+      {empty && <section className="control-card"><p className="subtle">{empty}</p></section>}
+      {(polls ?? []).map((poll) => (
+        <section className="control-card vote-poll" key={poll.id}>
+          <div className="card-title-row"><div><h2 dir="auto">{poll.info.title}</h2><p>{stateLine(t, poll)}</p></div></div>
+          <Totals poll={poll} />
+          {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} />}
+        </section>
+      ))}
+    </main>
+  );
+}

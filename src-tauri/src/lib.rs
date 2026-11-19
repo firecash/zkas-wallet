@@ -1306,6 +1306,10 @@ fn allowed_wallet_api_path(path: &str) -> bool {
             | "/api/wallet/proof"
             | "/api/proof/verify"
             | "/api/wallet/scan-receipt"
+            // Coin-holder voting: the device signs, the wallet service proves.
+            | "/api/vote/weight"
+            | "/api/vote/prepare"
+            | "/api/vote/finish"
             // Backgrounding asks the engine to checkpoint its scan immediately. The call
             // used a raw keepalive fetch for every shell, which on desktop leaves the
             // WebView origin and aims at whatever port localStorage holds while Rust owns
