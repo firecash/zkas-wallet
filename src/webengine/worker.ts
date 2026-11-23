@@ -50,6 +50,12 @@ interface LiveEngine {
   vote_weight?(pollHex: string, excludeJson: string, carriersJson: string): string;
   prepare_ballot?(skHex: string, pollHex: string, choice: number, positionsJson: string): string;
   prepare_carrier?(skHex: string, pollHex: string, ballotHex: string, votedJson: string): string;
+  roll_weight?(rollHex: string, excludeJson: string): string;
+  prepare_registration?(skHex: string, rollHex: string, positionsJson: string, notes: number): string;
+  prepare_registration_carrier?(skHex: string, rollHex: string, registrationHex: string, registeredJson: string): string;
+  pool_weight?(skHex: string, pollHex: string, recordsHex: string, excludeJson: string): string;
+  prepare_pool_ballot?(skHex: string, pollHex: string, recordsHex: string, choice: number, positionsJson: string): string;
+  prepare_reveal_carrier?(skHex: string, pollHex: string, revealsJson: string): string;
   checkpoint(): Uint8Array;
 }
 let live: LiveEngine | null = null;
@@ -151,7 +157,7 @@ async function submit(
 interface VoteMessage {
   type: "vote";
   id: number;
-  op: "weight" | "ballot" | "post" | "unspent";
+  op: "weight" | "ballot" | "post" | "unspent" | "roll_weight" | "register" | "pool_weight" | "pool_ballot" | "reveals";
   pollHex: string;
   skHex?: string;
   choice?: number;
@@ -164,6 +170,45 @@ interface VoteMessage {
   /** `post`: positions of this wallet's coins that have voted in the poll, this ballot's
    *  included. Only those, or coins from after the snapshot, may pay the fee. */
   voted?: number[];
+  /** Voter rolls: the roll definition (`roll_weight`, `register`). */
+  rollHex?: string;
+  /** `register`: pool notes to split the registration into (1 to 4), and every position this
+   *  wallet registered on the roll (none of them may pay the fee). */
+  notes?: number;
+  registered?: number[];
+  /** `pool_weight`, `pool_ballot`: the poll's pool records (from the vote service). */
+  recordsHex?: string;
+  /** `reveals`: the reveals to publish. */
+  reveals?: string[];
+}
+
+/** Submit a prepared carrier and answer as `post` does. */
+async function sendCarrier(eng: LiveEngine, prepared: Prepared): Promise<{ json: string } | { error: string }> {
+  const sent = await submit(eng as LiveEngine & Required<Pick<LiveEngine, "mark_sent">>, current!, prepared);
+  if ("error" in sent) return sent.parked ? { json: JSON.stringify({ txid: sent.parked, fee_sompi: prepared.fee, positions: prepared.positions, lost: true }) } : sent;
+  return { json: JSON.stringify({ txid: sent.txid, fee_sompi: sent.feeSompi, positions: prepared.positions }) };
+}
+
+/** Voter rolls and sealed reveals: the engine functions that came with poll setups. */
+async function voteSetup(eng: LiveEngine, msg: VoteMessage): Promise<{ json: string } | { error: string }> {
+  const outdated = { error: "This browser's wallet engine is out of date; reload the page." };
+  if (msg.op === "roll_weight") return eng.roll_weight ? { json: eng.roll_weight(msg.rollHex ?? "", JSON.stringify(msg.exclude ?? [])) } : outdated;
+  if (msg.op === "pool_weight") return eng.pool_weight ? { json: eng.pool_weight(msg.skHex ?? "", msg.pollHex, msg.recordsHex ?? "", JSON.stringify(msg.exclude ?? [])) } : outdated;
+  if (msg.op === "pool_ballot")
+    return eng.prepare_pool_ballot ? { json: eng.prepare_pool_ballot(msg.skHex ?? "", msg.pollHex, msg.recordsHex ?? "", msg.choice ?? -1, JSON.stringify(msg.positions ?? [])) } : outdated;
+  if (msg.op === "register") {
+    if (!eng.prepare_registration || !eng.prepare_registration_carrier) return outdated;
+    const reg = JSON.parse(eng.prepare_registration(msg.skHex ?? "", msg.rollHex ?? "", JSON.stringify(msg.positions ?? []), msg.notes ?? 1)) as { weight_sompi: string; registration_hex: string };
+    // The registration's own coins are registered too: none of them may pay its fee.
+    const registered = [...(msg.registered ?? []), ...(msg.positions ?? [])];
+    const prepared = JSON.parse(eng.prepare_registration_carrier(msg.skHex ?? "", msg.rollHex ?? "", reg.registration_hex, JSON.stringify(registered))) as Prepared;
+    const sent = await sendCarrier(eng, prepared);
+    if ("error" in sent) return sent;
+    return { json: JSON.stringify({ ...JSON.parse(sent.json), weight_sompi: reg.weight_sompi }) };
+  }
+  if (!eng.prepare_reveal_carrier) return outdated;
+  const prepared = JSON.parse(eng.prepare_reveal_carrier(msg.skHex ?? "", msg.pollHex, JSON.stringify(msg.reveals ?? []))) as Prepared;
+  return sendCarrier(eng, prepared);
 }
 
 async function vote(msg: VoteMessage): Promise<{ json: string } | { error: string }> {
@@ -171,6 +216,7 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
   if (!eng || !current) return { error: "The wallet is still starting in this browser; try again in a moment." };
   if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || eng.vote_weight.length < 3 || !eng.mark_sent || !eng.unspent) return { error: "This browser's wallet engine is out of date; reload the page." };
   try {
+    if (msg.op === "roll_weight" || msg.op === "register" || msg.op === "pool_weight" || msg.op === "pool_ballot" || msg.op === "reveals") return await voteSetup(eng, msg);
     if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? []), JSON.stringify(msg.carriers ?? [])) };
     if (msg.op === "unspent") return { json: JSON.stringify(eng.unspent(JSON.stringify(msg.positions ?? []))) };
     if (msg.op === "ballot") return { json: eng.prepare_ballot(msg.skHex ?? "", msg.pollHex, msg.choice ?? -1, JSON.stringify(msg.positions ?? [])) };

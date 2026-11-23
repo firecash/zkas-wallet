@@ -21,6 +21,10 @@ import init, {
   verify_and_sign_payment as _verify_and_sign_payment,
   poll_info as _poll_info,
   sign_ballot as _sign_ballot,
+  sign_sealed_ballot as _sign_sealed_ballot,
+  ballot_salt as _ballot_salt,
+  vote_address as _vote_address,
+  roll_info as _roll_info,
 } from "./firecash_signer.js";
 import { error as diagError, event as diagEvent } from "../diag/log";
 
@@ -213,6 +217,52 @@ export interface PollInfo {
   min_weight_sompi: string;
   /** False for a poll of any other chain; the signer refuses those. */
   mainnet: boolean;
+  /** The poll never closes: its count keeps moving for as long as it is counted. */
+  never_closes?: boolean;
+  /** A later ballot of the same coins replaces the earlier one. */
+  revote?: boolean;
+  /** How long voted coins must stay unspent: "none", "close", "unspent", or a DAA score. */
+  hold?: "none" | "close" | "unspent" | number;
+  /** Ballots may be anchored after the snapshot: coins received later vote too. */
+  any_anchor?: boolean;
+  /** Choices stay hidden until reveals, which count up to `reveal_until`. */
+  sealed?: boolean;
+  reveal_until?: number | null;
+  /** Voted from this voter roll's pool (its id), not with coins. */
+  roll?: string | null;
+}
+
+/** A voter roll as decoded on the device. */
+export interface RollInfo {
+  id: string;
+  title: string;
+  snapshot_daa: number;
+  register_open: number;
+  register_close: number;
+  lock_until: number;
+  has_lock: boolean;
+  freeze_daa: number;
+  mainnet: boolean;
+}
+
+/** Decode a voter roll on-device. */
+export async function rollInfo(rollHex: string): Promise<RollInfo> {
+  await ensureSigner();
+  return JSON.parse(_roll_info(rollHex.trim())) as RollInfo;
+}
+
+/** This wallet's vote address on a roll (raw hex): another holder delegates to it. The vote key
+ *  behind it is derived from the seed on this device and never leaves it. */
+export async function voteAddress(seedHex: string, rollHex: string): Promise<string> {
+  await ensureSigner();
+  return _vote_address(seedHex.trim(), rollHex.trim());
+}
+
+/** The salt that seals this wallet's ballot of these coins in a sealed poll. Derived from the
+ *  seed, so the reveal can always be made again from the seed alone. */
+export async function ballotSalt(seedHex: string, pollHex: string, positions: number[]): Promise<string> {
+  await ensureSigner();
+  return _ballot_salt(seedHex.trim(), pollHex.trim(), JSON.stringify(positions));
 }
 
 /**
@@ -243,6 +293,25 @@ export async function signBallot(
 ): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
   await ensureSigner();
   const out = JSON.parse(_sign_ballot(seedHex.trim(), network, pollHex.trim(), choice, bundleHex, alphasJson)) as {
+    weight_sompi: string;
+    sigs: DeviceSig[];
+  };
+  return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
+}
+
+/** [`signBallot`] for a sealed poll: the signatures cover the choice and `saltHex` (from
+ *  [`ballotSalt`]), neither of which is in the posted ballot. */
+export async function signSealedBallot(
+  seedHex: string,
+  network: Network,
+  pollHex: string,
+  choice: number,
+  saltHex: string,
+  bundleHex: string,
+  alphasJson: string,
+): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
+  await ensureSigner();
+  const out = JSON.parse(_sign_sealed_ballot(seedHex.trim(), network, pollHex.trim(), choice, saltHex.trim(), bundleHex, alphasJson)) as {
     weight_sompi: string;
     sigs: DeviceSig[];
   };

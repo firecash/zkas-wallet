@@ -7,7 +7,27 @@ import { safeText } from "../lib/safetext";
 import { networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
 import { browserModeChosen } from "../webengine";
-import { ballotOutcomes, castVote, listPolls, NotPosted, planVote, settleRecord, standing, voteServiceBase, VoteServiceError, type Poll, type Standing, type VotePlan, type VoteStage } from "../vote";
+import {
+  ballotOutcomes,
+  castVote,
+  listPolls,
+  listRolls,
+  NotPosted,
+  planVote,
+  publishReveals,
+  registerOnRoll,
+  rollStanding,
+  settleRecord,
+  standing,
+  unrevealed,
+  voteServiceBase,
+  VoteServiceError,
+  type Poll,
+  type Roll,
+  type Standing,
+  type VotePlan,
+  type VoteStage,
+} from "../vote";
 
 /** ZKAS with at most `decimals` places, trailing zeros dropped. Rounds down: a weight is never overstated. */
 function zkas(sompi: bigint, decimals = 2): string {
@@ -25,9 +45,123 @@ function about(t: TFunction, seconds: number): string {
 
 function stateLine(t: TFunction, p: Poll): string {
   if (p.final) return t("vote.stateFinal");
+  if (p.info.never_closes) return p.tip_daa < p.info.open_daa ? t("vote.stateSoon", { time: about(t, p.info.open_daa - p.tip_daa) }) : t("vote.stateNever");
+  if (p.info.sealed && p.info.reveal_until && p.tip_daa > p.info.close_daa && p.tip_daa <= p.info.reveal_until) {
+    return t("vote.stateRevealing", { time: about(t, p.info.reveal_until - p.tip_daa) });
+  }
   if (p.closed || p.tip_daa >= p.info.close_daa) return t("vote.stateCounting");
   if (p.tip_daa < p.info.open_daa) return t("vote.stateSoon", { time: about(t, p.info.open_daa - p.tip_daa) });
   return t("vote.stateOpen", { time: about(t, p.info.close_daa - p.tip_daa) });
+}
+
+/** What this poll's setup asks of a voter, one line each. */
+function SetupNotes({ poll }: { poll: Poll }) {
+  const { t } = useTranslation();
+  const i = poll.info;
+  const lines: string[] = [];
+  if (i.roll) lines.push(t("vote.setupRoll"));
+  if (i.sealed) lines.push(t("vote.setupSealed"));
+  if (i.hold === "close") lines.push(t("vote.setupHoldClose"));
+  else if (i.hold === "unspent") lines.push(t("vote.setupHoldUnspent"));
+  else if (typeof i.hold === "number") lines.push(t("vote.setupHoldUntil", { time: about(t, Math.max(0, i.hold - poll.tip_daa)) }));
+  if (i.revote) lines.push(t("vote.setupRevote"));
+  if (i.any_anchor) lines.push(t("vote.setupAnyAnchor"));
+  if (!lines.length) return null;
+  return (
+    <ul className="vote-setup subtle">
+      {lines.map((l) => <li key={l}>{l}</li>)}
+    </ul>
+  );
+}
+
+/** A sealed poll after its close: publish this device's reveals, or say the relay holds them. */
+function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
+  const { t } = useTranslation();
+  const address = status?.address ?? "";
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const pending = address ? unrevealed(address, poll.id) : [];
+  if (!pending.length) return message ? <div className="msg ok">{message}</div> : null;
+  const reveal = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const seed = await resolveDeviceSeed(address);
+      await publishReveals(seed, address, poll.poll_hex);
+      setMessage(t("vote.revealDone"));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="vote-mine">
+      <div className="inline-warning">{t("vote.revealNeeded", { time: about(t, Math.max(0, (poll.info.reveal_until ?? 0) - poll.tip_daa)) })}</div>
+      {error && <div className="control-error">{error}</div>}
+      <button className="btn" disabled={busy} onClick={() => void reveal()}>{t("vote.revealButton")}</button>
+    </div>
+  );
+}
+
+/** Voter rolls: register once, then vote in private polls. Runs in this browser's engine. */
+function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
+  const { t } = useTranslation();
+  const address = status?.address ?? "";
+  const browser = browserModeChosen();
+  const [mine, setMine] = useState<Record<string, { registered: bigint; free: bigint }>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const synced = !!status?.synced && !!address;
+  const load = useCallback(async () => {
+    if (!synced || !browser) return;
+    const out: Record<string, { registered: bigint; free: bigint }> = {};
+    for (const r of rolls) {
+      const st = await rollStanding(address, r).catch(() => null);
+      if (st) out[r.id] = { registered: st.registered, free: st.free };
+    }
+    setMine(out);
+  }, [address, browser, rolls, synced]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  if (!rolls.length) return null;
+  const register = async (r: Roll) => {
+    setBusy(r.id);
+    setError("");
+    try {
+      const seed = await resolveDeviceSeed(address);
+      await registerOnRoll(seed, address, r);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+      void load();
+    }
+  };
+  return (
+    <section className="control-card vote-poll">
+      <div className="card-title-row"><div><h2>{t("vote.rollsTitle")}</h2><p>{t("vote.rollIntro")}</p></div></div>
+      {rolls.map((r) => {
+        const m = mine[r.id];
+        return (
+          <div className="vote-mine" key={r.id}>
+            <strong dir="auto">{r.info.title}</strong>
+            <p className="subtle">{r.registering ? t("vote.rollRegistering", { time: about(t, Math.max(0, r.info.register_close - r.tip_daa)) }) : t("vote.rollClosed")}</p>
+            {r.info.has_lock && r.tip_daa <= r.info.lock_until && <p className="subtle">{t("vote.rollLock", { time: about(t, Math.max(0, r.info.lock_until - r.tip_daa)) })}</p>}
+            {!browser && <p className="subtle">{t("vote.rollNeedsBrowser")}</p>}
+            {m && m.registered > 0n && <div className="msg ok">{t("vote.rollRegistered", { amount: zkas(m.registered, 8) })}</div>}
+            {browser && r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
+            {browser && r.registering && m && m.free > 0n && !isWatchOnly() && (
+              <button className="btn" disabled={busy !== null} onClick={() => void register(r)}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
+            )}
+          </div>
+        );
+      })}
+      {error && <div className="control-error">{error}</div>}
+    </section>
+  );
 }
 
 function Totals({ poll }: { poll: Poll }) {
@@ -46,6 +180,7 @@ function Totals({ poll }: { poll: Poll }) {
         );
       })}
       <p className="subtle">{poll.ready ? t("vote.counted", { count: poll.ballots_counted }) : t("vote.statePreparing")}</p>
+      {poll.info.sealed && BigInt(poll.sealed_sompi ?? "0") > 0n && <p className="subtle">{t("vote.sealedWeight", { amount: zkas(BigInt(poll.sealed_sompi ?? "0")) })}</p>}
     </div>
   );
 }
@@ -126,6 +261,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     }
   };
 
+  if (poll.info.roll && !browser) return <p className="subtle">{t("vote.rollNeedsBrowser")}</p>;
   if (!synced) return <p className="subtle">{t("vote.notSynced")}</p>;
   if (!mine) return error ? <div className="control-error">{error}</div> : <p className="subtle">{t("vote.checking")}</p>;
   const posted = mine.cast.filter((b) => b.txid);
@@ -162,7 +298,10 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
               </label>
             ))}
           </div>
-          <p className="subtle">{t("vote.publicNotice")}{browser ? "" : ` ${t("vote.serviceNotice")}`}</p>
+          <p className="subtle">
+            {poll.info.roll ? t("vote.privateNotice") : poll.info.sealed ? t("vote.sealedNotice") : poll.info.revote ? t("vote.publicNoticeRevote") : t("vote.publicNotice")}
+            {browser || poll.info.roll ? "" : ` ${t("vote.serviceNotice")}`}
+          </p>
           {!poll.relay && <div className="inline-warning">{browser ? t("vote.selfPost") : t("vote.noRelay")}</div>}
         </>
       )}
@@ -189,6 +328,7 @@ export function Vote() {
   const { t } = useTranslation();
   const [status, setStatus] = useState<Status | null>(null);
   const [polls, setPolls] = useState<Poll[] | null>(null);
+  const [rolls, setRolls] = useState<Roll[]>([]);
   const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
   const reachable = voteServiceBase() !== null;
@@ -211,6 +351,7 @@ export function Vote() {
       const rank = (p: Poll) => (p.open ? 0 : p.tip_daa < p.info.open_daa ? 1 : 2);
       listed.sort((a, b) => rank(a) - rank(b) || b.info.close_daa - a.info.close_daa);
       setPolls(listed);
+      setRolls((await listRolls()).map((r) => ({ ...r, info: { ...r.info, title: safeText(r.info.title) } })));
       setFailed(false);
     } catch {
       // The last list stays on screen through a failed refresh.
@@ -229,11 +370,14 @@ export function Vote() {
     <main className="control-page vote-page">
       <div className="control-heading"><div><span className="eyebrow">{t("vote.eyebrow")}</span><h1>{t("vote.title")}</h1><p>{t("vote.intro")}</p></div></div>
       {empty && <section className="control-card"><p className="subtle">{empty}</p></section>}
+      <Rolls rolls={rolls} status={status} />
       {(polls ?? []).map((poll) => (
         <section className="control-card vote-poll" key={poll.id}>
           <div className="card-title-row"><div><h2 dir="auto">{poll.info.title}</h2><p>{stateLine(t, poll)}</p></div></div>
+          <SetupNotes poll={poll} />
           <Totals poll={poll} />
           {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} />}
+          {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}
         </section>
       ))}
     </main>

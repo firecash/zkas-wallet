@@ -9,13 +9,31 @@
 //
 // What a posted ballot shows to everyone: its weight, its choice, and the coins it votes with
 // (so a later spend of those coins can be linked to the ballot). The screen says so first.
+//
+// A poll's setup changes this. A sealed poll's ballot hides its choice until a reveal, published
+// after the close (the relay holds it and publishes it, or this wallet does). A poll that allows
+// voting again takes a new ballot of the same coins over the earlier one. A private poll is voted
+// from a voter roll's pool with a vote key only this device derives, so a ballot shows nothing of
+// the coins; such polls, and registering on a roll, run in this browser's own wallet engine.
 
 import { api } from "./api";
 import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
-import { fvkHex, pollInfo, signBallot, type Network, type PollInfo } from "./signer";
-import { browserBallot, browserModeChosen, browserPostBallot, browserUnspent, browserVoteWeight } from "./webengine";
+import { resolveDeviceSeed } from "./lib/deviceseed";
+import { ballotSalt, fvkHex, pollInfo, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
+import {
+  browserBallot,
+  browserModeChosen,
+  browserPoolBallot,
+  browserPoolWeight,
+  browserPostBallot,
+  browserPostReveals,
+  browserRegister,
+  browserRollWeight,
+  browserUnspent,
+  browserVoteWeight,
+} from "./webengine";
 
 const DEFAULT_VOTE_SERVICE = "https://zkas.info/vote";
 
@@ -94,6 +112,9 @@ export interface ListedPoll {
   relay: boolean;
   /** The service's count has caught up with the chain (absent from an older service). */
   current?: boolean;
+  /** Sealed polls: ballots not revealed yet and their weight (sompi, decimal string). */
+  ballots_sealed?: number;
+  sealed_sompi?: string;
 }
 
 /** A listed poll with its definition decoded on this device: `info` is what the user is shown. */
@@ -148,6 +169,12 @@ export interface CastBallot {
    * relay answers with the transaction that already carries it.
    */
   handed?: boolean;
+  /** Sealed polls: what opens the ballot after the close. Kept until it is published. */
+  reveal_hex?: string;
+  /** The reveal is published (by this wallet) or held by the relay that posted the ballot. */
+  revealed?: boolean;
+  /** A later ballot of the same coins replaced this one (polls that allow voting again). */
+  replaced?: boolean;
 }
 
 const recordKey = (address: string, pollId: string) => `vote:${pollId}:${address}`;
@@ -200,8 +227,8 @@ export function settleRecord(address: string, pollId: string, outcomes: Map<stri
   if (changed) saveRecord(address, pollId, record);
   return changed;
 }
-/** Its coins are spoken for: posted, voted elsewhere, or possibly posted. */
-const isCommitted = (b: CastBallot) => isDone(b) || !!b.handed;
+/** Its coins are spoken for: posted, voted elsewhere, or possibly posted, and not replaced. */
+const isCommitted = (b: CastBallot) => (isDone(b) || !!b.handed) && !b.replaced;
 const sameCoins = (a: number[], b: number[]) => a.length === b.length && a.every((p, i) => p === b[i]);
 
 // ---------------------------------------------------------------------------------------------
@@ -221,8 +248,25 @@ interface Held {
   spent_since_snapshot?: boolean;
 }
 
-/** The wallet's coins from the snapshot, grouped into ballots without the coins at `exclude`. */
-async function held(pollHex: string, exclude: number[], carriers: string[]): Promise<Held> {
+/** A private poll's pool records, from the vote service, as hex: what this device replays with
+ *  its vote key to find its pool notes (it never asks anyone which note is about to vote). The
+ *  engine checks them against the poll's pool root. */
+async function poolRecords(pollId: string): Promise<string> {
+  const base = voteServiceBase();
+  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
+  const res = await fetch(`${base}/polls/${pollId}/pool`);
+  if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
+  return Array.from(new Uint8Array(await res.arrayBuffer()), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** The wallet's coins from the snapshot (or, in a private poll, its pool notes), grouped into
+ *  ballots without the positions at `exclude`. */
+async function held(pollHex: string, exclude: number[], carriers: string[], info?: PollInfo, address?: string): Promise<Held> {
+  if (info?.roll) {
+    if (!browserModeChosen()) throw new Error(i18n.t("vote.rollNeedsBrowser"));
+    const seed = await resolveDeviceSeed(address ?? "");
+    return browserPoolWeight(seed, pollHex, await poolRecords(info.id), exclude);
+  }
   if (browserModeChosen()) return browserVoteWeight(pollHex, exclude, carriers);
   try {
     return await api.voteWeight(pollHex, exclude);
@@ -252,12 +296,12 @@ export interface Standing {
 /** Where this wallet stands in a poll: what it can vote with and what it already voted. */
 export async function standing(address: string, poll: PollInfo, pollHex: string): Promise<Standing> {
   const record = castRecord(address, poll.id);
-  const h = await held(pollHex, record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record));
+  const h = await held(pollHex, record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record), poll, address);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   return {
     heldSompi: BigInt(h.weight_sompi),
     coins: h.notes,
-    cast: record.filter((b) => !!b.txid || !!b.elsewhere),
+    cast: record.filter((b) => (!!b.txid || !!b.elsewhere) && !b.replaced),
     unsettled: record.filter((b) => b.handed && !isDone(b)),
     freeSompi: h.groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
     freeBallots: h.groups.length,
@@ -279,6 +323,11 @@ export interface VotePlan {
  *  (nobody has seen them); everything committed is kept. */
 const recordFor = (address: string, pollId: string, choice: number) => castRecord(address, pollId).filter((b) => isCommitted(b) || b.choice === choice);
 
+/** The positions a new ballot for `choice` may not use. In a poll that allows voting again,
+ *  coins committed to ANOTHER choice may vote again (the new ballot replaces the old one). */
+const takenFor = (record: CastBallot[], choice: number, revote: boolean) =>
+  record.filter((b) => (revote ? isCommitted(b) && b.choice === choice : true)).flatMap((b) => b.positions);
+
 /**
  * The ballots a press of Vote for `choice` would cast: first the finished ballots for that
  * choice that are not known to be posted, as they are, then new groups of the coins no ballot
@@ -290,8 +339,8 @@ const recordFor = (address: string, pollId: string, choice: number) => castRecor
  */
 export async function planVote(address: string, poll: PollInfo, pollHex: string, choice: number, maxBallots = 8): Promise<VotePlan> {
   const record = recordFor(address, poll.id, choice);
-  const pending: Group[] = record.filter((b) => !isDone(b) && b.choice === choice).map((b) => ({ positions: b.positions, weight_sompi: b.weight_sompi }));
-  const h = await held(pollHex, record.flatMap((b) => b.positions), ownCarriers(record));
+  const pending: Group[] = record.filter((b) => !isDone(b) && !b.replaced && b.choice === choice).map((b) => ({ positions: b.positions, weight_sompi: b.weight_sompi }));
+  const h = await held(pollHex, takenFor(record, choice, !!poll.revote), ownCarriers(record), poll, address);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   const all = [...pending, ...h.groups];
   const groups = all.slice(0, maxBallots);
@@ -356,6 +405,9 @@ export async function castVote(
   const groups = [...plan.groups];
   if (groups.length === 0 && record.length === 0) throw new Error("this wallet holds no coins from the poll's snapshot");
   const fvk = browser ? "" : await fvkHex(seed);
+  if (approved.roll && !browser) throw new Error(i18n.t("vote.rollNeedsBrowser"));
+  const records = approved.roll ? await poolRecords(approved.id) : "";
+  const revote = !!approved.revote;
   const out: CastResult = { posted: 0, weightSompi: 0n, alreadyVoted: 0, remaining: plan.remaining };
   // Stop here: report what went out, or throw when nothing did.
   const stop = (i: number, e: unknown): CastResult => {
@@ -367,37 +419,47 @@ export async function castVote(
   };
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i];
-    let entry = record.find((b) => !isDone(b) && b.choice === choice && sameCoins(b.positions, g.positions));
+    let entry = record.find((b) => !isDone(b) && !b.replaced && b.choice === choice && sameCoins(b.positions, g.positions));
     if (!entry) {
       // A coin another ballot of this device holds (another tab voted meanwhile) is never put in
-      // a second one.
-      if (record.some((b) => b.positions.some((p) => g.positions.includes(p)))) {
+      // a second one, unless the poll takes a new ballot over an earlier one of another choice.
+      if (record.some((b) => !b.replaced && (!revote || b.choice === choice) && b.positions.some((p) => g.positions.includes(p)))) {
         return stop(i, new Error("your coins changed since you confirmed; check the amount and vote again"));
       }
       try {
         onStage?.("proving", i, groups.length);
         let ballotHex: string;
         let weight: bigint;
+        let reveal: string | undefined;
         if (browser) {
-          const b = await browserBallot(seed, pollHex, choice, g.positions);
+          const b = approved.roll ? await browserPoolBallot(seed, pollHex, records, choice, g.positions) : await browserBallot(seed, pollHex, choice, g.positions);
           if (b.poll_id !== approved.id || b.choice !== choice) throw new Error("the wallet built a different vote; nothing was posted");
           ballotHex = b.ballot_hex;
           weight = BigInt(b.weight_sompi);
+          reveal = b.reveal_hex ?? undefined;
         } else {
-          const prep = await api.votePrepare(fvk, pollHex, choice, g.positions);
+          // A sealed poll: the salt comes from the seed, here; the service learns the choice, as
+          // it does for any ballot it proves, and the posted ballot shows neither.
+          const salt = approved.sealed ? await ballotSalt(seed, pollHex, g.positions) : undefined;
+          const prep = await api.votePrepare(fvk, pollHex, choice, g.positions, salt);
           // The service's own description of what it built is not trusted; the signer below
           // refuses anything that is not a ballot of the approved poll and choice. These are
           // the earlier, clearer errors.
           if (prep.poll_id !== approved.id || prep.choice !== choice) throw new Error("the wallet service prepared a different vote; nothing was signed");
           onStage?.("signing", i, groups.length);
-          const signed = await signBallot(seed, network, pollHex, choice, prep.bundle_hex, JSON.stringify(prep.spend_auth));
-          ballotHex = (await api.voteFinish(prep.session, signed.sigs)).ballot_hex;
+          const signed = salt
+            ? await signSealedBallot(seed, network, pollHex, choice, salt, prep.bundle_hex, JSON.stringify(prep.spend_auth))
+            : await signBallot(seed, network, pollHex, choice, prep.bundle_hex, JSON.stringify(prep.spend_auth));
+          const fin = await api.voteFinish(prep.session, signed.sigs);
+          ballotHex = fin.ballot_hex;
+          reveal = fin.reveal_hex;
           weight = signed.weightSompi;
         }
+        if (approved.sealed && !reveal) throw new Error("the sealed ballot came back without its reveal; nothing was posted");
         // The weight confirmed on screen is the weight cast. (A coin voted on its own after its
         // group was refused carries no figure of its own: the group's was confirmed.)
         if (g.weight_sompi !== "" && weight.toString() !== g.weight_sompi) throw new Error("the ballot's weight differs from the amount you confirmed; nothing was posted");
-        entry = { positions: g.positions, choice, weight_sompi: weight.toString(), ballot_hex: ballotHex };
+        entry = { positions: g.positions, choice, weight_sompi: weight.toString(), ballot_hex: ballotHex, ...(reveal ? { reveal_hex: reveal } : {}) };
       } catch (e) {
         return stop(i, e);
       }
@@ -413,7 +475,11 @@ export async function castVote(
       let txid: string | null = null;
       if (relay) {
         try {
-          txid = (await serviceJson<{ txid: string }>(`/polls/${approved.id}/ballot`, { ballot_hex: ballotHex }, 120_000)).txid;
+          // A sealed ballot goes with its reveal: the relay holds it and publishes it after the
+          // close, so the vote counts even if this device is gone by then.
+          const body = entry.reveal_hex ? { ballot_hex: ballotHex, reveal_hex: entry.reveal_hex } : { ballot_hex: ballotHex };
+          txid = (await serviceJson<{ txid: string }>(`/polls/${approved.id}/ballot`, body, 120_000)).txid;
+          if (entry.reveal_hex) entry.revealed = true;
         } catch (e) {
           // "no_relay": the service will not post this one. A browser wallet then posts its own.
           if (!(e instanceof VoteServiceError && e.code === "no_relay" && browser)) throw e;
@@ -445,6 +511,8 @@ export async function castVote(
       entry.txid = txid;
       entry.posted_at = Date.now();
       delete entry.handed;
+      // In a poll that allows voting again, earlier ballots that share a coin are replaced.
+      if (revote) for (const b of record) if (b !== entry && !b.replaced && b.positions.some((p) => entry!.positions.includes(p))) b.replaced = true;
       out.posted += 1;
       out.weightSompi += BigInt(entry.weight_sompi);
     } catch (e) {
@@ -477,4 +545,107 @@ export async function castVote(
     saveRecord(address, approved.id, record);
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sealed polls: reveals.
+// ---------------------------------------------------------------------------------------------
+
+/** This wallet's sealed ballots of a poll that are posted and not revealed yet. */
+export function unrevealed(address: string, pollId: string): CastBallot[] {
+  return castRecord(address, pollId).filter((b) => !!b.txid && !!b.reveal_hex && !b.revealed && !b.replaced);
+}
+
+/**
+ * Publish the reveals of this wallet's sealed ballots (after the close, before the end of the
+ * reveals): from this browser in one payment, or handed to the vote service, which publishes
+ * them. A reveal opens only the ballot it was made for; anyone may publish it.
+ */
+export async function publishReveals(seed: string, address: string, pollHex: string): Promise<number> {
+  const info = await pollInfo(pollHex);
+  const record = castRecord(address, info.id);
+  const todo = record.filter((b) => !!b.txid && !!b.reveal_hex && !b.revealed && !b.replaced);
+  if (!todo.length) return 0;
+  if (browserModeChosen()) {
+    const sent = await browserPostReveals(seed, pollHex, todo.map((b) => b.reveal_hex!));
+    if (sent.lost) throw new Error("The connection dropped while the reveal was being posted. Try again in a few minutes.");
+  } else {
+    for (const b of todo) await serviceJson(`/polls/${info.id}/reveal`, { reveal_hex: b.reveal_hex });
+  }
+  for (const b of todo) b.revealed = true;
+  saveRecord(address, info.id, record);
+  return todo.length;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Voter rolls: register once, then vote in private polls from the roll's pool.
+// ---------------------------------------------------------------------------------------------
+
+/** One roll as the vote service lists it (GET /rolls). */
+export interface ListedRoll {
+  id: string;
+  roll_hex: string;
+  tip_daa: number;
+  registering: boolean;
+  frozen: boolean;
+}
+
+export type Roll = ListedRoll & { info: RollInfo };
+
+/** The rolls the vote service lists, each checked on-device against its own definition. */
+export async function listRolls(): Promise<Roll[]> {
+  const listed = await serviceJson<ListedRoll[]>("/rolls").catch(() => [] as ListedRoll[]);
+  const out: Roll[] = [];
+  for (const r of Array.isArray(listed) ? listed : []) {
+    const info = await rollInfo(String(r.roll_hex ?? "")).catch(() => null);
+    if (info && info.mainnet && info.id === r.id) out.push({ ...r, info });
+  }
+  return out;
+}
+
+export interface Registration {
+  positions: number[];
+  weight_sompi: string;
+  txid: string;
+}
+
+const rollKey = (address: string, rollId: string) => `roll:${rollId}:${address}`;
+
+export function registrations(address: string, rollId: string): Registration[] {
+  try {
+    const v = JSON.parse(readLocal(rollKey(address, rollId)) ?? "[]") as unknown;
+    return Array.isArray(v) ? (v as Registration[]).filter((r) => Array.isArray(r?.positions) && typeof r.txid === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** What this wallet can still register on a roll (its coins at the roll's snapshot that no
+ *  registration of this device holds). Runs in this browser's engine. */
+export async function rollStanding(address: string, roll: Roll): Promise<{ registered: bigint; free: bigint; groups: { positions: number[]; weight_sompi: string }[] }> {
+  if (!browserModeChosen()) throw new Error(i18n.t("vote.rollNeedsBrowser"));
+  const done = registrations(address, roll.id);
+  const w = await browserRollWeight(roll.roll_hex, done.flatMap((r) => r.positions));
+  return {
+    registered: done.reduce((s, r) => s + BigInt(r.weight_sompi), 0n),
+    free: w.groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
+    groups: w.groups,
+  };
+}
+
+/** Register this wallet's free coins on a roll, up to four registrations of four coins each per
+ *  call, each split into `notes` pool notes. Registered coins must then stay unspent until the
+ *  roll's lock ends, or the registration is dropped. Returns the weight registered. */
+export async function registerOnRoll(seed: string, address: string, roll: Roll, notes = 1, maxRegistrations = 4): Promise<bigint> {
+  const st = await rollStanding(address, roll);
+  const done = registrations(address, roll.id);
+  let weight = 0n;
+  for (const g of st.groups.slice(0, maxRegistrations)) {
+    const r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
+    done.push({ positions: g.positions, weight_sompi: r.weight_sompi, txid: r.txid });
+    writeLocal(rollKey(address, roll.id), JSON.stringify(done));
+    if (r.lost) throw new Error("The connection dropped while the registration was being posted. Check again in a few minutes.");
+    weight += BigInt(r.weight_sompi);
+  }
+  return weight;
 }

@@ -233,6 +233,20 @@ export class Engine {
    */
   ingest_page(bytes: Uint8Array): string;
   /**
+   * This wallet's pool notes for a poll voted from a roll's pool, in groups of up to four,
+   * leaving out the positions in `exclude_json` (pool notes already voted with). The weight
+   * and count cover every pool note.
+   * `records_hex` is the pool's records (the vote service's `/polls/:id/pool`); they must lead
+   * to the poll's pool root, so a wrong set yields nothing. The pool notes are found with the
+   * vote key derived from the seed, so this needs the spending key.
+   */
+  pool_weight(sk_hex: string, poll_hex: string, records_hex: string, exclude_json: string): string;
+  /**
+   * This wallet's coins at a voter roll's snapshot, in groups of up to four (one registration
+   * each), largest first; `exclude_json` lists positions already registered.
+   */
+  roll_weight(roll_hex: string, exclude_json: string): string;
+  /**
    * The mempool's shielded bundles (hex payloads, from the gateway's `/mempool`): what they
    * would do to this wallet once mined. Bundles already counted from the unsettled blocks
    * are skipped, so a payment crossing from mempool to block is counted once.
@@ -286,6 +300,11 @@ export class Engine {
    *
    * The ballot reveals its weight, its choice and the nullifiers of the notes it votes with,
    * so a later spend of those notes can be linked to it.
+   *
+   * A sealed poll's ballot does not show its choice; the result then also has `reveal_hex`,
+   * which opens it once published after the close. Its salt comes from the seed
+   * ([`kaspa_shielded_core::vote::derive_salt`]), so the same call makes the same reveal again.
+   * A poll that takes ballots anchored after its snapshot is voted here at the snapshot.
    */
   prepare_ballot(sk_hex: string, poll_hex: string, choice: number, positions_json: string): string;
   /**
@@ -314,6 +333,20 @@ export class Engine {
    */
   ingest_page_until(bytes: Uint8Array, stop_hex: string): string;
   /**
+   * Build a ballot from pool notes (positions from [`Engine::pool_weight`]), signed with the
+   * vote key. Same result shape as [`Engine::prepare_ballot`]. Post it through a relay: paying
+   * the carrier from this wallet would show one of its coins beside the vote.
+   */
+  prepare_pool_ballot(sk_hex: string, poll_hex: string, records_hex: string, choice: number, positions_json: string): string;
+  /**
+   * Build a registration on a roll: the coins at `positions_json` (one group from
+   * [`Engine::roll_weight`]) paid whole into the roll's pool, to this wallet's vote key for the
+   * roll, as `notes` pool notes of standard sizes (1 to 4). Nothing is spent; post the result's
+   * `registration_hex` with [`Engine::prepare_registration_carrier`] (or a relay). Until the
+   * roll's lock ends these coins must not move, or the registration is dropped.
+   */
+  prepare_registration(sk_hex: string, roll_hex: string, positions_json: string, notes: number): string;
+  /**
    * Build (or extend) the wallet's spend index, the subtree cache, for at most `budget_ms`;
    * returns true once it covers the anchor. With it a payment's witnesses are O(tree depth)
    * lookups: without it the first payment after time away rebuilt every coin's witness
@@ -322,6 +355,17 @@ export class Engine {
    * worker for long. A wallet with no coins has nothing to index.
    */
   build_spend_index_step(budget_ms: number): boolean;
+  /**
+   * The payment that publishes reveals of this wallet's sealed ballots (`reveals_json`: hex of
+   * each), after the poll's close, many per carrier (up to the limit of one message).
+   */
+  prepare_reveal_carrier(sk_hex: string, poll_hex: string, reveals_json: string): string;
+  /**
+   * The payment that posts a registration, paid from one settled coin that is not registered
+   * (`registered_json`: every position this wallet has registered on the roll): paying with a
+   * registered coin would move it and drop its registration.
+   */
+  prepare_registration_carrier(sk_hex: string, roll_hex: string, registration_hex: string, registered_json: string): string;
   low(): string;
   /**
    * A new wallet watching `fvk_hex`, starting at a manifest segment boundary (`from` of the
@@ -449,11 +493,17 @@ export interface InitOutput {
   readonly engine_low: (a: number, b: number) => void;
   readonly engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
   readonly engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;
+  readonly engine_pool_weight: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
   readonly engine_prepare_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
   readonly engine_prepare_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
   readonly engine_prepare_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+  readonly engine_prepare_pool_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
+  readonly engine_prepare_registration: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+  readonly engine_prepare_registration_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+  readonly engine_prepare_reveal_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
   readonly engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly engine_roll_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly engine_scanned: (a: number) => bigint;
   readonly engine_set_anchor: (a: number, b: number, c: number, d: number) => void;
   readonly engine_set_mempool: (a: number, b: number, c: number, d: number) => void;

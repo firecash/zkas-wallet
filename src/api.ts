@@ -686,6 +686,8 @@ export interface VoteFinishResp {
   weight_sompi: string;
   /// The finished ballot, to post to the ballot box.
   ballot_hex: string;
+  /// Sealed polls: the ballot's reveal, to keep and publish after the close.
+  reveal_hex?: string;
 }
 
 /// Every request currently in flight, so `abortInFlight` can cut them loose.
@@ -1257,8 +1259,8 @@ export const api = {
   // Coin-holder voting (walletd `vote` module). The daemon proves ballots; it never posts one
   // and never spends anything for a vote. Sompi figures are decimal strings.
   voteWeight: (poll_hex: string, exclude: number[] = []) => req<VoteWeightResp>("POST", "/api/vote/weight", { poll_hex, exclude }, 60_000),
-  votePrepare: (fvk_hex: string, poll_hex: string, choice: number, positions: number[]) =>
-    req<VotePrepareResp>("POST", "/api/vote/prepare", { fvk_hex, poll_hex, choice, positions }, 300_000),
+  votePrepare: (fvk_hex: string, poll_hex: string, choice: number, positions: number[], salt_hex?: string) =>
+    req<VotePrepareResp>("POST", "/api/vote/prepare", salt_hex ? { fvk_hex, poll_hex, choice, positions, salt_hex } : { fvk_hex, poll_hex, choice, positions }, 300_000),
   voteFinish: (session: string, sigs: { index: number; sig: string }[]) =>
     req<VoteFinishResp>("POST", "/api/vote/finish", { session, sigs }, 60_000),
   // Chain-derived history: recovered from the blocks themselves during scan

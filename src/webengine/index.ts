@@ -292,7 +292,7 @@ export function browserUnspent(positions: number[]): Promise<boolean> {
 }
 
 /** Build, prove and sign one ballot here, with this browser's key. Nothing is spent or sent. */
-export async function browserBallot(secret: string, pollHex: string, choice: number, positions: number[]): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string }> {
+export async function browserBallot(secret: string, pollHex: string, choice: number, positions: number[]): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string; reveal_hex?: string | null }> {
   return workerVote({ op: "ballot", pollHex, skHex: await skOf(secret), choice, positions });
 }
 
@@ -310,6 +310,47 @@ export async function browserPostBallot(
   voted: number[],
 ): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
   return workerVote({ op: "post", pollHex, skHex: await skOf(secret), ballotHex, voted });
+}
+
+/** This wallet's coins at a voter roll's snapshot, in groups of up to four (one registration
+ *  each), leaving out `exclude` (positions already registered). */
+export function browserRollWeight(rollHex: string, exclude: number[] = []): Promise<{ roll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
+  return workerVote({ op: "roll_weight", pollHex: "", rollHex, exclude });
+}
+
+/** Register the coins at `positions` on a roll and post the registration from this wallet. The
+ *  fee coin is never one of `registered` (every coin registered on the roll): paying with one
+ *  would move it and drop its registration. */
+export async function browserRegister(
+  secret: string,
+  rollHex: string,
+  positions: number[],
+  notes: number,
+  registered: number[],
+): Promise<{ txid: string; fee_sompi: number; positions: number[]; weight_sompi: string; lost?: boolean }> {
+  return workerVote({ op: "register", pollHex: "", rollHex, skHex: await skOf(secret), positions, notes, registered });
+}
+
+/** This wallet's pool notes for a poll voted from a roll's pool (found with the vote key the
+ *  seed gives), grouped into ballots. `recordsHex`: the poll's pool records. */
+export async function browserPoolWeight(secret: string, pollHex: string, recordsHex: string, exclude: number[] = []): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
+  return workerVote({ op: "pool_weight", pollHex, skHex: await skOf(secret), recordsHex, exclude });
+}
+
+/** Build one ballot from pool notes, signed with the vote key. */
+export async function browserPoolBallot(
+  secret: string,
+  pollHex: string,
+  recordsHex: string,
+  choice: number,
+  positions: number[],
+): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string; reveal_hex?: string | null }> {
+  return workerVote({ op: "pool_ballot", pollHex, skHex: await skOf(secret), recordsHex, choice, positions });
+}
+
+/** Publish reveals of this wallet's sealed ballots, in one payment. */
+export async function browserPostReveals(secret: string, pollHex: string, reveals: string[]): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "reveals", pollHex, skHex: await skOf(secret), reveals });
 }
 
 /** Pay `amountFc` ZKAS to `to` from the wallet running in this browser: the payment is built

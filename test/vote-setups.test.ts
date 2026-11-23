@@ -1,0 +1,162 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// Poll setups on the device: a sealed ballot travels with its reveal, which the relay keeps or this
+// wallet publishes after the close; a poll that allows voting again takes the same coins for a new
+// choice and the earlier ballot is marked replaced; a private (roll) poll runs only in this
+// browser's engine; a roll registration is remembered so its coins are never registered twice.
+// The engine, the signer and the vote service are stand-ins; the record logic is the real one.
+
+const COINS: Record<number, bigint> = { 1: 500n, 2: 400n, 3: 300n, 4: 200n, 5: 100n };
+let browser = true;
+let info: Record<string, unknown> = {};
+const ballot = vi.fn(async (_s: string, _p: string, choice: number, positions: number[]) => ({
+  poll_id: "p1",
+  choice,
+  weight_sompi: positions.reduce((s, p) => s + COINS[p], 0n).toString(),
+  ballot_hex: `b${choice}:${positions.join(",")}`,
+  reveal_hex: info.sealed ? `r${choice}:${positions.join(",")}` : null,
+}));
+const selfPost = vi.fn(async (_s: string, _p: string, ballotHex: string, voted: number[]) => ({ txid: `self-${ballotHex}`, fee_sompi: 1, positions: [voted[0]] }));
+const postReveals = vi.fn(async (_s: string, _p: string, reveals: string[]) => ({ txid: `rev-${reveals.length}`, fee_sompi: 1, positions: [1] }));
+const register = vi.fn(async (_s: string, _r: string, positions: number[], _n: number, _registered: number[]) => ({
+  txid: `reg-${positions.join(",")}`,
+  fee_sompi: 1,
+  positions: [9],
+  weight_sompi: positions.reduce((s, p) => s + COINS[p], 0n).toString(),
+}));
+const groupsOf = (exclude: number[]) => {
+  const free = Object.keys(COINS).map(Number).filter((p) => !exclude.includes(p));
+  const groups = [];
+  for (let i = 0; i < free.length; i += 4) {
+    const positions = free.slice(i, i + 4);
+    groups.push({ positions, weight_sompi: positions.reduce((s, p) => s + COINS[p], 0n).toString() });
+  }
+  return groups;
+};
+vi.mock("../src/webengine", async (orig) => {
+  const actual = await orig<typeof import("../src/webengine")>();
+  return {
+    ...actual,
+    browserModeChosen: () => browser,
+    browserVoteWeight: async (_p: string, exclude: number[]) => ({ poll_id: "p1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
+    browserPoolWeight: async (_s: string, _p: string, _r: string, exclude: number[]) => ({ poll_id: "p1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
+    browserBallot: (...a: [string, string, number, number[]]) => ballot(...a),
+    browserPoolBallot: (s: string, p: string, _r: string, c: number, pos: number[]) => ballot(s, p, c, pos),
+    browserPostBallot: (...a: [string, string, string, number[]]) => selfPost(...a),
+    browserPostReveals: (...a: [string, string, string[]]) => postReveals(...a),
+    browserRollWeight: async (_r: string, exclude: number[]) => ({ roll_id: "r1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
+    browserRegister: (...a: [string, string, number[], number, number[]]) => register(...a),
+    browserUnspent: async () => false,
+  };
+});
+vi.mock("../src/signer", async (orig) => {
+  const actual = await orig<typeof import("../src/signer")>();
+  return {
+    ...actual,
+    pollInfo: async () => ({ id: "p1", title: "t", choices: ["yes", "no"], text_hash: "", snapshot_block: "", snapshot_daa: 1000, open_daa: 0, close_daa: 9e9, min_weight_sompi: "0", mainnet: true, ...info }),
+    rollInfo: async () => ({ id: "r1", title: "roll", snapshot_daa: 1000, register_open: 1001, register_close: 2000, lock_until: 3000, has_lock: true, freeze_daa: 3000, mainnet: true }),
+  };
+});
+vi.mock("../src/lib/deviceseed", () => ({ resolveDeviceSeed: async () => "seed" }));
+vi.mock("../src/lib/privacy", async (orig) => {
+  const actual = await orig<typeof import("../src/lib/privacy")>();
+  return { ...actual, onionBase: () => null, clearnetAllowed: () => true, isOnionHost: () => false };
+});
+
+import "../src/i18n";
+import { castRecord, castVote, planVote, publishReveals, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
+import type { PollInfo } from "../src/signer";
+
+const ADDR = "zkas:test";
+const poll = () => ({ id: "p1", choices: ["yes", "no"], mainnet: true, ...info }) as PollInfo;
+const bodies: Record<string, unknown>[] = [];
+
+beforeEach(() => {
+  localStorage.clear();
+  browser = true;
+  info = {};
+  bodies.length = 0;
+  for (const f of [ballot, selfPost, postReveals, register]) f.mockClear();
+  globalThis.fetch = vi.fn(async (url: unknown, init?: RequestInit) => {
+    if (String(url).endsWith("/pool")) return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    if (!init?.body) return new Response(JSON.stringify({ ballots: [] }), { status: 200 });
+    bodies.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+    return new Response(JSON.stringify({ txid: `tx${bodies.length}`, held: 1 }), { status: 200 });
+  }) as typeof fetch;
+});
+
+const vote = async (choice: number, relay = true) => castVote("seed", "mainnet", ADDR, "00", relay, await planVote(ADDR, poll(), "00", choice));
+
+describe("sealed polls", () => {
+  it("hands the relay each sealed ballot with its reveal, and then has nothing left to reveal", async () => {
+    info = { sealed: true, reveal_until: 9e9 + 10 };
+    await vote(1);
+    expect(bodies).toEqual([
+      { ballot_hex: "b1:1,2,3,4", reveal_hex: "r1:1,2,3,4" },
+      { ballot_hex: "b1:5", reveal_hex: "r1:5" },
+    ]);
+    expect(castRecord(ADDR, "p1").every((b) => b.revealed)).toBe(true);
+    expect(unrevealed(ADDR, "p1")).toEqual([]);
+  });
+
+  it("keeps the reveal of a ballot this browser posted itself, and publishes all of them in one payment", async () => {
+    info = { sealed: true, reveal_until: 9e9 + 10 };
+    await vote(0, false);
+    expect(unrevealed(ADDR, "p1").map((b) => b.reveal_hex)).toEqual(["r0:1,2,3,4", "r0:5"]);
+    expect(await publishReveals("seed", ADDR, "00")).toBe(2);
+    expect(postReveals).toHaveBeenCalledWith("seed", "00", ["r0:1,2,3,4", "r0:5"]);
+    expect(unrevealed(ADDR, "p1")).toEqual([]);
+    expect(await publishReveals("seed", ADDR, "00")).toBe(0);
+  });
+});
+
+describe("voting again", () => {
+  it("a first-wins poll keeps voted coins out of another choice", async () => {
+    await vote(0);
+    const other = await planVote(ADDR, poll(), "00", 1);
+    expect(other.groups).toEqual([]);
+  });
+
+  it("a poll that allows it takes the same coins for a new choice and marks the earlier ballots replaced", async () => {
+    info = { revote: true };
+    await vote(0);
+    const again = await planVote(ADDR, poll(), "00", 1);
+    expect(again.groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4], [5]]);
+    await castVote("seed", "mainnet", ADDR, "00", true, again);
+    const record = castRecord(ADDR, "p1");
+    expect(record.filter((b) => b.replaced).map((b) => b.choice)).toEqual([0, 0]);
+    const s = await standing(ADDR, poll(), "00");
+    expect(s.cast.map((b) => b.choice)).toEqual([1, 1]);
+    // Nothing is left to vote for the new choice, and the old choice may take them back.
+    expect((await planVote(ADDR, poll(), "00", 1)).groups).toEqual([]);
+    expect((await planVote(ADDR, poll(), "00", 0)).groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4], [5]]);
+  });
+});
+
+describe("private polls and voter rolls", () => {
+  it("a private poll is voted only in this browser, from the pool records the service gives", async () => {
+    info = { roll: "r1" };
+    browser = false;
+    await expect(standing(ADDR, poll(), "00")).rejects.toThrow();
+    browser = true;
+    const s = await standing(ADDR, poll(), "00");
+    expect(s.freeSompi).toBe(1500n);
+    await vote(0);
+    expect(ballot).toHaveBeenCalledTimes(2);
+    expect(bodies.map((b) => b.ballot_hex)).toEqual(["b0:1,2,3,4", "b0:5"]);
+  });
+
+  it("remembers registrations, never registers a coin twice, and never lets a registered coin pay", async () => {
+    const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", has_lock: true } } as unknown as Roll;
+    expect((await rollStanding(ADDR, roll)).free).toBe(1500n);
+    expect(await registerOnRoll("seed", ADDR, roll, 1, 1)).toBe(1400n);
+    expect(registrations(ADDR, "r1").map((r) => r.positions)).toEqual([[1, 2, 3, 4]]);
+    const st = await rollStanding(ADDR, roll);
+    expect([st.registered, st.free]).toEqual([1400n, 100n]);
+    await registerOnRoll("seed", ADDR, roll);
+    // The second registration was told every coin registered before it.
+    expect(register.mock.calls[1][2]).toEqual([5]);
+    expect(register.mock.calls[1][4]).toEqual([1, 2, 3, 4]);
+    expect((await rollStanding(ADDR, roll)).free).toBe(0n);
+  });
+});
