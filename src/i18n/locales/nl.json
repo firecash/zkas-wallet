@@ -2298,6 +2298,7 @@
     "rollLock": "Geef ingeschreven munten nog ongeveer {{time}} niet uit, anders vervalt de inschrijving.",
     "rollRegistered": "Ingeschreven: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS inschrijven",
-    "rollNothing": "Deze wallet had geen munten op het peilmoment van dit register."
+    "rollNothing": "Deze wallet had geen munten op het peilmoment van dit register.",
+    "rollStanding": "Geef ingeschreven munten niet uit: een inschrijving waarvan de munten bewegen, stemt niet meer mee in latere stemmingen."
   }
 }

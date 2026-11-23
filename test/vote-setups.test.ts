@@ -146,6 +146,14 @@ describe("private polls and voter rolls", () => {
     expect(bodies.map((b) => b.ballot_hex)).toEqual(["b0:1,2,3,4", "b0:5"]);
   });
 
+  it("never posts a private poll's vote from this wallet: without a relay nothing is sent", async () => {
+    info = { roll: "r1" };
+    await expect(vote(0, false)).rejects.toThrow();
+    expect(selfPost).not.toHaveBeenCalled();
+    // The finished ballot is kept, unposted, for a relay later.
+    expect(castRecord(ADDR, "p1").every((b) => !b.txid)).toBe(true);
+  });
+
   it("remembers registrations, never registers a coin twice, and never lets a registered coin pay", async () => {
     const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", has_lock: true } } as unknown as Roll;
     expect((await rollStanding(ADDR, roll)).free).toBe(1500n);

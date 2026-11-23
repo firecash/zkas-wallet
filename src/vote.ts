@@ -486,7 +486,9 @@ export async function castVote(
         }
       }
       if (txid === null) {
-        if (!browser) throw new VoteServiceError("nobody posts ballots for this poll right now", 0, "no_relay");
+        // A private poll's vote is never posted from this wallet: the payment would spend one of
+        // its coins beside the vote, linking the two for anyone who holds its viewing key.
+        if (!browser || approved.roll) throw new VoteServiceError("nobody posts ballots for this poll right now", 0, "no_relay");
         // The fee is paid from a coin that has voted (this ballot's own, or an earlier one's) or
         // came after the snapshot: a snapshot coin spent before it votes could no longer vote.
         if (entry.carrier) {

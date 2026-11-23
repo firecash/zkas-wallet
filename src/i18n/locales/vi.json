@@ -2298,6 +2298,7 @@
     "rollLock": "Đừng tiêu coin đã đăng ký trong khoảng {{time}} nữa, nếu không đăng ký sẽ bị hủy.",
     "rollRegistered": "Đã đăng ký: {{amount}} ZKAS.",
     "rollRegisterButton": "Đăng ký {{amount}} ZKAS",
-    "rollNothing": "Ví này không giữ coin nào tại thời điểm chụp của danh sách này."
+    "rollNothing": "Ví này không giữ coin nào tại thời điểm chụp của danh sách này.",
+    "rollStanding": "Đừng tiêu coin đã đăng ký: đăng ký có coin bị chuyển đi sẽ không còn bỏ phiếu trong các cuộc bỏ phiếu sau."
   }
 }

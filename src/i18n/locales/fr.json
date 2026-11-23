@@ -2313,6 +2313,7 @@
     "rollLock": "Ne dépensez pas les pièces inscrites pendant encore environ {{time}}, sinon l'inscription est annulée.",
     "rollRegistered": "Inscrit : {{amount}} ZKAS.",
     "rollRegisterButton": "Inscrire {{amount}} ZKAS",
-    "rollNothing": "Ce portefeuille ne détenait aucune pièce lors de l'instantané de cette liste."
+    "rollNothing": "Ce portefeuille ne détenait aucune pièce lors de l'instantané de cette liste.",
+    "rollStanding": "Ne dépensez pas les pièces inscrites : une inscription dont les pièces bougent ne vote plus aux scrutins suivants."
   }
 }

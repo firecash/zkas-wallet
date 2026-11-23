@@ -2298,6 +2298,7 @@
     "rollLock": "Jangan belanjakan koin terdaftar selama sekitar {{time}} lagi, atau pendaftaran dibatalkan.",
     "rollRegistered": "Terdaftar: {{amount}} ZKAS.",
     "rollRegisterButton": "Daftarkan {{amount}} ZKAS",
-    "rollNothing": "Dompet ini tidak memegang koin pada snapshot daftar ini."
+    "rollNothing": "Dompet ini tidak memegang koin pada snapshot daftar ini.",
+    "rollStanding": "Jangan belanjakan koin terdaftar: pendaftaran yang koinnya berpindah tidak lagi memilih di pemungutan suara berikutnya."
   }
 }

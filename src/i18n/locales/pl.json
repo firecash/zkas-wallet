@@ -2328,6 +2328,7 @@
     "rollLock": "Nie wydawaj zarejestrowanych monet jeszcze przez około {{time}}, inaczej rejestracja zostanie odrzucona.",
     "rollRegistered": "Zarejestrowano: {{amount}} ZKAS.",
     "rollRegisterButton": "Zarejestruj {{amount}} ZKAS",
-    "rollNothing": "Ten portfel nie miał monet w chwili migawki tego spisu."
+    "rollNothing": "Ten portfel nie miał monet w chwili migawki tego spisu.",
+    "rollStanding": "Nie wydawaj zarejestrowanych monet: rejestracja, której monety się przesuną, przestaje głosować w kolejnych głosowaniach."
   }
 }

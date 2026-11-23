@@ -149,7 +149,11 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
           <div className="vote-mine" key={r.id}>
             <strong dir="auto">{r.info.title}</strong>
             <p className="subtle">{r.registering ? t("vote.rollRegistering", { time: about(t, Math.max(0, r.info.register_close - r.tip_daa)) }) : t("vote.rollClosed")}</p>
-            {r.info.has_lock && r.tip_daa <= r.info.lock_until && <p className="subtle">{t("vote.rollLock", { time: about(t, Math.max(0, r.info.lock_until - r.tip_daa)) })}</p>}
+            {r.info.standing ? (
+              <p className="subtle">{t("vote.rollStanding")}</p>
+            ) : (
+              r.info.has_lock && r.tip_daa <= r.info.lock_until && <p className="subtle">{t("vote.rollLock", { time: about(t, Math.max(0, r.info.lock_until - r.tip_daa)) })}</p>
+            )}
             {!browser && <p className="subtle">{t("vote.rollNeedsBrowser")}</p>}
             {m && m.registered > 0n && <div className="msg ok">{t("vote.rollRegistered", { amount: zkas(m.registered, 8) })}</div>}
             {browser && r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
@@ -266,7 +270,8 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   if (!mine) return error ? <div className="control-error">{error}</div> : <p className="subtle">{t("vote.checking")}</p>;
   const posted = mine.cast.filter((b) => b.txid);
   const elsewhere = mine.cast.filter((b) => b.elsewhere).reduce((s, b) => s + BigInt(b.weight_sompi), 0n);
-  const canPost = poll.relay || browser;
+  // A private poll's vote goes through a relay only: posting it from this wallet would link it.
+  const canPost = poll.relay || (browser && !poll.info.roll);
   // Ballots handed in whose answer was lost, by choice: voting that choice again finishes them.
   const unsettled = poll.info.choices
     .map((name, i) => ({ name, weight: mine.unsettled.filter((b) => b.choice === i).reduce((s, b) => s + BigInt(b.weight_sompi), 0n) }))
@@ -302,7 +307,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
             {poll.info.roll ? t("vote.privateNotice") : poll.info.sealed ? t("vote.sealedNotice") : poll.info.revote ? t("vote.publicNoticeRevote") : t("vote.publicNotice")}
             {browser || poll.info.roll ? "" : ` ${t("vote.serviceNotice")}`}
           </p>
-          {!poll.relay && <div className="inline-warning">{browser ? t("vote.selfPost") : t("vote.noRelay")}</div>}
+          {!poll.relay && <div className="inline-warning">{browser && !poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
         </>
       )}
       {error && <div className="control-error">{error}</div>}

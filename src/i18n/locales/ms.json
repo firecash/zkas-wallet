@@ -2298,6 +2298,7 @@
     "rollLock": "Jangan belanjakan syiling berdaftar selama kira-kira {{time}} lagi, atau pendaftaran digugurkan.",
     "rollRegistered": "Berdaftar: {{amount}} ZKAS.",
     "rollRegisterButton": "Daftar {{amount}} ZKAS",
-    "rollNothing": "Dompet ini tidak memegang syiling pada petikan daftar ini."
+    "rollNothing": "Dompet ini tidak memegang syiling pada petikan daftar ini.",
+    "rollStanding": "Jangan belanjakan syiling berdaftar: pendaftaran yang syilingnya berpindah tidak lagi mengundi dalam undian seterusnya."
   }
 }

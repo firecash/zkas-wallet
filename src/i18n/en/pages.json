@@ -639,6 +639,7 @@
     "rollLock": "Keep registered coins unspent for about {{time}} more, or the registration is dropped.",
     "rollRegistered": "Registered: {{amount}} ZKAS.",
     "rollRegisterButton": "Register {{amount}} ZKAS",
-    "rollNothing": "This wallet held no coins at this roll's snapshot."
+    "rollNothing": "This wallet held no coins at this roll's snapshot.",
+    "rollStanding": "Keep registered coins unspent: a registration whose coins move stops voting in later polls."
   }
 }

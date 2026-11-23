@@ -2298,6 +2298,7 @@
     "rollLock": "Usitumie sarafu zilizosajiliwa kwa takriban {{time}} zaidi, la sivyo usajili utaondolewa.",
     "rollRegistered": "Imesajiliwa: {{amount}} ZKAS.",
     "rollRegisterButton": "Sajili {{amount}} ZKAS",
-    "rollNothing": "Pochi hii haikuwa na sarafu wakati wa picha ya daftari hili."
+    "rollNothing": "Pochi hii haikuwa na sarafu wakati wa picha ya daftari hili.",
+    "rollStanding": "Usitumie sarafu zilizosajiliwa: usajili ambao sarafu zake zimehamishwa huacha kupiga kura katika kura zinazofuata."
   }
 }

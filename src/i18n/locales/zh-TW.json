@@ -2298,6 +2298,7 @@
     "rollLock": "在接下來約 {{time}} 內不要花掉已登記的幣，否則登記將被取消。",
     "rollRegistered": "已登記：{{amount}} ZKAS。",
     "rollRegisterButton": "登記 {{amount}} ZKAS",
-    "rollNothing": "此錢包在該名冊快照時沒有持有任何幣。"
+    "rollNothing": "此錢包在該名冊快照時沒有持有任何幣。",
+    "rollStanding": "請勿花掉已登記的幣：幣被花掉的登記將不再參加之後的投票。"
   }
 }

@@ -2313,6 +2313,7 @@
     "rollLock": "No gastes las monedas registradas durante unos {{time}} más, o el registro se descarta.",
     "rollRegistered": "Registrado: {{amount}} ZKAS.",
     "rollRegisterButton": "Registrar {{amount}} ZKAS",
-    "rollNothing": "Esta billetera no tenía monedas en la instantánea de este censo."
+    "rollNothing": "Esta billetera no tenía monedas en la instantánea de este censo.",
+    "rollStanding": "No gastes las monedas registradas: un registro cuyas monedas se mueven deja de votar en las votaciones siguientes."
   }
 }

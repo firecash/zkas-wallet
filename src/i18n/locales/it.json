@@ -2313,6 +2313,7 @@
     "rollLock": "Non spendere le monete iscritte per circa altri {{time}}, o l'iscrizione viene annullata.",
     "rollRegistered": "Iscritto: {{amount}} ZKAS.",
     "rollRegisterButton": "Iscrivi {{amount}} ZKAS",
-    "rollNothing": "Questo portafoglio non aveva monete all'istantanea di questo registro."
+    "rollNothing": "Questo portafoglio non aveva monete all'istantanea di questo registro.",
+    "rollStanding": "Non spendere le monete iscritte: un'iscrizione le cui monete si spostano smette di votare nelle votazioni successive."
   }
 }

@@ -242,6 +242,10 @@ export interface RollInfo {
   lock_until: number;
   has_lock: boolean;
   freeze_daa: number;
+  /** Each poll counts only registrations whose coins are still unspent (the lock never ends). */
+  standing?: boolean;
+  /** Pool notes may be passed on (delegation); only with a fixed pool. */
+  delegation?: boolean;
   mainnet: boolean;
 }
 

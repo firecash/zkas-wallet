@@ -2298,6 +2298,7 @@
     "rollLock": "Gib eingetragene Münzen noch etwa {{time}} nicht aus, sonst verfällt die Eintragung.",
     "rollRegistered": "Eingetragen: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS eintragen",
-    "rollNothing": "Diese Wallet hielt zum Stichtag dieses Registers keine Münzen."
+    "rollNothing": "Diese Wallet hielt zum Stichtag dieses Registers keine Münzen.",
+    "rollStanding": "Gib eingetragene Münzen nicht aus: Eine Eintragung, deren Münzen bewegt werden, stimmt bei späteren Abstimmungen nicht mehr mit."
   }
 }

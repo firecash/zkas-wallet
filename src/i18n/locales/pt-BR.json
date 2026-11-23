@@ -2313,6 +2313,7 @@
     "rollLock": "Não gaste as moedas registradas por mais cerca de {{time}}, ou o registro é descartado.",
     "rollRegistered": "Registrado: {{amount}} ZKAS.",
     "rollRegisterButton": "Registrar {{amount}} ZKAS",
-    "rollNothing": "Esta carteira não tinha moedas no instantâneo deste cadastro."
+    "rollNothing": "Esta carteira não tinha moedas no instantâneo deste cadastro.",
+    "rollStanding": "Não gaste as moedas registradas: um registro cujas moedas se movem deixa de votar nas votações seguintes."
   }
 }

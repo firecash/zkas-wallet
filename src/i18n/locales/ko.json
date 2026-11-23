@@ -2298,6 +2298,7 @@
     "rollLock": "등록한 코인을 약 {{time}} 더 지출하지 마세요. 지출하면 등록이 취소됩니다.",
     "rollRegistered": "등록됨: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS 등록",
-    "rollNothing": "이 지갑은 이 명부의 스냅샷 시점에 코인을 보유하지 않았습니다."
+    "rollNothing": "이 지갑은 이 명부의 스냅샷 시점에 코인을 보유하지 않았습니다.",
+    "rollStanding": "등록한 코인을 지출하지 마세요. 코인이 이동한 등록은 이후 투표에 참여하지 못합니다."
   }
 }

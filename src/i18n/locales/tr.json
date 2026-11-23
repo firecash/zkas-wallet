@@ -2298,6 +2298,7 @@
     "rollLock": "Kayıtlı coinleri yaklaşık {{time}} daha harcamayın, yoksa kayıt düşer.",
     "rollRegistered": "Kayıtlı: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS kaydet",
-    "rollNothing": "Bu cüzdanın bu kütüğün anlık görüntüsünde hiç coini yoktu."
+    "rollNothing": "Bu cüzdanın bu kütüğün anlık görüntüsünde hiç coini yoktu.",
+    "rollStanding": "Kayıtlı coinleri harcamayın: coinleri hareket eden bir kayıt sonraki oylamalarda oy vermez."
   }
 }
