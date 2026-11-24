@@ -21,7 +21,7 @@ import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
-import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, unreserveCoins } from "./reserve";
+import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
 import { ballotSalt, fvkHex, pollInfo, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
@@ -139,9 +139,10 @@ export async function listPolls(): Promise<Poll[]> {
 }
 
 /** What became of the ballots this wallet posted, by carrying transaction. */
-export async function ballotOutcomes(pollId: string): Promise<Map<string, { counted: boolean; reason?: string }>> {
-  const detail = await serviceJson<{ ballots?: { txid: string; counted: boolean; reason?: string }[] }>(`/polls/${pollId}`);
-  return new Map((detail.ballots ?? []).map((b) => [b.txid, { counted: b.counted, reason: b.reason }]));
+export async function ballotOutcomes(pollId: string): Promise<Map<string, { counted: boolean; sealed?: boolean; reason?: string }>> {
+  const detail = await serviceJson<{ ballots?: { txid: string; counted: boolean; sealed?: boolean; reason?: string }[] }>(`/polls/${pollId}`);
+  // `sealed`: on chain and valid, waiting for its reveal (neither counted nor refused).
+  return new Map((detail.ballots ?? []).map((b) => [b.txid, { counted: b.counted, sealed: b.sealed, reason: b.reason }]));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -301,7 +302,10 @@ export interface Standing {
 /** Where this wallet stands in a poll: what it can vote with and what it already voted. */
 export async function standing(address: string, poll: PollInfo, pollHex: string): Promise<Standing> {
   const record = castRecord(address, poll.id);
-  const h = await held(pollHex, record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record), poll, address);
+  // In a poll that allows voting again every coin stays free: a new ballot for another choice
+  // replaces the earlier one. (Counting voted coins as taken left such a poll with nothing to
+  // vote with after the first vote, so the choices were never offered again.)
+  const h = await held(pollHex, poll.revote ? [] : record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record), poll, address);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   return {
     heldSompi: BigInt(h.weight_sompi),
@@ -520,7 +524,11 @@ export async function castVote(
         }
         if (txid === null) {
           const voted = record.filter(isCommitted).flatMap((b) => b.positions);
-          const sent = await browserPostBallot(seed, pollHex, ballotHex, voted);
+          // The engine answers a submit whose outcome is unknown with `lost`; when it throws,
+          // nothing was broadcast (no coin may pay the fee, or the node refused the payment).
+          const sent = await browserPostBallot(seed, pollHex, ballotHex, voted).catch((e: unknown) => {
+            throw new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
+          });
           entry.carrier = { txid: sent.txid, positions: sent.positions };
           saveRecord(address, approved.id, record);
           if (sent.lost) throw new Error("The connection dropped while the ballot was being posted, so it is not known whether it went out. Try again in a few minutes.");
@@ -690,8 +698,27 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
   const st = await rollStanding(address, roll);
   const done = registrations(address, roll.id);
   let weight = 0n;
-  for (const g of st.groups.slice(0, maxRegistrations)) {
-    const r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
+  // The engine's refusal when no coin may pay a registration's fee (every coin that could is
+  // registered or has to stay put for a vote).
+  const noFeeCoin = (e: unknown) => /only coins that cover it/.test((e as Error)?.message ?? "");
+  for (const group of st.groups.slice(0, maxRegistrations)) {
+    let g = group;
+    let r: Awaited<ReturnType<typeof browserRegister>>;
+    try {
+      r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
+    } catch (e) {
+      if (!noFeeCoin(e)) throw e;
+      // A wallet cannot register every coin: one has to pay the fees. What is registered so far
+      // stands and the rest stays free to pay; when nothing is registered yet, one coin of the
+      // group is left out to pay and the others are registered.
+      if (weight > 0n) break;
+      if (g.positions.length < 2) throw e;
+      // Left out: a coin no vote depends on (only such a coin may pay), the last of them.
+      const kept = new Set(reservedPositions(address));
+      const payer = [...g.positions].reverse().find((p) => !kept.has(p)) ?? g.positions[g.positions.length - 1];
+      g = { ...g, positions: g.positions.filter((p) => p !== payer) };
+      r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
+    }
     done.push({ positions: g.positions, weight_sompi: r.weight_sompi, txid: r.txid });
     writeLocal(rollKey(address, roll.id), JSON.stringify(done));
     // Registered coins are kept out of payments: for good on a standing roll (the registration

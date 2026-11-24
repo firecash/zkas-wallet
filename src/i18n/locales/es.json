@@ -2319,6 +2319,7 @@
     "rollStanding": "No gastes las monedas registradas: un registro cuyas monedas se mueven deja de votar en las votaciones siguientes.",
     "releaseCoins": "Dejar de reservar estas monedas (el voto deja de contar cuando se gasten)",
     "rollClosing": "El registro cierra en unos minutos. Ya es tarde para registrarse con seguridad: un registro minado después del cierre no cuenta.",
-    "turnout": "Participación: {{percent}}% de todas las monedas"
+    "turnout": "Participación: {{percent}}% de todas las monedas",
+    "outcomeSealed": "Publicado y sellado. Cuenta cuando se revele tras el cierre."
   }
 }

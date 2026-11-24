@@ -2304,6 +2304,7 @@
     "rollStanding": "Gib eingetragene Münzen nicht aus: Eine Eintragung, deren Münzen bewegt werden, stimmt bei späteren Abstimmungen nicht mehr mit.",
     "releaseCoins": "Diese Münzen nicht mehr zurückhalten (die Stimme zählt nicht mehr, sobald sie ausgegeben sind)",
     "rollClosing": "Die Eintragung schließt in wenigen Minuten. Für eine sichere Eintragung ist es zu spät: Eine nach dem Schluss geminte Eintragung zählt nicht.",
-    "turnout": "Beteiligung: {{percent}} % aller Münzen"
+    "turnout": "Beteiligung: {{percent}} % aller Münzen",
+    "outcomeSealed": "Veröffentlicht und versiegelt. Zählt, sobald es nach dem Ende offengelegt wird."
   }
 }

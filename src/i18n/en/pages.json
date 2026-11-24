@@ -643,6 +643,7 @@
     "rollStanding": "Keep registered coins unspent: a registration whose coins move stops voting in later polls.",
     "releaseCoins": "Stop keeping these coins (the vote stops counting once they are spent)",
     "rollClosing": "Registration closes in a few minutes. It is too late to register safely: a registration mined after the close does not count.",
-    "turnout": "Turnout: {{percent}}% of all coins"
+    "turnout": "Turnout: {{percent}}% of all coins",
+    "outcomeSealed": "Posted and sealed. It counts once it is revealed after the close."
   }
 }

@@ -213,13 +213,14 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const address = status?.address ?? "";
   const browser = browserModeChosen();
   const [mine, setMine] = useState<Standing | null>(null);
-  const [outcomes, setOutcomes] = useState<Map<string, { counted: boolean; reason?: string }>>(new Map());
+  const [outcomes, setOutcomes] = useState<Map<string, { counted: boolean; sealed?: boolean; reason?: string }>>(new Map());
   const [choice, setChoice] = useState<number | null>(null);
   // What the confirm button names is exactly what is cast: one press casts at most 8 ballots.
   const [plan, setPlan] = useState<VotePlan | null>(null);
   const [stage, setStage] = useState<{ stage: VoteStage; n: number; total: number } | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
   const busy = stage !== null;
   const synced = !!status?.synced && !!address;
 
@@ -235,12 +236,20 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       // A ballot the count has seen is settled; one it should have seen by now is offered again.
       if (settleRecord(address, poll.id, seen, poll.current === true)) setMine(await standing(address, poll.info, poll.poll_hex));
     } catch (e) {
-      setError((e as Error).message);
+      // Right after a page load the status can say "synced" (from the last session) before the
+      // engine in this browser is running: not an error to show, asked again in a moment.
+      if (/still starting in this browser/.test((e as Error).message)) setRetry((n) => n + 1);
+      else setError((e as Error).message);
     }
   }, [address, poll.current, poll.id, poll.info, poll.poll_hex, synced]);
   useEffect(() => {
     void load();
   }, [load]);
+  useEffect(() => {
+    if (!retry) return;
+    const timer = window.setTimeout(() => void load(), 3_000);
+    return () => clearTimeout(timer);
+  }, [retry, load]);
 
   const review = async () => {
     if (choice === null) return;
@@ -303,8 +312,14 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
         if (!ballots.length) return null;
         const weight = ballots.reduce((s, b) => s + BigInt(b.weight_sompi), 0n);
         const seen = ballots.map((b) => outcomes.get(b.txid!));
-        const rejected = seen.find((o) => o && !o.counted);
-        const outcome = rejected ? t("vote.outcomeRejected", { reason: rejected.reason ?? "" }) : seen.every((o) => o?.counted) ? t("vote.outcomeCounted") : t("vote.outcomeWaiting");
+        const rejected = seen.find((o) => o && !o.counted && !o.sealed);
+        const outcome = rejected
+          ? t("vote.outcomeRejected", { reason: rejected.reason ?? "" })
+          : seen.every((o) => o?.counted)
+            ? t("vote.outcomeCounted")
+            : seen.every((o) => o?.counted || o?.sealed)
+              ? t("vote.outcomeSealed")
+              : t("vote.outcomeWaiting");
         return <div className="msg ok" key={i}>{t("vote.voted", { choice: name, amount: zkas(weight, 8) })} {outcome}</div>;
       })}
       {elsewhere > 0n && <p className="subtle">{t("vote.votedElsewhere", { amount: zkas(elsewhere, 8) })}</p>}

@@ -2304,6 +2304,7 @@
     "rollStanding": "Jangan belanjakan syiling berdaftar: pendaftaran yang syilingnya berpindah tidak lagi mengundi dalam undian seterusnya.",
     "releaseCoins": "Berhenti menyimpan syiling ini (undi tidak dikira lagi setelah syiling dibelanjakan)",
     "rollClosing": "Pendaftaran ditutup dalam beberapa minit. Sudah terlambat untuk mendaftar dengan selamat: pendaftaran yang dilombong selepas penutupan tidak dikira.",
-    "turnout": "Penyertaan: {{percent}}% daripada semua syiling"
+    "turnout": "Penyertaan: {{percent}}% daripada semua syiling",
+    "outcomeSealed": "Dihantar dan dimeterai. Dikira selepas didedahkan sesudah penutupan."
   }
 }

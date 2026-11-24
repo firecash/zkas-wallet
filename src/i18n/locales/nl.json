@@ -2304,6 +2304,7 @@
     "rollStanding": "Geef ingeschreven munten niet uit: een inschrijving waarvan de munten bewegen, stemt niet meer mee in latere stemmingen.",
     "releaseCoins": "Deze munten niet meer apart houden (de stem telt niet meer zodra ze zijn uitgegeven)",
     "rollClosing": "Inschrijven sluit over een paar minuten. Het is te laat om veilig in te schrijven: een inschrijving die na de sluiting wordt gemined telt niet.",
-    "turnout": "Opkomst: {{percent}}% van alle munten"
+    "turnout": "Opkomst: {{percent}}% van alle munten",
+    "outcomeSealed": "Geplaatst en verzegeld. Telt zodra het na de sluiting wordt onthuld."
   }
 }

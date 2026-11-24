@@ -2304,6 +2304,7 @@
     "rollStanding": "Kayıtlı coinleri harcamayın: coinleri hareket eden bir kayıt sonraki oylamalarda oy vermez.",
     "releaseCoins": "Bu coinleri ayırmayı bırak (harcandıklarında oy sayılmaz olur)",
     "rollClosing": "Kayıt birkaç dakika içinde kapanıyor. Güvenle kaydolmak için çok geç: kapanıştan sonra bloğa giren bir kayıt sayılmaz.",
-    "turnout": "Katılım: tüm coinlerin %{{percent}}"
+    "turnout": "Katılım: tüm coinlerin %{{percent}}",
+    "outcomeSealed": "Gönderildi ve mühürlendi. Kapanıştan sonra açıklandığında sayılır."
   }
 }

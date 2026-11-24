@@ -2304,6 +2304,7 @@
     "rollStanding": "Đừng tiêu coin đã đăng ký: đăng ký có coin bị chuyển đi sẽ không còn bỏ phiếu trong các cuộc bỏ phiếu sau.",
     "releaseCoins": "Ngừng giữ các coin này (phiếu sẽ không còn được tính khi chúng bị tiêu)",
     "rollClosing": "Việc đăng ký sẽ đóng trong vài phút nữa. Đã quá muộn để đăng ký an toàn: đăng ký được đào sau khi đóng sẽ không được tính.",
-    "turnout": "Tỷ lệ tham gia: {{percent}}% tổng số coin"
+    "turnout": "Tỷ lệ tham gia: {{percent}}% tổng số coin",
+    "outcomeSealed": "Đã đăng và niêm phong. Được tính khi được công bố sau khi đóng."
   }
 }

@@ -2304,6 +2304,7 @@
     "rollStanding": "Usitumie sarafu zilizosajiliwa: usajili ambao sarafu zake zimehamishwa huacha kupiga kura katika kura zinazofuata.",
     "releaseCoins": "Acha kuhifadhi sarafu hizi (kura itaacha kuhesabiwa zikitumika)",
     "rollClosing": "Usajili unafungwa baada ya dakika chache. Umechelewa kujisajili kwa usalama: usajili unaochimbwa baada ya kufungwa hauhesabiwi.",
-    "turnout": "Ushiriki: {{percent}}% ya sarafu zote"
+    "turnout": "Ushiriki: {{percent}}% ya sarafu zote",
+    "outcomeSealed": "Imetumwa na kufungwa. Itahesabiwa ikifichuliwa baada ya kufungwa."
   }
 }

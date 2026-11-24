@@ -2319,6 +2319,7 @@
     "rollStanding": "Non spendere le monete iscritte: un'iscrizione le cui monete si spostano smette di votare nelle votazioni successive.",
     "releaseCoins": "Non riservare più queste monete (il voto smette di contare quando vengono spese)",
     "rollClosing": "L'iscrizione chiude tra pochi minuti. È troppo tardi per iscriversi in sicurezza: un'iscrizione minata dopo la chiusura non conta.",
-    "turnout": "Affluenza: {{percent}}% di tutte le monete"
+    "turnout": "Affluenza: {{percent}}% di tutte le monete",
+    "outcomeSealed": "Pubblicato e sigillato. Conta quando viene rivelato dopo la chiusura."
   }
 }

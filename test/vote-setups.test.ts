@@ -64,7 +64,7 @@ vi.mock("../src/lib/privacy", async (orig) => {
 });
 
 import "../src/i18n";
-import { reservations, reservedPositions } from "../src/reserve";
+import { reservations, reserveCoins, reservedPositions } from "../src/reserve";
 import { castRecord, castVote, planVote, pollKeepsCoins, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
@@ -126,6 +126,8 @@ describe("voting again", () => {
   it("a poll that allows it takes the same coins for a new choice and marks the earlier ballots replaced", async () => {
     info = { revote: true };
     await vote(0);
+    // The screen offers the choices only while something is free: after a vote everything still is.
+    expect((await standing(ADDR, poll(), "00")).freeBallots).toBe(2);
     const again = await planVote(ADDR, poll(), "00", 1);
     expect(again.groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4], [5]]);
     await castVote("seed", "mainnet", ADDR, "00", true, again);
@@ -176,6 +178,30 @@ describe("private polls and voter rolls", () => {
     expect(register.mock.calls[1][4]).toEqual([1, 2, 3, 4]);
     expect((await rollStanding(ADDR, roll)).free).toBe(0n);
   });
+
+  it("a wallet whose every coin would be registered leaves one out to pay the fee", async () => {
+    const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", standing: true, register_close: 9e9 } } as unknown as Roll;
+    const refuse = new Error("posting a registration costs a 0.1 ZKAS fee, and the only coins that cover it still have to vote or stay registered; receive a coin to pay from");
+    // Nothing registered yet and no coin may pay: the group goes again without its last coin.
+    register.mockClear();
+    const impl = register.getMockImplementation()!;
+    register.mockRejectedValueOnce(refuse).mockImplementationOnce(impl).mockRejectedValueOnce(refuse);
+    expect(await registerOnRoll("seed", ADDR, roll)).toBe(1200n);
+    expect(register.mock.calls.map((c) => c[2])).toEqual([[1, 2, 3, 4], [1, 2, 3], [5]]);
+    // The second group was refused after the first stood: it stays free to pay, no error.
+    expect(registrations(ADDR, "r1").map((r) => r.positions)).toEqual([[1, 2, 3]]);
+    // The coin left out is one no vote depends on: a reserved coin could not pay anyway.
+    localStorage.clear();
+    register.mockClear();
+    reserveCoins(ADDR, [3, 4], null, "poll:other");
+    register.mockRejectedValueOnce(refuse).mockImplementationOnce(impl).mockRejectedValueOnce(refuse);
+    await registerOnRoll("seed", ADDR, roll);
+    expect(register.mock.calls.map((c) => c[2])).toEqual([[1, 2, 3, 4], [1, 3, 4], [5]]);
+    // Any other failure is passed on.
+    localStorage.clear();
+    register.mockRejectedValueOnce(new Error("the node did not answer"));
+    await expect(registerOnRoll("seed", ADDR, roll)).rejects.toThrow("the node did not answer");
+  });
 });
 
 describe("coins a vote depends on are kept out of payments", () => {
@@ -200,6 +226,23 @@ describe("coins a vote depends on are kept out of payments", () => {
     info = { hold: 7e9 };
     await vote(1);
     expect(reservations(ADDR).every((r) => r.until_daa === 7e9)).toBe(true);
+  });
+
+  it("a ballot this browser could not pay for is not marked as handed in, and keeps nothing reserved", async () => {
+    info = { hold: "close" };
+    selfPost.mockRejectedValueOnce(new Error("posting a ballot costs a 0.2 ZKAS fee, and the only coins that cover it still have to vote or stay registered; receive a coin to pay from"));
+    const plan = await planVote(ADDR, poll(), "00", 0, 1);
+    await expect(castVote("seed", "mainnet", ADDR, "00", false, plan)).rejects.toThrow();
+    const s = await standing(ADDR, poll(), "00");
+    // Nothing went out: the screen must not say "handed in, may already be posted".
+    expect(s.unsettled).toEqual([]);
+    expect(reservedPositions(ADDR)).toEqual([]);
+    // The finished ballot is kept and posted on the next press without a new proof.
+    const again = await planVote(ADDR, poll(), "00", 0, 1);
+    expect(again.groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4]]);
+    const r = await castVote("seed", "mainnet", ADDR, "00", false, again);
+    expect(r.posted).toBe(1);
+    expect(ballot).toHaveBeenCalledTimes(1);
   });
 
   it("a ballot the relay certainly did not post leaves nothing reserved; one whose answer was lost stays reserved", async () => {

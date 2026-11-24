@@ -2304,6 +2304,7 @@
     "rollStanding": "Jangan belanjakan koin terdaftar: pendaftaran yang koinnya berpindah tidak lagi memilih di pemungutan suara berikutnya.",
     "releaseCoins": "Berhenti menyimpan koin ini (suara tidak dihitung lagi setelah koin dibelanjakan)",
     "rollClosing": "Pendaftaran ditutup dalam beberapa menit. Sudah terlambat untuk mendaftar dengan aman: pendaftaran yang ditambang setelah penutupan tidak dihitung.",
-    "turnout": "Partisipasi: {{percent}}% dari semua koin"
+    "turnout": "Partisipasi: {{percent}}% dari semua koin",
+    "outcomeSealed": "Terkirim dan tersegel. Dihitung setelah dibuka sesudah penutupan."
   }
 }

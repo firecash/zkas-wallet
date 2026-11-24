@@ -2334,6 +2334,7 @@
     "rollStanding": "Nie wydawaj zarejestrowanych monet: rejestracja, której monety się przesuną, przestaje głosować w kolejnych głosowaniach.",
     "releaseCoins": "Przestań zachowywać te monety (głos przestanie się liczyć, gdy zostaną wydane)",
     "rollClosing": "Rejestracja zamyka się za kilka minut. Jest za późno, by bezpiecznie się zarejestrować: rejestracja wykopana po zamknięciu się nie liczy.",
-    "turnout": "Frekwencja: {{percent}}% wszystkich monet"
+    "turnout": "Frekwencja: {{percent}}% wszystkich monet",
+    "outcomeSealed": "Opublikowano i zapieczętowano. Liczy się po ujawnieniu po zamknięciu."
   }
 }
