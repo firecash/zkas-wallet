@@ -128,7 +128,9 @@
     "networkNotSignable": "Esta billetera solo puede firmar pagos en mainnet, y el servicio de billetera está en {{network}}. Aquí puedes recibir, pero no enviar.",
     "feeSummaryExact": "+ {{fee}} de comisión = {{total}} en total",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Tu billetera está al día; preparando tus monedas para gastarlas. Tarda unos segundos."
+    "gettingReady": "Tu billetera está al día; preparando tus monedas para gastarlas. Tarda unos segundos.",
+    "reservedCoins": "Este pago necesita monedas de las que dependen tus votos. No se envió nada. Si lo envías, esos votos dejarán de contar.",
+    "sendDropVotes": "Enviar de todos modos y perder esos votos"
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -2314,6 +2316,9 @@
     "rollRegistered": "Registrado: {{amount}} ZKAS.",
     "rollRegisterButton": "Registrar {{amount}} ZKAS",
     "rollNothing": "Esta billetera no tenía monedas en la instantánea de este censo.",
-    "rollStanding": "No gastes las monedas registradas: un registro cuyas monedas se mueven deja de votar en las votaciones siguientes."
+    "rollStanding": "No gastes las monedas registradas: un registro cuyas monedas se mueven deja de votar en las votaciones siguientes.",
+    "releaseCoins": "Dejar de reservar estas monedas (el voto deja de contar cuando se gasten)",
+    "rollClosing": "El registro cierra en unos minutos. Ya es tarde para registrarse con seguridad: un registro minado después del cierre no cuenta.",
+    "turnout": "Participación: {{percent}}% de todas las monedas"
   }
 }

@@ -2,6 +2,7 @@
 // the seed this browser already holds and handed only to the in-page worker — no wallet service
 // ever receives it. Public chain data comes from ZKas's chain files (Cloudflare CDN, then
 // zkas.info) and the chain gateway, which see this browser's IP, as a node does.
+import { RESERVED_PREFIX, ReservedCoinsError, reservations } from "../reserve";
 import { accountSeedHex, fvkHex, looksLikeHexSeed } from "../signer";
 import { clearnetAllowed } from "../lib/privacy";
 import { event as diagEvent } from "../diag";
@@ -202,7 +203,7 @@ export async function browserPrepareAhead(secret: string, to: string, amountFc: 
   const w = worker;
   if (!w || !running) return;
   const skHex = await skOf(secret);
-  w.postMessage({ type: "prepare", id: 0, skHex, to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "", recoverable: !browserPrivateSends(running.address) });
+  w.postMessage({ type: "prepare", id: 0, skHex, to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "", recoverable: !browserPrivateSends(running.address), reserved: reservedList(running.address) });
 }
 
 const PRIVATE_KEY = (address: string) => `browser_private_sends:${address}`;
@@ -236,13 +237,22 @@ async function workerSend(msg: Record<string, unknown>): Promise<{ txid: string;
   const id = ++sendId;
   const result = await new Promise<SendResult>((resolve) => {
     sendWaiters.set(id, resolve);
-    w.postMessage({ type: "send", id, to: "", amountSompi: "0", memo: "", recoverable: !browserPrivateSends(running!.address), ...msg });
+    w.postMessage({ type: "send", id, to: "", amountSompi: "0", memo: "", recoverable: !browserPrivateSends(running!.address), reserved: reservedList(running!.address), ...msg });
     setTimeout(() => {
       if (sendWaiters.delete(id)) resolve({ error: "The payment took too long to prepare in this browser. Check History before trying again." });
     }, 600_000);
   });
-  if ("error" in result) throw new Error(result.error);
+  if ("error" in result) {
+    // The engine refused to take coins a vote depends on: the Send screen asks, then repeats.
+    if (result.error.startsWith(RESERVED_PREFIX)) throw new ReservedCoinsError(result.error.slice(RESERVED_PREFIX.length).trim());
+    throw new Error(result.error);
+  }
   return result;
+}
+
+/** The wallet's live reservations in the shape the engine takes. */
+function reservedList(address: string): { position: number; until_daa: number | null }[] {
+  return reservations(address).map((r) => ({ position: r.position, until_daa: r.until_daa }));
 }
 
 /** Wallet tools -> Batch send, in browser mode: every payee in ONE transaction proven here. */
@@ -265,7 +275,7 @@ async function workerVote<T>(msg: Record<string, unknown>): Promise<T> {
   const id = ++sendId;
   const result = await new Promise<VoteResult>((resolve) => {
     voteWaiters.set(id, resolve);
-    w.postMessage({ type: "vote", id, ...msg });
+    w.postMessage({ type: "vote", id, reserved: reservedList(running!.address), ...msg });
     setTimeout(() => {
       if (voteWaiters.delete(id)) resolve({ error: "The vote took too long to prepare in this browser." });
     }, 600_000);
@@ -357,8 +367,8 @@ export async function browserPostReveals(secret: string, pollHex: string, reveal
  *  and proven in the page's worker, signed with this browser's key, and submitted through the
  *  chain gateway. The same result shape as the service path, so History and the balance treat
  *  it identically. Proving takes from a few seconds to a minute in a browser. */
-export async function browserSend(secret: string, to: string, amountFc: number, memo: string): Promise<{ txid: string; fee_sompi: number }> {
-  const r = await workerSend({ skHex: await skOf(secret), to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "" });
+export async function browserSend(secret: string, to: string, amountFc: number, memo: string, spendReserved = false): Promise<{ txid: string; fee_sompi: number }> {
+  const r = await workerSend({ skHex: await skOf(secret), to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "", spendReserved });
   return { txid: r.txid, fee_sompi: r.feeSompi };
 }
 

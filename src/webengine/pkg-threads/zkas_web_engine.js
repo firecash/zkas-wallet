@@ -1047,6 +1047,30 @@ export class Engine {
         }
     }
     /**
+     * Tell the engine which coins a vote depends on: a ballot in a poll that holds its coins, or
+     * a registration on a voter roll, stops counting when one of its coins is spent.
+     * `reserved_json` = `[{position, until_daa}]` (`until_daa` null: until the page releases it).
+     * Payments, merges and the fees of vote transactions then leave these coins alone;
+     * a payment that cannot be made without them fails with an error that starts with
+     * [`RESERVED_ERROR`], and is made anyway when its options say `spend_reserved`.
+     * @param {string} reserved_json
+     */
+    set_reserved(reserved_json) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(reserved_json, wasm.__wbindgen_export_3, wasm.__wbindgen_export_4);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.engine_set_reserved(retptr, this.__wbg_ptr, ptr0, len0);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            if (r1) {
+                throw takeObject(r0);
+            }
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
      * This wallet's tree frontier at `low()`, as the gateway's /tree answers it — for the
      * check against the node. Undefined while the wallet holds no tree of its own.
      * @returns {string | undefined}

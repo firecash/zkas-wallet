@@ -127,7 +127,9 @@
     "networkNotSignable": "Diese Wallet kann Zahlungen nur im Mainnet signieren, der Wallet-Dienst läuft aber auf {{network}}. Empfangen ist hier möglich, Senden nicht.",
     "feeSummaryExact": "+ {{fee}} Gebühr = {{total}} gesamt",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Deine Wallet ist aktuell; deine Münzen werden zum Ausgeben vorbereitet. Das dauert ein paar Sekunden."
+    "gettingReady": "Deine Wallet ist aktuell; deine Münzen werden zum Ausgeben vorbereitet. Das dauert ein paar Sekunden.",
+    "reservedCoins": "Diese Zahlung braucht Münzen, von denen deine Stimmen abhängen. Es wurde nichts gesendet. Wenn du sie sendest, zählen diese Stimmen nicht mehr.",
+    "sendDropVotes": "Trotzdem senden und diese Stimmen aufgeben"
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "Eingetragen: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS eintragen",
     "rollNothing": "Diese Wallet hielt zum Stichtag dieses Registers keine Münzen.",
-    "rollStanding": "Gib eingetragene Münzen nicht aus: Eine Eintragung, deren Münzen bewegt werden, stimmt bei späteren Abstimmungen nicht mehr mit."
+    "rollStanding": "Gib eingetragene Münzen nicht aus: Eine Eintragung, deren Münzen bewegt werden, stimmt bei späteren Abstimmungen nicht mehr mit.",
+    "releaseCoins": "Diese Münzen nicht mehr zurückhalten (die Stimme zählt nicht mehr, sobald sie ausgegeben sind)",
+    "rollClosing": "Die Eintragung schließt in wenigen Minuten. Für eine sichere Eintragung ist es zu spät: Eine nach dem Schluss geminte Eintragung zählt nicht.",
+    "turnout": "Beteiligung: {{percent}} % aller Münzen"
   }
 }

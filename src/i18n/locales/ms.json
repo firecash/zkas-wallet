@@ -144,7 +144,9 @@
     "networkNotSignable": "Dompet ini hanya boleh menandatangani pembayaran di mainnet, manakala perkhidmatan dompet berada di {{network}}. Anda boleh menerima di sini, tetapi tidak boleh menghantar.",
     "feeSummaryExact": "+ yuran {{fee}} = jumlah {{total}}",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Dompet anda sudah terkini; syiling anda sedang disediakan untuk dibelanjakan. Mengambil beberapa saat."
+    "gettingReady": "Dompet anda sudah terkini; syiling anda sedang disediakan untuk dibelanjakan. Mengambil beberapa saat.",
+    "reservedCoins": "Pembayaran ini memerlukan syiling yang menjadi asas undi anda. Tiada apa yang dihantar. Jika dihantar, undi tersebut tidak dikira lagi.",
+    "sendDropVotes": "Hantar juga dan lepaskan undi tersebut"
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "Berdaftar: {{amount}} ZKAS.",
     "rollRegisterButton": "Daftar {{amount}} ZKAS",
     "rollNothing": "Dompet ini tidak memegang syiling pada petikan daftar ini.",
-    "rollStanding": "Jangan belanjakan syiling berdaftar: pendaftaran yang syilingnya berpindah tidak lagi mengundi dalam undian seterusnya."
+    "rollStanding": "Jangan belanjakan syiling berdaftar: pendaftaran yang syilingnya berpindah tidak lagi mengundi dalam undian seterusnya.",
+    "releaseCoins": "Berhenti menyimpan syiling ini (undi tidak dikira lagi setelah syiling dibelanjakan)",
+    "rollClosing": "Pendaftaran ditutup dalam beberapa minit. Sudah terlambat untuk mendaftar dengan selamat: pendaftaran yang dilombong selepas penutupan tidak dikira.",
+    "turnout": "Penyertaan: {{percent}}% daripada semua syiling"
   }
 }

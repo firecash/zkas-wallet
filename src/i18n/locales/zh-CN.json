@@ -75,7 +75,9 @@
     "networkNotSignable": "此钱包只能为主网付款签名，而钱包服务在 {{network}} 上。你可以在这里接收，但无法发送。",
     "feeSummaryExact": "+ 手续费 {{fee}} = 共 {{total}}",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "钱包已是最新；正在准备可用于支付的币，需要几秒钟。"
+    "gettingReady": "钱包已是最新；正在准备可用于支付的币，需要几秒钟。",
+    "reservedCoins": "这笔付款需要用到您的投票所依赖的币。尚未发送任何内容。如果发送，这些投票将不再计入。",
+    "sendDropVotes": "仍然发送并放弃这些投票"
   },
   "sign": {
     "title": "签名消息",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "已登记：{{amount}} ZKAS。",
     "rollRegisterButton": "登记 {{amount}} ZKAS",
     "rollNothing": "此钱包在该名册快照时没有持有任何币。",
-    "rollStanding": "请勿花掉已登记的币：币被花掉的登记将不再参加之后的投票。"
+    "rollStanding": "请勿花掉已登记的币：币被花掉的登记将不再参加之后的投票。",
+    "releaseCoins": "不再保留这些币（币被花掉后，投票将不再计入）",
+    "rollClosing": "登记将在几分钟后结束。现在登记已不安全：在结束后才被打包的登记不计入。",
+    "turnout": "投票率：占全部币的 {{percent}}%"
   }
 }

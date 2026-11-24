@@ -50,6 +50,7 @@ interface LiveEngine {
   vote_weight?(pollHex: string, excludeJson: string, carriersJson: string): string;
   prepare_ballot?(skHex: string, pollHex: string, choice: number, positionsJson: string): string;
   prepare_carrier?(skHex: string, pollHex: string, ballotHex: string, votedJson: string): string;
+  set_reserved?(reservedJson: string): void;
   roll_weight?(rollHex: string, excludeJson: string): string;
   prepare_registration?(skHex: string, rollHex: string, positionsJson: string, notes: number): string;
   prepare_registration_carrier?(skHex: string, rollHex: string, registrationHex: string, registeredJson: string): string;
@@ -75,6 +76,20 @@ interface SendMessage {
   consolidate?: boolean;
   /** false = the wallet's private sends: not readable back from the seed. Default true. */
   recoverable?: boolean;
+  /** Coins a vote depends on (`[{position, until_daa}]`): left out of the payment. */
+  reserved?: { position: number; until_daa: number | null }[];
+  /** The user was asked: spend reserved coins if the payment needs them. */
+  spendReserved?: boolean;
+}
+
+/** Tell the engine which coins votes depend on before it picks coins. An engine without the
+ *  function predates reservations; the page then has none to honour either. */
+function applyReserved(eng: LiveEngine, reserved: { position: number; until_daa: number | null }[] | undefined): void {
+  try {
+    eng.set_reserved?.(JSON.stringify(reserved ?? []));
+  } catch {
+    /* a malformed list reserves nothing; the payment still goes through the engine's own checks */
+  }
 }
 
 type Prepared = { bundle_hex: string; positions: number[]; fee: number; outflow: number; txid: string; merged?: number };
@@ -90,7 +105,10 @@ function prove(msg: SendMessage): Prepared | { error: string } {
   try {
     if (eng.prepare_payment) {
       const payees = msg.consolidate ? [] : (msg.payees ?? [{ to: msg.to, amount_sompi: msg.amountSompi, memo: msg.memo }]);
-      return JSON.parse(eng.prepare_payment(msg.skHex, JSON.stringify(payees), JSON.stringify({ consolidate: !!msg.consolidate, recoverable: msg.recoverable !== false }))) as Prepared;
+      applyReserved(eng, msg.reserved);
+      return JSON.parse(
+        eng.prepare_payment(msg.skHex, JSON.stringify(payees), JSON.stringify({ consolidate: !!msg.consolidate, recoverable: msg.recoverable !== false, spend_reserved: !!msg.spendReserved })),
+      ) as Prepared;
     }
     if (msg.payees || msg.consolidate || msg.recoverable === false) return { error: "This browser's wallet engine is out of date; reload the page." };
     return JSON.parse(eng.prepare_send(msg.skHex, msg.to, BigInt(msg.amountSompi), msg.memo)) as Prepared;
@@ -180,6 +198,8 @@ interface VoteMessage {
   recordsHex?: string;
   /** `reveals`: the reveals to publish. */
   reveals?: string[];
+  /** Coins a vote depends on: never the fee coin of a vote transaction. */
+  reserved?: { position: number; until_daa: number | null }[];
 }
 
 /** Submit a prepared carrier and answer as `post` does. */
@@ -216,6 +236,7 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
   if (!eng || !current) return { error: "The wallet is still starting in this browser; try again in a moment." };
   if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || eng.vote_weight.length < 3 || !eng.mark_sent || !eng.unspent) return { error: "This browser's wallet engine is out of date; reload the page." };
   try {
+    applyReserved(eng, msg.reserved);
     if (msg.op === "roll_weight" || msg.op === "register" || msg.op === "pool_weight" || msg.op === "pool_ballot" || msg.op === "reveals") return await voteSetup(eng, msg);
     if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? []), JSON.stringify(msg.carriers ?? [])) };
     if (msg.op === "unspent") return { json: JSON.stringify(eng.unspent(JSON.stringify(msg.positions ?? []))) };

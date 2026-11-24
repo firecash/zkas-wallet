@@ -64,23 +64,29 @@ vi.mock("../src/lib/privacy", async (orig) => {
 });
 
 import "../src/i18n";
+import { reservations, reservedPositions } from "../src/reserve";
 import { castRecord, castVote, planVote, publishReveals, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
 const poll = () => ({ id: "p1", choices: ["yes", "no"], mainnet: true, ...info }) as PollInfo;
 const bodies: Record<string, unknown>[] = [];
+// Answers the vote service gives to the next POSTs (default: 200 with a txid).
+let answers: { status: number; body: unknown }[] = [];
 
 beforeEach(() => {
   localStorage.clear();
   browser = true;
   info = {};
   bodies.length = 0;
+  answers = [];
   for (const f of [ballot, selfPost, postReveals, register]) f.mockClear();
   globalThis.fetch = vi.fn(async (url: unknown, init?: RequestInit) => {
     if (String(url).endsWith("/pool")) return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
     if (!init?.body) return new Response(JSON.stringify({ ballots: [] }), { status: 200 });
     bodies.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+    const a = answers.shift();
+    if (a) return new Response(JSON.stringify(a.body), { status: a.status });
     return new Response(JSON.stringify({ txid: `tx${bodies.length}`, held: 1 }), { status: 200 });
   }) as typeof fetch;
 });
@@ -155,7 +161,10 @@ describe("private polls and voter rolls", () => {
   });
 
   it("remembers registrations, never registers a coin twice, and never lets a registered coin pay", async () => {
-    const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", has_lock: true } } as unknown as Roll;
+    const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", has_lock: true, register_close: 9e9 } } as unknown as Roll;
+    // In the last minutes of the window nothing is registered: it could be mined too late.
+    await expect(registerOnRoll("seed", ADDR, { ...roll, tip_daa: 9e9 - 100 } as Roll, 1, 1)).rejects.toThrow();
+    expect(register).not.toHaveBeenCalled();
     expect((await rollStanding(ADDR, roll)).free).toBe(1500n);
     expect(await registerOnRoll("seed", ADDR, roll, 1, 1)).toBe(1400n);
     expect(registrations(ADDR, "r1").map((r) => r.positions)).toEqual([[1, 2, 3, 4]]);
@@ -166,5 +175,52 @@ describe("private polls and voter rolls", () => {
     expect(register.mock.calls[1][2]).toEqual([5]);
     expect(register.mock.calls[1][4]).toEqual([1, 2, 3, 4]);
     expect((await rollStanding(ADDR, roll)).free).toBe(0n);
+  });
+});
+
+describe("coins a vote depends on are kept out of payments", () => {
+  it("a poll that holds its coins reserves each ballot's coins until the hold ends; a poll without a hold reserves nothing", async () => {
+    await vote(0);
+    expect(reservedPositions(ADDR)).toEqual([]);
+    localStorage.clear();
+    info = { hold: "close", close_daa: 8e9 };
+    await vote(0);
+    expect(reservedPositions(ADDR).sort()).toEqual([1, 2, 3, 4, 5]);
+    expect(reservations(ADDR).every((r) => r.until_daa === 8e9 && r.ref === "poll:p1")).toBe(true);
+    localStorage.clear();
+    info = { hold: "unspent", never_closes: true };
+    await vote(1);
+    expect(reservations(ADDR).every((r) => r.until_daa === null)).toBe(true);
+    localStorage.clear();
+    info = { hold: 7e9 };
+    await vote(1);
+    expect(reservations(ADDR).every((r) => r.until_daa === 7e9)).toBe(true);
+  });
+
+  it("a ballot the relay certainly did not post leaves nothing reserved; one whose answer was lost stays reserved", async () => {
+    info = { hold: "close", close_daa: 8e9 };
+    answers = [{ status: 503, body: { error: "busy", code: "not_posted" } }];
+    await expect(vote(0)).rejects.toThrow();
+    expect(reservedPositions(ADDR)).toEqual([]);
+    // No answer at all: it may be on chain, so its coins are kept.
+    globalThis.fetch = (async (_u: unknown, init?: RequestInit) => {
+      if (!init?.body) return new Response(JSON.stringify({ ballots: [] }), { status: 200 });
+      throw new TypeError("Failed to fetch");
+    }) as typeof fetch;
+    await expect(vote(0)).rejects.toThrow();
+    expect(reservedPositions(ADDR).sort()).toEqual([1, 2, 3, 4]);
+  });
+
+  it("a private poll reserves nothing (it is voted with pool notes, not coins); a registration does", async () => {
+    info = { roll: "r1", hold: "none" };
+    await vote(0);
+    expect(reservedPositions(ADDR)).toEqual([]);
+    const standing = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", has_lock: false, standing: true, register_close: 9e9 } } as unknown as Roll;
+    await registerOnRoll("seed", ADDR, standing, 1, 1);
+    expect(reservations(ADDR)).toEqual([1, 2, 3, 4].map((position) => ({ position, until_daa: null, ref: "roll:r1" })));
+    localStorage.clear();
+    const fixed = { id: "r2", roll_hex: "bb", tip_daa: 1500, registering: true, frozen: false, info: { id: "r2", title: "roll", has_lock: true, lock_until: 6e9, standing: false, register_close: 9e9 } } as unknown as Roll;
+    await registerOnRoll("seed", ADDR, fixed, 1, 1);
+    expect(reservations(ADDR).every((r) => r.until_daa === 6e9 && r.ref === "roll:r2")).toBe(true);
   });
 });

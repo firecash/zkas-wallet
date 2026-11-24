@@ -75,7 +75,9 @@
     "networkNotSignable": "Ten portfel potrafi podpisywać płatności tylko w mainnecie, a usługa portfela działa na {{network}}. Tutaj możesz odbierać, ale nie wysyłać.",
     "feeSummaryExact": "+ {{fee}} opłaty = {{total}} razem",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Portfel jest aktualny; przygotowuję monety do wydania. To potrwa kilka sekund."
+    "gettingReady": "Portfel jest aktualny; przygotowuję monety do wydania. To potrwa kilka sekund.",
+    "reservedCoins": "Ta płatność wymaga monet, od których zależą twoje głosy. Nic nie zostało wysłane. Jeśli ją wyślesz, te głosy przestaną się liczyć.",
+    "sendDropVotes": "Wyślij mimo to i zrezygnuj z tych głosów"
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -2329,6 +2331,9 @@
     "rollRegistered": "Zarejestrowano: {{amount}} ZKAS.",
     "rollRegisterButton": "Zarejestruj {{amount}} ZKAS",
     "rollNothing": "Ten portfel nie miał monet w chwili migawki tego spisu.",
-    "rollStanding": "Nie wydawaj zarejestrowanych monet: rejestracja, której monety się przesuną, przestaje głosować w kolejnych głosowaniach."
+    "rollStanding": "Nie wydawaj zarejestrowanych monet: rejestracja, której monety się przesuną, przestaje głosować w kolejnych głosowaniach.",
+    "releaseCoins": "Przestań zachowywać te monety (głos przestanie się liczyć, gdy zostaną wydane)",
+    "rollClosing": "Rejestracja zamyka się za kilka minut. Jest za późno, by bezpiecznie się zarejestrować: rejestracja wykopana po zamknięciu się nie liczy.",
+    "turnout": "Frekwencja: {{percent}}% wszystkich monet"
   }
 }

@@ -1,3 +1,4 @@
+import { reservedPositions } from "./reserve";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { elapsedSince } from "./lib/elapsed";
 // Thin client for the zkas-walletd daemon.
@@ -935,6 +936,8 @@ async function reqInner<T>(method: string, path: string, body: unknown, timeoutM
       walletdError: typeof data.error === "string",
       // walletd's answer to a retried payment it already broadcast (idempotent sends).
       alreadySent: data.already_sent,
+      // The payment needs coins the wallet's votes depend on (`avoid_positions`); nothing was built.
+      reserved: data.reserved === true,
       // walletd could not tell whether a broadcast went out (the node's connection failed while
       // receiving it). The caller must treat it as in flight, never as a failure.
       outcomeUnknown: data.outcome_unknown === true,
@@ -1232,8 +1235,13 @@ export const api = {
   // floating-point coin amount ever crosses the wire. The one float→integer
   // conversion happens where the user's decimal input is parsed, not here.
   // Proving is the slow step (~seconds per note) — 5-minute ceiling.
-  prepare: (fvk_hex: string, to: string, amountSompi: bigint, fee?: number, memo?: string, allow_partial?: boolean, request_id?: string) =>
-    req<PrepareResp>(
+  // `avoid_positions`: the coins this wallet's votes depend on (src/reserve.ts), looked up here so
+  // that EVERY prepare honours them: sends, the proof started ahead of Confirm, merges, background
+  // maintenance. The service builds without them or answers 409 `reserved`; only a send the user
+  // confirmed passes `spend_avoided`. A service that predates the field ignores it.
+  prepare: (fvk_hex: string, to: string, amountSompi: bigint, fee?: number, memo?: string, allow_partial?: boolean, request_id?: string, spend_avoided?: boolean) => {
+    const avoid = reservedPositions(fvk_hex);
+    return req<PrepareResp>(
       "POST",
       "/api/wallet/prepare",
       {
@@ -1244,9 +1252,12 @@ export const api = {
         memo: memo?.trim() ? memo.trim() : undefined,
         allow_partial,
         request_id,
+        avoid_positions: avoid.length && !spend_avoided ? avoid : undefined,
+        spend_avoided: spend_avoided || undefined,
       },
       300_000,
-    ).then(sanePrepare),
+    ).then(sanePrepare);
+  },
   submit: (session: string, sigs: { index: number; sig: string }[]) =>
     req<{ txid: string; amount_sompi: number; fee_sompi: number; amount_sompi_exact?: string; fee_sompi_exact?: string }>(
       "POST",

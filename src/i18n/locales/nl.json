@@ -127,7 +127,9 @@
     "networkNotSignable": "Deze wallet kan alleen betalingen op mainnet ondertekenen, en de walletservice staat op {{network}}. Je kunt hier ontvangen, maar niet verzenden.",
     "feeSummaryExact": "+ {{fee}} kosten = {{total}} totaal",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Je wallet is bijgewerkt; je munten worden klaargezet om te besteden. Dit duurt een paar seconden."
+    "gettingReady": "Je wallet is bijgewerkt; je munten worden klaargezet om te besteden. Dit duurt een paar seconden.",
+    "reservedCoins": "Deze betaling heeft munten nodig waarvan je stemmen afhangen. Er is niets verzonden. Als je verzendt, tellen die stemmen niet meer.",
+    "sendDropVotes": "Toch verzenden en die stemmen opgeven"
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "Ingeschreven: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS inschrijven",
     "rollNothing": "Deze wallet had geen munten op het peilmoment van dit register.",
-    "rollStanding": "Geef ingeschreven munten niet uit: een inschrijving waarvan de munten bewegen, stemt niet meer mee in latere stemmingen."
+    "rollStanding": "Geef ingeschreven munten niet uit: een inschrijving waarvan de munten bewegen, stemt niet meer mee in latere stemmingen.",
+    "releaseCoins": "Deze munten niet meer apart houden (de stem telt niet meer zodra ze zijn uitgegeven)",
+    "rollClosing": "Inschrijven sluit over een paar minuten. Het is te laat om veilig in te schrijven: een inschrijving die na de sluiting wordt gemined telt niet.",
+    "turnout": "Opkomst: {{percent}}% van alle munten"
   }
 }

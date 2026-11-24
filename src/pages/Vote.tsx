@@ -7,6 +7,7 @@ import { safeText } from "../lib/safetext";
 import { networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
 import { browserModeChosen } from "../webengine";
+import { hasReservation, releaseReservations } from "../reserve";
 import {
   ballotOutcomes,
   castVote,
@@ -113,6 +114,9 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
   const [mine, setMine] = useState<Record<string, { registered: bigint; free: bigint }>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // Redraw after a release (the reservation store is not React state).
+  const [, setTick] = useState(0);
+  const kept = (rollId: string) => !!address && hasReservation(address, `roll:${rollId}`);
   const synced = !!status?.synced && !!address;
   const load = useCallback(async () => {
     if (!synced || !browser) return;
@@ -156,6 +160,9 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
             )}
             {!browser && <p className="subtle">{t("vote.rollNeedsBrowser")}</p>}
             {m && m.registered > 0n && <div className="msg ok">{t("vote.rollRegistered", { amount: zkas(m.registered, 8) })}</div>}
+            {kept(r.id) && (
+              <button className="btn ghost" onClick={() => { releaseReservations(address, `roll:${r.id}`); setTick((n) => n + 1); }}>{t("vote.releaseCoins")}</button>
+            )}
             {browser && r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
             {browser && r.registering && m && m.free > 0n && !isWatchOnly() && (
               <button className="btn" disabled={busy !== null} onClick={() => void register(r)}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
@@ -172,6 +179,15 @@ function Totals({ poll }: { poll: Poll }) {
   const { t } = useTranslation();
   const totals = poll.totals_sompi.map((v) => BigInt(v));
   const sum = totals.reduce((a, b) => a + b, 0n);
+  // Counted and still-sealed weight as a share of every coin that existed at the snapshot, to two
+  // places. The service's figure is its word, like the count itself; anyone can recompute both.
+  let turnout: string | null = null;
+  try {
+    const supply = BigInt(poll.supply_sompi ?? "0");
+    if (supply > 0n) turnout = (Number(((sum + BigInt(poll.sealed_sompi ?? "0")) * 1_000_000n) / supply) / 10_000).toFixed(2);
+  } catch {
+    turnout = null;
+  }
   return (
     <div className="vote-totals">
       {poll.info.choices.map((choice, i) => {
@@ -185,6 +201,7 @@ function Totals({ poll }: { poll: Poll }) {
       })}
       <p className="subtle">{poll.ready ? t("vote.counted", { count: poll.ballots_counted }) : t("vote.statePreparing")}</p>
       {poll.info.sealed && BigInt(poll.sealed_sompi ?? "0") > 0n && <p className="subtle">{t("vote.sealedWeight", { amount: zkas(BigInt(poll.sealed_sompi ?? "0")) })}</p>}
+      {turnout !== null && <p className="subtle">{t("vote.turnout", { percent: turnout })}</p>}
     </div>
   );
 }

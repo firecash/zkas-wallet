@@ -75,7 +75,9 @@
     "networkNotSignable": "This wallet can only sign payments on mainnet, and the wallet service is on {{network}}. You can receive here, but not send.",
     "feeSummaryExact": "+ {{fee}} fee = {{total}} total",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Your wallet is up to date; getting your coins ready to spend. This takes a few seconds."
+    "gettingReady": "Your wallet is up to date; getting your coins ready to spend. This takes a few seconds.",
+    "reservedCoins": "This payment needs coins your votes depend on. Nothing was sent. If you send it, those votes stop counting.",
+    "sendDropVotes": "Send anyway and drop those votes"
   },
   "sign": {
     "title": "Sign message",

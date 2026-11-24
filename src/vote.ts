@@ -21,6 +21,7 @@ import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
+import { noteTipDaa, reserveCoins, unreserveCoins } from "./reserve";
 import { ballotSalt, fvkHex, pollInfo, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
@@ -115,6 +116,9 @@ export interface ListedPoll {
   /** Sealed polls: ballots not revealed yet and their weight (sompi, decimal string). */
   ballots_sealed?: number;
   sealed_sompi?: string;
+  /** Everything that existed at the snapshot (sompi, decimal string): what turnout is a share of.
+   *  Absent when the service's node no longer answers for that block. */
+  supply_sompi?: string;
 }
 
 /** A listed poll with its definition decoded on this device: `info` is what the user is shown. */
@@ -126,6 +130,7 @@ export async function listPolls(): Promise<Poll[]> {
   if (!Array.isArray(listed)) throw new VoteServiceError("vote service answered something that is not a list", 0);
   const out: Poll[] = [];
   for (const p of listed) {
+    noteTipDaa(p.tip_daa);
     // The definition is the truth; a listing whose id differs from it, or for another chain, is dropped.
     const info = await pollInfo(String(p.poll_hex ?? "")).catch(() => null);
     if (info && info.mainnet && info.id === p.id && Array.isArray(p.totals_sompi) && p.totals_sompi.length === info.choices.length) out.push({ ...p, info });
@@ -405,6 +410,13 @@ export async function castVote(
   const groups = [...plan.groups];
   if (groups.length === 0 && record.length === 0) throw new Error("this wallet holds no coins from the poll's snapshot");
   const fvk = browser ? "" : await fvkHex(seed);
+  // A poll that holds its coins: the coins of every ballot handed in are kept out of payments
+  // (src/reserve.ts) for as long as the hold runs. The paying side knows the wallet by its
+  // address (this browser's engine) or its viewing key (a wallet service).
+  const hold = approved.roll ? "none" : (approved.hold ?? "none");
+  const keepKey = browser ? address : fvk;
+  const keepRef = `poll:${approved.id}`;
+  const keepUntil = hold === "close" ? approved.close_daa : typeof hold === "number" ? hold : null;
   if (approved.roll && !browser) throw new Error(i18n.t("vote.rollNeedsBrowser"));
   const records = approved.roll ? await poolRecords(approved.id) : "";
   const revote = !!approved.revote;
@@ -471,6 +483,7 @@ export async function castVote(
     // Marked before it leaves: if the answer is lost, the coins stay with this ballot.
     entry.handed = true;
     saveRecord(address, approved.id, record);
+    if (hold !== "none") reserveCoins(keepKey, entry.positions, keepUntil, keepRef);
     try {
       let txid: string | null = null;
       if (relay) {
@@ -537,7 +550,14 @@ export async function castVote(
           out.stopped = (e as Error).message;
         }
       } else {
-        if (certainlyNotPosted(e)) delete entry.handed;
+        if (certainlyNotPosted(e)) {
+          delete entry.handed;
+          // It never went out: its coins need not be kept (a ballot of the same coins that did
+          // go out earlier keeps its own reservation only if it is still in the record).
+          if (hold !== "none" && !record.some((b) => b !== entry && isCommitted(b) && b.positions.some((p) => entry!.positions.includes(p)))) {
+            unreserveCoins(keepKey, entry.positions, keepRef);
+          }
+        }
         // The relay checked the ballot and found it invalid: it is dropped, and the next press
         // builds a new one from the same coins instead of handing this one in again.
         if (e instanceof VoteServiceError && e.status === 400) record.splice(record.indexOf(entry), 1);
@@ -599,11 +619,16 @@ export async function listRolls(): Promise<Roll[]> {
   const listed = await serviceJson<ListedRoll[]>("/rolls").catch(() => [] as ListedRoll[]);
   const out: Roll[] = [];
   for (const r of Array.isArray(listed) ? listed : []) {
+    noteTipDaa(r.tip_daa);
     const info = await rollInfo(String(r.roll_hex ?? "")).catch(() => null);
     if (info && info.mainnet && info.id === r.id) out.push({ ...r, info });
   }
   return out;
 }
+
+/** How close to the end of a roll's registration window this wallet still registers (mainnet
+ *  makes one block a second: ten minutes). */
+export const REGISTER_MARGIN_DAA = 600;
 
 export interface Registration {
   positions: number[];
@@ -639,6 +664,10 @@ export async function rollStanding(address: string, roll: Roll): Promise<{ regis
  *  call, each split into `notes` pool notes. Registered coins must then stay unspent until the
  *  roll's lock ends, or the registration is dropped. Returns the weight registered. */
 export async function registerOnRoll(seed: string, address: string, roll: Roll, notes = 1, maxRegistrations = 4): Promise<bigint> {
+  // A registration mined after the close does not count and its fee is gone: not in the last
+  // ten minutes of the window (proving and mining take a minute or two; the height shown may be
+  // half a minute old).
+  if (roll.info.register_close - roll.tip_daa < REGISTER_MARGIN_DAA) throw new Error(i18n.t("vote.rollClosing"));
   const st = await rollStanding(address, roll);
   const done = registrations(address, roll.id);
   let weight = 0n;
@@ -646,6 +675,10 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
     const r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
     done.push({ positions: g.positions, weight_sompi: r.weight_sompi, txid: r.txid });
     writeLocal(rollKey(address, roll.id), JSON.stringify(done));
+    // Registered coins are kept out of payments: for good on a standing roll (the registration
+    // votes only while they are unspent), through the lock on a fixed one.
+    if (roll.info.standing) reserveCoins(address, g.positions, null, `roll:${roll.id}`);
+    else if (roll.info.has_lock) reserveCoins(address, g.positions, roll.info.lock_until, `roll:${roll.id}`);
     if (r.lost) throw new Error("The connection dropped while the registration was being posted. Check again in a few minutes.");
     weight += BigInt(r.weight_sompi);
   }

@@ -127,7 +127,9 @@
     "networkNotSignable": "Pochi hii inaweza kutia saini malipo ya mainnet tu, lakini huduma ya pochi iko kwenye {{network}}. Unaweza kupokea hapa, lakini si kutuma.",
     "feeSummaryExact": "+ ada {{fee}} = jumla {{total}}",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Pochi yako iko sawa; sarafu zako zinaandaliwa kutumiwa. Inachukua sekunde chache."
+    "gettingReady": "Pochi yako iko sawa; sarafu zako zinaandaliwa kutumiwa. Inachukua sekunde chache.",
+    "reservedCoins": "Malipo haya yanahitaji sarafu ambazo kura zako zinazitegemea. Hakuna kilichotumwa. Ukituma, kura hizo zitaacha kuhesabiwa.",
+    "sendDropVotes": "Tuma hata hivyo na uache kura hizo"
   },
   "sign": {
     "title": "Saini ujumbe",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "Imesajiliwa: {{amount}} ZKAS.",
     "rollRegisterButton": "Sajili {{amount}} ZKAS",
     "rollNothing": "Pochi hii haikuwa na sarafu wakati wa picha ya daftari hili.",
-    "rollStanding": "Usitumie sarafu zilizosajiliwa: usajili ambao sarafu zake zimehamishwa huacha kupiga kura katika kura zinazofuata."
+    "rollStanding": "Usitumie sarafu zilizosajiliwa: usajili ambao sarafu zake zimehamishwa huacha kupiga kura katika kura zinazofuata.",
+    "releaseCoins": "Acha kuhifadhi sarafu hizi (kura itaacha kuhesabiwa zikitumika)",
+    "rollClosing": "Usajili unafungwa baada ya dakika chache. Umechelewa kujisajili kwa usalama: usajili unaochimbwa baada ya kufungwa hauhesabiwi.",
+    "turnout": "Ushiriki: {{percent}}% ya sarafu zote"
   }
 }

@@ -281,6 +281,15 @@ export class Engine {
    */
   prepare_send(sk_hex: string, to: string, amount: bigint, memo: string): string;
   /**
+   * Tell the engine which coins a vote depends on: a ballot in a poll that holds its coins, or
+   * a registration on a voter roll, stops counting when one of its coins is spent.
+   * `reserved_json` = `[{position, until_daa}]` (`until_daa` null: until the page releases it).
+   * Payments, merges and the fees of vote transactions then leave these coins alone;
+   * a payment that cannot be made without them fails with an error that starts with
+   * [`RESERVED_ERROR`], and is made anyway when its options say `spend_reserved`.
+   */
+  set_reserved(reserved_json: string): void;
+  /**
    * This wallet's tree frontier at `low()`, as the gateway's /tree answers it — for the
    * check against the node. Undefined while the wallet holds no tree of its own.
    */
@@ -515,6 +524,7 @@ export interface InitOutput {
   readonly engine_scanned: (a: number) => bigint;
   readonly engine_set_anchor: (a: number, b: number, c: number, d: number) => void;
   readonly engine_set_mempool: (a: number, b: number, c: number, d: number) => void;
+  readonly engine_set_reserved: (a: number, b: number, c: number, d: number) => void;
   readonly engine_status: (a: number, b: number) => void;
   readonly engine_tip_frontier: (a: number, b: number) => void;
   readonly engine_unspent: (a: number, b: number, c: number) => number;

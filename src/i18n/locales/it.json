@@ -128,7 +128,9 @@
     "networkNotSignable": "Questo portafoglio può firmare pagamenti solo su mainnet, mentre il servizio portafoglio è su {{network}}. Qui puoi ricevere, ma non inviare.",
     "feeSummaryExact": "+ {{fee}} di commissione = {{total}} in totale",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Il wallet è aggiornato; sto preparando le monete per spenderle. Ci vogliono pochi secondi."
+    "gettingReady": "Il wallet è aggiornato; sto preparando le monete per spenderle. Ci vogliono pochi secondi.",
+    "reservedCoins": "Questo pagamento richiede monete da cui dipendono i tuoi voti. Non è stato inviato nulla. Se lo invii, quei voti smetteranno di contare.",
+    "sendDropVotes": "Invia comunque e rinuncia a quei voti"
   },
   "sign": {
     "title": "Firma messaggio",
@@ -2314,6 +2316,9 @@
     "rollRegistered": "Iscritto: {{amount}} ZKAS.",
     "rollRegisterButton": "Iscrivi {{amount}} ZKAS",
     "rollNothing": "Questo portafoglio non aveva monete all'istantanea di questo registro.",
-    "rollStanding": "Non spendere le monete iscritte: un'iscrizione le cui monete si spostano smette di votare nelle votazioni successive."
+    "rollStanding": "Non spendere le monete iscritte: un'iscrizione le cui monete si spostano smette di votare nelle votazioni successive.",
+    "releaseCoins": "Non riservare più queste monete (il voto smette di contare quando vengono spese)",
+    "rollClosing": "L'iscrizione chiude tra pochi minuti. È troppo tardi per iscriversi in sicurezza: un'iscrizione minata dopo la chiusura non conta.",
+    "turnout": "Affluenza: {{percent}}% di tutte le monete"
   }
 }

@@ -28,6 +28,7 @@ export const engine_roll_weight: (a: number, b: number, c: number, d: number, e:
 export const engine_scanned: (a: number) => bigint;
 export const engine_set_anchor: (a: number, b: number, c: number, d: number) => void;
 export const engine_set_mempool: (a: number, b: number, c: number, d: number) => void;
+export const engine_set_reserved: (a: number, b: number, c: number, d: number) => void;
 export const engine_status: (a: number, b: number) => void;
 export const engine_tip_frontier: (a: number, b: number) => void;
 export const engine_unspent: (a: number, b: number, c: number) => number;

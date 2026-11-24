@@ -127,7 +127,9 @@
     "networkNotSignable": "Ví này chỉ có thể ký các khoản thanh toán trên mainnet, còn dịch vụ ví đang ở {{network}}. Bạn có thể nhận ở đây, nhưng không thể gửi.",
     "feeSummaryExact": "+ phí {{fee}} = tổng {{total}}",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Ví của bạn đã cập nhật; đang chuẩn bị xu để chi tiêu. Mất vài giây."
+    "gettingReady": "Ví của bạn đã cập nhật; đang chuẩn bị xu để chi tiêu. Mất vài giây.",
+    "reservedCoins": "Khoản thanh toán này cần những coin mà phiếu bầu của bạn phụ thuộc vào. Chưa có gì được gửi. Nếu gửi, các phiếu đó sẽ không còn được tính.",
+    "sendDropVotes": "Vẫn gửi và bỏ các phiếu đó"
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "Đã đăng ký: {{amount}} ZKAS.",
     "rollRegisterButton": "Đăng ký {{amount}} ZKAS",
     "rollNothing": "Ví này không giữ coin nào tại thời điểm chụp của danh sách này.",
-    "rollStanding": "Đừng tiêu coin đã đăng ký: đăng ký có coin bị chuyển đi sẽ không còn bỏ phiếu trong các cuộc bỏ phiếu sau."
+    "rollStanding": "Đừng tiêu coin đã đăng ký: đăng ký có coin bị chuyển đi sẽ không còn bỏ phiếu trong các cuộc bỏ phiếu sau.",
+    "releaseCoins": "Ngừng giữ các coin này (phiếu sẽ không còn được tính khi chúng bị tiêu)",
+    "rollClosing": "Việc đăng ký sẽ đóng trong vài phút nữa. Đã quá muộn để đăng ký an toàn: đăng ký được đào sau khi đóng sẽ không được tính.",
+    "turnout": "Tỷ lệ tham gia: {{percent}}% tổng số coin"
   }
 }

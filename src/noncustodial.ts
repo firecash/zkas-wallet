@@ -17,6 +17,7 @@
 // note/value commitment check, and the signature is over the sighash of the *checked*
 // bundle, which will not finalize any other bundle).
 
+import { ReservedCoinsError } from "./reserve";
 import { error as diagError, event as diagEvent, span as diagSpan } from "./diag/log";
 import { api, type PrepareResp } from "./api";
 import { elapsedSince } from "./lib/elapsed";
@@ -531,6 +532,8 @@ export async function sendNonCustodial(
   memo?: string,
   allowMultipleTransactions = false,
   ahead?: PreparedAhead | null,
+  /** The user was asked and agreed: spend coins a vote depends on if the payment needs them. */
+  spendReserved = false,
 ): Promise<SendResult> {
   // The diagnostic log's view of a payment: one span per stage, the stage a failure
   // happened in, and how long proving took per spent note. Never the amount (a magnitude
@@ -614,7 +617,9 @@ export async function sendNonCustodial(
       if (!prep) {
         try {
         prep = await prepareWaitingForIndex(
-          () => api.prepare(fvk, to, owed, fee, memo, allowMultipleTransactions, chunkRid(rid, chunk)),
+          // The eighth argument only for a send the user confirmed spends reserved coins: every
+          // other prepare keeps the call it always had.
+          () => (spendReserved ? api.prepare(fvk, to, owed, fee, memo, allowMultipleTransactions, chunkRid(rid, chunk), true) : api.prepare(fvk, to, owed, fee, memo, allowMultipleTransactions, chunkRid(rid, chunk))),
           (p) => onStage?.("warming", { ...progress(), warmingPct: p.pct, warmingEtaSecs: p.etaSecs }),
           () => onStage?.("proving", progress()),
           // The wallet's own background merge (or an earlier payment) still proving:
@@ -625,6 +630,9 @@ export async function sendNonCustodial(
           // walletd already broadcast this exact payment (a retry after an unknown outcome):
           // record that transaction as this chunk instead of paying again. Only for a reused
           // id, and never for more than this chunk still owes.
+          // The payment needs coins this wallet's votes depend on. Nothing was built for this
+          // chunk; the Send screen asks, and repeats the payment with the user's consent.
+          if ((e as { reserved?: boolean })?.reserved) throw new ReservedCoinsError(i18n.t("send.reservedCoins"));
           const done = alreadySentOf(e);
           if (!done) throw e;
           const paid = BigInt(done.amount_sompi_exact ?? Math.round(done.amount_sompi));

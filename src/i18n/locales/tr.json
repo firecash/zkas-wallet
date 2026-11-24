@@ -127,7 +127,9 @@
     "networkNotSignable": "Bu cüzdan yalnızca mainnet ödemelerini imzalayabilir, cüzdan hizmeti ise {{network}} üzerinde. Burada alabilirsiniz ama gönderemezsiniz.",
     "feeSummaryExact": "+ {{fee}} ücret = toplam {{total}}",
     "feeExact": "{{fee}} ZKAS",
-    "gettingReady": "Cüzdanınız güncel; paralarınız harcamaya hazırlanıyor. Birkaç saniye sürer."
+    "gettingReady": "Cüzdanınız güncel; paralarınız harcamaya hazırlanıyor. Birkaç saniye sürer.",
+    "reservedCoins": "Bu ödeme, oylarınızın bağlı olduğu coinleri gerektiriyor. Hiçbir şey gönderilmedi. Gönderirseniz bu oylar sayılmaz olur.",
+    "sendDropVotes": "Yine de gönder ve bu oylardan vazgeç"
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -2299,6 +2301,9 @@
     "rollRegistered": "Kayıtlı: {{amount}} ZKAS.",
     "rollRegisterButton": "{{amount}} ZKAS kaydet",
     "rollNothing": "Bu cüzdanın bu kütüğün anlık görüntüsünde hiç coini yoktu.",
-    "rollStanding": "Kayıtlı coinleri harcamayın: coinleri hareket eden bir kayıt sonraki oylamalarda oy vermez."
+    "rollStanding": "Kayıtlı coinleri harcamayın: coinleri hareket eden bir kayıt sonraki oylamalarda oy vermez.",
+    "releaseCoins": "Bu coinleri ayırmayı bırak (harcandıklarında oy sayılmaz olur)",
+    "rollClosing": "Kayıt birkaç dakika içinde kapanıyor. Güvenle kaydolmak için çok geç: kapanıştan sonra bloğa giren bir kayıt sayılmaz.",
+    "turnout": "Katılım: tüm coinlerin %{{percent}}"
   }
 }
