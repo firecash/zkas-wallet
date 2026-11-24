@@ -2311,6 +2311,12 @@
     "keepRevealHint": "다른 누구도 선택을 보관하지 않습니다. 이 지갑이 직접 투표지를 게시하며, 마감 후 지갑을 열어 투표를 공개해야 집계됩니다. 두 단계 각각 소액의 수수료가 듭니다.",
     "readProposal": "제안 읽기",
     "hideProposal": "제안 숨기기",
-    "proposalMismatch": "이 서비스가 제공한 텍스트는 투표를 정의할 때의 텍스트가 아니므로 표시하지 않습니다."
+    "proposalMismatch": "이 서비스가 제공한 텍스트는 투표를 정의할 때의 텍스트가 아니므로 표시하지 않습니다.",
+    "openTitle": "ID로 투표 열기",
+    "openPlaceholder": "투표 ID(64자)",
+    "openButton": "열기",
+    "openNotFound": "이 서비스는 해당 ID의 투표를 알지 못합니다.",
+    "unlistedNote": "아직 공개 목록에 없습니다. 직접 열었기 때문에 보입니다. 여기에 투표하면 목록에 오르는 데 도움이 됩니다.",
+    "openRemove": "내 목록에서 제거"
   }
 }

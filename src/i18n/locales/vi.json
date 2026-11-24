@@ -2311,6 +2311,12 @@
     "keepRevealHint": "Không ai khác giữ lựa chọn của bạn. Ví này tự đăng lá phiếu và bạn phải mở ví sau khi đóng để công bố phiếu, nếu không phiếu sẽ không được tính. Mỗi bước trong hai bước tốn một khoản phí nhỏ.",
     "readProposal": "Đọc đề xuất",
     "hideProposal": "Ẩn đề xuất",
-    "proposalMismatch": "Văn bản dịch vụ này đưa ra không phải văn bản đã dùng khi tạo cuộc bỏ phiếu, nên không được hiển thị."
+    "proposalMismatch": "Văn bản dịch vụ này đưa ra không phải văn bản đã dùng khi tạo cuộc bỏ phiếu, nên không được hiển thị.",
+    "openTitle": "Mở cuộc bỏ phiếu bằng id",
+    "openPlaceholder": "Id cuộc bỏ phiếu (64 ký tự)",
+    "openButton": "Mở",
+    "openNotFound": "Dịch vụ này không biết cuộc bỏ phiếu nào có id đó.",
+    "unlistedNote": "Chưa có trong danh sách công khai. Bạn thấy nó vì bạn đã mở nó. Phiếu bầu giúp nó được liệt kê.",
+    "openRemove": "Xóa khỏi danh sách của tôi"
   }
 }

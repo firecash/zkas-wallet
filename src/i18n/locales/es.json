@@ -2326,6 +2326,12 @@
     "keepRevealHint": "Nadie más guarda tu elección. Esta billetera publica la papeleta por sí misma y debes abrirla tras el cierre para revelar el voto, o no contará. Cada uno de los dos pasos cuesta una pequeña comisión.",
     "readProposal": "Leer la propuesta",
     "hideProposal": "Ocultar la propuesta",
-    "proposalMismatch": "El texto que dio este servicio no es el que se usó para definir la votación, así que no se muestra."
+    "proposalMismatch": "El texto que dio este servicio no es el que se usó para definir la votación, así que no se muestra.",
+    "openTitle": "Abrir una votación por su id",
+    "openPlaceholder": "Id de la votación (64 caracteres)",
+    "openButton": "Abrir",
+    "openNotFound": "Este servicio no conoce ninguna votación con ese id.",
+    "unlistedNote": "Aún no está en la lista pública. La ves porque la abriste. Los votos en ella ayudan a que se liste.",
+    "openRemove": "Quitar de mi lista"
   }
 }

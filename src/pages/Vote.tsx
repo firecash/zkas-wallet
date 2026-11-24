@@ -11,8 +11,10 @@ import { hasReservation, releaseReservations } from "../reserve";
 import {
   ballotOutcomes,
   castVote,
+  forgetOpenedPoll,
   listPolls,
   listRolls,
+  openPoll,
   NotPosted,
   planVote,
   pollKeepsCoins,
@@ -464,6 +466,23 @@ export function Vote() {
     const timer = window.setInterval(() => void refresh(), 30_000);
     return () => clearInterval(timer);
   }, [refresh]);
+  // Open a poll by its id (one announced on chain that the list does not show yet).
+  const [openId, setOpenId] = useState("");
+  const [openError, setOpenError] = useState("");
+  const [opening, setOpening] = useState(false);
+  const open = async () => {
+    setOpening(true);
+    setOpenError("");
+    try {
+      await openPoll(openId);
+      setOpenId("");
+      await refresh();
+    } catch {
+      setOpenError(t("vote.openNotFound"));
+    } finally {
+      setOpening(false);
+    }
+  };
   const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? t("vote.none") : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
   return (
     <main className="control-page vote-page">
@@ -473,6 +492,12 @@ export function Vote() {
       {(polls ?? []).map((poll) => (
         <section className="control-card vote-poll" key={poll.id}>
           <div className="card-title-row"><div><h2 dir="auto">{poll.info.title}</h2><p>{stateLine(t, poll)}</p></div></div>
+          {poll.unlisted && (
+            <div className="vote-mine">
+              <p className="subtle">{t("vote.unlistedNote")}</p>
+              <button className="btn ghost" onClick={() => { forgetOpenedPoll(poll.id); void refresh(); }}>{t("vote.openRemove")}</button>
+            </div>
+          )}
           <SetupNotes poll={poll} />
           <Proposal poll={poll} />
           <Totals poll={poll} />
@@ -480,6 +505,16 @@ export function Vote() {
           {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}
         </section>
       ))}
+      {reachable && (
+        <section className="control-card vote-poll">
+          <div className="card-title-row"><div><h2>{t("vote.openTitle")}</h2></div></div>
+          <div className="vote-confirm">
+            <input className="mono" value={openId} onChange={(e) => setOpenId(e.target.value)} placeholder={t("vote.openPlaceholder")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={80} />
+            <button className="btn" disabled={opening || openId.trim().length !== 64} onClick={() => void open()}>{t("vote.openButton")}</button>
+          </div>
+          {openError && <div className="control-error">{openError}</div>}
+        </section>
+      )}
     </main>
   );
 }

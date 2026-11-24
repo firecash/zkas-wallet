@@ -2311,6 +2311,12 @@
     "keepRevealHint": "Tidak ada pihak lain yang menyimpan pilihan Anda. Dompet ini mengirim surat suaranya sendiri dan Anda harus membukanya setelah penutupan untuk membuka suara, atau suara tidak dihitung. Masing-masing dari dua langkah itu dikenai biaya kecil.",
     "readProposal": "Baca proposal",
     "hideProposal": "Sembunyikan proposal",
-    "proposalMismatch": "Teks dari layanan ini bukan teks yang dipakai saat pemungutan suara didefinisikan, jadi tidak ditampilkan."
+    "proposalMismatch": "Teks dari layanan ini bukan teks yang dipakai saat pemungutan suara didefinisikan, jadi tidak ditampilkan.",
+    "openTitle": "Buka pemungutan suara dengan id-nya",
+    "openPlaceholder": "Id pemungutan suara (64 karakter)",
+    "openButton": "Buka",
+    "openNotFound": "Layanan ini tidak mengenal pemungutan suara dengan id tersebut.",
+    "unlistedNote": "Belum ada di daftar publik. Anda melihatnya karena Anda membukanya. Suara di dalamnya membantu agar terdaftar.",
+    "openRemove": "Hapus dari daftar saya"
   }
 }

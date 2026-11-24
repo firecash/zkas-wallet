@@ -2311,6 +2311,12 @@
     "keepRevealHint": "Hakuna mwingine anayeshikilia chaguo lako. Pochi hii hutuma kura yenyewe na lazima uifungue baada ya kufungwa ili kufichua kura, la sivyo haitahesabiwa. Kila hatua kati ya hizo mbili ina ada ndogo.",
     "readProposal": "Soma pendekezo",
     "hideProposal": "Ficha pendekezo",
-    "proposalMismatch": "Maandishi yaliyotolewa na huduma hii si yale yaliyotumika kufafanua kura, kwa hiyo hayaonyeshwi."
+    "proposalMismatch": "Maandishi yaliyotolewa na huduma hii si yale yaliyotumika kufafanua kura, kwa hiyo hayaonyeshwi.",
+    "openTitle": "Fungua kura kwa kitambulisho chake",
+    "openPlaceholder": "Kitambulisho cha kura (herufi 64)",
+    "openButton": "Fungua",
+    "openNotFound": "Huduma hii haijui kura yenye kitambulisho hicho.",
+    "unlistedNote": "Bado haipo kwenye orodha ya umma. Unaiona kwa sababu uliifungua. Kura ndani yake husaidia iorodheshwe.",
+    "openRemove": "Ondoa kwenye orodha yangu"
   }
 }

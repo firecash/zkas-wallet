@@ -2326,6 +2326,12 @@
     "keepRevealHint": "Nessun altro conserva la tua scelta. Questo portafoglio pubblica la scheda da sé e devi aprirlo dopo la chiusura per rivelare il voto, altrimenti non conterà. Ciascuno dei due passaggi costa una piccola commissione.",
     "readProposal": "Leggi la proposta",
     "hideProposal": "Nascondi la proposta",
-    "proposalMismatch": "Il testo fornito da questo servizio non è quello con cui è stata definita la votazione, quindi non viene mostrato."
+    "proposalMismatch": "Il testo fornito da questo servizio non è quello con cui è stata definita la votazione, quindi non viene mostrato.",
+    "openTitle": "Apri una votazione tramite il suo id",
+    "openPlaceholder": "Id della votazione (64 caratteri)",
+    "openButton": "Apri",
+    "openNotFound": "Questo servizio non conosce una votazione con quell'id.",
+    "unlistedNote": "Non ancora nell'elenco pubblico. La vedi perché l'hai aperta. I voti aiutano a farla elencare.",
+    "openRemove": "Rimuovi dal mio elenco"
   }
 }

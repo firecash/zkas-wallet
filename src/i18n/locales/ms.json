@@ -2311,6 +2311,12 @@
     "keepRevealHint": "Tiada pihak lain menyimpan pilihan anda. Dompet ini menghantar kertas undi sendiri dan anda mesti membukanya selepas penutupan untuk mendedahkan undi, jika tidak ia tidak dikira. Setiap satu daripada dua langkah itu dikenakan yuran kecil.",
     "readProposal": "Baca cadangan",
     "hideProposal": "Sembunyikan cadangan",
-    "proposalMismatch": "Teks daripada perkhidmatan ini bukan teks yang digunakan semasa undian ditakrifkan, jadi ia tidak dipaparkan."
+    "proposalMismatch": "Teks daripada perkhidmatan ini bukan teks yang digunakan semasa undian ditakrifkan, jadi ia tidak dipaparkan.",
+    "openTitle": "Buka undian dengan id-nya",
+    "openPlaceholder": "Id undian (64 aksara)",
+    "openButton": "Buka",
+    "openNotFound": "Perkhidmatan ini tidak mengenali undian dengan id itu.",
+    "unlistedNote": "Belum ada dalam senarai awam. Anda melihatnya kerana anda membukanya. Undi di dalamnya membantu ia disenaraikan.",
+    "openRemove": "Buang daripada senarai saya"
   }
 }

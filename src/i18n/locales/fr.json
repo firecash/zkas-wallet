@@ -2326,6 +2326,12 @@
     "keepRevealHint": "Personne d'autre ne détient votre choix. Ce portefeuille publie lui-même le bulletin et vous devez l'ouvrir après la clôture pour révéler le vote, sinon il ne comptera pas. Chacune des deux étapes coûte de petits frais.",
     "readProposal": "Lire la proposition",
     "hideProposal": "Masquer la proposition",
-    "proposalMismatch": "Le texte fourni par ce service n'est pas celui avec lequel le vote a été défini ; il n'est donc pas affiché."
+    "proposalMismatch": "Le texte fourni par ce service n'est pas celui avec lequel le vote a été défini ; il n'est donc pas affiché.",
+    "openTitle": "Ouvrir un vote par son identifiant",
+    "openPlaceholder": "Identifiant du vote (64 caractères)",
+    "openButton": "Ouvrir",
+    "openNotFound": "Ce service ne connaît aucun vote avec cet identifiant.",
+    "unlistedNote": "Pas encore dans la liste publique. Vous le voyez parce que vous l'avez ouvert. Y voter aide à le faire lister.",
+    "openRemove": "Retirer de ma liste"
   }
 }

@@ -2326,6 +2326,12 @@
     "keepRevealHint": "Ninguém mais guarda sua escolha. Esta carteira publica a cédula por conta própria e você precisa abri-la após o encerramento para revelar o voto, ou ele não contará. Cada uma das duas etapas custa uma pequena taxa.",
     "readProposal": "Ler a proposta",
     "hideProposal": "Ocultar a proposta",
-    "proposalMismatch": "O texto fornecido por este serviço não é o usado para definir a votação, por isso não é exibido."
+    "proposalMismatch": "O texto fornecido por este serviço não é o usado para definir a votação, por isso não é exibido.",
+    "openTitle": "Abrir uma votação pelo id",
+    "openPlaceholder": "Id da votação (64 caracteres)",
+    "openButton": "Abrir",
+    "openNotFound": "Este serviço não conhece uma votação com esse id.",
+    "unlistedNote": "Ainda não está na lista pública. Você a vê porque a abriu. Votos nela ajudam a listá-la.",
+    "openRemove": "Remover da minha lista"
   }
 }

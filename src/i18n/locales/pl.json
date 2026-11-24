@@ -2341,6 +2341,12 @@
     "keepRevealHint": "Nikt inny nie przechowuje twojego wyboru. Ten portfel sam publikuje kartę, a po zamknięciu musisz go otworzyć, aby ujawnić głos, inaczej nie zostanie policzony. Każdy z dwóch kroków kosztuje niewielką opłatę.",
     "readProposal": "Przeczytaj propozycję",
     "hideProposal": "Ukryj propozycję",
-    "proposalMismatch": "Tekst podany przez tę usługę nie jest tym, z którym zdefiniowano głosowanie, więc nie jest wyświetlany."
+    "proposalMismatch": "Tekst podany przez tę usługę nie jest tym, z którym zdefiniowano głosowanie, więc nie jest wyświetlany.",
+    "openTitle": "Otwórz głosowanie po identyfikatorze",
+    "openPlaceholder": "Identyfikator głosowania (64 znaki)",
+    "openButton": "Otwórz",
+    "openNotFound": "Ta usługa nie zna głosowania o tym identyfikatorze.",
+    "unlistedNote": "Jeszcze nie ma go na liście publicznej. Widzisz je, bo je otworzyłeś. Głosy w nim pomagają umieścić je na liście.",
+    "openRemove": "Usuń z mojej listy"
   }
 }

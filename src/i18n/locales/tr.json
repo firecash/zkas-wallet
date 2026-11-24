@@ -2311,6 +2311,12 @@
     "keepRevealHint": "Seçiminizi başka kimse tutmaz. Bu cüzdan oy pusulasını kendisi gönderir ve kapanıştan sonra oyu açıklamak için cüzdanı açmanız gerekir, yoksa sayılmaz. İki adımın her biri küçük bir ücrete mal olur.",
     "readProposal": "Öneriyi oku",
     "hideProposal": "Öneriyi gizle",
-    "proposalMismatch": "Bu hizmetin verdiği metin, oylamanın tanımlandığı metin değil; bu yüzden gösterilmiyor."
+    "proposalMismatch": "Bu hizmetin verdiği metin, oylamanın tanımlandığı metin değil; bu yüzden gösterilmiyor.",
+    "openTitle": "Kimliğiyle bir oylama aç",
+    "openPlaceholder": "Oylama kimliği (64 karakter)",
+    "openButton": "Aç",
+    "openNotFound": "Bu hizmet bu kimliğe sahip bir oylama tanımıyor.",
+    "unlistedNote": "Henüz genel listede değil. Açtığınız için görüyorsunuz. Oylar listelenmesine yardımcı olur.",
+    "openRemove": "Listemden kaldır"
   }
 }

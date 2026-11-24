@@ -66,7 +66,7 @@ vi.mock("../src/lib/privacy", async (orig) => {
 
 import "../src/i18n";
 import { reservations, reserveCoins, reservedPositions } from "../src/reserve";
-import { castRecord, castVote, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
+import { castRecord, castVote, forgetOpenedPoll, listPolls, openedPolls, openPoll, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
@@ -150,6 +150,24 @@ describe("voting again", () => {
     // Nothing is left to vote for the new choice, and the old choice may take them back.
     expect((await planVote(ADDR, poll(), "00", 1)).groups).toEqual([]);
     expect((await planVote(ADDR, poll(), "00", 0)).groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4], [5]]);
+  });
+});
+
+describe("opening a poll by its id", () => {
+  const id = "ab".repeat(32);
+  it("keeps the id only if the service knows the poll and its definition has that id", async () => {
+    info = { id };
+    globalThis.fetch = vi.fn(async (url: unknown) => (String(url).endsWith(`/polls/${id}`) ? new Response(JSON.stringify({ id, poll_hex: "00", totals_sompi: ["0", "0"], tip_daa: 5 }), { status: 200 }) : String(url).endsWith("/polls") ? new Response("[]", { status: 200 }) : new Response("{}", { status: 404 }))) as typeof fetch;
+    await expect(openPoll("zz")).rejects.toThrow();
+    await expect(openPoll("cd".repeat(32))).rejects.toThrow();
+    expect(openedPolls()).toEqual([]);
+    await openPoll(id.toUpperCase());
+    expect(openedPolls()).toEqual([id]);
+    // It is shown with the list, marked as not listed.
+    const polls = await listPolls();
+    expect(polls.map((p) => [p.id, p.unlisted])).toEqual([[id, true]]);
+    forgetOpenedPoll(id);
+    expect(await listPolls()).toEqual([]);
   });
 });
 
@@ -264,6 +282,12 @@ describe("coins a vote depends on are kept out of payments", () => {
     const r = await castVote("seed", "mainnet", ADDR, "00", false, again);
     expect(r.posted).toBe(1);
     expect(ballot).toHaveBeenCalledTimes(1);
+  });
+
+  it("plans the ballot that holds a free coin first, so it can pay for the others", async () => {
+    reserveCoins(ADDR, [1, 2, 3, 4], null, "roll:r9");
+    const plan = await planVote(ADDR, poll(), "00", 0);
+    expect(plan.groups.map((g) => g.positions)).toEqual([[5], [1, 2, 3, 4]]);
   });
 
   it("a ballot the relay certainly did not post leaves nothing reserved; one whose answer was lost stays reserved", async () => {

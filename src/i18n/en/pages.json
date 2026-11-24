@@ -649,6 +649,12 @@
     "keepRevealHint": "Nobody else holds your choice. This wallet posts the ballot itself and you must open it after the close to reveal the vote, or it will not count. Each of the two costs a small fee.",
     "readProposal": "Read the proposal",
     "hideProposal": "Hide the proposal",
-    "proposalMismatch": "The text this service gave is not the one the poll was defined with, so it is not shown."
+    "proposalMismatch": "The text this service gave is not the one the poll was defined with, so it is not shown.",
+    "openTitle": "Open a poll by its id",
+    "openPlaceholder": "Poll id (64 characters)",
+    "openButton": "Open",
+    "openNotFound": "This service does not know a poll with that id.",
+    "unlistedNote": "Not in the public list yet. You see it because you opened it. Votes in it help it get listed.",
+    "openRemove": "Remove from my list"
   }
 }

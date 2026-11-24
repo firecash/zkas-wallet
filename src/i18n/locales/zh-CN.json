@@ -2311,6 +2311,12 @@
     "keepRevealHint": "没有其他人持有您的选择。本钱包自行发布选票，您必须在投票结束后打开钱包揭示投票，否则不会计入。两次操作各需少量手续费。",
     "readProposal": "阅读提案",
     "hideProposal": "隐藏提案",
-    "proposalMismatch": "此服务提供的文本与投票定义时的文本不符，因此不予显示。"
+    "proposalMismatch": "此服务提供的文本与投票定义时的文本不符，因此不予显示。",
+    "openTitle": "通过 ID 打开投票",
+    "openPlaceholder": "投票 ID（64 个字符）",
+    "openButton": "打开",
+    "openNotFound": "此服务不认识该 ID 的投票。",
+    "unlistedNote": "尚未进入公开列表。因为您打开了它才会显示。在其中投票有助于它被列出。",
+    "openRemove": "从我的列表中移除"
   }
 }

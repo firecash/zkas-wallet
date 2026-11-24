@@ -2311,6 +2311,12 @@
     "keepRevealHint": "沒有其他人持有您的選擇。本錢包自行發布選票，您必須在投票結束後開啟錢包揭示投票，否則不會計入。兩次操作各需少量手續費。",
     "readProposal": "閱讀提案",
     "hideProposal": "隱藏提案",
-    "proposalMismatch": "此服務提供的文字與投票定義時的文字不符，因此不予顯示。"
+    "proposalMismatch": "此服務提供的文字與投票定義時的文字不符，因此不予顯示。",
+    "openTitle": "透過 ID 開啟投票",
+    "openPlaceholder": "投票 ID（64 個字元）",
+    "openButton": "開啟",
+    "openNotFound": "此服務不認識該 ID 的投票。",
+    "unlistedNote": "尚未進入公開列表。因為您開啟了它才會顯示。在其中投票有助於它被列出。",
+    "openRemove": "從我的列表中移除"
   }
 }

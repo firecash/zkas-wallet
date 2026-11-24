@@ -121,15 +121,54 @@ export interface ListedPoll {
   supply_sompi?: string;
   /** The service holds the poll's full proposal text. */
   has_text?: boolean;
+  /** Not in the service's list: shown because this device opened it by its id. */
+  unlisted?: boolean;
 }
 
 /** A listed poll with its definition decoded on this device: `info` is what the user is shown. */
 export type Poll = ListedPoll & { info: PollInfo };
 
-/** The polls the vote service lists, each checked on-device against its own definition. */
+// Polls this device opened by id: a poll announced on chain is counted by the service before it
+// shows in the list (it is listed once holders second it), and its id is enough to vote in it.
+const OPENED_KEY = "vote_opened";
+const MAX_OPENED = 20;
+const isPollId = (s: string) => /^[0-9a-f]{64}$/.test(s);
+
+/** The ids this device opened, newest first. */
+export function openedPolls(): string[] {
+  try {
+    const v = JSON.parse(readLocal(OPENED_KEY) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && isPollId(s)).slice(0, MAX_OPENED) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Open a poll by its id: kept only if the service knows it and its definition has that id. */
+export async function openPoll(id: string): Promise<void> {
+  const clean = id.trim().toLowerCase();
+  if (!isPollId(clean)) throw new VoteServiceError("not a poll id", 0, "unknown");
+  const p = await serviceJson<ListedPoll>(`/polls/${clean}`);
+  const info = await pollInfo(String(p.poll_hex ?? "")).catch(() => null);
+  if (!info || !info.mainnet || info.id !== clean) throw new VoteServiceError("the service answered for another poll", 0, "unknown");
+  writeLocal(OPENED_KEY, JSON.stringify([clean, ...openedPolls().filter((x) => x !== clean)].slice(0, MAX_OPENED)));
+}
+
+export function forgetOpenedPoll(id: string): void {
+  writeLocal(OPENED_KEY, JSON.stringify(openedPolls().filter((x) => x !== id)));
+}
+
+/** The polls the vote service lists, each checked on-device against its own definition, then
+ *  the ones this device opened by id that the list does not hold yet. */
 export async function listPolls(): Promise<Poll[]> {
-  const listed = await serviceJson<ListedPoll[]>("/polls");
-  if (!Array.isArray(listed)) throw new VoteServiceError("vote service answered something that is not a list", 0);
+  const inList = await serviceJson<ListedPoll[]>("/polls");
+  if (!Array.isArray(inList)) throw new VoteServiceError("vote service answered something that is not a list", 0);
+  const listed: ListedPoll[] = [...inList];
+  for (const id of openedPolls()) {
+    if (inList.some((p) => p.id === id)) continue;
+    const p = await serviceJson<ListedPoll>(`/polls/${id}`).catch(() => null);
+    if (p && p.id === id) listed.push({ ...p, unlisted: true });
+  }
   const out: Poll[] = [];
   for (const p of listed) {
     noteTipDaa(p.tip_daa);
@@ -372,7 +411,13 @@ export async function planVote(address: string, poll: PollInfo, pollHex: string,
   const pending: Group[] = record.filter((b) => !isDone(b) && !b.replaced && b.choice === choice).map((b) => ({ positions: b.positions, weight_sompi: b.weight_sompi }));
   const h = await held(pollHex, takenFor(record, choice, !!poll.revote), ownCarriers(record), poll, address);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
-  const all = [...pending, ...h.groups];
+  // Ballots holding a coin no other vote depends on go first: when this wallet posts its own
+  // ballots, only such a coin may pay a fee, and only once it has voted. (A wallet whose first
+  // ballot held nothing but kept coins could not pay for any of them.)
+  const kept = new Set(reservedPositions(address));
+  const free = (g: Group) => g.positions.some((p) => !kept.has(p));
+  const fresh = [...h.groups].sort((a, b) => Number(free(b)) - Number(free(a)));
+  const all = [...pending, ...fresh];
   const groups = all.slice(0, maxBallots);
   return { pollId: poll.id, choice, groups, weightSompi: groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n), remaining: all.length - groups.length };
 }
@@ -436,6 +481,11 @@ export async function castVote(
   const record = recordFor(address, approved.id, choice);
   // A copy: a group whose coins partly voted elsewhere is replaced by one ballot per coin below.
   const groups = [...plan.groups];
+  // As in planVote, and here for ballots kept from an earlier press too: a ballot holding a
+  // coin no other vote depends on goes first, so its coin can pay for the rest.
+  const keptCoins = new Set(reservedPositions(address));
+  const hasFree = (g: Group) => g.positions.some((p) => !keptCoins.has(p));
+  groups.sort((a, b) => Number(hasFree(b)) - Number(hasFree(a)));
   if (groups.length === 0 && record.length === 0) throw new Error("this wallet holds no coins from the poll's snapshot");
   const fvk = browser ? "" : await fvkHex(seed);
   // A poll that holds its coins: the coins of every ballot handed in are kept out of payments

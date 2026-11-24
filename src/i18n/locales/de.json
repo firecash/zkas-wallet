@@ -2311,6 +2311,12 @@
     "keepRevealHint": "Niemand sonst kennt deine Wahl. Dieses Wallet veröffentlicht den Stimmzettel selbst, und du musst es nach dem Ende öffnen, um die Stimme offenzulegen, sonst zählt sie nicht. Beide Schritte kosten jeweils eine kleine Gebühr.",
     "readProposal": "Vorschlag lesen",
     "hideProposal": "Vorschlag ausblenden",
-    "proposalMismatch": "Der Text dieses Dienstes ist nicht der, mit dem die Abstimmung definiert wurde, und wird deshalb nicht angezeigt."
+    "proposalMismatch": "Der Text dieses Dienstes ist nicht der, mit dem die Abstimmung definiert wurde, und wird deshalb nicht angezeigt.",
+    "openTitle": "Abstimmung per ID öffnen",
+    "openPlaceholder": "Abstimmungs-ID (64 Zeichen)",
+    "openButton": "Öffnen",
+    "openNotFound": "Dieser Dienst kennt keine Abstimmung mit dieser ID.",
+    "unlistedNote": "Noch nicht in der öffentlichen Liste. Du siehst sie, weil du sie geöffnet hast. Stimmen darin helfen, dass sie gelistet wird.",
+    "openRemove": "Aus meiner Liste entfernen"
   }
 }
