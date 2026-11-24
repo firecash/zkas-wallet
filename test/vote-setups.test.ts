@@ -53,6 +53,7 @@ vi.mock("../src/signer", async (orig) => {
   const actual = await orig<typeof import("../src/signer")>();
   return {
     ...actual,
+    pollTextHash: async (hex: string) => `h(${hex})`,
     pollInfo: async () => ({ id: "p1", title: "t", choices: ["yes", "no"], text_hash: "", snapshot_block: "", snapshot_daa: 1000, open_daa: 0, close_daa: 9e9, min_weight_sompi: "0", mainnet: true, ...info }),
     rollInfo: async () => ({ id: "r1", title: "roll", snapshot_daa: 1000, register_open: 1001, register_close: 2000, lock_until: 3000, has_lock: true, freeze_daa: 3000, mainnet: true }),
   };
@@ -65,7 +66,7 @@ vi.mock("../src/lib/privacy", async (orig) => {
 
 import "../src/i18n";
 import { reservations, reserveCoins, reservedPositions } from "../src/reserve";
-import { castRecord, castVote, planVote, pollKeepsCoins, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
+import { castRecord, castVote, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
@@ -117,6 +118,17 @@ describe("sealed polls", () => {
 });
 
 describe("voting again", () => {
+  it("a voter who keeps the reveal hands the relay nothing: the wallet posts and later reveals by itself", async () => {
+    info = { sealed: true, reveal_until: 9e9 + 10 };
+    const plan = await planVote(ADDR, poll(), "00", 1, 1);
+    const r = await castVote("seed", "mainnet", ADDR, "00", true, plan, undefined, true);
+    expect(r.posted).toBe(1);
+    // Nothing went to the service; the ballot was paid for by this wallet.
+    expect(bodies).toEqual([]);
+    expect(selfPost).toHaveBeenCalledTimes(1);
+    expect(unrevealed(ADDR, "p1").length).toBe(1);
+  });
+
   it("a first-wins poll keeps voted coins out of another choice", async () => {
     await vote(0);
     const other = await planVote(ADDR, poll(), "00", 1);
@@ -138,6 +150,15 @@ describe("voting again", () => {
     // Nothing is left to vote for the new choice, and the old choice may take them back.
     expect((await planVote(ADDR, poll(), "00", 1)).groups).toEqual([]);
     expect((await planVote(ADDR, poll(), "00", 0)).groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4], [5]]);
+  });
+});
+
+describe("proposal text", () => {
+  it("is shown only when it hashes, on this device, to what the poll carries", async () => {
+    const p = { ...poll(), text_hash: "h(6869)" };
+    globalThis.fetch = vi.fn(async () => new Response(new TextEncoder().encode("hi"), { status: 200 })) as typeof fetch;
+    expect(await proposalText(p)).toBe("hi");
+    await expect(proposalText({ ...p, text_hash: "h(00)" })).rejects.toBeInstanceOf(ProposalMismatch);
   });
 });
 

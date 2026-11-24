@@ -130,7 +130,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Il wallet è aggiornato; sto preparando le monete per spenderle. Ci vogliono pochi secondi.",
     "reservedCoins": "Questo pagamento richiede monete da cui dipendono i tuoi voti. Non è stato inviato nulla. Se lo invii, quei voti smetteranno di contare.",
-    "sendDropVotes": "Invia comunque e rinuncia a quei voti"
+    "sendDropVotes": "Invia comunque e rinuncia a quei voti",
+    "keptForVotes": "Alcune tue monete sono tenute da parte per i tuoi voti. Un pagamento che ne ha bisogno chiederà prima."
   },
   "sign": {
     "title": "Firma messaggio",
@@ -2320,6 +2321,11 @@
     "releaseCoins": "Non riservare più queste monete (il voto smette di contare quando vengono spese)",
     "rollClosing": "L'iscrizione chiude tra pochi minuti. È troppo tardi per iscriversi in sicurezza: un'iscrizione minata dopo la chiusura non conta.",
     "turnout": "Affluenza: {{percent}}% di tutte le monete",
-    "outcomeSealed": "Pubblicato e sigillato. Conta quando viene rivelato dopo la chiusura."
+    "outcomeSealed": "Pubblicato e sigillato. Conta quando viene rivelato dopo la chiusura.",
+    "keepReveal": "Tieni la mia scelta su questo dispositivo fino alla chiusura",
+    "keepRevealHint": "Nessun altro conserva la tua scelta. Questo portafoglio pubblica la scheda da sé e devi aprirlo dopo la chiusura per rivelare il voto, altrimenti non conterà. Ciascuno dei due passaggi costa una piccola commissione.",
+    "readProposal": "Leggi la proposta",
+    "hideProposal": "Nascondi la proposta",
+    "proposalMismatch": "Il testo fornito da questo servizio non è quello con cui è stata definita la votazione, quindi non viene mostrato."
   }
 }

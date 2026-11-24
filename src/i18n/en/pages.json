@@ -644,6 +644,11 @@
     "releaseCoins": "Stop keeping these coins (the vote stops counting once they are spent)",
     "rollClosing": "Registration closes in a few minutes. It is too late to register safely: a registration mined after the close does not count.",
     "turnout": "Turnout: {{percent}}% of all coins",
-    "outcomeSealed": "Posted and sealed. It counts once it is revealed after the close."
+    "outcomeSealed": "Posted and sealed. It counts once it is revealed after the close.",
+    "keepReveal": "Keep my choice on this device until the close",
+    "keepRevealHint": "Nobody else holds your choice. This wallet posts the ballot itself and you must open it after the close to reveal the vote, or it will not count. Each of the two costs a small fee.",
+    "readProposal": "Read the proposal",
+    "hideProposal": "Hide the proposal",
+    "proposalMismatch": "The text this service gave is not the one the poll was defined with, so it is not shown."
   }
 }

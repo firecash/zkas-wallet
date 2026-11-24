@@ -129,7 +129,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Ví của bạn đã cập nhật; đang chuẩn bị xu để chi tiêu. Mất vài giây.",
     "reservedCoins": "Khoản thanh toán này cần những coin mà phiếu bầu của bạn phụ thuộc vào. Chưa có gì được gửi. Nếu gửi, các phiếu đó sẽ không còn được tính.",
-    "sendDropVotes": "Vẫn gửi và bỏ các phiếu đó"
+    "sendDropVotes": "Vẫn gửi và bỏ các phiếu đó",
+    "keptForVotes": "Một số coin của bạn đang được giữ cho phiếu bầu. Khoản thanh toán cần đến chúng sẽ hỏi trước."
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -2305,6 +2306,11 @@
     "releaseCoins": "Ngừng giữ các coin này (phiếu sẽ không còn được tính khi chúng bị tiêu)",
     "rollClosing": "Việc đăng ký sẽ đóng trong vài phút nữa. Đã quá muộn để đăng ký an toàn: đăng ký được đào sau khi đóng sẽ không được tính.",
     "turnout": "Tỷ lệ tham gia: {{percent}}% tổng số coin",
-    "outcomeSealed": "Đã đăng và niêm phong. Được tính khi được công bố sau khi đóng."
+    "outcomeSealed": "Đã đăng và niêm phong. Được tính khi được công bố sau khi đóng.",
+    "keepReveal": "Giữ lựa chọn của tôi trên thiết bị này cho đến khi đóng",
+    "keepRevealHint": "Không ai khác giữ lựa chọn của bạn. Ví này tự đăng lá phiếu và bạn phải mở ví sau khi đóng để công bố phiếu, nếu không phiếu sẽ không được tính. Mỗi bước trong hai bước tốn một khoản phí nhỏ.",
+    "readProposal": "Đọc đề xuất",
+    "hideProposal": "Ẩn đề xuất",
+    "proposalMismatch": "Văn bản dịch vụ này đưa ra không phải văn bản đã dùng khi tạo cuộc bỏ phiếu, nên không được hiển thị."
   }
 }

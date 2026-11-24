@@ -22,7 +22,7 @@ import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
 import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
-import { ballotSalt, fvkHex, pollInfo, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
+import { ballotSalt, fvkHex, pollInfo, pollTextHash, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
   browserModeChosen,
@@ -119,6 +119,8 @@ export interface ListedPoll {
   /** Everything that existed at the snapshot (sompi, decimal string): what turnout is a share of.
    *  Absent when the service's node no longer answers for that block. */
   supply_sompi?: string;
+  /** The service holds the poll's full proposal text. */
+  has_text?: boolean;
 }
 
 /** A listed poll with its definition decoded on this device: `info` is what the user is shown. */
@@ -265,6 +267,25 @@ async function poolRecords(pollId: string): Promise<string> {
   return Array.from(new Uint8Array(await res.arrayBuffer()), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** The service's text does not hash to what the poll carries. */
+export class ProposalMismatch extends Error {}
+
+/**
+ * A poll's full proposal text from the vote service, returned only if it is the text the poll
+ * was defined with: its hash is computed on this device and compared with the definition's.
+ */
+export async function proposalText(poll: PollInfo): Promise<string> {
+  const base = voteServiceBase();
+  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
+  const res = await fetch(`${base}/polls/${poll.id}/text`);
+  if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > 256 * 1024) throw new ProposalMismatch("too long");
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  if ((await pollTextHash(hex)) !== poll.text_hash) throw new ProposalMismatch("hash");
+  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+}
+
 /** The wallet's coins from the snapshot (or, in a private poll, its pool notes), grouped into
  *  ballots without the positions at `exclude`. */
 async function held(pollHex: string, exclude: number[], carriers: string[], info?: PollInfo, address?: string): Promise<Held> {
@@ -402,6 +423,9 @@ export async function castVote(
   relay: boolean,
   plan: VotePlan,
   onStage?: (stage: VoteStage, ballot: number, ballots: number) => void,
+  /** Sealed polls, this browser's engine only: keep the reveal on this device. No relay is
+   *  handed the choice; the wallet posts the ballot itself and the user reveals after the close. */
+  keepReveal = false,
 ): Promise<CastResult> {
   const approved = await pollInfo(pollHex);
   const choice = plan.choice;
@@ -495,7 +519,8 @@ export async function castVote(
     }
     try {
       let txid: string | null = null;
-      if (relay) {
+      // Keeping the reveal here means no relay: a relay posts a sealed ballot only with its reveal.
+      if (relay && !(keepReveal && entry.reveal_hex && browser && !approved.roll)) {
         try {
           // A sealed ballot goes with its reveal: the relay holds it and publishes it after the
           // close, so the vote counts even if this device is gone by then.

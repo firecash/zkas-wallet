@@ -130,7 +130,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Tu billetera está al día; preparando tus monedas para gastarlas. Tarda unos segundos.",
     "reservedCoins": "Este pago necesita monedas de las que dependen tus votos. No se envió nada. Si lo envías, esos votos dejarán de contar.",
-    "sendDropVotes": "Enviar de todos modos y perder esos votos"
+    "sendDropVotes": "Enviar de todos modos y perder esos votos",
+    "keptForVotes": "Algunas de tus monedas se guardan para tus votos. Un pago que las necesite preguntará antes."
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -2320,6 +2321,11 @@
     "releaseCoins": "Dejar de reservar estas monedas (el voto deja de contar cuando se gasten)",
     "rollClosing": "El registro cierra en unos minutos. Ya es tarde para registrarse con seguridad: un registro minado después del cierre no cuenta.",
     "turnout": "Participación: {{percent}}% de todas las monedas",
-    "outcomeSealed": "Publicado y sellado. Cuenta cuando se revele tras el cierre."
+    "outcomeSealed": "Publicado y sellado. Cuenta cuando se revele tras el cierre.",
+    "keepReveal": "Guardar mi elección en este dispositivo hasta el cierre",
+    "keepRevealHint": "Nadie más guarda tu elección. Esta billetera publica la papeleta por sí misma y debes abrirla tras el cierre para revelar el voto, o no contará. Cada uno de los dos pasos cuesta una pequeña comisión.",
+    "readProposal": "Leer la propuesta",
+    "hideProposal": "Ocultar la propuesta",
+    "proposalMismatch": "El texto que dio este servicio no es el que se usó para definir la votación, así que no se muestra."
   }
 }

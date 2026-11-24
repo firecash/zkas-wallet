@@ -129,7 +129,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Je wallet is bijgewerkt; je munten worden klaargezet om te besteden. Dit duurt een paar seconden.",
     "reservedCoins": "Deze betaling heeft munten nodig waarvan je stemmen afhangen. Er is niets verzonden. Als je verzendt, tellen die stemmen niet meer.",
-    "sendDropVotes": "Toch verzenden en die stemmen opgeven"
+    "sendDropVotes": "Toch verzenden en die stemmen opgeven",
+    "keptForVotes": "Sommige van je munten worden bewaard voor je stemmen. Een betaling die ze nodig heeft, vraagt het eerst."
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -2305,6 +2306,11 @@
     "releaseCoins": "Deze munten niet meer apart houden (de stem telt niet meer zodra ze zijn uitgegeven)",
     "rollClosing": "Inschrijven sluit over een paar minuten. Het is te laat om veilig in te schrijven: een inschrijving die na de sluiting wordt gemined telt niet.",
     "turnout": "Opkomst: {{percent}}% van alle munten",
-    "outcomeSealed": "Geplaatst en verzegeld. Telt zodra het na de sluiting wordt onthuld."
+    "outcomeSealed": "Geplaatst en verzegeld. Telt zodra het na de sluiting wordt onthuld.",
+    "keepReveal": "Mijn keuze tot de sluiting op dit apparaat houden",
+    "keepRevealHint": "Niemand anders bewaart je keuze. Deze wallet plaatst het stembiljet zelf en je moet hem na de sluiting openen om de stem te onthullen, anders telt ze niet. Elk van de twee stappen kost een kleine vergoeding.",
+    "readProposal": "Voorstel lezen",
+    "hideProposal": "Voorstel verbergen",
+    "proposalMismatch": "De tekst van deze dienst is niet de tekst waarmee de stemming is gedefinieerd en wordt daarom niet getoond."
   }
 }

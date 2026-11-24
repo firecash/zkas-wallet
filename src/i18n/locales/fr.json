@@ -130,7 +130,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Votre portefeuille est à jour ; préparation de vos pièces pour la dépense. Cela prend quelques secondes.",
     "reservedCoins": "Ce paiement a besoin de pièces dont dépendent vos votes. Rien n'a été envoyé. Si vous l'envoyez, ces votes ne compteront plus.",
-    "sendDropVotes": "Envoyer quand même et abandonner ces votes"
+    "sendDropVotes": "Envoyer quand même et abandonner ces votes",
+    "keptForVotes": "Certaines de vos pièces sont gardées pour vos votes. Un paiement qui en a besoin demandera d'abord."
   },
   "sign": {
     "title": "Signer un message",
@@ -2320,6 +2321,11 @@
     "releaseCoins": "Ne plus réserver ces pièces (le vote ne compte plus une fois dépensées)",
     "rollClosing": "L'inscription ferme dans quelques minutes. Il est trop tard pour s'inscrire sans risque : une inscription minée après la clôture ne compte pas.",
     "turnout": "Participation : {{percent}} % de toutes les pièces",
-    "outcomeSealed": "Publié et scellé. Il compte une fois révélé après la clôture."
+    "outcomeSealed": "Publié et scellé. Il compte une fois révélé après la clôture.",
+    "keepReveal": "Garder mon choix sur cet appareil jusqu'à la clôture",
+    "keepRevealHint": "Personne d'autre ne détient votre choix. Ce portefeuille publie lui-même le bulletin et vous devez l'ouvrir après la clôture pour révéler le vote, sinon il ne comptera pas. Chacune des deux étapes coûte de petits frais.",
+    "readProposal": "Lire la proposition",
+    "hideProposal": "Masquer la proposition",
+    "proposalMismatch": "Le texte fourni par ce service n'est pas celui avec lequel le vote a été défini ; il n'est donc pas affiché."
   }
 }

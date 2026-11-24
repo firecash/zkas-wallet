@@ -178,22 +178,31 @@ function takeFromExternrefTable0(idx) {
     return value;
 }
 /**
- * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
- * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
- * reveal with it is published after the close. A poll voted from a roll's pool is signed with
- * the wallet's vote key for that roll, which this function derives itself (open or sealed).
+ * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
+ * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
+ * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).
+ *
+ * The hash signed is recomputed here from the poll definition and the choice, under the poll's
+ * own domain. No chain verifies a transaction under that domain, so these signatures cannot
+ * move funds whatever the prover put in the bundle; the checks here protect the vote itself:
+ * this network, this poll, this choice, anchored at this poll's snapshot.
+ *
+ * `alphas_json` is the `spend_auth` array from the prover (`[{index, alpha}]`). Returns JSON
+ * `{weight_sompi, sigs: [{index, sig}]}`: the weight the ballot declares, to show the user.
+ *
+ * A ballot is public once posted: it shows its weight, its choice and the nullifiers of the
+ * notes it votes with, so a later spend of those notes can be linked to it.
  * @param {string} seed_hex
  * @param {string} network
  * @param {string} poll_hex
  * @param {number} choice
- * @param {string} salt_hex
  * @param {string} bundle_hex
  * @param {string} alphas_json
  * @returns {string}
  */
-export function sign_sealed_ballot(seed_hex, network, poll_hex, choice, salt_hex, bundle_hex, alphas_json) {
-    let deferred8_0;
-    let deferred8_1;
+export function sign_ballot(seed_hex, network, poll_hex, choice, bundle_hex, alphas_json) {
+    let deferred7_0;
+    let deferred7_1;
     try {
         const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
@@ -201,24 +210,22 @@ export function sign_sealed_ballot(seed_hex, network, poll_hex, choice, salt_hex
         const len1 = WASM_VECTOR_LEN;
         const ptr2 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(salt_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr3 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr4 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len4 = WASM_VECTOR_LEN;
-        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len5 = WASM_VECTOR_LEN;
-        const ret = wasm.sign_sealed_ballot(ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3, ptr4, len4, ptr5, len5);
-        var ptr7 = ret[0];
-        var len7 = ret[1];
+        const ret = wasm.sign_ballot(ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3, ptr4, len4);
+        var ptr6 = ret[0];
+        var len6 = ret[1];
         if (ret[3]) {
-            ptr7 = 0; len7 = 0;
+            ptr6 = 0; len6 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred8_0 = ptr7;
-        deferred8_1 = len7;
-        return getStringFromWasm0(ptr7, len7);
+        deferred7_0 = ptr6;
+        deferred7_1 = len6;
+        return getStringFromWasm0(ptr6, len6);
     } finally {
-        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_free(deferred7_0, deferred7_1, 1);
     }
 }
 
@@ -299,36 +306,6 @@ export function new_wallet(network) {
 }
 
 /**
- * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
- * vote key behind it is derived from the seed on this device and never leaves it.
- * @param {string} seed_hex
- * @param {string} roll_hex
- * @returns {string}
- */
-export function vote_address(seed_hex, roll_hex) {
-    let deferred4_0;
-    let deferred4_1;
-    try {
-        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.vote_address(ptr0, len0, ptr1, len1);
-        var ptr3 = ret[0];
-        var len3 = ret[1];
-        if (ret[3]) {
-            ptr3 = 0; len3 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
-    } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
  * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
  * @param {string} roll_hex
  * @returns {string}
@@ -340,6 +317,36 @@ export function roll_info(roll_hex) {
         const ptr0 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.roll_info(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
+ * screen the user approves a vote on. The id is computed here from the bytes, so what the user
+ * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
+ * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
+ * min_weight_sompi, mainnet}`.
+ * @param {string} poll_hex
+ * @returns {string}
+ */
+export function poll_info(poll_hex) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.poll_info(ptr0, len0);
         var ptr2 = ret[0];
         var len2 = ret[1];
         if (ret[3]) {
@@ -427,6 +434,51 @@ export function account_address(mnemonic, network, account) {
 }
 
 /**
+ * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
+ * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
+ * reveal with it is published after the close. A poll voted from a roll's pool is signed with
+ * the wallet's vote key for that roll, which this function derives itself (open or sealed).
+ * @param {string} seed_hex
+ * @param {string} network
+ * @param {string} poll_hex
+ * @param {number} choice
+ * @param {string} salt_hex
+ * @param {string} bundle_hex
+ * @param {string} alphas_json
+ * @returns {string}
+ */
+export function sign_sealed_ballot(seed_hex, network, poll_hex, choice, salt_hex, bundle_hex, alphas_json) {
+    let deferred8_0;
+    let deferred8_1;
+    try {
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(salt_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.sign_sealed_ballot(ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3, ptr4, len4, ptr5, len5);
+        var ptr7 = ret[0];
+        var len7 = ret[1];
+        if (ret[3]) {
+            ptr7 = 0; len7 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred8_0 = ptr7;
+        deferred8_1 = len7;
+        return getStringFromWasm0(ptr7, len7);
+    } finally {
+        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+    }
+}
+
+/**
  * Derive the `zkas:` address for an existing seed on a network.
  * @param {string} seed_hex
  * @param {string} network
@@ -456,54 +508,36 @@ export function address_from_seed(seed_hex, network) {
 }
 
 /**
- * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
- * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
- * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).
- *
- * The hash signed is recomputed here from the poll definition and the choice, under the poll's
- * own domain. No chain verifies a transaction under that domain, so these signatures cannot
- * move funds whatever the prover put in the bundle; the checks here protect the vote itself:
- * this network, this poll, this choice, anchored at this poll's snapshot.
- *
- * `alphas_json` is the `spend_auth` array from the prover (`[{index, alpha}]`). Returns JSON
- * `{weight_sompi, sigs: [{index, sig}]}`: the weight the ballot declares, to show the user.
- *
- * A ballot is public once posted: it shows its weight, its choice and the nullifiers of the
- * notes it votes with, so a later spend of those notes can be linked to it.
+ * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
+ * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
+ * this device can be made again from the seed.
  * @param {string} seed_hex
- * @param {string} network
  * @param {string} poll_hex
- * @param {number} choice
- * @param {string} bundle_hex
- * @param {string} alphas_json
+ * @param {string} positions_json
  * @returns {string}
  */
-export function sign_ballot(seed_hex, network, poll_hex, choice, bundle_hex, alphas_json) {
-    let deferred7_0;
-    let deferred7_1;
+export function ballot_salt(seed_hex, poll_hex, positions_json) {
+    let deferred5_0;
+    let deferred5_1;
     try {
         const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr2 = passStringToWasm0(positions_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len4 = WASM_VECTOR_LEN;
-        const ret = wasm.sign_ballot(ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3, ptr4, len4);
-        var ptr6 = ret[0];
-        var len6 = ret[1];
+        const ret = wasm.ballot_salt(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
         if (ret[3]) {
-            ptr6 = 0; len6 = 0;
+            ptr4 = 0; len4 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred7_0 = ptr6;
-        deferred7_1 = len6;
-        return getStringFromWasm0(ptr6, len6);
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
     } finally {
-        wasm.__wbindgen_free(deferred7_0, deferred7_1, 1);
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
     }
 }
 
@@ -591,21 +625,19 @@ export function verify_and_sign_payment(seed_hex, network, to_address, amount_so
 }
 
 /**
- * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
- * screen the user approves a vote on. The id is computed here from the bytes, so what the user
- * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
- * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
- * min_weight_sompi, mainnet}`.
- * @param {string} poll_hex
+ * The hash a poll carries of its proposal text (`Poll::text_hash`), computed **on the device**
+ * from the bytes a service handed over (hex), so the screen shows a proposal only if it is the
+ * text the poll was defined with.
+ * @param {string} text_hex
  * @returns {string}
  */
-export function poll_info(poll_hex) {
+export function poll_text_hash(text_hex) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const ptr0 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(text_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.poll_info(ptr0, len0);
+        const ret = wasm.poll_text_hash(ptr0, len0);
         var ptr2 = ret[0];
         var len2 = ret[1];
         if (ret[3]) {
@@ -656,36 +688,32 @@ export function sign_spend_auth(seed_hex, alpha_hex, sighash_hex) {
 }
 
 /**
- * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
- * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
- * this device can be made again from the seed.
+ * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
+ * vote key behind it is derived from the seed on this device and never leaves it.
  * @param {string} seed_hex
- * @param {string} poll_hex
- * @param {string} positions_json
+ * @param {string} roll_hex
  * @returns {string}
  */
-export function ballot_salt(seed_hex, poll_hex, positions_json) {
-    let deferred5_0;
-    let deferred5_1;
+export function vote_address(seed_hex, roll_hex) {
+    let deferred4_0;
+    let deferred4_1;
     try {
         const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(positions_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len2 = WASM_VECTOR_LEN;
-        const ret = wasm.ballot_salt(ptr0, len0, ptr1, len1, ptr2, len2);
-        var ptr4 = ret[0];
-        var len4 = ret[1];
+        const ret = wasm.vote_address(ptr0, len0, ptr1, len1);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
         if (ret[3]) {
-            ptr4 = 0; len4 = 0;
+            ptr3 = 0; len3 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred5_0 = ptr4;
-        deferred5_1 = len4;
-        return getStringFromWasm0(ptr4, len4);
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
     } finally {
-        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
 }
 

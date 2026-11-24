@@ -129,7 +129,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Dompet Anda sudah terbaru; koin Anda sedang disiapkan untuk dibelanjakan. Butuh beberapa detik.",
     "reservedCoins": "Pembayaran ini membutuhkan koin yang menjadi dasar suara Anda. Tidak ada yang dikirim. Jika dikirim, suara tersebut tidak dihitung lagi.",
-    "sendDropVotes": "Tetap kirim dan lepaskan suara tersebut"
+    "sendDropVotes": "Tetap kirim dan lepaskan suara tersebut",
+    "keptForVotes": "Sebagian koin Anda disimpan untuk suara Anda. Pembayaran yang membutuhkannya akan bertanya dulu."
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -2305,6 +2306,11 @@
     "releaseCoins": "Berhenti menyimpan koin ini (suara tidak dihitung lagi setelah koin dibelanjakan)",
     "rollClosing": "Pendaftaran ditutup dalam beberapa menit. Sudah terlambat untuk mendaftar dengan aman: pendaftaran yang ditambang setelah penutupan tidak dihitung.",
     "turnout": "Partisipasi: {{percent}}% dari semua koin",
-    "outcomeSealed": "Terkirim dan tersegel. Dihitung setelah dibuka sesudah penutupan."
+    "outcomeSealed": "Terkirim dan tersegel. Dihitung setelah dibuka sesudah penutupan.",
+    "keepReveal": "Simpan pilihan saya di perangkat ini sampai penutupan",
+    "keepRevealHint": "Tidak ada pihak lain yang menyimpan pilihan Anda. Dompet ini mengirim surat suaranya sendiri dan Anda harus membukanya setelah penutupan untuk membuka suara, atau suara tidak dihitung. Masing-masing dari dua langkah itu dikenai biaya kecil.",
+    "readProposal": "Baca proposal",
+    "hideProposal": "Sembunyikan proposal",
+    "proposalMismatch": "Teks dari layanan ini bukan teks yang dipakai saat pemungutan suara didefinisikan, jadi tidak ditampilkan."
   }
 }

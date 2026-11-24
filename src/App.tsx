@@ -26,7 +26,7 @@ import {
   type LocalTx,
 } from "./localtx";
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, signLocal, verifyLocal, type Network } from "./signer";
-import { ReservedCoinsError } from "./reserve";
+import { ReservedCoinsError, reservations } from "./reserve";
 import { consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
 import { useZkasPrice, fmtFiat } from "./price";
@@ -7220,6 +7220,9 @@ function Send({
         <h2 style={{ margin: 0 }}>{t("send.title")}</h2>
         <span className="muted small">{t("send.spendable", { amount: hide ? MASK : trimFc(Math.max(0, spendable).toFixed(8)) })}{!hide && fmtFiat(spendable, price) ? ` · ${fmtFiat(spendable, price)}` : ""}</span>
       </div>
+      {/* The spendable figure includes coins kept for votes (src/reserve.ts): said here, so the
+          refusal at Confirm is not a surprise. */}
+      {!!status?.address && reservations(status.address).length > 0 && <p className="muted small" style={{ marginTop: 4 }}>{t("send.keptForVotes")}</p>}
 
       <label>{t("send.recipientLabel")}</label>
       <div className="inputwrap">

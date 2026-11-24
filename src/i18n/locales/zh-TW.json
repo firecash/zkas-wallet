@@ -77,7 +77,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "錢包已是最新；正在準備可用於付款的幣，需要幾秒鐘。",
     "reservedCoins": "這筆付款需要用到您的投票所依賴的幣。尚未傳送任何內容。如果傳送，這些投票將不再計入。",
-    "sendDropVotes": "仍然傳送並放棄這些投票"
+    "sendDropVotes": "仍然傳送並放棄這些投票",
+    "keptForVotes": "您的部分幣正為投票而保留。需要動用它們的付款會先詢問您。"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -2305,6 +2306,11 @@
     "releaseCoins": "不再保留這些幣（幣被花掉後，投票將不再計入）",
     "rollClosing": "登記將在幾分鐘後結束。現在登記已不安全：在結束後才被打包的登記不計入。",
     "turnout": "投票率：占全部幣的 {{percent}}%",
-    "outcomeSealed": "已發布並密封。投票結束後揭示即計入。"
+    "outcomeSealed": "已發布並密封。投票結束後揭示即計入。",
+    "keepReveal": "在投票結束前將我的選擇保留在此裝置上",
+    "keepRevealHint": "沒有其他人持有您的選擇。本錢包自行發布選票，您必須在投票結束後開啟錢包揭示投票，否則不會計入。兩次操作各需少量手續費。",
+    "readProposal": "閱讀提案",
+    "hideProposal": "隱藏提案",
+    "proposalMismatch": "此服務提供的文字與投票定義時的文字不符，因此不予顯示。"
   }
 }

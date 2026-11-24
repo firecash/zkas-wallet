@@ -17,6 +17,7 @@ export const is_valid_mnemonic: (a: number, b: number) => number;
 export const new_wallet: (a: number, b: number) => [number, number, number];
 export const new_wallet_mnemonic: (a: number, b: number) => [number, number, number];
 export const poll_info: (a: number, b: number) => [number, number, number, number];
+export const poll_text_hash: (a: number, b: number) => [number, number, number, number];
 export const roll_info: (a: number, b: number) => [number, number, number, number];
 export const sign: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
 export const sign_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];

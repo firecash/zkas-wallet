@@ -20,6 +20,7 @@ import init, {
   sign_spend_auth as _sign_spend_auth,
   verify_and_sign_payment as _verify_and_sign_payment,
   poll_info as _poll_info,
+  poll_text_hash as _poll_text_hash,
   sign_ballot as _sign_ballot,
   sign_sealed_ballot as _sign_sealed_ballot,
   ballot_salt as _ballot_salt,
@@ -273,6 +274,12 @@ export async function ballotSalt(seedHex: string, pollHex: string, positions: nu
  * Decode a poll definition on-device. Show the user THIS result, never a title or a list of
  * choices that arrived beside the definition: the id here is the one `signBallot` signs for.
  */
+/** The hash a poll carries of its proposal text, computed on-device from the text's bytes (hex). */
+export async function pollTextHash(textHex: string): Promise<string> {
+  await ensureSigner();
+  return _poll_text_hash(textHex);
+}
+
 export async function pollInfo(pollHex: string): Promise<PollInfo> {
   await ensureSigner();
   return JSON.parse(_poll_info(pollHex.trim())) as PollInfo;

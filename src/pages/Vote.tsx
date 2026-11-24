@@ -16,6 +16,8 @@ import {
   NotPosted,
   planVote,
   pollKeepsCoins,
+  proposalText,
+  ProposalMismatch,
   publishReveals,
   releasePollCoins,
   registerOnRoll,
@@ -74,6 +76,42 @@ function SetupNotes({ poll }: { poll: Poll }) {
     <ul className="vote-setup subtle">
       {lines.map((l) => <li key={l}>{l}</li>)}
     </ul>
+  );
+}
+
+/** The poll's full proposal text, shown only once this device has checked it against the hash
+ *  in the poll's definition. A stranger's text: shown through `safeText`, as plain text. */
+function Proposal({ poll }: { poll: Poll }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!poll.has_text) return null;
+  const open = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      // Line by line: `safeText` cleans one line of a stranger's text and would fold a
+      // proposal's paragraphs into one.
+      setText((await proposalText(poll.info)).split(/\r?\n/).map((line) => safeText(line)).join("\n"));
+    } catch (e) {
+      setError(e instanceof ProposalMismatch ? t("vote.proposalMismatch") : (e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="vote-mine">
+      {text === null ? (
+        <button className="btn ghost" disabled={busy} onClick={() => void open()}>{t("vote.readProposal")}</button>
+      ) : (
+        <>
+          <button className="btn ghost" onClick={() => setText(null)}>{t("vote.hideProposal")}</button>
+          <pre className="vote-proposal" dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: "50vh", overflowY: "auto" }}>{text}</pre>
+        </>
+      )}
+      {error && <div className="control-error">{error}</div>}
+    </div>
   );
 }
 
@@ -221,6 +259,8 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  // Sealed polls: keep the reveal on this device instead of handing it to the relay.
+  const [keepReveal, setKeepReveal] = useState(false);
   const busy = stage !== null;
   const synced = !!status?.synced && !!address;
 
@@ -273,7 +313,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     setStage({ stage: "proving", n: 1, total: 1 });
     try {
       const seed = await resolveDeviceSeed(address);
-      const r = await castVote(seed, networkOf(status), address, poll.poll_hex, poll.relay, approved, (s, i, total) => setStage({ stage: s, n: i + 1, total }));
+      const r = await castVote(seed, networkOf(status), address, poll.poll_hex, poll.relay, approved, (s, i, total) => setStage({ stage: s, n: i + 1, total }), keepReveal);
       const parts: string[] = [];
       if (r.posted) parts.push(t("vote.done", { count: r.posted, amount: zkas(r.weightSompi, 8) }));
       if (r.alreadyVoted) parts.push(t("vote.alreadyVoted", { count: r.alreadyVoted }));
@@ -353,6 +393,15 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
             {browser || poll.info.roll ? "" : ` ${t("vote.serviceNotice")}`}
           </p>
           {!poll.relay && <div className="inline-warning">{browser && !poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
+          {/* The relay that posts a sealed ballot holds its reveal, so it knows the choice early.
+              A voter who would rather not: this wallet posts and reveals by itself. */}
+          {poll.relay && poll.info.sealed && browser && !poll.info.roll && (
+            <label className="vote-choice">
+              <input type="checkbox" checked={keepReveal} disabled={busy} onChange={(e) => setKeepReveal(e.target.checked)} />
+              <span>{t("vote.keepReveal")}</span>
+            </label>
+          )}
+          {keepReveal && poll.relay && poll.info.sealed && browser && !poll.info.roll && <p className="subtle">{t("vote.keepRevealHint")}</p>}
         </>
       )}
       {error && <div className="control-error">{error}</div>}
@@ -425,6 +474,7 @@ export function Vote() {
         <section className="control-card vote-poll" key={poll.id}>
           <div className="card-title-row"><div><h2 dir="auto">{poll.info.title}</h2><p>{stateLine(t, poll)}</p></div></div>
           <SetupNotes poll={poll} />
+          <Proposal poll={poll} />
           <Totals poll={poll} />
           {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} />}
           {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}

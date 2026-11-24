@@ -77,7 +77,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Portfel jest aktualny; przygotowuję monety do wydania. To potrwa kilka sekund.",
     "reservedCoins": "Ta płatność wymaga monet, od których zależą twoje głosy. Nic nie zostało wysłane. Jeśli ją wyślesz, te głosy przestaną się liczyć.",
-    "sendDropVotes": "Wyślij mimo to i zrezygnuj z tych głosów"
+    "sendDropVotes": "Wyślij mimo to i zrezygnuj z tych głosów",
+    "keptForVotes": "Część twoich monet jest zachowana dla twoich głosów. Płatność, która ich wymaga, najpierw zapyta."
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -2335,6 +2336,11 @@
     "releaseCoins": "Przestań zachowywać te monety (głos przestanie się liczyć, gdy zostaną wydane)",
     "rollClosing": "Rejestracja zamyka się za kilka minut. Jest za późno, by bezpiecznie się zarejestrować: rejestracja wykopana po zamknięciu się nie liczy.",
     "turnout": "Frekwencja: {{percent}}% wszystkich monet",
-    "outcomeSealed": "Opublikowano i zapieczętowano. Liczy się po ujawnieniu po zamknięciu."
+    "outcomeSealed": "Opublikowano i zapieczętowano. Liczy się po ujawnieniu po zamknięciu.",
+    "keepReveal": "Zachowaj mój wybór na tym urządzeniu do zamknięcia",
+    "keepRevealHint": "Nikt inny nie przechowuje twojego wyboru. Ten portfel sam publikuje kartę, a po zamknięciu musisz go otworzyć, aby ujawnić głos, inaczej nie zostanie policzony. Każdy z dwóch kroków kosztuje niewielką opłatę.",
+    "readProposal": "Przeczytaj propozycję",
+    "hideProposal": "Ukryj propozycję",
+    "proposalMismatch": "Tekst podany przez tę usługę nie jest tym, z którym zdefiniowano głosowanie, więc nie jest wyświetlany."
   }
 }

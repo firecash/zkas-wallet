@@ -129,7 +129,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Cüzdanınız güncel; paralarınız harcamaya hazırlanıyor. Birkaç saniye sürer.",
     "reservedCoins": "Bu ödeme, oylarınızın bağlı olduğu coinleri gerektiriyor. Hiçbir şey gönderilmedi. Gönderirseniz bu oylar sayılmaz olur.",
-    "sendDropVotes": "Yine de gönder ve bu oylardan vazgeç"
+    "sendDropVotes": "Yine de gönder ve bu oylardan vazgeç",
+    "keptForVotes": "Coinlerinizin bir kısmı oylarınız için tutuluyor. Onlara ihtiyaç duyan bir ödeme önce sorar."
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -2305,6 +2306,11 @@
     "releaseCoins": "Bu coinleri ayırmayı bırak (harcandıklarında oy sayılmaz olur)",
     "rollClosing": "Kayıt birkaç dakika içinde kapanıyor. Güvenle kaydolmak için çok geç: kapanıştan sonra bloğa giren bir kayıt sayılmaz.",
     "turnout": "Katılım: tüm coinlerin %{{percent}}",
-    "outcomeSealed": "Gönderildi ve mühürlendi. Kapanıştan sonra açıklandığında sayılır."
+    "outcomeSealed": "Gönderildi ve mühürlendi. Kapanıştan sonra açıklandığında sayılır.",
+    "keepReveal": "Seçimimi kapanışa kadar bu cihazda tut",
+    "keepRevealHint": "Seçiminizi başka kimse tutmaz. Bu cüzdan oy pusulasını kendisi gönderir ve kapanıştan sonra oyu açıklamak için cüzdanı açmanız gerekir, yoksa sayılmaz. İki adımın her biri küçük bir ücrete mal olur.",
+    "readProposal": "Öneriyi oku",
+    "hideProposal": "Öneriyi gizle",
+    "proposalMismatch": "Bu hizmetin verdiği metin, oylamanın tanımlandığı metin değil; bu yüzden gösterilmiyor."
   }
 }

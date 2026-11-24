@@ -1,12 +1,22 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
- * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
- * reveal with it is published after the close. A poll voted from a roll's pool is signed with
- * the wallet's vote key for that roll, which this function derives itself (open or sealed).
+ * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
+ * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
+ * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).
+ *
+ * The hash signed is recomputed here from the poll definition and the choice, under the poll's
+ * own domain. No chain verifies a transaction under that domain, so these signatures cannot
+ * move funds whatever the prover put in the bundle; the checks here protect the vote itself:
+ * this network, this poll, this choice, anchored at this poll's snapshot.
+ *
+ * `alphas_json` is the `spend_auth` array from the prover (`[{index, alpha}]`). Returns JSON
+ * `{weight_sompi, sigs: [{index, sig}]}`: the weight the ballot declares, to show the user.
+ *
+ * A ballot is public once posted: it shows its weight, its choice and the nullifiers of the
+ * notes it votes with, so a later spend of those notes can be linked to it.
  */
-export function sign_sealed_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, salt_hex: string, bundle_hex: string, alphas_json: string): string;
+export function sign_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, bundle_hex: string, alphas_json: string): string;
 /**
  * Verify that `signature_hex` (`fvk ‖ sig`) proves control of `address` over
  * `message`. Returns `true` iff valid. The network is taken from the address
@@ -33,14 +43,17 @@ export function account_seed_hex(mnemonic: string, account: number): string;
  */
 export function new_wallet(network: string): Wallet;
 /**
- * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
- * vote key behind it is derived from the seed on this device and never leaves it.
- */
-export function vote_address(seed_hex: string, roll_hex: string): string;
-/**
  * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
  */
 export function roll_info(roll_hex: string): string;
+/**
+ * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
+ * screen the user approves a vote on. The id is computed here from the bytes, so what the user
+ * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
+ * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
+ * min_weight_sompi, mainnet}`.
+ */
+export function poll_info(poll_hex: string): string;
 /**
  * True if `secret` is a well-formed recovery phrase (right words, right checksum).
  * Lets the UI validate what was typed before trying to open a wallet with it.
@@ -58,26 +71,22 @@ export function fvk_hex(seed_hex: string): string;
  */
 export function account_address(mnemonic: string, network: string, account: number): string;
 /**
+ * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
+ * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
+ * reveal with it is published after the close. A poll voted from a roll's pool is signed with
+ * the wallet's vote key for that roll, which this function derives itself (open or sealed).
+ */
+export function sign_sealed_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, salt_hex: string, bundle_hex: string, alphas_json: string): string;
+/**
  * Derive the `zkas:` address for an existing seed on a network.
  */
 export function address_from_seed(seed_hex: string, network: string): string;
 /**
- * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
- * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
- * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).
- *
- * The hash signed is recomputed here from the poll definition and the choice, under the poll's
- * own domain. No chain verifies a transaction under that domain, so these signatures cannot
- * move funds whatever the prover put in the bundle; the checks here protect the vote itself:
- * this network, this poll, this choice, anchored at this poll's snapshot.
- *
- * `alphas_json` is the `spend_auth` array from the prover (`[{index, alpha}]`). Returns JSON
- * `{weight_sompi, sigs: [{index, sig}]}`: the weight the ballot declares, to show the user.
- *
- * A ballot is public once posted: it shows its weight, its choice and the nullifiers of the
- * notes it votes with, so a later spend of those notes can be linked to it.
+ * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
+ * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
+ * this device can be made again from the seed.
  */
-export function sign_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, bundle_hex: string, alphas_json: string): string;
+export function ballot_salt(seed_hex: string, poll_hex: string, positions_json: string): string;
 /**
  * Sign `message`, proving control of the seed's address on `network`. The
  * returned `signature_hex` is `fvk ‖ sig`, interoperable with `shielded-pay` and
@@ -106,13 +115,11 @@ export function sign(seed_hex: string, network: string, message: string): Signat
  */
 export function verify_and_sign_payment(seed_hex: string, network: string, to_address: string, amount_sompi: bigint, max_fee_sompi: bigint, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
 /**
- * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
- * screen the user approves a vote on. The id is computed here from the bytes, so what the user
- * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
- * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
- * min_weight_sompi, mainnet}`.
+ * The hash a poll carries of its proposal text (`Poll::text_hash`), computed **on the device**
+ * from the bytes a service handed over (hex), so the screen shows a proposal only if it is the
+ * text the poll was defined with.
  */
-export function poll_info(poll_hex: string): string;
+export function poll_text_hash(text_hex: string): string;
 /**
  * Device half of a **non-custodial payment**. Given the wallet seed and, from the
  * server's `prepare` response, a spend's `alpha` randomizer and the payment `sighash`,
@@ -121,11 +128,10 @@ export function poll_info(poll_hex: string): string;
  */
 export function sign_spend_auth(seed_hex: string, alpha_hex: string, sighash_hex: string): string;
 /**
- * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
- * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
- * this device can be made again from the seed.
+ * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
+ * vote key behind it is derived from the seed on this device and never leaves it.
  */
-export function ballot_salt(seed_hex: string, poll_hex: string, positions_json: string): string;
+export function vote_address(seed_hex: string, roll_hex: string): string;
 /**
  * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
  *
@@ -366,6 +372,7 @@ export interface InitOutput {
   readonly new_wallet: (a: number, b: number) => [number, number, number];
   readonly new_wallet_mnemonic: (a: number, b: number) => [number, number, number];
   readonly poll_info: (a: number, b: number) => [number, number, number, number];
+  readonly poll_text_hash: (a: number, b: number) => [number, number, number, number];
   readonly roll_info: (a: number, b: number) => [number, number, number, number];
   readonly sign: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
   readonly sign_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];

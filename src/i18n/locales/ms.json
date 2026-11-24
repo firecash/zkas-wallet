@@ -146,7 +146,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Dompet anda sudah terkini; syiling anda sedang disediakan untuk dibelanjakan. Mengambil beberapa saat.",
     "reservedCoins": "Pembayaran ini memerlukan syiling yang menjadi asas undi anda. Tiada apa yang dihantar. Jika dihantar, undi tersebut tidak dikira lagi.",
-    "sendDropVotes": "Hantar juga dan lepaskan undi tersebut"
+    "sendDropVotes": "Hantar juga dan lepaskan undi tersebut",
+    "keptForVotes": "Sebahagian syiling anda disimpan untuk undi anda. Pembayaran yang memerlukannya akan bertanya dahulu."
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -2305,6 +2306,11 @@
     "releaseCoins": "Berhenti menyimpan syiling ini (undi tidak dikira lagi setelah syiling dibelanjakan)",
     "rollClosing": "Pendaftaran ditutup dalam beberapa minit. Sudah terlambat untuk mendaftar dengan selamat: pendaftaran yang dilombong selepas penutupan tidak dikira.",
     "turnout": "Penyertaan: {{percent}}% daripada semua syiling",
-    "outcomeSealed": "Dihantar dan dimeterai. Dikira selepas didedahkan sesudah penutupan."
+    "outcomeSealed": "Dihantar dan dimeterai. Dikira selepas didedahkan sesudah penutupan.",
+    "keepReveal": "Simpan pilihan saya pada peranti ini sehingga penutupan",
+    "keepRevealHint": "Tiada pihak lain menyimpan pilihan anda. Dompet ini menghantar kertas undi sendiri dan anda mesti membukanya selepas penutupan untuk mendedahkan undi, jika tidak ia tidak dikira. Setiap satu daripada dua langkah itu dikenakan yuran kecil.",
+    "readProposal": "Baca cadangan",
+    "hideProposal": "Sembunyikan cadangan",
+    "proposalMismatch": "Teks daripada perkhidmatan ini bukan teks yang digunakan semasa undian ditakrifkan, jadi ia tidak dipaparkan."
   }
 }

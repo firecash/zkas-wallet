@@ -130,7 +130,8 @@
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Sua carteira está em dia; preparando suas moedas para gastar. Leva alguns segundos.",
     "reservedCoins": "Este pagamento precisa de moedas das quais seus votos dependem. Nada foi enviado. Se você enviar, esses votos deixarão de contar.",
-    "sendDropVotes": "Enviar mesmo assim e abrir mão desses votos"
+    "sendDropVotes": "Enviar mesmo assim e abrir mão desses votos",
+    "keptForVotes": "Algumas das suas moedas estão guardadas para seus votos. Um pagamento que precise delas perguntará antes."
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -2320,6 +2321,11 @@
     "releaseCoins": "Parar de reservar estas moedas (o voto deixa de contar quando forem gastas)",
     "rollClosing": "O registro encerra em poucos minutos. É tarde demais para registrar com segurança: um registro minerado depois do encerramento não conta.",
     "turnout": "Participação: {{percent}}% de todas as moedas",
-    "outcomeSealed": "Publicado e selado. Conta quando for revelado após o encerramento."
+    "outcomeSealed": "Publicado e selado. Conta quando for revelado após o encerramento.",
+    "keepReveal": "Manter minha escolha neste dispositivo até o encerramento",
+    "keepRevealHint": "Ninguém mais guarda sua escolha. Esta carteira publica a cédula por conta própria e você precisa abri-la após o encerramento para revelar o voto, ou ele não contará. Cada uma das duas etapas custa uma pequena taxa.",
+    "readProposal": "Ler a proposta",
+    "hideProposal": "Ocultar a proposta",
+    "proposalMismatch": "O texto fornecido por este serviço não é o usado para definir a votação, por isso não é exibido."
   }
 }
