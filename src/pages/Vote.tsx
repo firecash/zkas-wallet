@@ -15,7 +15,9 @@ import {
   listRolls,
   NotPosted,
   planVote,
+  pollKeepsCoins,
   publishReveals,
+  releasePollCoins,
   registerOnRoll,
   rollStanding,
   settleRecord,
@@ -306,6 +308,17 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
         return <div className="msg ok" key={i}>{t("vote.voted", { choice: name, amount: zkas(weight, 8) })} {outcome}</div>;
       })}
       {elsewhere > 0n && <p className="subtle">{t("vote.votedElsewhere", { amount: zkas(elsewhere, 8) })}</p>}
+      {/* A poll that holds coins for as long as it runs: the wallet keeps them out of payments
+          until told otherwise. */}
+      {poll.info.hold === "unspent" && pollKeepsCoins(address, poll.id) && (
+        <button
+          className="btn ghost"
+          disabled={busy}
+          onClick={() => void resolveDeviceSeed(address).then((seed) => releasePollCoins(seed, address, poll.id)).then(() => load()).catch((e) => setError((e as Error).message))}
+        >
+          {t("vote.releaseCoins")}
+        </button>
+      )}
       {unsettled.map((u) => <div className="inline-warning" key={u.name}>{t("vote.unsettled", { choice: u.name, amount: zkas(u.weight, 8) })}</div>)}
       {mine.heldSompi === 0n && !mine.cast.length && <p className="subtle">{t("vote.noCoins")}</p>}
       {mine.spentSinceSnapshot && <p className="subtle">{t("vote.spentSince")}</p>}

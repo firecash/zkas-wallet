@@ -21,7 +21,7 @@ import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
-import { noteTipDaa, reserveCoins, unreserveCoins } from "./reserve";
+import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, unreserveCoins } from "./reserve";
 import { ballotSalt, fvkHex, pollInfo, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
@@ -483,7 +483,12 @@ export async function castVote(
     // Marked before it leaves: if the answer is lost, the coins stay with this ballot.
     entry.handed = true;
     saveRecord(address, approved.id, record);
-    if (hold !== "none") reserveCoins(keepKey, entry.positions, keepUntil, keepRef);
+    if (hold !== "none") {
+      reserveCoins(keepKey, entry.positions, keepUntil, keepRef);
+      // With a wallet service the paying side knows the wallet by its viewing key; the screen
+      // knows it by its address. Kept under both, so the screen can show and release it.
+      if (keepKey !== address) reserveCoins(address, entry.positions, keepUntil, keepRef);
+    }
     try {
       let txid: string | null = null;
       if (relay) {
@@ -556,6 +561,7 @@ export async function castVote(
           // go out earlier keeps its own reservation only if it is still in the record).
           if (hold !== "none" && !record.some((b) => b !== entry && isCommitted(b) && b.positions.some((p) => entry!.positions.includes(p)))) {
             unreserveCoins(keepKey, entry.positions, keepRef);
+            if (keepKey !== address) unreserveCoins(address, entry.positions, keepRef);
           }
         }
         // The relay checked the ballot and found it invalid: it is dropped, and the next press
@@ -567,6 +573,19 @@ export async function castVote(
     saveRecord(address, approved.id, record);
   }
   return out;
+}
+
+/** Whether this wallet keeps coins out of payments for its vote in this poll. */
+export function pollKeepsCoins(address: string, pollId: string): boolean {
+  return hasReservation(address, `poll:${pollId}`);
+}
+
+/** Stop keeping the coins of this wallet's vote in a poll: payments may spend them again, and
+ *  the vote stops counting when they do. `seed` is needed with a wallet service, which knows
+ *  the wallet by its viewing key. */
+export async function releasePollCoins(seed: string, address: string, pollId: string): Promise<void> {
+  releaseReservations(address, `poll:${pollId}`);
+  if (!browserModeChosen()) releaseReservations(await fvkHex(seed), `poll:${pollId}`);
 }
 
 // ---------------------------------------------------------------------------------------------

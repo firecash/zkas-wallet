@@ -65,7 +65,7 @@ vi.mock("../src/lib/privacy", async (orig) => {
 
 import "../src/i18n";
 import { reservations, reservedPositions } from "../src/reserve";
-import { castRecord, castVote, planVote, publishReveals, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
+import { castRecord, castVote, planVote, pollKeepsCoins, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
@@ -191,6 +191,11 @@ describe("coins a vote depends on are kept out of payments", () => {
     info = { hold: "unspent", never_closes: true };
     await vote(1);
     expect(reservations(ADDR).every((r) => r.until_daa === null)).toBe(true);
+    // The user can release them; payments may then spend them.
+    expect(pollKeepsCoins(ADDR, "p1")).toBe(true);
+    await releasePollCoins("seed", ADDR, "p1");
+    expect(pollKeepsCoins(ADDR, "p1")).toBe(false);
+    expect(reservedPositions(ADDR)).toEqual([]);
     localStorage.clear();
     info = { hold: 7e9 };
     await vote(1);
