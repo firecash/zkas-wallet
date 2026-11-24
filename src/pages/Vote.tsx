@@ -148,7 +148,8 @@ function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
   );
 }
 
-/** Voter rolls: register once, then vote in private polls. Runs in this browser's engine. */
+/** Voter rolls: register once, then vote in private polls. The registration is built by this
+ *  browser's engine or by the wallet service (this device signs it); votes are built here. */
 function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
@@ -161,14 +162,14 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
   const kept = (rollId: string) => !!address && hasReservation(address, `roll:${rollId}`);
   const synced = !!status?.synced && !!address;
   const load = useCallback(async () => {
-    if (!synced || !browser) return;
+    if (!synced) return;
     const out: Record<string, { registered: bigint; free: bigint }> = {};
     for (const r of rolls) {
       const st = await rollStanding(address, r).catch(() => null);
       if (st) out[r.id] = { registered: st.registered, free: st.free };
     }
     setMine(out);
-  }, [address, browser, rolls, synced]);
+  }, [address, rolls, synced]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -178,7 +179,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
     setError("");
     try {
       const seed = await resolveDeviceSeed(address);
-      await registerOnRoll(seed, address, r);
+      await registerOnRoll(seed, address, r, 1, 4, networkOf(status));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -200,13 +201,12 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
             ) : (
               r.info.has_lock && r.tip_daa <= r.info.lock_until && <p className="subtle">{t("vote.rollLock", { time: about(t, Math.max(0, r.info.lock_until - r.tip_daa)) })}</p>
             )}
-            {!browser && <p className="subtle">{t("vote.rollNeedsBrowser")}</p>}
             {m && m.registered > 0n && <div className="msg ok">{t("vote.rollRegistered", { amount: zkas(m.registered, 8) })}</div>}
             {kept(r.id) && (
               <button className="btn ghost" onClick={() => { releaseReservations(address, `roll:${r.id}`); setTick((n) => n + 1); }}>{t("vote.releaseCoins")}</button>
             )}
-            {browser && r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
-            {browser && r.registering && m && m.free > 0n && !isWatchOnly() && (
+            {r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
+            {r.registering && m && m.free > 0n && !isWatchOnly() && (
               <button className="btn" disabled={busy !== null} onClick={() => void register(r)}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
             )}
           </div>
@@ -335,7 +335,6 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     }
   };
 
-  if (poll.info.roll && !browser) return <p className="subtle">{t("vote.rollNeedsBrowser")}</p>;
   if (!synced) return <p className="subtle">{t("vote.notSynced")}</p>;
   if (!mine) return error ? <div className="control-error">{error}</div> : <p className="subtle">{t("vote.checking")}</p>;
   const posted = mine.cast.filter((b) => b.txid);
@@ -377,7 +376,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
         </button>
       )}
       {unsettled.map((u) => <div className="inline-warning" key={u.name}>{t("vote.unsettled", { choice: u.name, amount: zkas(u.weight, 8) })}</div>)}
-      {mine.heldSompi === 0n && !mine.cast.length && <p className="subtle">{t("vote.noCoins")}</p>}
+      {mine.heldSompi === 0n && !mine.cast.length && <p className="subtle">{t(poll.info.roll ? "vote.rollNoWeight" : "vote.noCoins")}</p>}
       {mine.spentSinceSnapshot && <p className="subtle">{t("vote.spentSince")}</p>}
       {canVote && (
         <>

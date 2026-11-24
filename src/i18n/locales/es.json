@@ -2332,6 +2332,7 @@
     "openButton": "Abrir",
     "openNotFound": "Este servicio no conoce ninguna votación con ese id.",
     "unlistedNote": "Aún no está en la lista pública. La ves porque la abriste. Los votos en ella ayudan a que se liste.",
-    "openRemove": "Quitar de mi lista"
+    "openRemove": "Quitar de mi lista",
+    "rollNoWeight": "Esta billetera no tiene un registro válido en el padrón de esta votación, así que no puede votar en ella."
   }
 }

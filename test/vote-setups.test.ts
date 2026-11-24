@@ -44,7 +44,7 @@ vi.mock("../src/webengine", async (orig) => {
     browserPoolBallot: (s: string, p: string, _r: string, c: number, pos: number[]) => ballot(s, p, c, pos),
     browserPostBallot: (...a: [string, string, string, number[]]) => selfPost(...a),
     browserPostReveals: (...a: [string, string, string[]]) => postReveals(...a),
-    browserRollWeight: async (_r: string, exclude: number[]) => ({ roll_id: "r1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
+    browserRollWeight: async (r: string, exclude: number[]) => ({ roll_id: r === "bb" ? "r2" : "r1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
     browserRegister: (...a: [string, string, number[], number, number[]]) => register(...a),
     browserUnspent: async () => false,
   };
@@ -54,8 +54,30 @@ vi.mock("../src/signer", async (orig) => {
   return {
     ...actual,
     pollTextHash: async (hex: string) => `h(${hex})`,
+    fvkHex: async () => "fvk",
+    voteAddress: async () => "va",
+    signRegistration: (...a: unknown[]) => signRegistration(...a),
+    verifyAndSignPayment: async () => [{ index: 0, sig: "ps" }],
     pollInfo: async () => ({ id: "p1", title: "t", choices: ["yes", "no"], text_hash: "", snapshot_block: "", snapshot_daa: 1000, open_daa: 0, close_daa: 9e9, min_weight_sompi: "0", mainnet: true, ...info }),
     rollInfo: async () => ({ id: "r1", title: "roll", snapshot_daa: 1000, register_open: 1001, register_close: 2000, lock_until: 3000, has_lock: true, freeze_daa: 3000, mainnet: true }),
+  };
+});
+// A wallet service: registrations it prepares, the carriers it is asked for.
+const signRegistration = vi.fn(async (..._a: unknown[]) => ({ weightSompi: 1400n, sigs: [{ index: 0, sig: "rs" }] }));
+const rollPrepare = vi.fn(async (_f: string, _r: string, positions: number[], _v: string) => ({ session: `rs-${positions.join(",")}`, roll_id: "r1", weight_sompi: "1400", bundle_hex: "rb", disclosure: [], spend_auth: [] }));
+const voteCarrier = vi.fn(async (..._a: unknown[]) => ({ session: "c1", bundle_hex: "bb", disclosure: [], spend_auth: [], fee_sompi_exact: "13000000", to: "zkas:box", positions: [5], txid: "reg-carrier" }));
+vi.mock("../src/api", async (orig) => {
+  const actual = await orig<typeof import("../src/api")>();
+  return {
+    ...actual,
+    api: {
+      ...actual.api,
+      voteRollWeight: async (_r: string, exclude: number[]) => ({ roll_id: "r1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
+      voteRollPrepare: (...a: [string, string, number[], string]) => rollPrepare(...a),
+      voteRollFinish: async (session: string) => ({ roll_id: "r1", weight_sompi: "1400", registration_hex: `reg:${session}` }),
+      voteCarrier: (...a: unknown[]) => voteCarrier(...a),
+      submit: async () => ({ txid: "reg-carrier" }),
+    },
   };
 });
 vi.mock("../src/lib/deviceseed", () => ({ resolveDeviceSeed: async () => "seed" }));
@@ -181,10 +203,10 @@ describe("proposal text", () => {
 });
 
 describe("private polls and voter rolls", () => {
-  it("a private poll is voted only in this browser, from the pool records the service gives", async () => {
+  it("a private poll is voted on this device, from the pool records the service gives, in either mode", async () => {
     info = { roll: "r1" };
     browser = false;
-    await expect(standing(ADDR, poll(), "00")).rejects.toThrow();
+    expect((await standing(ADDR, poll(), "00")).freeSompi).toBe(1500n);
     browser = true;
     const s = await standing(ADDR, poll(), "00");
     expect(s.freeSompi).toBe(1500n);
@@ -216,6 +238,42 @@ describe("private polls and voter rolls", () => {
     expect(register.mock.calls[1][2]).toEqual([5]);
     expect(register.mock.calls[1][4]).toEqual([1, 2, 3, 4]);
     expect((await rollStanding(ADDR, roll)).free).toBe(0n);
+  });
+
+  it("with a wallet service: it proves the registration to this device's vote address, this device signs it and pays for its carrier", async () => {
+    browser = false;
+    const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", standing: true, register_close: 9e9 } } as unknown as Roll;
+    signRegistration.mockClear();
+    rollPrepare.mockClear();
+    voteCarrier.mockClear();
+    expect((await rollStanding(ADDR, roll)).free).toBe(1500n);
+    expect(await registerOnRoll("seed", ADDR, roll, 1, 1)).toBe(1400n);
+    // Prepared for the vote address the device derives; signed on the device against the roll.
+    expect(rollPrepare).toHaveBeenCalledWith("fvk", "aa", [1, 2, 3, 4], "va");
+    expect(signRegistration).toHaveBeenCalledWith("seed", "mainnet", "aa", "rb", "[]", "[]");
+    // Posted by a carrier that none of the registered coins pays.
+    expect(voteCarrier).toHaveBeenCalledWith("fvk", "registration", "r1", "reg:rs-1,2,3,4", [1, 2, 3, 4]);
+    expect(registrations(ADDR, "r1").map((r) => [r.positions, r.txid])).toEqual([[[1, 2, 3, 4], "reg-carrier"]]);
+    // A standing roll keeps the coins out of payments, under the key the paying side knows.
+    expect(reservedPositions("fvk")).toEqual([1, 2, 3, 4]);
+    expect(reservedPositions(ADDR)).toEqual([1, 2, 3, 4]);
+    // The service answering for another roll is refused before anything is signed.
+    localStorage.clear();
+    signRegistration.mockClear();
+    rollPrepare.mockResolvedValueOnce({ session: "x", roll_id: "other", weight_sompi: "1", bundle_hex: "rb", disclosure: [], spend_auth: [] });
+    await expect(registerOnRoll("seed", ADDR, roll, 1, 1)).rejects.toThrow();
+    expect(signRegistration).not.toHaveBeenCalled();
+  });
+
+  it("a private poll is voted on this device with a wallet service too: the service is never asked", async () => {
+    browser = false;
+    info = { roll: "r1" };
+    const plan = await planVote(ADDR, poll(), "00", 0, 1);
+    expect(plan.groups.map((g) => g.positions)).toEqual([[1, 2, 3, 4]]);
+    const r = await castVote("seed", "mainnet", ADDR, "00", true, plan);
+    expect(r.posted).toBe(1);
+    expect(bodies).toEqual([{ ballot_hex: "b0:1,2,3,4" }]);
+    expect(rollPrepare).not.toHaveBeenCalledWith(expect.anything(), "00", expect.anything(), expect.anything());
   });
 
   it("a wallet whose every coin would be registered leaves one out to pay the fee", async () => {

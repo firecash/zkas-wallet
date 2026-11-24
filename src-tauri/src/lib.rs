@@ -1310,6 +1310,10 @@ fn allowed_wallet_api_path(path: &str) -> bool {
             | "/api/vote/weight"
             | "/api/vote/prepare"
             | "/api/vote/finish"
+            | "/api/vote/carrier"
+            | "/api/vote/roll/weight"
+            | "/api/vote/roll/prepare"
+            | "/api/vote/roll/finish"
             // Backgrounding asks the engine to checkpoint its scan immediately. The call
             // used a raw keepalive fetch for every shell, which on desktop leaves the
             // WebView origin and aims at whatever port localStorage holds while Rust owns

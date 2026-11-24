@@ -2332,6 +2332,7 @@
     "openButton": "Abrir",
     "openNotFound": "Este serviço não conhece uma votação com esse id.",
     "unlistedNote": "Ainda não está na lista pública. Você a vê porque a abriu. Votos nela ajudam a listá-la.",
-    "openRemove": "Remover da minha lista"
+    "openRemove": "Remover da minha lista",
+    "rollNoWeight": "Esta carteira não tem um registro válido no cadastro de eleitores desta votação, então não pode votar nela."
   }
 }

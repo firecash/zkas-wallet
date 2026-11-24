@@ -2317,6 +2317,7 @@
     "openButton": "Fungua",
     "openNotFound": "Huduma hii haijui kura yenye kitambulisho hicho.",
     "unlistedNote": "Bado haipo kwenye orodha ya umma. Unaiona kwa sababu uliifungua. Kura ndani yake husaidia iorodheshwe.",
-    "openRemove": "Ondoa kwenye orodha yangu"
+    "openRemove": "Ondoa kwenye orodha yangu",
+    "rollNoWeight": "Pochi hii haina usajili halali katika daftari la wapiga kura la kura hii, kwa hiyo haiwezi kupiga kura."
   }
 }

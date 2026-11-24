@@ -2347,6 +2347,7 @@
     "openButton": "Otwórz",
     "openNotFound": "Ta usługa nie zna głosowania o tym identyfikatorze.",
     "unlistedNote": "Jeszcze nie ma go na liście publicznej. Widzisz je, bo je otworzyłeś. Głosy w nim pomagają umieścić je na liście.",
-    "openRemove": "Usuń z mojej listy"
+    "openRemove": "Usuń z mojej listy",
+    "rollNoWeight": "Ten portfel nie ma ważnej rejestracji w spisie wyborców tego głosowania, więc nie może w nim głosować."
   }
 }

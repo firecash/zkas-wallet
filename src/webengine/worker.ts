@@ -231,8 +231,27 @@ async function voteSetup(eng: LiveEngine, msg: VoteMessage): Promise<{ json: str
   return sendCarrier(eng, prepared);
 }
 
+/** A vote from a roll's pool with no wallet syncing in this worker: it needs the seed, the poll
+ *  and the pool's records only, so a wallet that reads the chain through a wallet service builds
+ *  it here, on the device. */
+async function poolVote(msg: VoteMessage): Promise<{ json: string } | { error: string }> {
+  try {
+    ready ??= loadEngine();
+    const m = (await ready).m as unknown as {
+      pool_weight_with_key?: (sk: string, poll: string, records: string, exclude: string) => string;
+      pool_ballot_with_key?: (sk: string, poll: string, records: string, choice: number, positions: string) => string;
+    };
+    if (!m.pool_weight_with_key || !m.pool_ballot_with_key) return { error: "This browser's wallet engine is out of date; reload the page." };
+    if (msg.op === "pool_weight") return { json: m.pool_weight_with_key(msg.skHex ?? "", msg.pollHex, msg.recordsHex ?? "", JSON.stringify(msg.exclude ?? [])) };
+    return { json: m.pool_ballot_with_key(msg.skHex ?? "", msg.pollHex, msg.recordsHex ?? "", msg.choice ?? -1, JSON.stringify(msg.positions ?? [])) };
+  } catch (e) {
+    return { error: String((e as Error)?.message ?? e) };
+  }
+}
+
 async function vote(msg: VoteMessage): Promise<{ json: string } | { error: string }> {
   const eng = live;
+  if ((!eng || !current) && (msg.op === "pool_weight" || msg.op === "pool_ballot")) return poolVote(msg);
   if (!eng || !current) return { error: "The wallet is still starting in this browser; try again in a moment." };
   if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || eng.vote_weight.length < 3 || !eng.mark_sent || !eng.unspent) return { error: "This browser's wallet engine is out of date; reload the page." };
   try {

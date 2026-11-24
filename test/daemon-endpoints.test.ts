@@ -57,6 +57,14 @@ const NOT_DEPLOYED = [
   "/api/vote/weight",
   "/api/vote/prepare",
   "/api/vote/finish",
+  // Vote transactions and roll registrations through a wallet service (node branch
+  // vote-setups). A 404 the service did not explain is shown as "does not support voting yet"
+  // (carrier) or leaves the roll without a Register button (roll/weight); private polls are
+  // voted on the device and need none of these.
+  "/api/vote/carrier",
+  "/api/vote/roll/weight",
+  "/api/vote/roll/prepare",
+  "/api/vote/roll/finish",
 ];
 
 describe("daemon endpoints the client depends on", () => {

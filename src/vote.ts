@@ -22,7 +22,7 @@ import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
 import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
-import { ballotSalt, fvkHex, pollInfo, pollTextHash, rollInfo, signBallot, verifyAndSignPayment, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
+import { ballotSalt, fvkHex, pollInfo, pollTextHash, rollInfo, signBallot, signRegistration, verifyAndSignPayment, voteAddress, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
   browserModeChosen,
@@ -329,7 +329,7 @@ export async function proposalText(poll: PollInfo): Promise<string> {
  *  ballots without the positions at `exclude`. */
 async function held(pollHex: string, exclude: number[], carriers: string[], info?: PollInfo, address?: string): Promise<Held> {
   if (info?.roll) {
-    if (!browserModeChosen()) throw new Error(i18n.t("vote.rollNeedsBrowser"));
+    // From the roll's pool: built on this device in every mode (the vote key never leaves it).
     const seed = await resolveDeviceSeed(address ?? "");
     return browserPoolWeight(seed, pollHex, await poolRecords(info.id), exclude);
   }
@@ -447,7 +447,9 @@ async function servicePost(
 ): Promise<{ txid: string; positions: number[]; lost?: boolean }> {
   const notPosted = (e: unknown) => new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
   const prep = await api.voteCarrier(await fvkHex(seed), kind, idHex, bodyHex, avoid).catch((e: unknown) => {
-    throw notPosted(e);
+    // A 404 the wallet service did not explain: it predates posting vote transactions.
+    const m = e as { httpStatus?: number; walletdError?: boolean };
+    throw notPosted(m?.httpStatus === 404 && !m.walletdError ? new Error(i18n.t("vote.serviceUnsupported")) : e);
   });
   if (BigInt(prep.fee_sompi_exact) > MAX_CARRIER_FEE) throw notPosted(new Error("the wallet service asked for a larger fee than this wallet signs for a vote; nothing was signed"));
   const sigs = await verifyAndSignPayment(seed, network, prep.to, 0n, MAX_CARRIER_FEE, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth)).catch((e: unknown) => {
@@ -537,7 +539,6 @@ export async function castVote(
   const keepKey = browser ? address : fvk;
   const keepRef = `poll:${approved.id}`;
   const keepUntil = hold === "close" ? approved.close_daa : typeof hold === "number" ? hold : null;
-  if (approved.roll && !browser) throw new Error(i18n.t("vote.rollNeedsBrowser"));
   const records = approved.roll ? await poolRecords(approved.id) : "";
   const revote = !!approved.revote;
   const out: CastResult = { posted: 0, weightSompi: 0n, alreadyVoted: 0, remaining: plan.remaining };
@@ -563,7 +564,7 @@ export async function castVote(
         let ballotHex: string;
         let weight: bigint;
         let reveal: string | undefined;
-        if (browser) {
+        if (browser || approved.roll) {
           const b = approved.roll ? await browserPoolBallot(seed, pollHex, records, choice, g.positions) : await browserBallot(seed, pollHex, choice, g.positions);
           if (b.poll_id !== approved.id || b.choice !== choice) throw new Error("the wallet built a different vote; nothing was posted");
           ballotHex = b.ballot_hex;
@@ -810,9 +811,10 @@ export function registrations(address: string, rollId: string): Registration[] {
 /** What this wallet can still register on a roll (its coins at the roll's snapshot that no
  *  registration of this device holds). Runs in this browser's engine. */
 export async function rollStanding(address: string, roll: Roll): Promise<{ registered: bigint; free: bigint; groups: { positions: number[]; weight_sompi: string }[] }> {
-  if (!browserModeChosen()) throw new Error(i18n.t("vote.rollNeedsBrowser"));
   const done = registrations(address, roll.id);
-  const w = await browserRollWeight(roll.roll_hex, done.flatMap((r) => r.positions));
+  const exclude = done.flatMap((r) => r.positions);
+  const w = browserModeChosen() ? await browserRollWeight(roll.roll_hex, exclude) : await api.voteRollWeight(roll.roll_hex, exclude);
+  if (w.roll_id !== roll.id) throw new Error("the wallet answered for a different roll");
   return {
     registered: done.reduce((s, r) => s + BigInt(r.weight_sompi), 0n),
     free: w.groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
@@ -823,7 +825,24 @@ export async function rollStanding(address: string, roll: Roll): Promise<{ regis
 /** Register this wallet's free coins on a roll, up to four registrations of four coins each per
  *  call, each split into `notes` pool notes. Registered coins must then stay unspent until the
  *  roll's lock ends, or the registration is dropped. Returns the weight registered. */
-export async function registerOnRoll(seed: string, address: string, roll: Roll, notes = 1, maxRegistrations = 4): Promise<bigint> {
+/** One registration through a wallet service: it proves the registration from the viewing key,
+ *  to the vote address this device derives; this device checks where the value goes and signs;
+ *  the registration is then posted with a carrier the service prepares and this device signs. */
+async function serviceRegister(seed: string, network: Network, roll: Roll, positions: number[], expectedSompi: string, registered: number[], kept: number[]): Promise<{ txid: string; weight_sompi: string; lost?: boolean }> {
+  const fvk = await fvkHex(seed);
+  const prep = await api.voteRollPrepare(fvk, roll.roll_hex, positions, await voteAddress(seed, roll.roll_hex));
+  if (prep.roll_id !== roll.id) throw new Error("the wallet service prepared a registration for another roll; nothing was signed");
+  const signed = await signRegistration(seed, network, roll.roll_hex, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth));
+  // What the device signed for is what the screen named: a registration of fewer coins than
+  // asked for would leave weight out without a word.
+  if (expectedSompi !== "" && signed.weightSompi.toString() !== expectedSompi) throw new Error("the registration's weight differs from the amount shown; nothing was posted");
+  const fin = await api.voteRollFinish(prep.session, signed.sigs);
+  // Neither a registered coin (this one's included) nor a coin another vote depends on pays.
+  const sent = await servicePost(seed, network, "registration", roll.id, fin.registration_hex, [...new Set([...registered, ...positions, ...kept])]);
+  return { txid: sent.txid, weight_sompi: signed.weightSompi.toString(), lost: sent.lost };
+}
+
+export async function registerOnRoll(seed: string, address: string, roll: Roll, notes = 1, maxRegistrations = 4, network: Network = "mainnet"): Promise<bigint> {
   // A registration mined after the close does not count and its fee is gone: not in the last
   // ten minutes of the window (proving and mining take a minute or two; the height shown may be
   // half a minute old).
@@ -833,12 +852,20 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
   let weight = 0n;
   // The engine's refusal when no coin may pay a registration's fee (every coin that could is
   // registered or has to stay put for a vote).
-  const noFeeCoin = (e: unknown) => /only coins that cover it/.test((e as Error)?.message ?? "");
+  const noFeeCoin = (e: unknown) => /only (settled )?coins that cover it/.test((e as Error)?.message ?? "");
+  // With a wallet service the paying side knows the wallet by its viewing key.
+  const browser = browserModeChosen();
+  const keepKey = browser ? address : await fvkHex(seed);
+  // `expected`: the group's weight as shown, when the whole group is registered.
+  const one = (positions: number[], expected: string) =>
+    browser
+      ? browserRegister(seed, roll.roll_hex, positions, notes, done.flatMap((d) => d.positions))
+      : serviceRegister(seed, network, roll, positions, expected, done.flatMap((d) => d.positions), reservedPositions(keepKey));
   for (const group of st.groups.slice(0, maxRegistrations)) {
     let g = group;
-    let r: Awaited<ReturnType<typeof browserRegister>>;
+    let r: { txid: string; weight_sompi: string; lost?: boolean };
     try {
-      r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
+      r = await one(g.positions, g.weight_sompi);
     } catch (e) {
       if (!noFeeCoin(e)) throw e;
       // A wallet cannot register every coin: one has to pay the fees. What is registered so far
@@ -847,17 +874,20 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
       if (weight > 0n) break;
       if (g.positions.length < 2) throw e;
       // Left out: a coin no vote depends on (only such a coin may pay), the last of them.
-      const kept = new Set(reservedPositions(address));
+      const kept = new Set(reservedPositions(keepKey));
       const payer = [...g.positions].reverse().find((p) => !kept.has(p)) ?? g.positions[g.positions.length - 1];
       g = { ...g, positions: g.positions.filter((p) => p !== payer) };
-      r = await browserRegister(seed, roll.roll_hex, g.positions, notes, done.flatMap((d) => d.positions));
+      r = await one(g.positions, "");
     }
     done.push({ positions: g.positions, weight_sompi: r.weight_sompi, txid: r.txid });
     writeLocal(rollKey(address, roll.id), JSON.stringify(done));
     // Registered coins are kept out of payments: for good on a standing roll (the registration
     // votes only while they are unspent), through the lock on a fixed one.
-    if (roll.info.standing) reserveCoins(address, g.positions, null, `roll:${roll.id}`);
-    else if (roll.info.has_lock) reserveCoins(address, g.positions, roll.info.lock_until, `roll:${roll.id}`);
+    const until = roll.info.standing ? null : roll.info.has_lock ? roll.info.lock_until : undefined;
+    if (until !== undefined) {
+      reserveCoins(keepKey, g.positions, until, `roll:${roll.id}`);
+      if (keepKey !== address) reserveCoins(address, g.positions, until, `roll:${roll.id}`);
+    }
     if (r.lost) throw new Error("The connection dropped while the registration was being posted. Check again in a few minutes.");
     weight += BigInt(r.weight_sompi);
   }

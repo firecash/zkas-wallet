@@ -2317,6 +2317,7 @@
     "openButton": "Öffnen",
     "openNotFound": "Dieser Dienst kennt keine Abstimmung mit dieser ID.",
     "unlistedNote": "Noch nicht in der öffentlichen Liste. Du siehst sie, weil du sie geöffnet hast. Stimmen darin helfen, dass sie gelistet wird.",
-    "openRemove": "Aus meiner Liste entfernen"
+    "openRemove": "Aus meiner Liste entfernen",
+    "rollNoWeight": "Dieses Wallet hat keine gültige Registrierung im Wählerverzeichnis dieser Abstimmung und kann daher nicht teilnehmen."
   }
 }

@@ -2317,6 +2317,7 @@
     "openButton": "Aç",
     "openNotFound": "Bu hizmet bu kimliğe sahip bir oylama tanımıyor.",
     "unlistedNote": "Henüz genel listede değil. Açtığınız için görüyorsunuz. Oylar listelenmesine yardımcı olur.",
-    "openRemove": "Listemden kaldır"
+    "openRemove": "Listemden kaldır",
+    "rollNoWeight": "Bu cüzdanın bu oylamanın seçmen kütüğünde geçerli bir kaydı yok; bu yüzden oy kullanamaz."
   }
 }

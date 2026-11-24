@@ -2317,6 +2317,7 @@
     "openButton": "Mở",
     "openNotFound": "Dịch vụ này không biết cuộc bỏ phiếu nào có id đó.",
     "unlistedNote": "Chưa có trong danh sách công khai. Bạn thấy nó vì bạn đã mở nó. Phiếu bầu giúp nó được liệt kê.",
-    "openRemove": "Xóa khỏi danh sách của tôi"
+    "openRemove": "Xóa khỏi danh sách của tôi",
+    "rollNoWeight": "Ví này không có đăng ký hợp lệ trong danh sách cử tri của cuộc bỏ phiếu này nên không thể bỏ phiếu."
   }
 }

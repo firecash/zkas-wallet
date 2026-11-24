@@ -2332,6 +2332,7 @@
     "openButton": "Ouvrir",
     "openNotFound": "Ce service ne connaît aucun vote avec cet identifiant.",
     "unlistedNote": "Pas encore dans la liste publique. Vous le voyez parce que vous l'avez ouvert. Y voter aide à le faire lister.",
-    "openRemove": "Retirer de ma liste"
+    "openRemove": "Retirer de ma liste",
+    "rollNoWeight": "Ce portefeuille n'a aucune inscription valable sur la liste électorale de ce vote ; il ne peut donc pas y voter."
   }
 }

@@ -25,6 +25,7 @@ import init, {
   sign_sealed_ballot as _sign_sealed_ballot,
   ballot_salt as _ballot_salt,
   vote_address as _vote_address,
+  sign_registration as _sign_registration,
   roll_info as _roll_info,
 } from "./firecash_signer.js";
 import { error as diagError, event as diagEvent } from "../diag/log";
@@ -261,6 +262,25 @@ export async function rollInfo(rollHex: string): Promise<RollInfo> {
 export async function voteAddress(seedHex: string, rollHex: string): Promise<string> {
   await ensureSigner();
   return _vote_address(seedHex.trim(), rollHex.trim());
+}
+
+/**
+ * Device half of a voter-roll registration a wallet service prepared: checked on this device
+ * (the whole value goes into one pool note of the vote key derived here for this roll, and that
+ * key can read it; the bundle is anchored at the roll's snapshot and moves nothing) and signed.
+ * A registration is signed under the roll's own domain, which no chain takes as a payment.
+ */
+export async function signRegistration(
+  seedHex: string,
+  network: Network,
+  rollHex: string,
+  bundleHex: string,
+  disclosureJson: string,
+  alphasJson: string,
+): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
+  await ensureSigner();
+  const out = JSON.parse(_sign_registration(seedHex.trim(), network, rollHex.trim(), bundleHex, disclosureJson, alphasJson)) as { weight_sompi: string; sigs: DeviceSig[] };
+  return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
 }
 
 /** The salt that seals this wallet's ballot of these coins in a sealed poll. Derived from the

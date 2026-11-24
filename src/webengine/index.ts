@@ -344,7 +344,31 @@ export async function browserRegister(
 /** This wallet's pool notes for a poll voted from a roll's pool (found with the vote key the
  *  seed gives), grouped into ballots. `recordsHex`: the poll's pool records. */
 export async function browserPoolWeight(secret: string, pollHex: string, recordsHex: string, exclude: number[] = []): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
-  return workerVote({ op: "pool_weight", pollHex, skHex: await skOf(secret), recordsHex, exclude });
+  return poolVote({ op: "pool_weight", pollHex, skHex: await skOf(secret), recordsHex, exclude });
+}
+
+// Votes from a roll's pool need no synced wallet (the seed, the poll and the pool's records are
+// enough), so they are built on the device in every mode. When no engine is syncing in this
+// browser, a worker of their own does it; it downloads nothing and holds no wallet.
+let poolWorker: Worker | null = null;
+async function poolVote<T>(msg: Record<string, unknown>): Promise<T> {
+  if (worker && running) return workerVote<T>(msg);
+  if (typeof Worker === "undefined" || typeof WebAssembly === "undefined") throw new Error("This device cannot build a private vote (no WebAssembly worker).");
+  if (!poolWorker) {
+    poolWorker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    poolWorker.onmessage = onWorkerMessage;
+  }
+  const w = poolWorker;
+  const id = ++sendId;
+  const result = await new Promise<VoteResult>((resolve) => {
+    voteWaiters.set(id, resolve);
+    w.postMessage({ type: "vote", id, ...msg });
+    setTimeout(() => {
+      if (voteWaiters.delete(id)) resolve({ error: "The vote took too long to prepare on this device." });
+    }, 600_000);
+  });
+  if ("error" in result) throw new Error(result.error);
+  return JSON.parse(result.json) as T;
 }
 
 /** Build one ballot from pool notes, signed with the vote key. */
@@ -355,7 +379,7 @@ export async function browserPoolBallot(
   choice: number,
   positions: number[],
 ): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string; reveal_hex?: string | null }> {
-  return workerVote({ op: "pool_ballot", pollHex, skHex: await skOf(secret), recordsHex, choice, positions });
+  return poolVote({ op: "pool_ballot", pollHex, skHex: await skOf(secret), recordsHex, choice, positions });
 }
 
 /** Publish reveals of this wallet's sealed ballots, in one payment. */

@@ -11,6 +11,17 @@
 export function page_index_of(bytes: Uint8Array, hash_hex: string): number;
 export function page_cursor(bytes: Uint8Array): string;
 export function warm_prover(): void;
+/**
+ * [`Engine::pool_weight`] without a synced wallet: a vote from a roll's pool needs the seed (for
+ * the vote key), the poll and the pool's records, and nothing of the wallet's chain state. A
+ * wallet that reads the chain through a wallet service builds its private votes with this, on
+ * the device, so the service never sees the vote key.
+ */
+export function pool_weight_with_key(sk_hex: string, poll_hex: string, records_hex: string, exclude_json: string): string;
+/**
+ * [`Engine::prepare_pool_ballot`] without a synced wallet (see [`pool_weight_with_key`]).
+ */
+export function pool_ballot_with_key(sk_hex: string, poll_hex: string, records_hex: string, choice: number, positions_json: string): string;
 export function address_of_fvk(fvk_hex: string): string;
 /**
  * The page's entry point for [`verify_manifest_str`].
@@ -531,6 +542,8 @@ export interface InitOutput {
   readonly engine_vote_weight: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly page_cursor: (a: number, b: number, c: number) => void;
   readonly page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly pool_ballot_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+  readonly pool_weight_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
   readonly segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;
   readonly verify_manifest: (a: number, b: number, c: number) => void;
   readonly warm_prover: () => void;

@@ -2317,6 +2317,7 @@
     "openButton": "Buka",
     "openNotFound": "Perkhidmatan ini tidak mengenali undian dengan id itu.",
     "unlistedNote": "Belum ada dalam senarai awam. Anda melihatnya kerana anda membukanya. Undi di dalamnya membantu ia disenaraikan.",
-    "openRemove": "Buang daripada senarai saya"
+    "openRemove": "Buang daripada senarai saya",
+    "rollNoWeight": "Dompet ini tiada pendaftaran yang sah dalam daftar pengundi undian ini, jadi ia tidak boleh mengundi."
   }
 }

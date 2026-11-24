@@ -2332,6 +2332,7 @@
     "openButton": "Apri",
     "openNotFound": "Questo servizio non conosce una votazione con quell'id.",
     "unlistedNote": "Non ancora nell'elenco pubblico. La vedi perché l'hai aperta. I voti aiutano a farla elencare.",
-    "openRemove": "Rimuovi dal mio elenco"
+    "openRemove": "Rimuovi dal mio elenco",
+    "rollNoWeight": "Questo portafoglio non ha una registrazione valida nel registro elettorale di questa votazione, quindi non può votare."
   }
 }

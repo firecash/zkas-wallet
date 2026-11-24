@@ -178,6 +178,52 @@ function takeFromExternrefTable0(idx) {
     return value;
 }
 /**
+ * Device half of a voter-roll registration prepared by a wallet service: check the unsigned
+ * registration `bundle_hex` against the roll `roll_hex` and the service's `disclosure_json`,
+ * and sign it. The registration spends this wallet's coins under the roll's own domain (no
+ * chain takes it as a payment, so it moves nothing); the device refuses unless the whole value
+ * goes into one pool note of the vote key it derives itself for this roll, and that key can
+ * read the note. Returns `{"weight_sompi": "...", "sigs": [{index, sig}]}`.
+ * @param {string} seed_hex
+ * @param {string} network
+ * @param {string} roll_hex
+ * @param {string} bundle_hex
+ * @param {string} disclosure_json
+ * @param {string} alphas_json
+ * @returns {string}
+ */
+export function sign_registration(seed_hex, network, roll_hex, bundle_hex, disclosure_json, alphas_json) {
+    let deferred8_0;
+    let deferred8_1;
+    try {
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(disclosure_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.sign_registration(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        var ptr7 = ret[0];
+        var len7 = ret[1];
+        if (ret[3]) {
+            ptr7 = 0; len7 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred8_0 = ptr7;
+        deferred8_1 = len7;
+        return getStringFromWasm0(ptr7, len7);
+    } finally {
+        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+    }
+}
+
+/**
  * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
  * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
  * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).

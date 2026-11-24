@@ -2317,6 +2317,7 @@
     "openButton": "打开",
     "openNotFound": "此服务不认识该 ID 的投票。",
     "unlistedNote": "尚未进入公开列表。因为您打开了它才会显示。在其中投票有助于它被列出。",
-    "openRemove": "从我的列表中移除"
+    "openRemove": "从我的列表中移除",
+    "rollNoWeight": "此钱包在该投票的选民名册中没有有效登记，因此无法参与此投票。"
   }
 }

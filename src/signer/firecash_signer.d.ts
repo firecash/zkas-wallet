@@ -1,6 +1,15 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
+ * Device half of a voter-roll registration prepared by a wallet service: check the unsigned
+ * registration `bundle_hex` against the roll `roll_hex` and the service's `disclosure_json`,
+ * and sign it. The registration spends this wallet's coins under the roll's own domain (no
+ * chain takes it as a payment, so it moves nothing); the device refuses unless the whole value
+ * goes into one pool note of the vote key it derives itself for this roll, and that key can
+ * read the note. Returns `{"weight_sompi": "...", "sigs": [{index, sig}]}`.
+ */
+export function sign_registration(seed_hex: string, network: string, roll_hex: string, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
+/**
  * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
  * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
  * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).
@@ -376,6 +385,7 @@ export interface InitOutput {
   readonly roll_info: (a: number, b: number) => [number, number, number, number];
   readonly sign: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
   readonly sign_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];
+  readonly sign_registration: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number, number];
   readonly sign_sealed_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number, number];
   readonly sign_spend_auth: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
   readonly verify: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];

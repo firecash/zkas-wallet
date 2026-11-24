@@ -2317,6 +2317,7 @@
     "openButton": "Openen",
     "openNotFound": "Deze dienst kent geen stemming met dat id.",
     "unlistedNote": "Nog niet in de openbare lijst. Je ziet haar omdat je haar hebt geopend. Stemmen erin helpen haar op de lijst te krijgen.",
-    "openRemove": "Uit mijn lijst verwijderen"
+    "openRemove": "Uit mijn lijst verwijderen",
+    "rollNoWeight": "Deze wallet heeft geen geldige registratie in het kiezersregister van deze stemming en kan er dus niet in stemmen."
   }
 }

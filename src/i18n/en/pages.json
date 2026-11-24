@@ -655,6 +655,7 @@
     "openButton": "Open",
     "openNotFound": "This service does not know a poll with that id.",
     "unlistedNote": "Not in the public list yet. You see it because you opened it. Votes in it help it get listed.",
-    "openRemove": "Remove from my list"
+    "openRemove": "Remove from my list",
+    "rollNoWeight": "This wallet has no registration that counts in this poll's voter roll, so it cannot vote in this poll."
   }
 }

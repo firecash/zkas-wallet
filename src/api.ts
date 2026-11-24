@@ -1289,6 +1289,19 @@ export const api = {
     req<VotePrepareResp>("POST", "/api/vote/prepare", salt_hex ? { fvk_hex, poll_hex, choice, positions, salt_hex } : { fvk_hex, poll_hex, choice, positions }, 300_000),
   voteFinish: (session: string, sigs: { index: number; sig: string }[]) =>
     req<VoteFinishResp>("POST", "/api/vote/finish", { session, sigs }, 60_000),
+  // Voter rolls with a wallet service: it proves a registration from the viewing key, to the
+  // vote address the device names; the device checks and signs it (`signRegistration`).
+  voteRollWeight: (roll_hex: string, exclude: number[] = []) =>
+    req<{ roll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }>("POST", "/api/vote/roll/weight", { roll_hex, exclude }, 60_000),
+  voteRollPrepare: (fvk_hex: string, roll_hex: string, positions: number[], vote_address_hex: string) =>
+    req<{ session: string; roll_id: string; weight_sompi: string; bundle_hex: string; disclosure: unknown[]; spend_auth: { index: number; alpha: string }[] }>(
+      "POST",
+      "/api/vote/roll/prepare",
+      { fvk_hex, roll_hex, positions, vote_address_hex },
+      300_000,
+    ),
+  voteRollFinish: (session: string, sigs: { index: number; sig: string }[]) =>
+    req<{ roll_id: string; weight_sompi: string; registration_hex: string }>("POST", "/api/vote/roll/finish", { session, sigs }, 60_000),
   voteCarrier: (fvk_hex: string, kind: "ballot" | "reveals" | "registration", id_hex: string, body_hex: string, avoid_positions: number[]) =>
     req<VoteCarrierResp>("POST", "/api/vote/carrier", { fvk_hex, kind, id_hex, body_hex, avoid_positions }, 300_000),
   // Chain-derived history: recovered from the blocks themselves during scan

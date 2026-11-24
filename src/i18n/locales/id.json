@@ -2317,6 +2317,7 @@
     "openButton": "Buka",
     "openNotFound": "Layanan ini tidak mengenal pemungutan suara dengan id tersebut.",
     "unlistedNote": "Belum ada di daftar publik. Anda melihatnya karena Anda membukanya. Suara di dalamnya membantu agar terdaftar.",
-    "openRemove": "Hapus dari daftar saya"
+    "openRemove": "Hapus dari daftar saya",
+    "rollNoWeight": "Dompet ini tidak memiliki pendaftaran yang sah di daftar pemilih pemungutan suara ini, jadi tidak dapat memilih."
   }
 }
