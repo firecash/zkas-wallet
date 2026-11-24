@@ -44,6 +44,9 @@ vi.mock("../src/signer", async (orig) => {
   return {
     ...actual,
     pollInfo: async () => ({ id: "p1", title: "t", choices: ["yes", "no"], text_hash: "", snapshot_block: "", snapshot_daa: 1000, open_daa: 0, close_daa: 9e9, min_weight_sompi: "0", mainnet: true }),
+    fvkHex: async () => "fvk",
+    signBallot: async () => ({ sigs: [{ index: 0, sig: "bs" }], weightSompi: prepared }),
+    verifyAndSignPayment: (...a: unknown[]) => verifyPayment(...a),
   };
 });
 vi.mock("../src/lib/privacy", async (orig) => {
@@ -51,9 +54,27 @@ vi.mock("../src/lib/privacy", async (orig) => {
   return { ...actual, onionBase: () => null, clearnetAllowed: () => true, isOnionHost: () => false };
 });
 const voteWeight = vi.fn();
+// A wallet service: what it prepared last (its weight), the carriers it was asked for, the submits.
+let prepared = 0n;
+const voteCarrier = vi.fn(async (..._a: unknown[]) => ({ session: "s1", bundle_hex: "bb", disclosure: [], spend_auth: [], fee_sompi_exact: "21000000", to: "zkas:box", positions: [9], txid: "carrier1" }));
+const submit = vi.fn(async (..._a: unknown[]): Promise<{ txid: string }> => ({ txid: "carrier1" }));
+const verifyPayment = vi.fn(async (..._a: unknown[]) => [{ index: 0, sig: "ps" }]);
 vi.mock("../src/api", async (orig) => {
   const actual = await orig<typeof import("../src/api")>();
-  return { ...actual, api: { ...actual.api, voteWeight: (...a: unknown[]) => voteWeight(...a) } };
+  return {
+    ...actual,
+    api: {
+      ...actual.api,
+      voteWeight: (...a: unknown[]) => voteWeight(...a),
+      votePrepare: async (_f: string, _p: string, choice: number, positions: number[]) => {
+        prepared = positions.reduce((t, x) => t + COINS[x], 0n);
+        return { session: "v1", poll_id: "p1", choice, weight_sompi: prepared.toString(), notes: positions.length, spent_since_snapshot: false, bundle_hex: `u${choice}:${positions.join(",")}`, spend_auth: [] };
+      },
+      voteFinish: async () => ({ poll_id: "p1", choice: 0, weight_sompi: prepared.toString(), ballot_hex: "ballot-bytes" }),
+      voteCarrier: (...a: unknown[]) => voteCarrier(...a),
+      submit: (...a: unknown[]) => submit(...a),
+    },
+  };
 });
 
 import "../src/i18n";
@@ -249,6 +270,43 @@ describe("casting a vote", () => {
     await vote(0, false, 1);
     await vote(0, false, 1);
     expect(selfPost.mock.calls.map((c) => c[3])).toEqual([[1, 2, 3, 4], [1, 2, 3, 4, 5, 6, 7, 8]]);
+  });
+
+  it("with a wallet service and no relay the wallet posts its own ballot: the service prepares the carrier, this device signs it as a payment of nothing", async () => {
+    browser = false;
+    voteWeight.mockImplementation(async (_p: string, exclude: number[]) => {
+      const free = Object.keys(COINS).map(Number).filter((x) => !exclude.includes(x));
+      const groups = [];
+      for (let i = 0; i < free.length; i += 4) groups.push({ positions: free.slice(i, i + 4), weight_sompi: free.slice(i, i + 4).reduce((t, x) => t + COINS[x], 0n).toString() });
+      return { poll_id: "p1", weight_sompi: "1640", notes: 9, groups };
+    });
+    const r = await vote(0, false, 1);
+    expect(r.posted).toBe(1);
+    // The fee coin is never one that has yet to vote here.
+    expect(voteCarrier).toHaveBeenCalledWith("fvk", "ballot", "p1", "ballot-bytes", [5, 6, 7, 8, 9]);
+    // Checked on the device as a payment of 0 with a bounded fee, then submitted.
+    expect(verifyPayment).toHaveBeenCalledWith("seed", "mainnet", "zkas:box", 0n, 100_000_000n, "bb", "[]", "[]");
+    expect(submit).toHaveBeenCalledWith("s1", [{ index: 0, sig: "ps" }]);
+    expect(castRecord(ADDR, "p1")[0].txid).toBe("carrier1");
+    // A fee above what the wallet signs for a vote: nothing is signed, nothing is marked.
+    localStorage.clear();
+    verifyPayment.mockClear();
+    voteCarrier.mockResolvedValueOnce({ session: "s2", bundle_hex: "bb", disclosure: [], spend_auth: [], fee_sompi_exact: "100000001", to: "zkas:box", positions: [9], txid: "c2" });
+    await expect(vote(0, false, 1)).rejects.toBeInstanceOf(NotPosted);
+    expect(verifyPayment).not.toHaveBeenCalled();
+    expect((await standing(ADDR, POLL, "00")).unsettled).toEqual([]);
+    // A submit that got no answer: the ballot is kept as possibly on its way.
+    localStorage.clear();
+    submit.mockRejectedValueOnce(Object.assign(new Error("timeout"), { timedOut: true }));
+    await expect(vote(0, false, 1)).rejects.toBeInstanceOf(NotPosted);
+    expect(castRecord(ADDR, "p1")[0].carrier?.txid).toBe("carrier1");
+    // The node refused the carrier: the wallet service says so, and nothing is kept as "on its way".
+    localStorage.clear();
+    submit.mockRejectedValueOnce(Object.assign(new Error("The node would not accept this payment"), { httpStatus: 502 }));
+    await expect(vote(0, false, 1)).rejects.toBeInstanceOf(NotPosted);
+    expect(castRecord(ADDR, "p1")[0].carrier).toBeUndefined();
+    expect((await standing(ADDR, POLL, "00")).unsettled).toEqual([]);
+    voteWeight.mockReset();
   });
 
   it("names a wallet service that predates voting", async () => {

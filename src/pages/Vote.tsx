@@ -131,7 +131,7 @@ function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
     setError("");
     try {
       const seed = await resolveDeviceSeed(address);
-      await publishReveals(seed, address, poll.poll_hex);
+      await publishReveals(seed, address, poll.poll_hex, networkOf(status));
       setMessage(t("vote.revealDone"));
     } catch (e) {
       setError((e as Error).message);
@@ -341,7 +341,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const posted = mine.cast.filter((b) => b.txid);
   const elsewhere = mine.cast.filter((b) => b.elsewhere).reduce((s, b) => s + BigInt(b.weight_sompi), 0n);
   // A private poll's vote goes through a relay only: posting it from this wallet would link it.
-  const canPost = poll.relay || (browser && !poll.info.roll);
+  const canPost = poll.relay || !poll.info.roll;
   // Ballots handed in whose answer was lost, by choice: voting that choice again finishes them.
   const unsettled = poll.info.choices
     .map((name, i) => ({ name, weight: mine.unsettled.filter((b) => b.choice === i).reduce((s, b) => s + BigInt(b.weight_sompi), 0n) }))
@@ -394,16 +394,16 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
             {poll.info.roll ? t("vote.privateNotice") : poll.info.sealed ? t("vote.sealedNotice") : poll.info.revote ? t("vote.publicNoticeRevote") : t("vote.publicNotice")}
             {browser || poll.info.roll ? "" : ` ${t("vote.serviceNotice")}`}
           </p>
-          {!poll.relay && <div className="inline-warning">{browser && !poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
+          {!poll.relay && <div className="inline-warning">{!poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
           {/* The relay that posts a sealed ballot holds its reveal, so it knows the choice early.
               A voter who would rather not: this wallet posts and reveals by itself. */}
-          {poll.relay && poll.info.sealed && browser && !poll.info.roll && (
+          {poll.relay && poll.info.sealed && !poll.info.roll && (
             <label className="vote-choice">
               <input type="checkbox" checked={keepReveal} disabled={busy} onChange={(e) => setKeepReveal(e.target.checked)} />
               <span>{t("vote.keepReveal")}</span>
             </label>
           )}
-          {keepReveal && poll.relay && poll.info.sealed && browser && !poll.info.roll && <p className="subtle">{t("vote.keepRevealHint")}</p>}
+          {keepReveal && poll.relay && poll.info.sealed && !poll.info.roll && <p className="subtle">{t("vote.keepRevealHint")}</p>}
         </>
       )}
       {error && <div className="control-error">{error}</div>}

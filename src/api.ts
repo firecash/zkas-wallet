@@ -681,6 +681,21 @@ export interface VotePrepareResp {
   spend_auth: { index: number; alpha: string }[];
 }
 
+/** `/api/vote/carrier`: the payment that publishes a ballot-box message, for the device to check
+ *  (a payment of 0 to `to`, bounded fee) and sign, then hand to `submit`. */
+export interface VoteCarrierResp {
+  session: string;
+  bundle_hex: string;
+  disclosure: unknown[];
+  spend_auth: { index: number; alpha: string }[];
+  fee_sompi_exact: string;
+  to: string;
+  /// The coin that pays the fee.
+  positions: number[];
+  /// The id the transaction will have.
+  txid: string;
+}
+
 export interface VoteFinishResp {
   poll_id: string;
   choice: number;
@@ -1274,6 +1289,8 @@ export const api = {
     req<VotePrepareResp>("POST", "/api/vote/prepare", salt_hex ? { fvk_hex, poll_hex, choice, positions, salt_hex } : { fvk_hex, poll_hex, choice, positions }, 300_000),
   voteFinish: (session: string, sigs: { index: number; sig: string }[]) =>
     req<VoteFinishResp>("POST", "/api/vote/finish", { session, sigs }, 60_000),
+  voteCarrier: (fvk_hex: string, kind: "ballot" | "reveals" | "registration", id_hex: string, body_hex: string, avoid_positions: number[]) =>
+    req<VoteCarrierResp>("POST", "/api/vote/carrier", { fvk_hex, kind, id_hex, body_hex, avoid_positions }, 300_000),
   // Chain-derived history: recovered from the blocks themselves during scan
   // (coinbase mints, received notes, and — via the OVK — own sends), so unlike
   // the device-local send list it survives a seed restore and other devices.

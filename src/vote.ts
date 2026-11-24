@@ -22,7 +22,7 @@ import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
 import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
-import { ballotSalt, fvkHex, pollInfo, pollTextHash, rollInfo, signBallot, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
+import { ballotSalt, fvkHex, pollInfo, pollTextHash, rollInfo, signBallot, verifyAndSignPayment, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
   browserModeChosen,
@@ -208,7 +208,7 @@ export interface CastBallot {
   /** The service's snapshot says this coin was already spent: no ballot with it can count. */
   unusable?: boolean;
   /** The payment this wallet itself made to post the ballot, and the coin that paid its fee. */
-  carrier?: { txid: string; positions: number[] };
+  carrier?: { txid: string; positions: number[]; at?: number };
   /**
    * Handed to the relay (or to the chain) and no answer came back: it may be on chain. Its coins
    * are never put in another ballot, since the count would keep whichever came first, and the
@@ -424,6 +424,48 @@ export async function planVote(address: string, poll: PollInfo, pollHex: string,
 
 export type VoteStage = "proving" | "signing" | "posting";
 
+/** Most this wallet signs away as the fee of one vote transaction (1 ZKAS; they cost about 0.2). */
+const MAX_CARRIER_FEE = 100_000_000n;
+/** After this long, a carrier whose outcome was unknown and that the count has not seen is paid
+ *  for again (a second carrier of the same ballot costs a fee and is never counted twice). */
+const CARRIER_RETRY_MS = 20 * 60_000;
+
+/**
+ * Post a ballot-box message (a finished ballot, reveals, a registration) from a wallet that uses
+ * a wallet service: the service prepares an ordinary payment that carries it, this device checks
+ * that the payment moves nothing but a bounded fee (every output returns to the wallet or is
+ * worth nothing) and signs it. Throws `VoteServiceError("not_posted")` when nothing went out;
+ * answers `lost` when the submit got no answer.
+ */
+async function servicePost(
+  seed: string,
+  network: Network,
+  kind: "ballot" | "reveals" | "registration",
+  idHex: string,
+  bodyHex: string,
+  avoid: number[],
+): Promise<{ txid: string; positions: number[]; lost?: boolean }> {
+  const notPosted = (e: unknown) => new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
+  const prep = await api.voteCarrier(await fvkHex(seed), kind, idHex, bodyHex, avoid).catch((e: unknown) => {
+    throw notPosted(e);
+  });
+  if (BigInt(prep.fee_sompi_exact) > MAX_CARRIER_FEE) throw notPosted(new Error("the wallet service asked for a larger fee than this wallet signs for a vote; nothing was signed"));
+  const sigs = await verifyAndSignPayment(seed, network, prep.to, 0n, MAX_CARRIER_FEE, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth)).catch((e: unknown) => {
+    throw notPosted(e);
+  });
+  try {
+    return { txid: (await api.submit(prep.session, sigs)).txid, positions: prep.positions };
+  } catch (e) {
+    // As a payment's submit is read (src/noncustodial.ts): no answer, an answer the wallet
+    // service marks as unknown, or a proxy's error may all have followed a broadcast. Any other
+    // answer is the service's own refusal: nothing went out.
+    const m = e as { timedOut?: boolean; unreachable?: boolean; outcomeUnknown?: boolean; notWalletd?: boolean; httpStatus?: number };
+    const proxyAnswered = !!m?.notWalletd && ((m.httpStatus ?? 0) >= 500 || (m.httpStatus ?? 0) < 300);
+    if (m?.timedOut || m?.unreachable || m?.outcomeUnknown || proxyAnswered) return { txid: prep.txid, positions: prep.positions, lost: true };
+    throw notPosted(e);
+  }
+}
+
 export interface CastResult {
   /** Ballots posted by this call, and their weight. */
   posted: number;
@@ -570,7 +612,7 @@ export async function castVote(
     try {
       let txid: string | null = null;
       // Keeping the reveal here means no relay: a relay posts a sealed ballot only with its reveal.
-      if (relay && !(keepReveal && entry.reveal_hex && browser && !approved.roll)) {
+      if (relay && !(keepReveal && entry.reveal_hex && !approved.roll)) {
         try {
           // A sealed ballot goes with its reveal: the relay holds it and publishes it after the
           // close, so the vote counts even if this device is gone by then.
@@ -578,14 +620,14 @@ export async function castVote(
           txid = (await serviceJson<{ txid: string }>(`/polls/${approved.id}/ballot`, body, 120_000)).txid;
           if (entry.reveal_hex) entry.revealed = true;
         } catch (e) {
-          // "no_relay": the service will not post this one. A browser wallet then posts its own.
-          if (!(e instanceof VoteServiceError && e.code === "no_relay" && browser)) throw e;
+          // "no_relay": the service will not post this one. The wallet then posts its own.
+          if (!(e instanceof VoteServiceError && e.code === "no_relay" && !approved.roll)) throw e;
         }
       }
       if (txid === null) {
         // A private poll's vote is never posted from this wallet: the payment would spend one of
         // its coins beside the vote, linking the two for anyone who holds its viewing key.
-        if (!browser || approved.roll) throw new VoteServiceError("nobody posts ballots for this poll right now", 0, "no_relay");
+        if (approved.roll) throw new VoteServiceError("nobody posts ballots for this poll right now", 0, "no_relay");
         // The fee is paid from a coin that has voted (this ballot's own, or an earlier one's) or
         // came after the snapshot: a snapshot coin spent before it votes could no longer vote.
         if (entry.carrier) {
@@ -594,17 +636,26 @@ export async function castVote(
           // mined and its coin has come back (pay again).
           const counted = await ballotOutcomes(approved.id).catch(() => null);
           if (counted?.has(entry.carrier.txid)) txid = entry.carrier.txid;
-          else if (await browserUnspent(entry.carrier.positions)) delete entry.carrier;
+          else if (browser ? await browserUnspent(entry.carrier.positions) : Date.now() - (entry.carrier.at ?? 0) > CARRIER_RETRY_MS) delete entry.carrier;
           else throw new Error("An earlier attempt to post this ballot may still be on its way. Try again in a few minutes.");
         }
         if (txid === null) {
           const voted = record.filter(isCommitted).flatMap((b) => b.positions);
           // The engine answers a submit whose outcome is unknown with `lost`; when it throws,
           // nothing was broadcast (no coin may pay the fee, or the node refused the payment).
-          const sent = await browserPostBallot(seed, pollHex, ballotHex, voted).catch((e: unknown) => {
-            throw new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
-          });
-          entry.carrier = { txid: sent.txid, positions: sent.positions };
+          let sent: { txid: string; positions: number[]; lost?: boolean };
+          if (browser) {
+            sent = await browserPostBallot(seed, pollHex, ballotHex, voted).catch((e: unknown) => {
+              throw new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
+            });
+          } else {
+            // With a wallet service: it prepares the carrier, this device checks and signs it.
+            // Never paid by a coin a vote depends on, nor by a snapshot coin that has yet to
+            // vote here (spent first, it could no longer vote).
+            const unvoted = (await held(pollHex, voted, [], approved, address)).groups.flatMap((x) => x.positions);
+            sent = await servicePost(seed, network, "ballot", approved.id, ballotHex, [...new Set([...reservedPositions(keepKey), ...unvoted])]);
+          }
+          entry.carrier = { txid: sent.txid, positions: sent.positions, at: Date.now() };
           saveRecord(address, approved.id, record);
           if (sent.lost) throw new Error("The connection dropped while the ballot was being posted, so it is not known whether it went out. Try again in a few minutes.");
           txid = sent.txid;
@@ -685,7 +736,7 @@ export function unrevealed(address: string, pollId: string): CastBallot[] {
  * reveals): from this browser in one payment, or handed to the vote service, which publishes
  * them. A reveal opens only the ballot it was made for; anyone may publish it.
  */
-export async function publishReveals(seed: string, address: string, pollHex: string): Promise<number> {
+export async function publishReveals(seed: string, address: string, pollHex: string, network: Network = "mainnet"): Promise<number> {
   const info = await pollInfo(pollHex);
   const record = castRecord(address, info.id);
   const todo = record.filter((b) => !!b.txid && !!b.reveal_hex && !b.revealed && !b.replaced);
@@ -694,7 +745,14 @@ export async function publishReveals(seed: string, address: string, pollHex: str
     const sent = await browserPostReveals(seed, pollHex, todo.map((b) => b.reveal_hex!));
     if (sent.lost) throw new Error("The connection dropped while the reveal was being posted. Try again in a few minutes.");
   } else {
-    for (const b of todo) await serviceJson(`/polls/${info.id}/reveal`, { reveal_hex: b.reveal_hex });
+    // The service's escrow publishes them when it has one; else this wallet pays for a carrier
+    // the wallet service prepares.
+    try {
+      for (const b of todo) await serviceJson(`/polls/${info.id}/reveal`, { reveal_hex: b.reveal_hex });
+    } catch {
+      const sent = await servicePost(seed, network, "reveals", info.id, todo.map((b) => b.reveal_hex!).join(""), reservedPositions(await fvkHex(seed)));
+      if (sent.lost) throw new Error("The connection dropped while the reveal was being posted. Try again in a few minutes.");
+    }
   }
   for (const b of todo) b.revealed = true;
   saveRecord(address, info.id, record);
