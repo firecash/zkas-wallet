@@ -2318,6 +2318,13 @@
     "openNotFound": "Dịch vụ này không biết cuộc bỏ phiếu nào có id đó.",
     "unlistedNote": "Chưa có trong danh sách công khai. Bạn thấy nó vì bạn đã mở nó. Phiếu bầu giúp nó được liệt kê.",
     "openRemove": "Xóa khỏi danh sách của tôi",
-    "rollNoWeight": "Ví này không có đăng ký hợp lệ trong danh sách cử tri của cuộc bỏ phiếu này nên không thể bỏ phiếu."
+    "rollNoWeight": "Ví này không có đăng ký hợp lệ trong danh sách cử tri của cuộc bỏ phiếu này nên không thể bỏ phiếu.",
+    "privateWeightNote": "Phiếu bầu hiển thị trọng số của nó. Ai biết chính xác bạn đã đăng ký bao nhiêu có thể nhận ra phiếu của bạn qua đó.",
+    "privateServiceNote": "Dịch vụ ví của bạn đã dựng bản đăng ký, nên nó biết số đó.",
+    "serviceTitle": "Dịch vụ bỏ phiếu",
+    "serviceHint": "Dịch vụ liệt kê các cuộc bỏ phiếu, kiểm phiếu và có thể đăng lá phiếu. Ai cũng có thể vận hành; kết quả kiểm phiếu có thể kiểm tra bằng công cụ zkas-vote.",
+    "serviceSave": "Dùng dịch vụ này",
+    "serviceReset": "Về mặc định",
+    "serviceBad": "Đó không phải địa chỉ https (hoặc địa chỉ cục bộ hay .onion)."
   }
 }

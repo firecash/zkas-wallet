@@ -65,7 +65,7 @@ vi.mock("../src/signer", async (orig) => {
 // A wallet service: registrations it prepares, the carriers it is asked for.
 const signRegistration = vi.fn(async (..._a: unknown[]) => ({ weightSompi: 1400n, sigs: [{ index: 0, sig: "rs" }] }));
 const rollPrepare = vi.fn(async (_f: string, _r: string, positions: number[], _v: string) => ({ session: `rs-${positions.join(",")}`, roll_id: "r1", weight_sompi: "1400", bundle_hex: "rb", disclosure: [], spend_auth: [] }));
-const voteCarrier = vi.fn(async (..._a: unknown[]) => ({ session: "c1", bundle_hex: "bb", disclosure: [], spend_auth: [], fee_sompi_exact: "13000000", to: "zkas:box", positions: [5], txid: "reg-carrier" }));
+const voteCarrier = vi.fn(async (..._a: unknown[]) => ({ session: "c1", bundle_hex: "bb", disclosure: [], spend_auth: [], fee_sompi_exact: "13000000", to: "zkas:box", positions: [5] }));
 vi.mock("../src/api", async (orig) => {
   const actual = await orig<typeof import("../src/api")>();
   return {
@@ -88,7 +88,7 @@ vi.mock("../src/lib/privacy", async (orig) => {
 
 import "../src/i18n";
 import { reservations, reserveCoins, reservedPositions } from "../src/reserve";
-import { castRecord, castVote, forgetOpenedPoll, listPolls, openedPolls, openPoll, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
+import { castRecord, castVote, releaseRollCoins, chooseVoteService, chosenVoteService, voteServiceBase, forgetOpenedPoll, listPolls, openedPolls, openPoll, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
@@ -193,6 +193,21 @@ describe("opening a poll by its id", () => {
   });
 });
 
+describe("choosing the vote service", () => {
+  it("takes https, or http to this machine; refuses the rest; and goes back to the default", () => {
+    expect(chooseVoteService("https://votes.example.org/vote/")).toBe(true);
+    expect(chosenVoteService()).toBe("https://votes.example.org/vote");
+    expect(voteServiceBase()).toBe("https://votes.example.org/vote");
+    expect(chooseVoteService("http://127.0.0.1:8622")).toBe(true);
+    for (const bad of ["http://votes.example.org", "javascript:alert(1)", "https://user:pw@votes.example.org", "https://votes.example.org/?x=1", "not a url"]) {
+      expect(chooseVoteService(bad)).toBe(false);
+    }
+    expect(chosenVoteService()).toBe("http://127.0.0.1:8622");
+    expect(chooseVoteService("")).toBe(true);
+    expect(chosenVoteService()).toBe("");
+  });
+});
+
 describe("proposal text", () => {
   it("is shown only when it hashes, on this device, to what the poll carries", async () => {
     const p = { ...poll(), text_hash: "h(6869)" };
@@ -257,6 +272,11 @@ describe("private polls and voter rolls", () => {
     // A standing roll keeps the coins out of payments, under the key the paying side knows.
     expect(reservedPositions("fvk")).toEqual([1, 2, 3, 4]);
     expect(reservedPositions(ADDR)).toEqual([1, 2, 3, 4]);
+    // "Stop keeping these coins" releases them under both.
+    await releaseRollCoins("seed", ADDR, "r1");
+    expect([reservedPositions("fvk"), reservedPositions(ADDR)]).toEqual([[], []]);
+    reserveCoins("fvk", [1, 2, 3, 4], null, "roll:r1");
+    reserveCoins(ADDR, [1, 2, 3, 4], null, "roll:r1");
     // The service answering for another roll is refused before anything is signed.
     localStorage.clear();
     signRegistration.mockClear();

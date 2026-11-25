@@ -2333,6 +2333,13 @@
     "openNotFound": "Este serviço não conhece uma votação com esse id.",
     "unlistedNote": "Ainda não está na lista pública. Você a vê porque a abriu. Votos nela ajudam a listá-la.",
     "openRemove": "Remover da minha lista",
-    "rollNoWeight": "Esta carteira não tem um registro válido no cadastro de eleitores desta votação, então não pode votar nela."
+    "rollNoWeight": "Esta carteira não tem um registro válido no cadastro de eleitores desta votação, então não pode votar nela.",
+    "privateWeightNote": "Um voto mostra seu peso. Quem sabe exatamente quanto você registrou pode reconhecer seu voto por ele.",
+    "privateServiceNote": "Seu serviço de carteira montou seu registro, então conhece esse valor.",
+    "serviceTitle": "Serviço de votação",
+    "serviceHint": "O serviço que lista as votações, conta os votos e pode publicar cédulas. Qualquer pessoa pode operar um; sua contagem pode ser conferida com a ferramenta zkas-vote.",
+    "serviceSave": "Usar este serviço",
+    "serviceReset": "Voltar ao padrão",
+    "serviceBad": "Isso não é um endereço https (nem local nem .onion)."
   }
 }

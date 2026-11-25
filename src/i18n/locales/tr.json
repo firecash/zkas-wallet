@@ -2318,6 +2318,13 @@
     "openNotFound": "Bu hizmet bu kimliğe sahip bir oylama tanımıyor.",
     "unlistedNote": "Henüz genel listede değil. Açtığınız için görüyorsunuz. Oylar listelenmesine yardımcı olur.",
     "openRemove": "Listemden kaldır",
-    "rollNoWeight": "Bu cüzdanın bu oylamanın seçmen kütüğünde geçerli bir kaydı yok; bu yüzden oy kullanamaz."
+    "rollNoWeight": "Bu cüzdanın bu oylamanın seçmen kütüğünde geçerli bir kaydı yok; bu yüzden oy kullanamaz.",
+    "privateWeightNote": "Bir oy ağırlığını gösterir. Tam olarak ne kadar kaydettiğinizi bilen biri oyunuzu bundan tanıyabilir.",
+    "privateServiceNote": "Kaydınızı cüzdan hizmetiniz oluşturdu; bu yüzden o tutarı biliyor.",
+    "serviceTitle": "Oylama hizmeti",
+    "serviceHint": "Oylamaları listeleyen, sayan ve oy pusulalarını gönderebilen hizmet. Herkes bir tane çalıştırabilir; sayımı zkas-vote aracıyla doğrulanabilir.",
+    "serviceSave": "Bu hizmeti kullan",
+    "serviceReset": "Varsayılana dön",
+    "serviceBad": "Bu bir https adresi (ya da yerel veya .onion adresi) değil."
   }
 }

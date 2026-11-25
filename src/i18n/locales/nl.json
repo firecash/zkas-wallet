@@ -2318,6 +2318,13 @@
     "openNotFound": "Deze dienst kent geen stemming met dat id.",
     "unlistedNote": "Nog niet in de openbare lijst. Je ziet haar omdat je haar hebt geopend. Stemmen erin helpen haar op de lijst te krijgen.",
     "openRemove": "Uit mijn lijst verwijderen",
-    "rollNoWeight": "Deze wallet heeft geen geldige registratie in het kiezersregister van deze stemming en kan er dus niet in stemmen."
+    "rollNoWeight": "Deze wallet heeft geen geldige registratie in het kiezersregister van deze stemming en kan er dus niet in stemmen.",
+    "privateWeightNote": "Een stem toont haar gewicht. Wie precies weet hoeveel je hebt geregistreerd, kan je stem daaraan herkennen.",
+    "privateServiceNote": "Je walletdienst heeft je registratie opgebouwd en kent dat bedrag dus.",
+    "serviceTitle": "Stemdienst",
+    "serviceHint": "De dienst die stemmingen toont, telt en stembiljetten kan plaatsen. Iedereen kan er een draaien; de telling is te controleren met het hulpmiddel zkas-vote.",
+    "serviceSave": "Deze dienst gebruiken",
+    "serviceReset": "Terug naar de standaard",
+    "serviceBad": "Dat is geen https-adres (en geen lokaal of .onion-adres)."
   }
 }

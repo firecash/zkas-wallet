@@ -2318,6 +2318,13 @@
     "openNotFound": "Perkhidmatan ini tidak mengenali undian dengan id itu.",
     "unlistedNote": "Belum ada dalam senarai awam. Anda melihatnya kerana anda membukanya. Undi di dalamnya membantu ia disenaraikan.",
     "openRemove": "Buang daripada senarai saya",
-    "rollNoWeight": "Dompet ini tiada pendaftaran yang sah dalam daftar pengundi undian ini, jadi ia tidak boleh mengundi."
+    "rollNoWeight": "Dompet ini tiada pendaftaran yang sah dalam daftar pengundi undian ini, jadi ia tidak boleh mengundi.",
+    "privateWeightNote": "Undi memaparkan beratnya. Sesiapa yang tahu tepat berapa yang anda daftarkan boleh mengenali undi anda melaluinya.",
+    "privateServiceNote": "Perkhidmatan dompet anda membina pendaftaran anda, jadi ia tahu jumlah itu.",
+    "serviceTitle": "Perkhidmatan undian",
+    "serviceHint": "Perkhidmatan yang menyenaraikan undian, mengiranya dan boleh menghantar kertas undi. Sesiapa sahaja boleh menjalankannya; kiraannya boleh disemak dengan alat zkas-vote.",
+    "serviceSave": "Guna perkhidmatan ini",
+    "serviceReset": "Kembali kepada lalai",
+    "serviceBad": "Itu bukan alamat https (atau alamat tempatan atau .onion)."
   }
 }

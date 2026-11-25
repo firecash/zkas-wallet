@@ -64,6 +64,35 @@ export function voteServiceBase(): string | null {
   return DEFAULT_VOTE_SERVICE;
 }
 
+/** The vote service the user chose on this device ("" = the default). */
+export function chosenVoteService(): string {
+  return (readLocal("vote_service") ?? "").trim().replace(/\/+$/, "");
+}
+
+/**
+ * Use another vote service on this device, or the default again (`""`). Anyone can run one
+ * (`zkas-vote serve`); what it lists is checked on this device against each definition, and its
+ * count can be checked by anyone. Only `https:` addresses, or plain `http:` to this machine or
+ * to an onion service. Returns whether the address was taken.
+ */
+export function chooseVoteService(url: string): boolean {
+  const clean = url.trim().replace(/\/+$/, "");
+  if (!clean) {
+    removeLocal("vote_service");
+    return true;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    return false;
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
+  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && (isLocalUrl(clean) || isOnionHost(clean)))) return false;
+  writeLocal("vote_service", clean);
+  return true;
+}
+
 /** A refusal from the vote service, with its machine-readable reason when it gave one.
  *  `status` 0 means nothing was sent. */
 export class VoteServiceError extends Error {
@@ -461,10 +490,24 @@ async function servicePost(
     // As a payment's submit is read (src/noncustodial.ts): no answer, an answer the wallet
     // service marks as unknown, or a proxy's error may all have followed a broadcast. Any other
     // answer is the service's own refusal: nothing went out.
-    const m = e as { timedOut?: boolean; unreachable?: boolean; outcomeUnknown?: boolean; notWalletd?: boolean; httpStatus?: number };
+    const m = e as { timedOut?: boolean; unreachable?: boolean; outcomeUnknown?: boolean; notWalletd?: boolean; httpStatus?: number; txid?: string };
     const proxyAnswered = !!m?.notWalletd && ((m.httpStatus ?? 0) >= 500 || (m.httpStatus ?? 0) < 300);
-    if (m?.timedOut || m?.unreachable || m?.outcomeUnknown || proxyAnswered) return { txid: prep.txid, positions: prep.positions, lost: true };
+    // The transaction's id covers its signatures, so only the wallet service can name it; when
+    // no answer came at all it stays unknown (""), and the count is asked about the ballot.
+    if (m?.timedOut || m?.unreachable || m?.outcomeUnknown || proxyAnswered) return { txid: m?.txid ?? "", positions: prep.positions, lost: true };
     throw notPosted(e);
+  }
+}
+
+/** The transaction that carries this exact ballot, if the vote service's count has seen it. A
+ *  service answers this for a ballot already on chain whether or not it relays; for one it has
+ *  not seen it refuses (or, if it relays and the ballot is one it takes, posts it). */
+async function carrierOf(pollId: string, ballotHex: string): Promise<string | null> {
+  try {
+    const r = await serviceJson<{ txid?: string; already_posted?: boolean }>(`/polls/${pollId}/ballot`, { ballot_hex: ballotHex }, 60_000);
+    return typeof r.txid === "string" && r.txid ? r.txid : null;
+  } catch {
+    return null;
   }
 }
 
@@ -512,8 +555,8 @@ export async function castVote(
   relay: boolean,
   plan: VotePlan,
   onStage?: (stage: VoteStage, ballot: number, ballots: number) => void,
-  /** Sealed polls, this browser's engine only: keep the reveal on this device. No relay is
-   *  handed the choice; the wallet posts the ballot itself and the user reveals after the close. */
+  /** Sealed polls: keep the reveal on this device. No relay is handed the choice; the wallet
+   *  posts the ballot itself and the user reveals after the close. */
   keepReveal = false,
 ): Promise<CastResult> {
   const approved = await pollInfo(pollHex);
@@ -636,7 +679,8 @@ export async function castVote(
           // way (wait: a second payment would only buy a ballot the count drops), or was never
           // mined and its coin has come back (pay again).
           const counted = await ballotOutcomes(approved.id).catch(() => null);
-          if (counted?.has(entry.carrier.txid)) txid = entry.carrier.txid;
+          const seen = counted?.has(entry.carrier.txid) ? entry.carrier.txid : await carrierOf(approved.id, ballotHex);
+          if (seen) txid = seen;
           else if (browser ? await browserUnspent(entry.carrier.positions) : Date.now() - (entry.carrier.at ?? 0) > CARRIER_RETRY_MS) delete entry.carrier;
           else throw new Error("An earlier attempt to post this ballot may still be on its way. Try again in a few minutes.");
         }
@@ -710,6 +754,13 @@ export async function castVote(
   return out;
 }
 
+/** Stop keeping the coins registered on a roll: payments may spend them again, and the
+ *  registration stops voting when they do. As [`releasePollCoins`], under both keys. */
+export async function releaseRollCoins(seed: string, address: string, rollId: string): Promise<void> {
+  releaseReservations(address, `roll:${rollId}`);
+  if (!browserModeChosen()) releaseReservations(await fvkHex(seed), `roll:${rollId}`);
+}
+
 /** Whether this wallet keeps coins out of payments for its vote in this poll. */
 export function pollKeepsCoins(address: string, pollId: string): boolean {
   return hasReservation(address, `poll:${pollId}`);
@@ -751,8 +802,12 @@ export async function publishReveals(seed: string, address: string, pollHex: str
     try {
       for (const b of todo) await serviceJson(`/polls/${info.id}/reveal`, { reveal_hex: b.reveal_hex });
     } catch {
-      const sent = await servicePost(seed, network, "reveals", info.id, todo.map((b) => b.reveal_hex!).join(""), reservedPositions(await fvkHex(seed)));
-      if (sent.lost) throw new Error("The connection dropped while the reveal was being posted. Try again in a few minutes.");
+      // At most 280 reveals fit one carrier.
+      const kept = reservedPositions(await fvkHex(seed));
+      for (let i = 0; i < todo.length; i += 280) {
+        const sent = await servicePost(seed, network, "reveals", info.id, todo.slice(i, i + 280).map((b) => b.reveal_hex!).join(""), kept);
+        if (sent.lost) throw new Error("The connection dropped while the reveal was being posted. Try again in a few minutes.");
+      }
     }
   }
   for (const b of todo) b.revealed = true;

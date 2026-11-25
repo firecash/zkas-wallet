@@ -2333,6 +2333,13 @@
     "openNotFound": "Ce service ne connaît aucun vote avec cet identifiant.",
     "unlistedNote": "Pas encore dans la liste publique. Vous le voyez parce que vous l'avez ouvert. Y voter aide à le faire lister.",
     "openRemove": "Retirer de ma liste",
-    "rollNoWeight": "Ce portefeuille n'a aucune inscription valable sur la liste électorale de ce vote ; il ne peut donc pas y voter."
+    "rollNoWeight": "Ce portefeuille n'a aucune inscription valable sur la liste électorale de ce vote ; il ne peut donc pas y voter.",
+    "privateWeightNote": "Un vote montre son poids. Quelqu'un qui sait exactement combien vous avez inscrit peut reconnaître votre vote grâce à lui.",
+    "privateServiceNote": "Votre service de portefeuille a construit votre inscription ; il connaît donc ce montant.",
+    "serviceTitle": "Service de vote",
+    "serviceHint": "Le service qui liste les votes, les compte et peut publier des bulletins. N'importe qui peut en exploiter un ; son décompte se vérifie avec l'outil zkas-vote.",
+    "serviceSave": "Utiliser ce service",
+    "serviceReset": "Revenir au service par défaut",
+    "serviceBad": "Ce n'est pas une adresse https (ni locale ni .onion)."
   }
 }

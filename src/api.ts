@@ -690,10 +690,8 @@ export interface VoteCarrierResp {
   spend_auth: { index: number; alpha: string }[];
   fee_sompi_exact: string;
   to: string;
-  /// The coin that pays the fee.
+  /// The coin that pays the fee. (The transaction's id exists only once it is signed.)
   positions: number[];
-  /// The id the transaction will have.
-  txid: string;
 }
 
 export interface VoteFinishResp {
@@ -956,6 +954,8 @@ async function reqInner<T>(method: string, path: string, body: unknown, timeoutM
       // walletd could not tell whether a broadcast went out (the node's connection failed while
       // receiving it). The caller must treat it as in flight, never as a failure.
       outcomeUnknown: data.outcome_unknown === true,
+      // The transaction an unknown outcome is about, when walletd names it.
+      txid: typeof data.txid === "string" ? data.txid : undefined,
     });
   }
   return data as T;

@@ -2318,6 +2318,13 @@
     "openNotFound": "Dieser Dienst kennt keine Abstimmung mit dieser ID.",
     "unlistedNote": "Noch nicht in der öffentlichen Liste. Du siehst sie, weil du sie geöffnet hast. Stimmen darin helfen, dass sie gelistet wird.",
     "openRemove": "Aus meiner Liste entfernen",
-    "rollNoWeight": "Dieses Wallet hat keine gültige Registrierung im Wählerverzeichnis dieser Abstimmung und kann daher nicht teilnehmen."
+    "rollNoWeight": "Dieses Wallet hat keine gültige Registrierung im Wählerverzeichnis dieser Abstimmung und kann daher nicht teilnehmen.",
+    "privateWeightNote": "Eine Stimme zeigt ihr Gewicht. Wer genau weiß, wie viel du registriert hast, kann deine Stimme daran erkennen.",
+    "privateServiceNote": "Dein Wallet-Dienst hat deine Registrierung erstellt und kennt daher diesen Betrag.",
+    "serviceTitle": "Abstimmungsdienst",
+    "serviceHint": "Der Dienst, der Abstimmungen auflistet, auszählt und Stimmzettel veröffentlichen kann. Jeder kann einen betreiben; seine Zählung lässt sich mit dem Werkzeug zkas-vote prüfen.",
+    "serviceSave": "Diesen Dienst verwenden",
+    "serviceReset": "Zurück zum Standard",
+    "serviceBad": "Das ist keine https-Adresse (und keine lokale oder .onion-Adresse)."
   }
 }

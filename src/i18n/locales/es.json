@@ -2333,6 +2333,13 @@
     "openNotFound": "Este servicio no conoce ninguna votación con ese id.",
     "unlistedNote": "Aún no está en la lista pública. La ves porque la abriste. Los votos en ella ayudan a que se liste.",
     "openRemove": "Quitar de mi lista",
-    "rollNoWeight": "Esta billetera no tiene un registro válido en el padrón de esta votación, así que no puede votar en ella."
+    "rollNoWeight": "Esta billetera no tiene un registro válido en el padrón de esta votación, así que no puede votar en ella.",
+    "privateWeightNote": "Un voto muestra su peso. Quien sepa exactamente cuánto registraste puede reconocer tu voto por él.",
+    "privateServiceNote": "Tu servicio de billetera creó tu registro, así que conoce esa cantidad.",
+    "serviceTitle": "Servicio de votación",
+    "serviceHint": "El servicio que lista las votaciones, las cuenta y puede publicar papeletas. Cualquiera puede operar uno; su recuento se puede comprobar con la herramienta zkas-vote.",
+    "serviceSave": "Usar este servicio",
+    "serviceReset": "Volver al predeterminado",
+    "serviceBad": "Eso no es una dirección https (ni local ni .onion)."
   }
 }

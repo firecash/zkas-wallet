@@ -2318,6 +2318,13 @@
     "openNotFound": "Huduma hii haijui kura yenye kitambulisho hicho.",
     "unlistedNote": "Bado haipo kwenye orodha ya umma. Unaiona kwa sababu uliifungua. Kura ndani yake husaidia iorodheshwe.",
     "openRemove": "Ondoa kwenye orodha yangu",
-    "rollNoWeight": "Pochi hii haina usajili halali katika daftari la wapiga kura la kura hii, kwa hiyo haiwezi kupiga kura."
+    "rollNoWeight": "Pochi hii haina usajili halali katika daftari la wapiga kura la kura hii, kwa hiyo haiwezi kupiga kura.",
+    "privateWeightNote": "Kura huonyesha uzito wake. Anayejua hasa ni kiasi gani ulisajili anaweza kuitambua kura yako kwa uzito huo.",
+    "privateServiceNote": "Huduma ya pochi yako ndiyo iliyojenga usajili wako, kwa hiyo inajua kiasi hicho.",
+    "serviceTitle": "Huduma ya kura",
+    "serviceHint": "Huduma inayoorodhesha kura, kuzihesabu na inayoweza kutuma karatasi za kura. Yeyote anaweza kuiendesha; hesabu yake inaweza kukaguliwa kwa zana ya zkas-vote.",
+    "serviceSave": "Tumia huduma hii",
+    "serviceReset": "Rudi kwenye chaguo-msingi",
+    "serviceBad": "Hiyo si anwani ya https (wala ya ndani au .onion)."
   }
 }

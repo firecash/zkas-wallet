@@ -656,6 +656,13 @@
     "openNotFound": "This service does not know a poll with that id.",
     "unlistedNote": "Not in the public list yet. You see it because you opened it. Votes in it help it get listed.",
     "openRemove": "Remove from my list",
-    "rollNoWeight": "This wallet has no registration that counts in this poll's voter roll, so it cannot vote in this poll."
+    "rollNoWeight": "This wallet has no registration that counts in this poll's voter roll, so it cannot vote in this poll.",
+    "privateWeightNote": "A vote shows its weight. Someone who knows exactly how much you registered can recognise your vote by it.",
+    "privateServiceNote": "Your wallet service built your registration, so it knows that amount.",
+    "serviceTitle": "Vote service",
+    "serviceHint": "The service that lists polls, counts them and can post ballots. Anyone can run one; its count can be checked with the zkas-vote tool.",
+    "serviceSave": "Use this service",
+    "serviceReset": "Back to the default",
+    "serviceBad": "That is not an https address (or a local or .onion one)."
   }
 }

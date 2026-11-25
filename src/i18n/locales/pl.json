@@ -2348,6 +2348,13 @@
     "openNotFound": "Ta usługa nie zna głosowania o tym identyfikatorze.",
     "unlistedNote": "Jeszcze nie ma go na liście publicznej. Widzisz je, bo je otworzyłeś. Głosy w nim pomagają umieścić je na liście.",
     "openRemove": "Usuń z mojej listy",
-    "rollNoWeight": "Ten portfel nie ma ważnej rejestracji w spisie wyborców tego głosowania, więc nie może w nim głosować."
+    "rollNoWeight": "Ten portfel nie ma ważnej rejestracji w spisie wyborców tego głosowania, więc nie może w nim głosować.",
+    "privateWeightNote": "Głos pokazuje swoją wagę. Ktoś, kto dokładnie wie, ile zarejestrowałeś, może po niej rozpoznać twój głos.",
+    "privateServiceNote": "Twoja usługa portfela zbudowała rejestrację, więc zna tę kwotę.",
+    "serviceTitle": "Usługa głosowania",
+    "serviceHint": "Usługa, która wyświetla głosowania, liczy je i może publikować karty. Każdy może ją prowadzić; jej wynik można sprawdzić narzędziem zkas-vote.",
+    "serviceSave": "Użyj tej usługi",
+    "serviceReset": "Wróć do domyślnej",
+    "serviceBad": "To nie jest adres https (ani lokalny, ani .onion)."
   }
 }

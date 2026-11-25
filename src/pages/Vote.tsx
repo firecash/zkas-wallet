@@ -7,10 +7,12 @@ import { safeText } from "../lib/safetext";
 import { networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
 import { browserModeChosen } from "../webengine";
-import { hasReservation, releaseReservations } from "../reserve";
+import { hasReservation } from "../reserve";
 import {
   ballotOutcomes,
   castVote,
+  chooseVoteService,
+  chosenVoteService,
   forgetOpenedPoll,
   listPolls,
   listRolls,
@@ -22,6 +24,7 @@ import {
   ProposalMismatch,
   publishReveals,
   releasePollCoins,
+  releaseRollCoins,
   registerOnRoll,
   rollStanding,
   settleRecord,
@@ -153,7 +156,6 @@ function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
 function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
-  const browser = browserModeChosen();
   const [mine, setMine] = useState<Record<string, { registered: bigint; free: bigint }>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -203,7 +205,12 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
             )}
             {m && m.registered > 0n && <div className="msg ok">{t("vote.rollRegistered", { amount: zkas(m.registered, 8) })}</div>}
             {kept(r.id) && (
-              <button className="btn ghost" onClick={() => { releaseReservations(address, `roll:${r.id}`); setTick((n) => n + 1); }}>{t("vote.releaseCoins")}</button>
+              <button
+                className="btn ghost"
+                onClick={() => void resolveDeviceSeed(address).then((seed) => releaseRollCoins(seed, address, r.id)).then(() => setTick((n) => n + 1)).catch((e) => setError((e as Error).message))}
+              >
+                {t("vote.releaseCoins")}
+              </button>
             )}
             {r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
             {r.registering && m && m.free > 0n && !isWatchOnly() && (
@@ -393,6 +400,8 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
             {poll.info.roll ? t("vote.privateNotice") : poll.info.sealed ? t("vote.sealedNotice") : poll.info.revote ? t("vote.publicNoticeRevote") : t("vote.publicNotice")}
             {browser || poll.info.roll ? "" : ` ${t("vote.serviceNotice")}`}
           </p>
+          {/* What a private vote still gives away: its weight. */}
+          {poll.info.roll && <p className="subtle">{t("vote.privateWeightNote")}{browser ? "" : ` ${t("vote.privateServiceNote")}`}</p>}
           {!poll.relay && <div className="inline-warning">{!poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
           {/* The relay that posts a sealed ballot holds its reveal, so it knows the choice early.
               A voter who would rather not: this wallet posts and reveals by itself. */}
@@ -482,6 +491,20 @@ export function Vote() {
       setOpening(false);
     }
   };
+  // Which vote service this device asks. Anyone can run one.
+  const [serviceUrl, setServiceUrl] = useState(chosenVoteService());
+  const [serviceError, setServiceError] = useState("");
+  const switchService = (url: string) => {
+    if (!chooseVoteService(url)) {
+      setServiceError(t("vote.serviceBad"));
+      return;
+    }
+    setServiceError("");
+    setServiceUrl(chosenVoteService());
+    setPolls(null);
+    setRolls([]);
+    void refresh();
+  };
   const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? t("vote.none") : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
   return (
     <main className="control-page vote-page">
@@ -514,6 +537,16 @@ export function Vote() {
           {openError && <div className="control-error">{openError}</div>}
         </section>
       )}
+      <section className="control-card vote-poll">
+        <div className="card-title-row"><div><h2>{t("vote.serviceTitle")}</h2><p>{t("vote.serviceHint")}</p></div></div>
+        <p className="subtle mono" dir="ltr">{voteServiceBase() ?? ""}</p>
+        <div className="vote-confirm">
+          <input className="mono" value={serviceUrl} onChange={(e) => setServiceUrl(e.target.value)} placeholder="https://" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
+          <button className="btn" disabled={!serviceUrl.trim()} onClick={() => switchService(serviceUrl)}>{t("vote.serviceSave")}</button>
+          {chosenVoteService() && <button className="btn ghost" onClick={() => { setServiceUrl(""); switchService(""); }}>{t("vote.serviceReset")}</button>}
+        </div>
+        {serviceError && <div className="control-error">{serviceError}</div>}
+      </section>
     </main>
   );
 }

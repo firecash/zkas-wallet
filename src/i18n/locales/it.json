@@ -2333,6 +2333,13 @@
     "openNotFound": "Questo servizio non conosce una votazione con quell'id.",
     "unlistedNote": "Non ancora nell'elenco pubblico. La vedi perché l'hai aperta. I voti aiutano a farla elencare.",
     "openRemove": "Rimuovi dal mio elenco",
-    "rollNoWeight": "Questo portafoglio non ha una registrazione valida nel registro elettorale di questa votazione, quindi non può votare."
+    "rollNoWeight": "Questo portafoglio non ha una registrazione valida nel registro elettorale di questa votazione, quindi non può votare.",
+    "privateWeightNote": "Un voto mostra il suo peso. Chi sa esattamente quanto hai registrato può riconoscere il tuo voto da quello.",
+    "privateServiceNote": "Il tuo servizio wallet ha costruito la tua registrazione, quindi conosce quell'importo.",
+    "serviceTitle": "Servizio di voto",
+    "serviceHint": "Il servizio che elenca le votazioni, le conta e può pubblicare le schede. Chiunque può gestirne uno; il suo conteggio si verifica con lo strumento zkas-vote.",
+    "serviceSave": "Usa questo servizio",
+    "serviceReset": "Torna al predefinito",
+    "serviceBad": "Non è un indirizzo https (né locale né .onion)."
   }
 }

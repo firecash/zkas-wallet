@@ -2318,6 +2318,13 @@
     "openNotFound": "이 서비스는 해당 ID의 투표를 알지 못합니다.",
     "unlistedNote": "아직 공개 목록에 없습니다. 직접 열었기 때문에 보입니다. 여기에 투표하면 목록에 오르는 데 도움이 됩니다.",
     "openRemove": "내 목록에서 제거",
-    "rollNoWeight": "이 지갑은 이 투표의 유권자 명부에 유효한 등록이 없어 투표할 수 없습니다."
+    "rollNoWeight": "이 지갑은 이 투표의 유권자 명부에 유효한 등록이 없어 투표할 수 없습니다.",
+    "privateWeightNote": "투표에는 가중치가 표시됩니다. 등록한 금액을 정확히 아는 사람은 그것으로 내 투표를 알아볼 수 있습니다.",
+    "privateServiceNote": "지갑 서비스가 등록을 만들었으므로 그 금액을 알고 있습니다.",
+    "serviceTitle": "투표 서비스",
+    "serviceHint": "투표를 나열하고 집계하며 투표지를 게시할 수 있는 서비스입니다. 누구나 운영할 수 있으며 집계는 zkas-vote 도구로 확인할 수 있습니다.",
+    "serviceSave": "이 서비스 사용",
+    "serviceReset": "기본값으로",
+    "serviceBad": "https 주소(또는 로컬·.onion 주소)가 아닙니다."
   }
 }

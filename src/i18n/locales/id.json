@@ -2318,6 +2318,13 @@
     "openNotFound": "Layanan ini tidak mengenal pemungutan suara dengan id tersebut.",
     "unlistedNote": "Belum ada di daftar publik. Anda melihatnya karena Anda membukanya. Suara di dalamnya membantu agar terdaftar.",
     "openRemove": "Hapus dari daftar saya",
-    "rollNoWeight": "Dompet ini tidak memiliki pendaftaran yang sah di daftar pemilih pemungutan suara ini, jadi tidak dapat memilih."
+    "rollNoWeight": "Dompet ini tidak memiliki pendaftaran yang sah di daftar pemilih pemungutan suara ini, jadi tidak dapat memilih.",
+    "privateWeightNote": "Suara menampilkan bobotnya. Orang yang tahu persis berapa yang Anda daftarkan dapat mengenali suara Anda dari bobot itu.",
+    "privateServiceNote": "Layanan dompet Anda yang menyusun pendaftaran Anda, jadi ia tahu jumlah itu.",
+    "serviceTitle": "Layanan pemungutan suara",
+    "serviceHint": "Layanan yang menampilkan pemungutan suara, menghitungnya, dan dapat mengirim surat suara. Siapa pun dapat menjalankannya; hitungannya dapat diperiksa dengan alat zkas-vote.",
+    "serviceSave": "Gunakan layanan ini",
+    "serviceReset": "Kembali ke bawaan",
+    "serviceBad": "Itu bukan alamat https (atau alamat lokal maupun .onion)."
   }
 }
