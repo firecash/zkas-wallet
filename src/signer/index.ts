@@ -26,6 +26,8 @@ import init, {
   ballot_salt as _ballot_salt,
   vote_address as _vote_address,
   sign_registration as _sign_registration,
+  registration_parts as _registration_parts,
+  make_poll as _make_poll,
   roll_info as _roll_info,
 } from "./firecash_signer.js";
 import { error as diagError, event as diagEvent } from "../diag/log";
@@ -230,6 +232,8 @@ export interface PollInfo {
   /** Choices stay hidden until reveals, which count up to `reveal_until`. */
   sealed?: boolean;
   reveal_until?: number | null;
+  /** Weight (sompi) that must be counted for the result to stand; absent when the poll sets none. */
+  quorum_sompi?: string | null;
   /** Voted from this voter roll's pool (its id), not with coins. */
   roll?: string | null;
 }
@@ -274,13 +278,22 @@ export async function signRegistration(
   seedHex: string,
   network: Network,
   rollHex: string,
+  /** The pool notes this device asked for (sompi, decimal strings): the signer refuses any others. */
+  parts: string[],
   bundleHex: string,
   disclosureJson: string,
   alphasJson: string,
 ): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
   await ensureSigner();
-  const out = JSON.parse(_sign_registration(seedHex.trim(), network, rollHex.trim(), bundleHex, disclosureJson, alphasJson)) as { weight_sompi: string; sigs: DeviceSig[] };
+  const out = JSON.parse(_sign_registration(seedHex.trim(), network, rollHex.trim(), JSON.stringify(parts), bundleHex, disclosureJson, alphasJson)) as { weight_sompi: string; sigs: DeviceSig[] };
   return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
+}
+
+/** The pool notes a registration of `valueSompi` is split into when the wallet hides its amount:
+ *  standard sizes (1, 2 or 5 times a power of ten) first, the remainder last; at most `maxNotes`. */
+export async function registrationParts(valueSompi: string, maxNotes: number): Promise<string[]> {
+  await ensureSigner();
+  return JSON.parse(_registration_parts(valueSompi, maxNotes)) as string[];
 }
 
 /** The salt that seals this wallet's ballot of these coins in a sealed poll. Derived from the
@@ -298,6 +311,29 @@ export async function ballotSalt(seedHex: string, pollHex: string, positions: nu
 export async function pollTextHash(textHex: string): Promise<string> {
   await ensureSigner();
   return _poll_text_hash(textHex);
+}
+
+/** What a poll's maker typed, with the snapshot a vote service offered ([`makePoll`]). */
+export interface PollSpec {
+  snapshot: { block: string; daa: number; leaves: number; root: string; nullifiers: number; spent_hash: string };
+  title: string;
+  choices: string[];
+  open_daa: number;
+  /** `null`: the poll never closes. */
+  close_daa: number | null;
+  min_weight_sompi: string;
+  text_hex?: string;
+  revote: boolean;
+  hold: "none" | "close" | "unspent" | number;
+  any_anchor: boolean;
+  reveal_until?: number | null;
+  quorum_sompi?: string | null;
+}
+
+/** Make a poll definition on the device; throws with the poll's own rule when one is broken. */
+export async function makePoll(network: string, spec: PollSpec): Promise<string> {
+  await ensureSigner();
+  return _make_poll(network, JSON.stringify(spec));
 }
 
 export async function pollInfo(pollHex: string): Promise<PollInfo> {

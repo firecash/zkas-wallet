@@ -22,14 +22,18 @@ import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { resolveDeviceSeed } from "./lib/deviceseed";
 import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
-import { ballotSalt, fvkHex, pollInfo, pollTextHash, rollInfo, signBallot, signRegistration, verifyAndSignPayment, voteAddress, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
+import { ballotSalt, fvkHex, makePoll, pollInfo, pollTextHash, registrationParts, rollInfo, signBallot, signRegistration, verifyAndSignPayment, voteAddress, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
 import {
   browserBallot,
   browserModeChosen,
   browserPoolBallot,
   browserPoolWeight,
   browserPostBallot,
+  browserAnnounce,
   browserPostReveals,
+  browserPostText,
+  browserPostTransfer,
+  devicePoolTransfer,
   browserRegister,
   browserRollWeight,
   browserUnspent,
@@ -81,6 +85,13 @@ export function chooseVoteService(url: string): boolean {
     removeLocal("vote_service");
     return true;
   }
+  if (!serviceUrlOk(clean)) return false;
+  writeLocal("vote_service", clean);
+  return true;
+}
+
+/** An address a vote service may have: `https:`, or plain `http:` to this machine or an onion service. */
+function serviceUrlOk(clean: string): boolean {
   let parsed: URL;
   try {
     parsed = new URL(clean);
@@ -88,9 +99,139 @@ export function chooseVoteService(url: string): boolean {
     return false;
   }
   if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
-  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && (isLocalUrl(clean) || isOnionHost(clean)))) return false;
-  writeLocal("vote_service", clean);
+  return parsed.protocol === "https:" || (parsed.protocol === "http:" && (isLocalUrl(clean) || isOnionHost(clean)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Other counters. A vote service's count is that service's word: it can leave ballots out or
+// count ones that never were. Anyone can recount from the chain (`zkas-vote tally`); a wallet
+// cannot (it does not hold the chain's ballots, nor the spent set a count needs). What a wallet
+// can do is ask services run by other people and compare, ballot by ballot. With one honest
+// counter among them a false count shows.
+// ---------------------------------------------------------------------------------------------
+
+const COUNTERS_KEY = "vote_counters";
+const MAX_COUNTERS = 5;
+
+/** The other vote services this device compares counts with. */
+export function voteCounters(): string[] {
+  try {
+    const v = JSON.parse(readLocal(COUNTERS_KEY) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && serviceUrlOk(s)).slice(0, MAX_COUNTERS) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Add a counter. `false`: not an address a vote service may have, or the list is full. */
+export function addVoteCounter(url: string): boolean {
+  const clean = url.trim().replace(/\/+$/, "");
+  const now = voteCounters();
+  if (!clean || !serviceUrlOk(clean) || now.length >= MAX_COUNTERS) return false;
+  if (!now.includes(clean)) writeLocal(COUNTERS_KEY, JSON.stringify([...now, clean]));
   return true;
+}
+
+export function removeVoteCounter(url: string): void {
+  writeLocal(COUNTERS_KEY, JSON.stringify(voteCounters().filter((u) => u !== url)));
+}
+
+const ESCROW_KEY = "vote_counters_escrow";
+
+/** Whether the other counters are also given this device's sealed votes to open (off unless the
+ *  user turns it on: each of them then knows those choices before the close). */
+export function countersHoldReveals(): boolean {
+  return readLocal(ESCROW_KEY) === "1";
+}
+
+export function setCountersHoldReveals(on: boolean): void {
+  if (on) writeLocal(ESCROW_KEY, "1");
+  else removeLocal(ESCROW_KEY);
+}
+
+/** One counter's view of a poll, as far as a comparison needs it. */
+export interface CountView {
+  counted_to_daa?: number;
+  final?: boolean;
+  totals_sompi?: string[];
+  ballots?: { txid: string; accepted_daa?: number; reveal?: boolean; counted?: boolean; sealed?: boolean; choice?: number; weight_sompi?: string; reason?: string; unchecked?: boolean }[];
+}
+
+export type CountDifference = "missing" | "weight" | "totals";
+
+/**
+ * How two counts of one poll differ, or `null` when they do not.
+ *
+ * Two honest counters need not be at the same height, and a ballot's standing changes as the
+ * chain goes on (a later ballot replaces it, its coins move, its reveal arrives). So while either
+ * count is still running only what cannot change is compared, for the stretch both have read:
+ * which carriers each saw, and the weight each read from a ballot. Once both are final,
+ * everything is: each ballot's standing and choice, and the totals.
+ */
+export function countDifference(a: CountView, b: CountView): CountDifference | null {
+  const upTo = Math.min(a.counted_to_daa ?? 0, b.counted_to_daa ?? 0);
+  const both = !!a.final && !!b.final;
+  const index = (v: CountView) => new Map((v.ballots ?? []).filter((x) => !x.reveal && (both || (x.accepted_daa ?? 0) <= upTo)).map((x) => [x.txid, x]));
+  const [ma, mb] = [index(a), index(b)];
+  // A counter whose node could not judge a ballot (its anchor block's tree is gone there) says
+  // so; that is not a different count.
+  const unjudged = (x?: { unchecked?: boolean; reason?: string }) => !!x?.unchecked || (!!x?.reason && /anchor/i.test(x.reason) && /cannot|unchecked|no tree|keeps no/i.test(x.reason));
+  for (const txid of new Set([...ma.keys(), ...mb.keys()])) {
+    const [x, y] = [ma.get(txid), mb.get(txid)];
+    if (!x || !y) return "missing";
+    if (unjudged(x) || unjudged(y)) continue;
+    if (x.weight_sompi !== undefined && y.weight_sompi !== undefined && x.weight_sompi !== y.weight_sompi) return "weight";
+    if (both && (!!x.counted !== !!y.counted || (x.counted && x.choice !== y.choice))) return "weight";
+  }
+  if (both && JSON.stringify(a.totals_sompi ?? []) !== JSON.stringify(b.totals_sompi ?? [])) return "totals";
+  return null;
+}
+
+export interface CountCheck {
+  /** Counters with the same count. */
+  same: number;
+  /** Counters that count the poll differently, and how. */
+  differ: { host: string; what: CountDifference }[];
+  /** Counters that did not answer, and ones that do not count this poll. */
+  silent: string[];
+  absent: string[];
+}
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
+/** Compare this poll's count at the chosen vote service with every other counter's. `null` when
+ *  no other counter is set, or none may be reached (Tor mode). */
+export async function checkCount(pollId: string): Promise<CountCheck | null> {
+  const others = voteCounters().filter((u) => u !== voteServiceBase() && (isLocalUrl(u) || isOnionHost(u) || clearnetAllowed()));
+  if (!others.length) return null;
+  const mine = await serviceJson<CountView>(`/polls/${pollId}`, undefined, 60_000);
+  const out: CountCheck = { same: 0, differ: [], silent: [], absent: [] };
+  for (const base of others) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 60_000);
+    try {
+      const res = await fetch(`${base}/polls/${pollId}`, { headers: { Accept: "application/json" }, signal: ctrl.signal });
+      if (res.status === 404) {
+        out.absent.push(hostOf(base));
+        continue;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      const what = countDifference(mine, (await res.json()) as CountView);
+      if (what) out.differ.push({ host: hostOf(base), what });
+      else out.same += 1;
+    } catch {
+      out.silent.push(hostOf(base));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return out;
 }
 
 /** A refusal from the vote service, with its machine-readable reason when it gave one.
@@ -187,6 +328,173 @@ export function forgetOpenedPoll(id: string): void {
   writeLocal(OPENED_KEY, JSON.stringify(openedPolls().filter((x) => x !== id)));
 }
 
+// ---------------------------------------------------------------------------------------------
+// Making a poll. A poll states the chain's facts at its snapshot block; a wallet has no node to
+// read them from, so it takes the snapshot a vote service offers (`GET /snapshot`). Those facts
+// are the service's word: a poll made from wrong ones is refused by every counter that checks
+// it, so the worst a lying service does is waste the announcement's fee. The definition is made
+// by the device's signer, shown as the device decodes it, and announced on chain in a payment
+// this wallet pays for; a service that lists announced polls then counts it.
+// ---------------------------------------------------------------------------------------------
+
+export interface SnapshotOffer {
+  block: string;
+  daa: number;
+  leaves: number;
+  root: string;
+  nullifiers: number;
+  spent_hash: string;
+  tip_daa: number;
+  /** Whether this service lists polls announced on chain, what an announcement must have paid
+   *  for that, and the weight that must vote in it before it shows in the list. */
+  lists_announced: boolean;
+  announced_min_fee_sompi: string;
+  announced_min_weight_sompi: string;
+}
+
+/** The snapshot the vote service offers to make polls at; `null` when it offers none. */
+export async function snapshotOffer(): Promise<SnapshotOffer | null> {
+  try {
+    const o = await serviceJson<SnapshotOffer>("/snapshot");
+    return typeof o?.block === "string" && Number.isSafeInteger(o.daa) && Number.isSafeInteger(o.tip_daa) ? o : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface PollDraft {
+  title: string;
+  choices: string[];
+  /** How long voting runs, in days; `null`: the poll never closes (it then counts, at any time,
+   *  the coins still unspent, and a holder may vote again). */
+  days: number | null;
+  /** Choices stay hidden until the close; reveals count for a day after it. */
+  sealed: boolean;
+  /** A later ballot of the same coins replaces the earlier one. */
+  revote: boolean;
+  /** Coins must stay unspent until the close for their ballot to count. */
+  hold: boolean;
+  /** The weight that must be counted for the result to stand, in ZKAS ("" for none). */
+  quorumZkas: string;
+  /** The full proposal ("" for none). */
+  text: string;
+}
+
+/** From the service's tip to the opening: the announcement has to be mined and listed first. */
+const OPEN_DELAY_DAA = 900;
+/** How long reveals of a sealed poll count after its close. */
+const REVEAL_WINDOW_DAA = 86_400;
+const DAA_PER_DAY = 86_400;
+
+const hexOfText = (text: string) => Array.from(new TextEncoder().encode(text), (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** A whole or decimal amount of ZKAS as sompi; `null` when it is not an amount. */
+export function zkasToSompi(text: string): bigint | null {
+  const m = /^(\d{1,11})(?:\.(\d{1,8}))?$/.exec(text.trim());
+  return m ? BigInt(m[1]) * 100_000_000n + BigInt((m[2] ?? "").padEnd(8, "0")) : null;
+}
+
+/**
+ * The poll `draft` describes at the offered snapshot, made on the device. Returns its bytes, what
+ * the device reads back from them (what the confirm screen shows), and the fee its announcement
+ * pays. Throws with the reason when the draft is not a poll.
+ */
+export async function draftPoll(draft: PollDraft, offer: SnapshotOffer, network: Network = "mainnet"): Promise<{ pollHex: string; info: PollInfo; feeSompi: bigint }> {
+  const never = draft.days === null;
+  const open = offer.tip_daa + OPEN_DELAY_DAA;
+  const close = never ? null : open + Math.round(draft.days! * DAA_PER_DAY);
+  const quorum = draft.quorumZkas.trim() ? zkasToSompi(draft.quorumZkas) : 0n;
+  if (quorum === null) throw new Error("the quorum is not an amount of ZKAS");
+  const pollHex = await makePoll(network, {
+    snapshot: { block: offer.block, daa: offer.daa, leaves: offer.leaves, root: offer.root, nullifiers: offer.nullifiers, spent_hash: offer.spent_hash },
+    title: draft.title,
+    choices: draft.choices.map((c) => c.trim()).filter((c) => c),
+    open_daa: open,
+    close_daa: close,
+    min_weight_sompi: "1",
+    text_hex: draft.text.trim() ? hexOfText(draft.text.trim()) : undefined,
+    // A poll that never closes counts coins while they are unspent, anchored anywhere, and the
+    // latest ballot of a coin: the only setup under which its count stays true as coins move.
+    revote: never || draft.revote,
+    hold: never ? "unspent" : draft.hold ? "close" : "none",
+    any_anchor: never,
+    reveal_until: !never && draft.sealed ? close! + REVEAL_WINDOW_DAA : null,
+    quorum_sompi: quorum > 0n ? quorum.toString() : null,
+  });
+  const info = await pollInfo(pollHex);
+  let fee = 0n;
+  try {
+    fee = offer.lists_announced ? BigInt(offer.announced_min_fee_sompi) : 0n;
+  } catch {
+    fee = 0n;
+  }
+  return { pollHex, info, feeSompi: fee };
+}
+
+/**
+ * [`servicePost`] for something about a poll that is not a ballot (its announcement, its text),
+ * paid by preference with a coin that cannot vote in the poll: a coin from the snapshot that pays
+ * leaves the wallet, and its maker could then not vote with it. The wallet service is first asked
+ * to leave this wallet's snapshot coins alone; when no other coin can pay, one of them does. (The
+ * browser engine makes the same choice itself.)
+ */
+async function servicePostSparing(seed: string, network: Network, kind: "poll" | "text", idHex: string, bodyHex: string, pollHex: string, feeSompi = 0n) {
+  const kept = reservedPositions(await fvkHex(seed));
+  const voting = await api
+    .voteWeight(pollHex, [])
+    .then((w) => w.groups.flatMap((g) => g.positions))
+    .catch(() => [] as number[]);
+  if (voting.length) {
+    try {
+      return await servicePost(seed, network, kind, idHex, bodyHex, [...new Set([...kept, ...voting])], feeSompi);
+    } catch (e) {
+      // Only its refusal for want of another coin (or of room in the list) is tried again.
+      if (!/only (settled )?coins that cover it|no settled coin|too many avoid_positions/.test((e as Error)?.message ?? "")) throw e;
+    }
+  }
+  return servicePost(seed, network, kind, idHex, bodyHex, kept, feeSompi);
+}
+
+const PENDING_TEXT = (pollId: string) => `vote_text_pending:${pollId}`;
+
+/** The proposal text of a poll this device announced that it has not published yet. */
+export function pendingText(pollId: string): string | null {
+  return readLocal(PENDING_TEXT(pollId));
+}
+
+/**
+ * Announce a poll made by [`draftPoll`], paying `feeSompi` (at least; never under the network's
+ * minimum), and keep it among the polls this device opened. With a proposal text, the text is
+ * kept on the device until [`publishText`] has posted it. Returns the poll's id.
+ */
+export async function announcePoll(seed: string, pollHex: string, text: string, feeSompi: bigint, network: Network = "mainnet"): Promise<string> {
+  const info = await pollInfo(pollHex);
+  const sent = browserModeChosen() ? await browserAnnounce(seed, pollHex, feeSompi.toString()) : await servicePostSparing(seed, network, "poll", info.id, pollHex, pollHex, feeSompi);
+  // Remembered also when the answer was lost: the announcement may have gone out, and the poll
+  // then shows here by itself.
+  writeLocal(OPENED_KEY, JSON.stringify([info.id, ...openedPolls().filter((x) => x !== info.id)].slice(0, MAX_OPENED)));
+  if (text.trim()) writeLocal(PENDING_TEXT(info.id), text.trim());
+  if (sent.lost) throw new Error("The connection dropped while the poll was being announced. Look for it in the list in a few minutes before announcing it again.");
+  return info.id;
+}
+
+/** Publish the proposal text this device keeps for a poll it announced. `false`: none kept. */
+export async function publishText(seed: string, pollHex: string, network: Network = "mainnet"): Promise<boolean> {
+  const info = await pollInfo(pollHex);
+  const text = pendingText(info.id);
+  if (!text) return false;
+  const textHex = hexOfText(text);
+  if ((await pollTextHash(textHex)) !== info.text_hash) {
+    removeLocal(PENDING_TEXT(info.id));
+    return false;
+  }
+  const dropped = "The connection dropped while the text was being published. Try again in a few minutes.";
+  const sent = browserModeChosen() ? await browserPostText(seed, pollHex, textHex) : await servicePostSparing(seed, network, "text", info.id, textHex, pollHex);
+  if (sent.lost) throw new Error(dropped);
+  removeLocal(PENDING_TEXT(info.id));
+  return true;
+}
+
 /** The polls the vote service lists, each checked on-device against its own definition, then
  *  the ones this device opened by id that the list does not hold yet. */
 export async function listPolls(): Promise<Poll[]> {
@@ -251,6 +559,8 @@ export interface CastBallot {
   revealed?: boolean;
   /** A later ballot of the same coins replaced this one (polls that allow voting again). */
   replaced?: boolean;
+  /** Other vote services that hold this ballot's reveal too ([`spreadReveals`]). */
+  escrows?: string[];
 }
 
 const recordKey = (address: string, pollId: string) => `vote:${pollId}:${address}`;
@@ -322,6 +632,10 @@ interface Held {
   notes: number;
   groups: Group[];
   spent_since_snapshot?: boolean;
+  /** Private polls: weight in odd-sized pool notes that is left out (sompi). */
+  odd_left_out?: string;
+  /** Private polls: a ballot offered here carries an odd-sized note, whose weight can point at its owner. */
+  exposes?: boolean;
 }
 
 /** A private poll's pool records, from the vote service, as hex: what this device replays with
@@ -356,11 +670,26 @@ export async function proposalText(poll: PollInfo): Promise<string> {
 
 /** The wallet's coins from the snapshot (or, in a private poll, its pool notes), grouped into
  *  ballots without the positions at `exclude`. */
-async function held(pollHex: string, exclude: number[], carriers: string[], info?: PollInfo, address?: string): Promise<Held> {
+async function held(pollHex: string, exclude: number[], carriers: string[], info?: PollInfo, address?: string, oddToo = false): Promise<Held> {
   if (info?.roll) {
     // From the roll's pool: built on this device in every mode (the vote key never leaves it).
     const seed = await resolveDeviceSeed(address ?? "");
-    return browserPoolWeight(seed, pollHex, await poolRecords(info.id), exclude);
+    const w = await browserPoolWeight(seed, pollHex, await poolRecords(info.id), exclude);
+    if (!w.each) return w;
+    // One pool note per ballot: a ballot shows its notes together and their sum, which would
+    // tie a wallet's standard-size notes back into its amount. A wallet that registered standard
+    // sizes leaves its odd-sized remainder out unless the user says otherwise: that note's size
+    // can point at the wallet, and its choice with it.
+    const hides = w.each.some((n) => n.standard);
+    const free = w.each.filter((n) => n.free);
+    const use = free.filter((n) => oddToo || !hides || n.standard);
+    const left = free.filter((n) => !use.includes(n)).reduce((s, n) => s + BigInt(n.weight_sompi), 0n);
+    return {
+      ...w,
+      groups: use.map((n) => ({ positions: [n.position], weight_sompi: n.weight_sompi })),
+      odd_left_out: left.toString(),
+      exposes: use.some((n) => !n.standard),
+    };
   }
   if (browserModeChosen()) return browserVoteWeight(pollHex, exclude, carriers);
   try {
@@ -386,17 +715,23 @@ export interface Standing {
   freeBallots: number;
   /** Coins spent after the snapshot count in the poll but cannot be voted from here. */
   spentSinceSnapshot: boolean;
+  /** Private polls: weight in odd-sized pool notes that is left out of the vote (sompi). */
+  oddLeftOutSompi: bigint;
+  /** Private polls: what is offered includes an odd-sized note (its weight can point at its owner). */
+  exposes: boolean;
 }
 
 /** Where this wallet stands in a poll: what it can vote with and what it already voted. */
-export async function standing(address: string, poll: PollInfo, pollHex: string): Promise<Standing> {
+export async function standing(address: string, poll: PollInfo, pollHex: string, oddToo = false): Promise<Standing> {
   const record = castRecord(address, poll.id);
   // In a poll that allows voting again every coin stays free: a new ballot for another choice
   // replaces the earlier one. (Counting voted coins as taken left such a poll with nothing to
   // vote with after the first vote, so the choices were never offered again.)
-  const h = await held(pollHex, poll.revote ? [] : record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record), poll, address);
+  const h = await held(pollHex, poll.revote ? [] : record.filter(isCommitted).flatMap((b) => b.positions), ownCarriers(record), poll, address, oddToo);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   return {
+    oddLeftOutSompi: BigInt(h.odd_left_out ?? "0"),
+    exposes: !!h.exposes,
     heldSompi: BigInt(h.weight_sompi),
     coins: h.notes,
     cast: record.filter((b) => (!!b.txid || !!b.elsewhere) && !b.replaced),
@@ -435,10 +770,10 @@ const takenFor = (record: CastBallot[], choice: number, revote: boolean) =>
  * wallet spends a coin. Two ballots therefore never share a coin (the count would drop the later
  * one whole).
  */
-export async function planVote(address: string, poll: PollInfo, pollHex: string, choice: number, maxBallots = 8): Promise<VotePlan> {
+export async function planVote(address: string, poll: PollInfo, pollHex: string, choice: number, maxBallots = 8, oddToo = false): Promise<VotePlan> {
   const record = recordFor(address, poll.id, choice);
   const pending: Group[] = record.filter((b) => !isDone(b) && !b.replaced && b.choice === choice).map((b) => ({ positions: b.positions, weight_sompi: b.weight_sompi }));
-  const h = await held(pollHex, takenFor(record, choice, !!poll.revote), ownCarriers(record), poll, address);
+  const h = await held(pollHex, takenFor(record, choice, !!poll.revote), ownCarriers(record), poll, address, oddToo);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
   // Ballots holding a coin no other vote depends on go first: when this wallet posts its own
   // ballots, only such a coin may pay a fee, and only once it has voted. (A wallet whose first
@@ -469,19 +804,24 @@ const CARRIER_RETRY_MS = 20 * 60_000;
 async function servicePost(
   seed: string,
   network: Network,
-  kind: "ballot" | "reveals" | "registration",
+  kind: "ballot" | "reveals" | "registration" | "poll" | "text",
   idHex: string,
   bodyHex: string,
   avoid: number[],
+  /** A fee to pay at least (an announcement's price). The device signs up to it, or up to the
+   *  bound for any vote transaction when that is more. */
+  feeSompi = 0n,
 ): Promise<{ txid: string; positions: number[]; lost?: boolean }> {
   const notPosted = (e: unknown) => new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
-  const prep = await api.voteCarrier(await fvkHex(seed), kind, idHex, bodyHex, avoid).catch((e: unknown) => {
+  const maxFee = feeSompi > MAX_CARRIER_FEE ? feeSompi : MAX_CARRIER_FEE;
+  const fvk = await fvkHex(seed);
+  const prep = await (feeSompi > 0n ? api.voteCarrier(fvk, kind, idHex, bodyHex, avoid, Number(feeSompi)) : api.voteCarrier(fvk, kind, idHex, bodyHex, avoid)).catch((e: unknown) => {
     // A 404 the wallet service did not explain: it predates posting vote transactions.
     const m = e as { httpStatus?: number; walletdError?: boolean };
     throw notPosted(m?.httpStatus === 404 && !m.walletdError ? new Error(i18n.t("vote.serviceUnsupported")) : e);
   });
-  if (BigInt(prep.fee_sompi_exact) > MAX_CARRIER_FEE) throw notPosted(new Error("the wallet service asked for a larger fee than this wallet signs for a vote; nothing was signed"));
-  const sigs = await verifyAndSignPayment(seed, network, prep.to, 0n, MAX_CARRIER_FEE, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth)).catch((e: unknown) => {
+  if (BigInt(prep.fee_sompi_exact) > maxFee) throw notPosted(new Error("the wallet service asked for a larger fee than this wallet signs for a vote; nothing was signed"));
+  const sigs = await verifyAndSignPayment(seed, network, prep.to, 0n, maxFee, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth)).catch((e: unknown) => {
     throw notPosted(e);
   });
   try {
@@ -863,6 +1203,25 @@ export function registrations(address: string, rollId: string): Registration[] {
   }
 }
 
+/** What registering `groups` in standard sizes covers and leaves over (sompi): the leftover is
+ *  the odd-sized part of each registration, which a wallet that hides its amount does not vote. */
+export async function standardCover(groups: { weight_sompi: string }[]): Promise<{ standard: bigint; leftover: bigint }> {
+  const isStandard = (v: bigint) => {
+    if (v < 1_000_000n) return false;
+    while (v % 10n === 0n) v /= 10n;
+    return v === 1n || v === 2n || v === 5n;
+  };
+  let standard = 0n;
+  let leftover = 0n;
+  for (const g of groups) {
+    for (const p of await registrationParts(g.weight_sompi, 4)) {
+      if (isStandard(BigInt(p))) standard += BigInt(p);
+      else leftover += BigInt(p);
+    }
+  }
+  return { standard, leftover };
+}
+
 /** What this wallet can still register on a roll (its coins at the roll's snapshot that no
  *  registration of this device holds). Runs in this browser's engine. */
 export async function rollStanding(address: string, roll: Roll): Promise<{ registered: bigint; free: bigint; groups: { positions: number[]; weight_sompi: string }[] }> {
@@ -883,14 +1242,16 @@ export async function rollStanding(address: string, roll: Roll): Promise<{ regis
 /** One registration through a wallet service: it proves the registration from the viewing key,
  *  to the vote address this device derives; this device checks where the value goes and signs;
  *  the registration is then posted with a carrier the service prepares and this device signs. */
-async function serviceRegister(seed: string, network: Network, roll: Roll, positions: number[], expectedSompi: string, registered: number[], kept: number[]): Promise<{ txid: string; weight_sompi: string; lost?: boolean }> {
+async function serviceRegister(seed: string, network: Network, roll: Roll, positions: number[], expectedSompi: string, notes: number, registered: number[], kept: number[]): Promise<{ txid: string; weight_sompi: string; lost?: boolean }> {
   const fvk = await fvkHex(seed);
-  const prep = await api.voteRollPrepare(fvk, roll.roll_hex, positions, await voteAddress(seed, roll.roll_hex));
+  // The pool notes are this device's choice: the weight shown, whole or in standard sizes. The
+  // service is told them and the signer refuses a registration into any others (so a
+  // registration of fewer coins than asked for, or of other sizes, is never signed).
+  const parts = notes > 1 ? await registrationParts(expectedSompi, notes) : [expectedSompi];
+  const prep = await api.voteRollPrepare(fvk, roll.roll_hex, positions, await voteAddress(seed, roll.roll_hex), parts);
   if (prep.roll_id !== roll.id) throw new Error("the wallet service prepared a registration for another roll; nothing was signed");
-  const signed = await signRegistration(seed, network, roll.roll_hex, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth));
-  // What the device signed for is what the screen named: a registration of fewer coins than
-  // asked for would leave weight out without a word.
-  if (expectedSompi !== "" && signed.weightSompi.toString() !== expectedSompi) throw new Error("the registration's weight differs from the amount shown; nothing was posted");
+  const signed = await signRegistration(seed, network, roll.roll_hex, parts, prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth));
+  if (signed.weightSompi.toString() !== expectedSompi) throw new Error("the registration's weight differs from the amount shown; nothing was posted");
   const fin = await api.voteRollFinish(prep.session, signed.sigs);
   // Neither a registered coin (this one's included) nor a coin another vote depends on pays.
   const sent = await servicePost(seed, network, "registration", roll.id, fin.registration_hex, [...new Set([...registered, ...positions, ...kept])]);
@@ -915,7 +1276,7 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
   const one = (positions: number[], expected: string) =>
     browser
       ? browserRegister(seed, roll.roll_hex, positions, notes, done.flatMap((d) => d.positions))
-      : serviceRegister(seed, network, roll, positions, expected, done.flatMap((d) => d.positions), reservedPositions(keepKey));
+      : serviceRegister(seed, network, roll, positions, expected, notes, done.flatMap((d) => d.positions), reservedPositions(keepKey));
   for (const group of st.groups.slice(0, maxRegistrations)) {
     let g = group;
     let r: { txid: string; weight_sompi: string; lost?: boolean };
@@ -931,8 +1292,16 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
       // Left out: a coin no vote depends on (only such a coin may pay), the last of them.
       const kept = new Set(reservedPositions(keepKey));
       const payer = [...g.positions].reverse().find((p) => !kept.has(p)) ?? g.positions[g.positions.length - 1];
-      g = { ...g, positions: g.positions.filter((p) => p !== payer) };
-      r = await one(g.positions, "");
+      if (browser) {
+        g = { ...g, positions: g.positions.filter((p) => p !== payer) };
+      } else {
+        // The wallet service is asked again for what is left without the payer: the pool notes
+        // are sized from the weight, which this device must know before it asks for a proof.
+        const again = await api.voteRollWeight(roll.roll_hex, [...done.flatMap((d) => d.positions), payer]);
+        if (!again.groups.length) throw e;
+        g = again.groups[0];
+      }
+      r = await one(g.positions, g.weight_sompi);
     }
     done.push({ positions: g.positions, weight_sompi: r.weight_sompi, txid: r.txid });
     writeLocal(rollKey(address, roll.id), JSON.stringify(done));
@@ -947,4 +1316,144 @@ export async function registerOnRoll(seed: string, address: string, roll: Roll, 
     weight += BigInt(r.weight_sompi);
   }
   return weight;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Delegation. On a roll that allows it, registered weight is pool notes of the wallet's vote key
+// for the roll, and a holder may pay them to another holder's vote key: that holder then votes
+// with them in every poll taken from the pool afterwards. The transfer is built and signed on
+// this device with the vote key (no service sees it); the roll's pool is read from the vote
+// service, which cannot tell whose notes move. Only the receiver can pass the weight back.
+// ---------------------------------------------------------------------------------------------
+
+const delegatedKey = (address: string, rollId: string) => `vote_delegated:${address}:${rollId}`;
+
+export interface Delegation {
+  to: string;
+  weight_sompi: string;
+  txid: string;
+  /** The pool notes it moved (pool positions), so a further delegation leaves them alone while
+   *  the pool the service serves does not show the move yet. */
+  positions?: number[];
+}
+
+/** The delegations this device made on a roll. */
+export function delegations(address: string, rollId: string): Delegation[] {
+  try {
+    const v = JSON.parse(readLocal(delegatedKey(address, rollId)) ?? "[]") as unknown;
+    return Array.isArray(v) ? (v as Delegation[]).filter((d) => typeof d?.to === "string" && typeof d?.weight_sompi === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** This wallet's vote address on a roll: what another holder delegates to. */
+export async function myVoteAddress(seed: string, roll: Roll): Promise<string> {
+  return voteAddress(seed, roll.roll_hex);
+}
+
+const isVoteAddress = (s: string) => /^[0-9a-f]{86}$/.test(s);
+
+/** Most transfers one press makes: sixteen pool notes, what a wallet registers at most. */
+const MAX_TRANSFERS = 4;
+
+/**
+ * Delegate this wallet's pool notes on `roll` to the vote address `to`: every one of them, four
+ * per transfer, each transfer in a payment of its own. Returns the weight moved and how many pool
+ * notes are still to move (when a later transfer could not be posted; what went out is recorded).
+ * The vote service's relay posts them; without one, a wallet running in this browser pays for
+ * them itself, and a wallet that uses a wallet service does not delegate (see below).
+ */
+export async function delegate(seed: string, address: string, roll: Roll, to: string): Promise<{ weight: bigint; left: number }> {
+  const dest = to.trim().toLowerCase();
+  if (!isVoteAddress(dest)) throw new Error(i18n.t("vote.delegateBad"));
+  const base = voteServiceBase();
+  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
+  const res = await fetch(`${base}/rolls/${roll.id}/pool`);
+  if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const recordsHex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  let weight = 0n;
+  let left = 0;
+  for (let i = 0; i < MAX_TRANSFERS; i++) {
+    const moved = delegations(address, roll.id).flatMap((d) => d.positions ?? []);
+    let built: Awaited<ReturnType<typeof devicePoolTransfer>>;
+    try {
+      built = await devicePoolTransfer(seed, roll.roll_hex, recordsHex, dest, moved);
+    } catch (e) {
+      // Nothing (left) to move is an error only on the first transfer.
+      if (i > 0) break;
+      throw e;
+    }
+    if (built.roll_id !== roll.id) throw new Error("the transfer was built for another roll");
+    // Through the relay when the vote service has one: a payment of this wallet beside the
+    // transfer shows whoever knows the wallet's coins which pool notes were its own, and with
+    // them its earlier votes on the roll. Only the wallet itself knows them when it runs in this
+    // browser, so there it may pay; a wallet service knows them, so there it is the relay or
+    // nothing.
+    let sent: { txid: string; lost?: boolean };
+    try {
+      const r = await serviceJson<{ txid?: string }>(`/rolls/${roll.id}/transfer`, { transfer_hex: built.transfer_hex }, 120_000);
+      sent = { txid: String(r.txid ?? "") };
+    } catch (e) {
+      const refused = e instanceof VoteServiceError && (e.code === "no_relay" || e.status === 404);
+      if (!refused) {
+        // An answer that never came may follow a posted transfer: recorded, then said.
+        if (!certainlyNotPosted(e)) {
+          writeLocal(delegatedKey(address, roll.id), JSON.stringify([...delegations(address, roll.id), { to: dest, weight_sompi: built.weight_sompi, txid: "", positions: built.positions }]));
+        }
+        throw e;
+      }
+      if (!browserModeChosen()) throw new Error(i18n.t("vote.delegateNeedsRelay"));
+      sent = await browserPostTransfer(seed, roll.roll_hex, built.transfer_hex);
+    }
+    // Recorded also when the answer was lost: the pool notes may have moved.
+    writeLocal(delegatedKey(address, roll.id), JSON.stringify([...delegations(address, roll.id), { to: dest, weight_sompi: built.weight_sompi, txid: sent.txid, positions: built.positions }]));
+    if (sent.lost) throw new Error("The connection dropped while the delegation was being posted. Check again in a few minutes before delegating again.");
+    weight += BigInt(built.weight_sompi);
+    left = built.left;
+    if (!left) break;
+  }
+  return { weight, left };
+}
+
+// Escrows that refused for good in this session (they hold no reveals): not asked again.
+const noEscrow = new Set<string>();
+
+/**
+ * Hand the reveals of this device's sealed ballots in `pollId`, which the relay that posted them
+ * already holds, to the other counters as well ([`countersHoldReveals`]). One relay that goes
+ * away, or withholds, then does not cost the vote: any of them opens it after the close. Each
+ * takes a reveal only for a ballot its own count has seen, so this is tried again on later
+ * visits. Returns how many hand-ins were taken.
+ */
+export async function spreadReveals(address: string, pollId: string): Promise<number> {
+  if (!countersHoldReveals()) return 0;
+  const others = voteCounters().filter((u) => u !== voteServiceBase() && (isLocalUrl(u) || isOnionHost(u) || clearnetAllowed()));
+  const record = castRecord(address, pollId);
+  let taken = 0;
+  for (const b of record) {
+    // Only what the relay holds already: a choice kept on this device stays on it.
+    if (!b.txid || !b.reveal_hex || !b.revealed || b.replaced) continue;
+    for (const base of others) {
+      if ((b.escrows ?? []).includes(base) || noEscrow.has(base)) continue;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20_000);
+      try {
+        const res = await fetch(`${base}/polls/${pollId}/reveal`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reveal_hex: b.reveal_hex }), signal: ctrl.signal });
+        if (res.ok) {
+          b.escrows = [...(b.escrows ?? []), base];
+          taken += 1;
+        } else if (res.status === 404 || res.status === 403) {
+          noEscrow.add(base);
+        }
+      } catch {
+        // Unreachable now: tried again on a later visit.
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  if (taken) saveRecord(address, pollId, record);
+  return taken;
 }

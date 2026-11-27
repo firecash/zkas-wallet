@@ -343,7 +343,19 @@ export async function browserRegister(
 
 /** This wallet's pool notes for a poll voted from a roll's pool (found with the vote key the
  *  seed gives), grouped into ballots. `recordsHex`: the poll's pool records. */
-export async function browserPoolWeight(secret: string, pollHex: string, recordsHex: string, exclude: number[] = []): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
+export async function browserPoolWeight(
+  secret: string,
+  pollHex: string,
+  recordsHex: string,
+  exclude: number[] = [],
+): Promise<{
+  poll_id: string;
+  weight_sompi: string;
+  notes: number;
+  groups: { positions: number[]; weight_sompi: string }[];
+  /** Every pool note of the wallet: its size, whether that is a standard size, whether it is free (not in `exclude`). */
+  each?: { position: number; weight_sompi: string; standard: boolean; free: boolean }[];
+}> {
   return poolVote({ op: "pool_weight", pollHex, skHex: await skOf(secret), recordsHex, exclude });
 }
 
@@ -385,6 +397,34 @@ export async function browserPoolBallot(
 /** Publish reveals of this wallet's sealed ballots, in one payment. */
 export async function browserPostReveals(secret: string, pollHex: string, reveals: string[]): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
   return workerVote({ op: "reveals", pollHex, skHex: await skOf(secret), reveals });
+}
+
+/** Build a delegation on the device: this wallet's pool notes on a roll (up to four, never the
+ *  pool positions in `exclude`) paid to another holder's vote address, signed with the vote key.
+ *  Needs no synced wallet. */
+export async function devicePoolTransfer(
+  secret: string,
+  rollHex: string,
+  recordsHex: string,
+  to: string,
+  exclude: number[],
+): Promise<{ roll_id: string; weight_sompi: string; notes: number; positions: number[]; left: number; transfer_hex: string }> {
+  return poolVote({ op: "pool_transfer", pollHex: "", rollHex, skHex: await skOf(secret), recordsHex, to, exclude });
+}
+
+/** Post a delegation from the wallet running in this browser. */
+export async function browserPostTransfer(secret: string, rollHex: string, transferHex: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "transfer_post", pollHex: "", rollHex, skHex: await skOf(secret), transferHex });
+}
+
+/** Announce a poll on chain, paying a fee of at least `feeSompi`. */
+export async function browserAnnounce(secret: string, pollHex: string, feeSompi: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "announce", pollHex, skHex: await skOf(secret), feeSompi });
+}
+
+/** Publish a poll's proposal text (hex) on chain. */
+export async function browserPostText(secret: string, pollHex: string, textHex: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "text", pollHex, skHex: await skOf(secret), textHex });
 }
 
 /** Pay `amountFc` ZKAS to `to` from the wallet running in this browser: the payment is built

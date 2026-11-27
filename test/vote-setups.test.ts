@@ -9,6 +9,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const COINS: Record<number, bigint> = { 1: 500n, 2: 400n, 3: 300n, 4: 200n, 5: 100n };
 let browser = true;
 let info: Record<string, unknown> = {};
+// What the engine says of each pool note of the wallet (null: an engine that does not say).
+let poolNotes: { position: number; weight_sompi: string; standard: boolean }[] | null = null;
 const ballot = vi.fn(async (_s: string, _p: string, choice: number, positions: number[]) => ({
   poll_id: "p1",
   choice,
@@ -39,7 +41,13 @@ vi.mock("../src/webengine", async (orig) => {
     ...actual,
     browserModeChosen: () => browser,
     browserVoteWeight: async (_p: string, exclude: number[]) => ({ poll_id: "p1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
-    browserPoolWeight: async (_s: string, _p: string, _r: string, exclude: number[]) => ({ poll_id: "p1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
+    browserPoolWeight: async (_s: string, _p: string, _r: string, exclude: number[]) => ({
+      poll_id: "p1",
+      weight_sompi: "1500",
+      notes: 5,
+      groups: groupsOf(exclude),
+      ...(poolNotes ? { each: poolNotes.map((n) => ({ ...n, free: !exclude.includes(n.position) })) } : {}),
+    }),
     browserBallot: (...a: [string, string, number, number[]]) => ballot(...a),
     browserPoolBallot: (s: string, p: string, _r: string, c: number, pos: number[]) => ballot(s, p, c, pos),
     browserPostBallot: (...a: [string, string, string, number[]]) => selfPost(...a),
@@ -56,6 +64,8 @@ vi.mock("../src/signer", async (orig) => {
     pollTextHash: async (hex: string) => `h(${hex})`,
     fvkHex: async () => "fvk",
     voteAddress: async () => "va",
+    // Standard sizes, as the signer splits them: here 1000 + 200 + 200 for 1400.
+    registrationParts: async (v: string, n: number) => (n > 1 && v === "1400" ? ["1000", "200", "200"] : [v]),
     signRegistration: (...a: unknown[]) => signRegistration(...a),
     verifyAndSignPayment: async () => [{ index: 0, sig: "ps" }],
     pollInfo: async () => ({ id: "p1", title: "t", choices: ["yes", "no"], text_hash: "", snapshot_block: "", snapshot_daa: 1000, open_daa: 0, close_daa: 9e9, min_weight_sompi: "0", mainnet: true, ...info }),
@@ -64,7 +74,7 @@ vi.mock("../src/signer", async (orig) => {
 });
 // A wallet service: registrations it prepares, the carriers it is asked for.
 const signRegistration = vi.fn(async (..._a: unknown[]) => ({ weightSompi: 1400n, sigs: [{ index: 0, sig: "rs" }] }));
-const rollPrepare = vi.fn(async (_f: string, _r: string, positions: number[], _v: string) => ({ session: `rs-${positions.join(",")}`, roll_id: "r1", weight_sompi: "1400", bundle_hex: "rb", disclosure: [], spend_auth: [] }));
+const rollPrepare = vi.fn(async (_f: string, _r: string, positions: number[], _v: string, _parts: string[]) => ({ session: `rs-${positions.join(",")}`, roll_id: "r1", weight_sompi: "1400", bundle_hex: "rb", disclosure: [], spend_auth: [] }));
 const voteCarrier = vi.fn(async (..._a: unknown[]) => ({ session: "c1", bundle_hex: "bb", disclosure: [], spend_auth: [], fee_sompi_exact: "13000000", to: "zkas:box", positions: [5] }));
 vi.mock("../src/api", async (orig) => {
   const actual = await orig<typeof import("../src/api")>();
@@ -73,7 +83,7 @@ vi.mock("../src/api", async (orig) => {
     api: {
       ...actual.api,
       voteRollWeight: async (_r: string, exclude: number[]) => ({ roll_id: "r1", weight_sompi: "1500", notes: 5, groups: groupsOf(exclude) }),
-      voteRollPrepare: (...a: [string, string, number[], string]) => rollPrepare(...a),
+      voteRollPrepare: (...a: [string, string, number[], string, string[]]) => rollPrepare(...a),
       voteRollFinish: async (session: string) => ({ roll_id: "r1", weight_sompi: "1400", registration_hex: `reg:${session}` }),
       voteCarrier: (...a: unknown[]) => voteCarrier(...a),
       submit: async () => ({ txid: "reg-carrier" }),
@@ -88,7 +98,7 @@ vi.mock("../src/lib/privacy", async (orig) => {
 
 import "../src/i18n";
 import { reservations, reserveCoins, reservedPositions } from "../src/reserve";
-import { castRecord, castVote, releaseRollCoins, chooseVoteService, chosenVoteService, voteServiceBase, forgetOpenedPoll, listPolls, openedPolls, openPoll, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
+import { setCountersHoldReveals, spreadReveals, addVoteCounter, checkCount, countDifference, removeVoteCounter, voteCounters, castRecord, castVote, standardCover, releaseRollCoins, chooseVoteService, chosenVoteService, voteServiceBase, forgetOpenedPoll, listPolls, openedPolls, openPoll, planVote, pollKeepsCoins, proposalText, ProposalMismatch, publishReveals, releasePollCoins, registerOnRoll, registrations, rollStanding, standing, unrevealed, type Roll } from "../src/vote";
 import type { PollInfo } from "../src/signer";
 
 const ADDR = "zkas:test";
@@ -101,6 +111,7 @@ beforeEach(() => {
   localStorage.clear();
   browser = true;
   info = {};
+  poolNotes = null;
   bodies.length = 0;
   answers = [];
   for (const f of [ballot, selfPost, postReveals, register]) f.mockClear();
@@ -193,6 +204,100 @@ describe("opening a poll by its id", () => {
   });
 });
 
+describe("comparing a count with other counters", () => {
+  const ballot = (txid: string, daa: number, extra: Record<string, unknown> = {}) => ({ txid, accepted_daa: daa, counted: true, choice: 0, weight_sompi: "100", ...extra });
+  it("while a count runs, compares what cannot change, up to where both have read", () => {
+    const a = { counted_to_daa: 50, ballots: [ballot("t1", 10), ballot("t2", 40)] };
+    // The other counter is behind: it has not read t2 yet. Not a difference.
+    expect(countDifference(a, { counted_to_daa: 30, ballots: [ballot("t1", 10)] })).toBeNull();
+    // It has read that far and does not have t2, or has a ballot the first lacks: a difference.
+    expect(countDifference(a, { counted_to_daa: 50, ballots: [ballot("t1", 10)] })).toBe("missing");
+    expect(countDifference(a, { counted_to_daa: 50, ballots: [ballot("t1", 10), ballot("t2", 40), ballot("tX", 45)] })).toBe("missing");
+    // Another weight read from the same ballot.
+    expect(countDifference(a, { counted_to_daa: 50, ballots: [ballot("t1", 10, { weight_sompi: "999" }), ballot("t2", 40)] })).toBe("weight");
+    // A standing that differs while running is not one (a later ballot may have replaced it there).
+    expect(countDifference(a, { counted_to_daa: 60, ballots: [ballot("t1", 10, { counted: false, reason: "a later ballot of the same coins replaced it" }), ballot("t2", 40), ballot("t3", 55)] })).toBeNull();
+    // A ballot one counter's node could not judge is not a difference either.
+    expect(countDifference(a, { counted_to_daa: 50, ballots: [ballot("t1", 10), { txid: "t2", accepted_daa: 40, counted: false, reason: "the ballot's anchor cannot be checked on this node" }] })).toBeNull();
+  });
+  it("once both are final, compares every standing, every choice and the totals", () => {
+    const fin = (ballots: unknown[], totals: string[]) => ({ counted_to_daa: 90, final: true, totals_sompi: totals, ballots }) as never;
+    const a = fin([ballot("t1", 10), ballot("t2", 40, { choice: 1 })], ["100", "100"]);
+    expect(countDifference(a, fin([ballot("t1", 10), ballot("t2", 40, { choice: 1 })], ["100", "100"]))).toBeNull();
+    expect(countDifference(a, fin([ballot("t1", 10), ballot("t2", 40, { choice: 0 })], ["200", "0"]))).toBe("weight");
+    expect(countDifference(a, fin([ballot("t1", 10, { counted: false, reason: "moved" }), ballot("t2", 40, { choice: 1 })], ["0", "100"]))).toBe("weight");
+    expect(countDifference(a, fin([ballot("t1", 10), ballot("t2", 40, { choice: 1 })], ["100", "150"]))).toBe("totals");
+    expect(countDifference(a, fin([ballot("t1", 10)], ["100", "0"]))).toBe("missing");
+  });
+  it("asks every counter set on this device and sorts the answers", async () => {
+    expect(addVoteCounter("https://one.example/vote")).toBe(true);
+    expect(addVoteCounter("https://two.example")).toBe(true);
+    expect(addVoteCounter("https://three.example")).toBe(true);
+    expect(addVoteCounter("http://not-local.example")).toBe(false);
+    expect(voteCounters()).toEqual(["https://one.example/vote", "https://two.example", "https://three.example"]);
+    const mine = { counted_to_daa: 50, ballots: [ballot("t1", 10)] };
+    globalThis.fetch = vi.fn(async (url: unknown) => {
+      const u = String(url);
+      if (u.startsWith("https://one.example")) return new Response(JSON.stringify(mine), { status: 200 });
+      if (u.startsWith("https://two.example")) return new Response(JSON.stringify({ counted_to_daa: 50, ballots: [] }), { status: 200 });
+      if (u.startsWith("https://three.example")) return new Response("{}", { status: 404 });
+      return new Response(JSON.stringify(mine), { status: 200 });
+    }) as typeof fetch;
+    expect(await checkCount("p1")).toEqual({ same: 1, differ: [{ host: "two.example", what: "missing" }], silent: [], absent: ["three.example"] });
+    removeVoteCounter("https://two.example");
+    expect((await checkCount("p1"))?.differ).toEqual([]);
+    localStorage.clear();
+    expect(await checkCount("p1")).toBeNull();
+  });
+});
+
+describe("other counters as further escrows of a sealed vote", () => {
+  it("hands the reveals the relay holds to the other counters only when asked, and once each", async () => {
+    info = { sealed: true, reveal_until: 2e9 };
+    await vote(0);
+    // Five coins: two ballots, each with its reveal held by the relay.
+    const cast = castRecord(ADDR, "p1");
+    expect(cast.map((b) => !!b.revealed && !!b.reveal_hex)).toEqual([true, true]);
+    expect(addVoteCounter("https://one.example")).toBe(true);
+    expect(addVoteCounter("https://two.example")).toBe(true);
+    const posts: string[] = [];
+    let twoKnowsThem = false;
+    globalThis.fetch = vi.fn(async (url: unknown, init?: RequestInit) => {
+      posts.push(`${String(url)} ${String(init?.body ?? "")}`);
+      if (String(url).startsWith("https://two.example") && !twoKnowsThem) return new Response(JSON.stringify({ code: "unknown_ballot" }), { status: 409 });
+      return new Response(JSON.stringify({ held: 1 }), { status: 200 });
+    }) as typeof fetch;
+    // Off by default: nobody else is told the choice.
+    expect(await spreadReveals(ADDR, "p1")).toBe(0);
+    expect(posts).toEqual([]);
+    setCountersHoldReveals(true);
+    expect(await spreadReveals(ADDR, "p1")).toBe(2);
+    expect(posts).toEqual(cast.flatMap((b) => ["one", "two"].map((h) => `https://${h}.example/polls/p1/reveal {"reveal_hex":"${b.reveal_hex}"}`)));
+    expect(castRecord(ADDR, "p1").map((b) => b.escrows)).toEqual([["https://one.example"], ["https://one.example"]]);
+    // Later, once the second counter has seen the ballots: it alone is asked again.
+    posts.length = 0;
+    twoKnowsThem = true;
+    expect(await spreadReveals(ADDR, "p1")).toBe(2);
+    expect(posts.every((p) => p.startsWith("https://two.example"))).toBe(true);
+    expect(posts).toHaveLength(2);
+    expect(castRecord(ADDR, "p1")[0].escrows).toEqual(["https://one.example", "https://two.example"]);
+    posts.length = 0;
+    expect(await spreadReveals(ADDR, "p1")).toBe(0);
+    expect(posts).toEqual([]);
+  });
+  it("never hands out a choice the voter kept on this device", async () => {
+    info = { sealed: true, reveal_until: 2e9 };
+    await castVote("seed", "mainnet", ADDR, "00", true, await planVote(ADDR, poll(), "00", 0), undefined, true);
+    expect(castRecord(ADDR, "p1")[0].revealed).toBeFalsy();
+    addVoteCounter("https://one.example");
+    setCountersHoldReveals(true);
+    const f = vi.fn(async () => new Response("{}", { status: 200 }));
+    globalThis.fetch = f as typeof fetch;
+    expect(await spreadReveals(ADDR, "p1")).toBe(0);
+    expect(f).not.toHaveBeenCalled();
+  });
+});
+
 describe("choosing the vote service", () => {
   it("takes https, or http to this machine; refuses the rest; and goes back to the default", () => {
     expect(chooseVoteService("https://votes.example.org/vote/")).toBe(true);
@@ -264,8 +369,8 @@ describe("private polls and voter rolls", () => {
     expect((await rollStanding(ADDR, roll)).free).toBe(1500n);
     expect(await registerOnRoll("seed", ADDR, roll, 1, 1)).toBe(1400n);
     // Prepared for the vote address the device derives; signed on the device against the roll.
-    expect(rollPrepare).toHaveBeenCalledWith("fvk", "aa", [1, 2, 3, 4], "va");
-    expect(signRegistration).toHaveBeenCalledWith("seed", "mainnet", "aa", "rb", "[]", "[]");
+    expect(rollPrepare).toHaveBeenCalledWith("fvk", "aa", [1, 2, 3, 4], "va", ["1400"]);
+    expect(signRegistration).toHaveBeenCalledWith("seed", "mainnet", "aa", ["1400"], "rb", "[]", "[]");
     // Posted by a carrier that none of the registered coins pays.
     expect(voteCarrier).toHaveBeenCalledWith("fvk", "registration", "r1", "reg:rs-1,2,3,4", [1, 2, 3, 4]);
     expect(registrations(ADDR, "r1").map((r) => [r.positions, r.txid])).toEqual([[[1, 2, 3, 4], "reg-carrier"]]);
@@ -283,6 +388,47 @@ describe("private polls and voter rolls", () => {
     rollPrepare.mockResolvedValueOnce({ session: "x", roll_id: "other", weight_sompi: "1", bundle_hex: "rb", disclosure: [], spend_auth: [] });
     await expect(registerOnRoll("seed", ADDR, roll, 1, 1)).rejects.toThrow();
     expect(signRegistration).not.toHaveBeenCalled();
+  });
+
+  it("hiding the amount: the wallet service is asked for standard sizes, and the signer is told the same ones", async () => {
+    browser = false;
+    const roll = { id: "r1", roll_hex: "aa", tip_daa: 1500, registering: true, frozen: false, info: { id: "r1", title: "roll", standing: true, register_close: 9e9 } } as unknown as Roll;
+    signRegistration.mockClear();
+    rollPrepare.mockClear();
+    expect(await registerOnRoll("seed", ADDR, roll, 4, 1)).toBe(1400n);
+    expect(rollPrepare).toHaveBeenCalledWith("fvk", "aa", [1, 2, 3, 4], "va", ["1000", "200", "200"]);
+    expect(signRegistration).toHaveBeenCalledWith("seed", "mainnet", "aa", ["1000", "200", "200"], "rb", "[]", "[]");
+    // For the screen: what standard sizes leave over (the stand-in's parts are below the smallest
+    // standard size, so all of it reads as leftover).
+    expect(await standardCover([{ weight_sompi: "1400" }])).toEqual({ standard: 0n, leftover: 1400n });
+  });
+
+  it("from a pool, each note votes on its own, and the odd-sized remainder stays out unless asked for", async () => {
+    info = { roll: "r1" };
+    poolNotes = [
+      { position: 0, weight_sompi: "10000000000", standard: true },
+      { position: 1, weight_sompi: "5000000000", standard: true },
+      { position: 2, weight_sompi: "530000000", standard: false },
+    ];
+    const s = await standing(ADDR, poll(), "00");
+    expect([s.freeBallots, s.freeSompi, s.oddLeftOutSompi, s.exposes]).toEqual([2, 15000000000n, 530000000n, false]);
+    expect((await planVote(ADDR, poll(), "00", 0)).groups.map((g) => g.positions)).toEqual([[0], [1]]);
+    // Asked for: the remainder votes too, and the screen is told that it exposes the vote.
+    const all = await standing(ADDR, poll(), "00", true);
+    expect([all.freeBallots, all.oddLeftOutSompi, all.exposes]).toEqual([3, 0n, true]);
+    expect((await planVote(ADDR, poll(), "00", 0, 8, true)).groups.map((g) => g.positions)).toEqual([[0], [1], [2]]);
+    // A wallet that registered one exact amount has nothing standard: its note votes, and exposes.
+    poolNotes = [{ position: 0, weight_sompi: "16530000000", standard: false }];
+    const exact = await standing(ADDR, poll(), "00");
+    expect([exact.freeBallots, exact.oddLeftOutSompi, exact.exposes]).toEqual([1, 0n, true]);
+    // Standard notes already voted do not turn the remainder into something to vote by default.
+    poolNotes = [
+      { position: 0, weight_sompi: "10000000000", standard: true },
+      { position: 2, weight_sompi: "530000000", standard: false },
+    ];
+    localStorage.setItem(`vote:p1:${ADDR}`, JSON.stringify([{ positions: [0], choice: 0, weight_sompi: "10000000000", txid: "t" }]));
+    const after = await standing(ADDR, poll(), "00");
+    expect([after.freeBallots, after.oddLeftOutSompi]).toEqual([0, 530000000n]);
   });
 
   it("a private poll is voted on this device with a wallet service too: the service is never asked", async () => {

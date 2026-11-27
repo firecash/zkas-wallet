@@ -1293,17 +1293,17 @@ export const api = {
   // vote address the device names; the device checks and signs it (`signRegistration`).
   voteRollWeight: (roll_hex: string, exclude: number[] = []) =>
     req<{ roll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }>("POST", "/api/vote/roll/weight", { roll_hex, exclude }, 60_000),
-  voteRollPrepare: (fvk_hex: string, roll_hex: string, positions: number[], vote_address_hex: string) =>
+  voteRollPrepare: (fvk_hex: string, roll_hex: string, positions: number[], vote_address_hex: string, parts_sompi: string[]) =>
     req<{ session: string; roll_id: string; weight_sompi: string; bundle_hex: string; disclosure: unknown[]; spend_auth: { index: number; alpha: string }[] }>(
       "POST",
       "/api/vote/roll/prepare",
-      { fvk_hex, roll_hex, positions, vote_address_hex },
+      { fvk_hex, roll_hex, positions, vote_address_hex, parts_sompi },
       300_000,
     ),
   voteRollFinish: (session: string, sigs: { index: number; sig: string }[]) =>
     req<{ roll_id: string; weight_sompi: string; registration_hex: string }>("POST", "/api/vote/roll/finish", { session, sigs }, 60_000),
-  voteCarrier: (fvk_hex: string, kind: "ballot" | "reveals" | "registration", id_hex: string, body_hex: string, avoid_positions: number[]) =>
-    req<VoteCarrierResp>("POST", "/api/vote/carrier", { fvk_hex, kind, id_hex, body_hex, avoid_positions }, 300_000),
+  voteCarrier: (fvk_hex: string, kind: "ballot" | "reveals" | "registration" | "poll" | "text", id_hex: string, body_hex: string, avoid_positions: number[], fee_sompi?: number) =>
+    req<VoteCarrierResp>("POST", "/api/vote/carrier", { fvk_hex, kind, id_hex, body_hex, avoid_positions, ...(fee_sompi ? { fee_sompi } : {}) }, 300_000),
   // Chain-derived history: recovered from the blocks themselves during scan
   // (coinbase mints, received notes, and — via the OVK — own sends), so unlike
   // the device-local send list it survives a seed restore and other devices.

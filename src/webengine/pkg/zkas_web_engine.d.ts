@@ -2,13 +2,23 @@
 /* eslint-disable */
 export function warm_prover(): void;
 /**
+ * The page's entry point for [`verify_manifest_str`].
+ */
+export function verify_manifest(json: string): string;
+/**
+ * The pool notes a registration of `value_sompi` (a decimal string) is split into when the
+ * wallet hides its amount: standard sizes first, the remainder last
+ * (`vote_roll::standard_parts`). JSON array of decimal strings.
+ */
+export function registration_parts(value_sompi: string, max_notes: number): string;
+/**
  * [`Engine::prepare_pool_ballot`] without a synced wallet (see [`pool_weight_with_key`]).
  */
 export function pool_ballot_with_key(sk_hex: string, poll_hex: string, records_hex: string, choice: number, positions_json: string): string;
 /**
- * The page's entry point for [`verify_manifest_str`].
+ * Does a downloaded segment match its manifest entry (size and SHA-256)?
  */
-export function verify_manifest(json: string): string;
+export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
 /**
  * Build the Halo 2 proving key now (a few seconds, once per page): called when the wallet is
  * idle at the tip, so the first payment does not pay for it. Later calls return at once.
@@ -18,12 +28,18 @@ export function verify_manifest(json: string): string;
  * The index of block `hash_hex` in a gateway page, or -1.
  */
 export function page_index_of(bytes: Uint8Array, hash_hex: string): number;
-export function address_of_fvk(fvk_hex: string): string;
-export function page_cursor(bytes: Uint8Array): string;
 /**
- * Does a downloaded segment match its manifest entry (size and SHA-256)?
+ * A delegation: a transfer of this wallet's pool notes on a roll (up to four, the largest, each
+ * to a note of its own size) to another holder's vote address (`to_hex`, 43 bytes: what their wallet shows as its vote address
+ * for the roll), built and signed with the vote key on this device. `records_hex` is the roll's
+ * pool as of now (the vote service's `/rolls/:id/pool`). `exclude_json` lists pool positions to
+ * leave alone: notes a transfer posted moments ago already moves, which the records do not show
+ * yet. Returns `{roll_id, weight_sompi, notes, positions, left, transfer_hex}`; `left` counts the
+ * pool notes a further delegation would move.
  */
-export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
+export function pool_transfer_with_key(sk_hex: string, roll_hex: string, records_hex: string, to_hex: string, exclude_json: string): string;
+export function page_cursor(bytes: Uint8Array): string;
+export function address_of_fvk(fvk_hex: string): string;
 /**
  * [`Engine::pool_weight`] without a synced wallet: a vote from a roll's pool needs the seed (for
  * the vote key), the poll and the pool's records, and nothing of the wallet's chain state. A
@@ -367,6 +383,11 @@ export class Engine {
    */
   prepare_registration(sk_hex: string, roll_hex: string, positions_json: string, notes: number): string;
   /**
+   * The payment that publishes a poll's proposal text (`text_hex`), which must be the text
+   * whose hash the poll carries.
+   */
+  prepare_text_carrier(sk_hex: string, poll_hex: string, text_hex: string): string;
+  /**
    * Build (or extend) the wallet's spend index, the subtree cache, for at most `budget_ms`;
    * returns true once it covers the anchor. With it a payment's witnesses are O(tree depth)
    * lookups: without it the first payment after time away rebuilt every coin's witness
@@ -380,6 +401,16 @@ export class Engine {
    * each), after the poll's close, many per carrier (up to the limit of one message).
    */
   prepare_reveal_carrier(sk_hex: string, poll_hex: string, reveals_json: string): string;
+  /**
+   * The payment that announces a poll on chain (its definition, for any service that lists
+   * announced polls), paying a fee of at least `fee_sompi`: such a service takes only
+   * announcements that paid its price. The poll must be valid and of this network.
+   */
+  prepare_announce_carrier(sk_hex: string, poll_hex: string, fee_sompi: string): string;
+  /**
+   * The payment that posts a transfer inside a roll's pool ([`pool_transfer_with_key`]).
+   */
+  prepare_transfer_carrier(sk_hex: string, roll_hex: string, transfer_hex: string): string;
   /**
    * The payment that posts a registration, paid from one settled coin that is not registered
    * (`registered_json`: every position this wallet has registered on the roll): paying with a
@@ -514,6 +545,7 @@ export interface InitOutput {
   readonly engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
   readonly engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;
   readonly engine_pool_weight: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+  readonly engine_prepare_announce_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_prepare_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
   readonly engine_prepare_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
   readonly engine_prepare_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
@@ -522,6 +554,8 @@ export interface InitOutput {
   readonly engine_prepare_registration_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
   readonly engine_prepare_reveal_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
+  readonly engine_prepare_text_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+  readonly engine_prepare_transfer_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly engine_roll_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly engine_scanned: (a: number) => bigint;
@@ -535,7 +569,9 @@ export interface InitOutput {
   readonly page_cursor: (a: number, b: number, c: number) => void;
   readonly page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly pool_ballot_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+  readonly pool_transfer_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
   readonly pool_weight_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+  readonly registration_parts: (a: number, b: number, c: number, d: number) => void;
   readonly segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;
   readonly verify_manifest: (a: number, b: number, c: number) => void;
   readonly warm_prover: () => void;

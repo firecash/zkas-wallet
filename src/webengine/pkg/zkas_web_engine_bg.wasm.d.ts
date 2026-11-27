@@ -15,6 +15,7 @@ export const engine_low: (a: number, b: number) => void;
 export const engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
 export const engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;
 export const engine_pool_weight: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+export const engine_prepare_announce_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const engine_prepare_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
 export const engine_prepare_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
 export const engine_prepare_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
@@ -23,6 +24,8 @@ export const engine_prepare_registration: (a: number, b: number, c: number, d: n
 export const engine_prepare_registration_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
 export const engine_prepare_reveal_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
+export const engine_prepare_text_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+export const engine_prepare_transfer_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
 export const engine_roll_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const engine_scanned: (a: number) => bigint;
@@ -36,7 +39,9 @@ export const engine_vote_weight: (a: number, b: number, c: number, d: number, e:
 export const page_cursor: (a: number, b: number, c: number) => void;
 export const page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
 export const pool_ballot_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
+export const pool_transfer_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
 export const pool_weight_with_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+export const registration_parts: (a: number, b: number, c: number, d: number) => void;
 export const segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;
 export const verify_manifest: (a: number, b: number, c: number) => void;
 export const warm_prover: () => void;
