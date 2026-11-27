@@ -2393,6 +2393,10 @@
     "delegateBad": "Ce n'est pas une adresse de vote (86 caractères, 0-9 et a-f).",
     "countersEscrow": "Leur confier aussi mes votes masqués pour qu'ils les ouvrent après la clôture, afin que le vote compte même si un service disparaît. Chacun d'eux connaît alors ces choix à l'avance.",
     "createRuns": "Le vote dure {{time}}.",
-    "delegateNeedsRelay": "Ce service de vote ne publie pas les délégations, et la publier via votre service de portefeuille lui montrerait quels votes de ce registre étaient les vôtres. Utilisez un service de vote qui les publie, ou le mode de portefeuille qui s'exécute dans ce navigateur."
+    "delegateNeedsRelay": "Ce service de vote ne publie pas les délégations. Un paiement de ce portefeuille à côté d'une délégation montrerait à quiconque détient sa clé de consultation, par exemple un service de portefeuille, quels votes de ce registre étaient les vôtres ; le portefeuille ne la publie donc pas lui-même. Utilisez un service de vote qui les publie.",
+    "createElectorate": "Qui vote",
+    "createEveryone": "Tous les détenteurs de pièces (votes publics)",
+    "createRoll": "Les inscrits sur « {{title}} » (votes privés)",
+    "createRollSnapshot": "Compte le poids inscrit sur « {{title}} » tel qu'il était il y a {{time}}."
   }
 }

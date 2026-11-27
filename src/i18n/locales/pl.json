@@ -2408,6 +2408,10 @@
     "delegateBad": "To nie jest adres do głosowania (86 znaków, 0-9 i a-f).",
     "countersEscrow": "Przekaż im także moje ukryte głosy do otwarcia po zamknięciu, aby głos się liczył, nawet jeśli jedna usługa zniknie. Każda z nich pozna wtedy te wybory wcześniej.",
     "createRuns": "Głosowanie trwa {{time}}.",
-    "delegateNeedsRelay": "Ta usługa głosowania nie publikuje delegacji, a opublikowanie jej przez usługę portfela pokazałoby tej usłudze, które głosy w tym rejestrze były twoje. Użyj usługi głosowania, która je publikuje, albo trybu portfela działającego w tej przeglądarce."
+    "delegateNeedsRelay": "Ta usługa głosowania nie publikuje delegacji. Płatność z tego portfela obok delegacji pokazałaby każdemu, kto ma klucz podglądu portfela, na przykład usłudze portfela, które głosy w tym rejestrze były twoje; dlatego portfel sam jej nie publikuje. Użyj usługi głosowania, która je publikuje.",
+    "createElectorate": "Kto głosuje",
+    "createEveryone": "Wszyscy posiadacze monet (głosy są jawne)",
+    "createRoll": "Zarejestrowani w „{{title}}” (głosy są prywatne)",
+    "createRollSnapshot": "Liczy wagę zarejestrowaną w „{{title}}” według stanu sprzed {{time}}."
   }
 }

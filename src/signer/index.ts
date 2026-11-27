@@ -328,6 +328,8 @@ export interface PollSpec {
   any_anchor: boolean;
   reveal_until?: number | null;
   quorum_sompi?: string | null;
+  /** A voter roll's id: the poll is voted from that roll's pool, and `snapshot` is the pool's. */
+  roll?: string | null;
 }
 
 /** Make a poll definition on the device; throws with the poll's own rule when one is broken. */

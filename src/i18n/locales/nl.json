@@ -2378,6 +2378,10 @@
     "delegateBad": "Dat is geen stemadres (86 tekens, 0-9 en a-f).",
     "countersEscrow": "Geef hun ook mijn verborgen stemmen om na de sluiting te openen, zodat de stem telt, ook als één dienst verdwijnt. Elk van hen kent die keuzes dan vooraf.",
     "createRuns": "De stemming loopt {{time}}.",
-    "delegateNeedsRelay": "Deze stemdienst plaatst geen delegaties, en plaatsen via je walletdienst zou die dienst laten zien welke stemmen in dit register van jou waren. Gebruik een stemdienst die ze plaatst, of de walletmodus die in deze browser draait."
+    "delegateNeedsRelay": "Deze stemdienst plaatst geen delegaties. Een betaling van deze wallet naast een delegatie zou iedereen die de kijksleutel van de wallet heeft, zoals een walletdienst, laten zien welke stemmen in dit register van jou waren; daarom plaatst de wallet haar niet zelf. Gebruik een stemdienst die ze plaatst.",
+    "createElectorate": "Wie stemt",
+    "createEveryone": "Alle munthouders (stemmen zijn openbaar)",
+    "createRoll": "Wie op “{{title}}” is geregistreerd (stemmen zijn privé)",
+    "createRollSnapshot": "Telt het op “{{title}}” geregistreerde gewicht zoals het {{time}} geleden was."
   }
 }

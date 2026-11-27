@@ -2378,6 +2378,10 @@
     "delegateBad": "Itu bukan alamat suara (86 karakter, 0-9 dan a-f).",
     "countersEscrow": "Berikan juga suara tersembunyi saya kepada mereka untuk dibuka setelah penutupan, agar suara tetap dihitung meski satu layanan hilang. Masing-masing dari mereka lalu mengetahui pilihan itu lebih awal.",
     "createRuns": "Pemungutan suara berlangsung {{time}}.",
-    "delegateNeedsRelay": "Layanan pemungutan suara ini tidak memposting delegasi, dan mempostingnya melalui layanan dompet Anda akan menunjukkan kepada layanan itu suara mana di daftar ini yang milik Anda. Gunakan layanan pemungutan suara yang mempostingnya, atau mode dompet yang berjalan di peramban ini."
+    "delegateNeedsRelay": "Layanan pemungutan suara ini tidak memposting delegasi. Pembayaran dari dompet ini di samping sebuah delegasi akan menunjukkan kepada siapa pun yang memegang kunci lihat dompet ini, misalnya layanan dompet, suara mana di daftar ini yang milik Anda; karena itu dompet tidak mempostingnya sendiri. Gunakan layanan pemungutan suara yang mempostingnya.",
+    "createElectorate": "Siapa yang memilih",
+    "createEveryone": "Semua pemegang koin (suara bersifat publik)",
+    "createRoll": "Yang terdaftar di “{{title}}” (suara bersifat pribadi)",
+    "createRollSnapshot": "Menghitung bobot yang terdaftar di “{{title}}” seperti keadaannya {{time}} yang lalu."
   }
 }

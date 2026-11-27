@@ -24,7 +24,6 @@ export const engine_prepare_registration_carrier: (a: number, b: number, c: numb
 export const engine_prepare_reveal_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
 export const engine_prepare_text_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
-export const engine_prepare_transfer_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
 export const engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
 export const engine_roll_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const engine_scanned: (a: number) => bigint;

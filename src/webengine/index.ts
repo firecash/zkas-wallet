@@ -412,11 +412,6 @@ export async function devicePoolTransfer(
   return poolVote({ op: "pool_transfer", pollHex: "", rollHex, skHex: await skOf(secret), recordsHex, to, exclude });
 }
 
-/** Post a delegation from the wallet running in this browser. */
-export async function browserPostTransfer(secret: string, rollHex: string, transferHex: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
-  return workerVote({ op: "transfer_post", pollHex: "", rollHex, skHex: await skOf(secret), transferHex });
-}
-
 /** Announce a poll on chain, paying a fee of at least `feeSompi`. */
 export async function browserAnnounce(secret: string, pollHex: string, feeSompi: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
   return workerVote({ op: "announce", pollHex, skHex: await skOf(secret), feeSompi });

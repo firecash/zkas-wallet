@@ -53,9 +53,11 @@ export function poll_info(poll_hex: string): string;
  *
  * `spec_json`: `{snapshot: {block, daa, leaves, root, nullifiers, spent_hash}, title, choices,
  * open_daa, close_daa (null: never closes), min_weight_sompi, text_hex?, revote, hold ("none",
- * "close", "unspent" or a DAA score), any_anchor, reveal_until?, quorum_sompi?}`; amounts are
- * decimal strings. The snapshot facts are the service's word: a poll made from wrong ones is
- * refused by every counter that checks it.
+ * "close", "unspent" or a DAA score), any_anchor, reveal_until?, quorum_sompi?, roll?}`; amounts
+ * are decimal strings. With `roll` (a voter roll's id, hex) the poll is voted from that roll's
+ * pool and `snapshot` holds the pool's facts (the service's `GET /rolls/:id/snapshot`). The
+ * snapshot facts are the service's word: a poll made from wrong ones is refused by every
+ * counter that checks it.
  */
 export function make_poll(network: string, spec_json: string): string;
 /**

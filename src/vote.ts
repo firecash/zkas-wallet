@@ -32,7 +32,6 @@ import {
   browserAnnounce,
   browserPostReveals,
   browserPostText,
-  browserPostTransfer,
   devicePoolTransfer,
   browserRegister,
   browserRollWeight,
@@ -352,10 +351,11 @@ export interface SnapshotOffer {
   announced_min_weight_sompi: string;
 }
 
-/** The snapshot the vote service offers to make polls at; `null` when it offers none. */
-export async function snapshotOffer(): Promise<SnapshotOffer | null> {
+/** The snapshot the vote service offers to make polls at (for a poll voted from a roll's pool:
+ *  that pool's facts); `null` when it offers none. */
+export async function snapshotOffer(rollId?: string): Promise<SnapshotOffer | null> {
   try {
-    const o = await serviceJson<SnapshotOffer>("/snapshot");
+    const o = await serviceJson<SnapshotOffer>(rollId ? `/rolls/${rollId}/snapshot` : "/snapshot", undefined, 120_000);
     return typeof o?.block === "string" && Number.isSafeInteger(o.daa) && Number.isSafeInteger(o.tip_daa) ? o : null;
   } catch {
     return null;
@@ -378,6 +378,9 @@ export interface PollDraft {
   quorumZkas: string;
   /** The full proposal ("" for none). */
   text: string;
+  /** A voter roll's id: the poll is voted, privately, from that roll's pool (the offer is then
+   *  that pool's). Such a poll closes, and holds no coins (the roll does that). */
+  roll?: string;
 }
 
 /** From the service's tip to the opening: the announcement has to be mined and listed first. */
@@ -400,6 +403,7 @@ export function zkasToSompi(text: string): bigint | null {
  * pays. Throws with the reason when the draft is not a poll.
  */
 export async function draftPoll(draft: PollDraft, offer: SnapshotOffer, network: Network = "mainnet"): Promise<{ pollHex: string; info: PollInfo; feeSompi: bigint }> {
+  if (draft.roll && draft.days === null) throw new Error("a poll voted from a roll closes");
   const never = draft.days === null;
   const open = offer.tip_daa + OPEN_DELAY_DAA;
   const close = never ? null : open + Math.round(draft.days! * DAA_PER_DAY);
@@ -416,10 +420,11 @@ export async function draftPoll(draft: PollDraft, offer: SnapshotOffer, network:
     // A poll that never closes counts coins while they are unspent, anchored anywhere, and the
     // latest ballot of a coin: the only setup under which its count stays true as coins move.
     revote: never || draft.revote,
-    hold: never ? "unspent" : draft.hold ? "close" : "none",
+    hold: never ? "unspent" : draft.hold && !draft.roll ? "close" : "none",
     any_anchor: never,
     reveal_until: !never && draft.sealed ? close! + REVEAL_WINDOW_DAA : null,
     quorum_sompi: quorum > 0n ? quorum.toString() : null,
+    roll: draft.roll ?? null,
   });
   const info = await pollInfo(pollHex);
   let fee = 0n;
@@ -1361,8 +1366,7 @@ const MAX_TRANSFERS = 4;
  * Delegate this wallet's pool notes on `roll` to the vote address `to`: every one of them, four
  * per transfer, each transfer in a payment of its own. Returns the weight moved and how many pool
  * notes are still to move (when a later transfer could not be posted; what went out is recorded).
- * The vote service's relay posts them; without one, a wallet running in this browser pays for
- * them itself, and a wallet that uses a wallet service does not delegate (see below).
+ * The vote service's relay posts them; without one nothing is delegated (see below).
  */
 export async function delegate(seed: string, address: string, roll: Roll, to: string): Promise<{ weight: bigint; left: number }> {
   const dest = to.trim().toLowerCase();
@@ -1386,30 +1390,22 @@ export async function delegate(seed: string, address: string, roll: Roll, to: st
       throw e;
     }
     if (built.roll_id !== roll.id) throw new Error("the transfer was built for another roll");
-    // Through the relay when the vote service has one: a payment of this wallet beside the
-    // transfer shows whoever knows the wallet's coins which pool notes were its own, and with
-    // them its earlier votes on the roll. Only the wallet itself knows them when it runs in this
-    // browser, so there it may pay; a wallet service knows them, so there it is the relay or
-    // nothing.
-    let sent: { txid: string; lost?: boolean };
+    // Through the vote service's relay, like a private vote, and never in a payment of this
+    // wallet: beside the transfer it would show anyone who holds the wallet's viewing key (a
+    // wallet service it uses, or ever used) which pool notes were its own, and with them its
+    // votes on the roll.
+    const record = (txid: string) =>
+      writeLocal(delegatedKey(address, roll.id), JSON.stringify([...delegations(address, roll.id), { to: dest, weight_sompi: built.weight_sompi, txid, positions: built.positions }]));
     try {
       const r = await serviceJson<{ txid?: string }>(`/rolls/${roll.id}/transfer`, { transfer_hex: built.transfer_hex }, 120_000);
-      sent = { txid: String(r.txid ?? "") };
+      record(String(r.txid ?? ""));
     } catch (e) {
-      const refused = e instanceof VoteServiceError && (e.code === "no_relay" || e.status === 404);
-      if (!refused) {
-        // An answer that never came may follow a posted transfer: recorded, then said.
-        if (!certainlyNotPosted(e)) {
-          writeLocal(delegatedKey(address, roll.id), JSON.stringify([...delegations(address, roll.id), { to: dest, weight_sompi: built.weight_sompi, txid: "", positions: built.positions }]));
-        }
-        throw e;
-      }
-      if (!browserModeChosen()) throw new Error(i18n.t("vote.delegateNeedsRelay"));
-      sent = await browserPostTransfer(seed, roll.roll_hex, built.transfer_hex);
+      if (e instanceof VoteServiceError && (e.code === "no_relay" || e.status === 404)) throw new Error(i18n.t("vote.delegateNeedsRelay"));
+      // An answer that never came may follow a posted transfer: recorded, so its notes are not
+      // moved again, then said.
+      if (!certainlyNotPosted(e)) record("");
+      throw e;
     }
-    // Recorded also when the answer was lost: the pool notes may have moved.
-    writeLocal(delegatedKey(address, roll.id), JSON.stringify([...delegations(address, roll.id), { to: dest, weight_sompi: built.weight_sompi, txid: sent.txid, positions: built.positions }]));
-    if (sent.lost) throw new Error("The connection dropped while the delegation was being posted. Check again in a few minutes before delegating again.");
     weight += BigInt(built.weight_sompi);
     left = built.left;
     if (!left) break;

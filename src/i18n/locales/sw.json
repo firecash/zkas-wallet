@@ -2378,6 +2378,10 @@
     "delegateBad": "Hiyo si anwani ya kura (herufi 86, 0-9 na a-f).",
     "countersEscrow": "Wape pia kura zangu zilizofichwa wazifungue baada ya kufungwa, ili kura ihesabiwe hata huduma moja ikitoweka. Kila mmoja wao atajua chaguo hizo mapema.",
     "createRuns": "Kura inaendelea kwa {{time}}.",
-    "delegateNeedsRelay": "Huduma hii ya kura haichapishi ukabidhi, na kuuchapisha kupitia huduma yako ya pochi kungeionyesha huduma hiyo ni kura zipi katika orodha hii zilikuwa zako. Tumia huduma ya kura inayozichapisha, au hali ya pochi inayoendeshwa katika kivinjari hiki."
+    "delegateNeedsRelay": "Huduma hii ya kura haichapishi ukabidhi. Malipo ya pochi hii kando ya ukabidhi yangemwonyesha yeyote mwenye ufunguo wa kutazama wa pochi, kama huduma ya pochi, ni kura zipi katika orodha hii zilikuwa zako; kwa hiyo pochi haiuchapishi yenyewe. Tumia huduma ya kura inayozichapisha.",
+    "createElectorate": "Nani anapiga kura",
+    "createEveryone": "Kila mmiliki wa sarafu (kura ni za wazi)",
+    "createRoll": "Waliosajiliwa kwenye “{{title}}” (kura ni za faragha)",
+    "createRollSnapshot": "Huhesabu uzito uliosajiliwa kwenye “{{title}}” kama ulivyokuwa {{time}} zilizopita."
   }
 }

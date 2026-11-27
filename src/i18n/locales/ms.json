@@ -2378,6 +2378,10 @@
     "delegateBad": "Itu bukan alamat undi (86 aksara, 0-9 dan a-f).",
     "countersEscrow": "Berikan juga undi tersembunyi saya kepada mereka untuk dibuka selepas penutupan, supaya undi tetap dikira walaupun satu perkhidmatan hilang. Setiap satu daripada mereka akan mengetahui pilihan itu lebih awal.",
     "createRuns": "Undian berlangsung selama {{time}}.",
-    "delegateNeedsRelay": "Perkhidmatan undian ini tidak menghantar perwakilan, dan menghantarnya melalui perkhidmatan dompet anda akan menunjukkan kepada perkhidmatan itu undi mana dalam daftar ini milik anda. Gunakan perkhidmatan undian yang menghantarnya, atau mod dompet yang berjalan dalam pelayar ini."
+    "delegateNeedsRelay": "Perkhidmatan undian ini tidak menghantar perwakilan. Bayaran daripada dompet ini di sisi sesuatu perwakilan akan menunjukkan kepada sesiapa yang memegang kunci lihat dompet ini, seperti perkhidmatan dompet, undi mana dalam daftar ini milik anda; maka dompet tidak menghantarnya sendiri. Gunakan perkhidmatan undian yang menghantarnya.",
+    "createElectorate": "Siapa yang mengundi",
+    "createEveryone": "Semua pemegang syiling (undi adalah terbuka)",
+    "createRoll": "Mereka yang berdaftar pada “{{title}}” (undi adalah peribadi)",
+    "createRollSnapshot": "Mengira berat yang didaftarkan pada “{{title}}” seperti keadaannya {{time}} yang lalu."
   }
 }

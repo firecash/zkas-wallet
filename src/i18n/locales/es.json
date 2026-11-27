@@ -2393,6 +2393,10 @@
     "delegateBad": "Eso no es una dirección de voto (86 caracteres, 0-9 y a-f).",
     "countersEscrow": "Darles también mis votos ocultos para que los abran tras el cierre, de modo que el voto cuente aunque un servicio desaparezca. Cada uno de ellos conocerá entonces esas opciones antes de tiempo.",
     "createRuns": "La votación dura {{time}}.",
-    "delegateNeedsRelay": "Este servicio de votación no publica delegaciones, y publicarla a través de tu servicio de billetera le mostraría qué votos de este registro eran tuyos. Usa un servicio de votación que las publique, o el modo de billetera que se ejecuta en este navegador."
+    "delegateNeedsRelay": "Este servicio de votación no publica delegaciones. Un pago de esta billetera junto a una mostraría a cualquiera que tenga su clave de visualización, como un servicio de billetera, qué votos de este registro eran tuyos, así que la billetera no la publica por sí misma. Usa un servicio de votación que las publique.",
+    "createElectorate": "Quién vota",
+    "createEveryone": "Todos los titulares de monedas (los votos son públicos)",
+    "createRoll": "Los registrados en «{{title}}» (los votos son privados)",
+    "createRollSnapshot": "Cuenta el peso registrado en «{{title}}» tal como estaba hace {{time}}."
   }
 }

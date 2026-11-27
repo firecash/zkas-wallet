@@ -368,6 +368,10 @@ export function page_index_of(bytes, hash_hex) {
  * leave alone: notes a transfer posted moments ago already moves, which the records do not show
  * yet. Returns `{roll_id, weight_sompi, notes, positions, left, transfer_hex}`; `left` counts the
  * pool notes a further delegation would move.
+ *
+ * There is no function here that pays for posting it: a payment of this wallet beside the
+ * transfer would show anyone who holds the wallet's viewing key which pool notes were its, and
+ * with them its votes on the roll. A vote service's relay posts it.
  * @param {string} sk_hex
  * @param {string} roll_hex
  * @param {string} records_hex
@@ -1685,43 +1689,6 @@ export class Engine {
             const ptr2 = passStringToWasm0(fee_sompi, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
             const len2 = WASM_VECTOR_LEN;
             wasm.engine_prepare_announce_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
-            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
-            var ptr4 = r0;
-            var len4 = r1;
-            if (r3) {
-                ptr4 = 0; len4 = 0;
-                throw takeObject(r2);
-            }
-            deferred5_0 = ptr4;
-            deferred5_1 = len4;
-            return getStringFromWasm0(ptr4, len4);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
-        }
-    }
-    /**
-     * The payment that posts a transfer inside a roll's pool ([`pool_transfer_with_key`]).
-     * @param {string} sk_hex
-     * @param {string} roll_hex
-     * @param {string} transfer_hex
-     * @returns {string}
-     */
-    prepare_transfer_carrier(sk_hex, roll_hex, transfer_hex) {
-        let deferred5_0;
-        let deferred5_1;
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
-            const len0 = WASM_VECTOR_LEN;
-            const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
-            const len1 = WASM_VECTOR_LEN;
-            const ptr2 = passStringToWasm0(transfer_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
-            const len2 = WASM_VECTOR_LEN;
-            wasm.engine_prepare_transfer_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);

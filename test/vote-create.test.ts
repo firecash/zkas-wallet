@@ -96,6 +96,21 @@ describe("making a poll", () => {
     await expect(draftPoll({ ...DRAFT, quorumZkas: "many" }, OFFER)).rejects.toThrow();
   });
 
+  it("makes a private poll from a roll's offered pool: it names the roll, closes, and holds no coins", async () => {
+    const rid = "09".repeat(32);
+    const asked: string[] = [];
+    globalThis.fetch = vi.fn(async (url: unknown) => {
+      asked.push(String(url));
+      return new Response(JSON.stringify({ ...OFFER, roll: rid }), { status: 200 });
+    }) as typeof fetch;
+    const offer = await snapshotOffer(rid);
+    expect(asked[0]).toMatch(new RegExp(`/rolls/${rid}/snapshot$`));
+    const made = await draftPoll({ ...DRAFT, sealed: true, hold: true, roll: rid }, offer!);
+    expect(made.info).toMatchObject({ roll: rid, sealed: true, hold: "none", snapshot_daa: 5_000 });
+    expect(made.info.id).not.toBe((await draftPoll({ ...DRAFT, sealed: true }, OFFER)).info.id);
+    await expect(draftPoll({ ...DRAFT, days: null, roll: rid }, offer!)).rejects.toThrow(/closes/);
+  });
+
   it("announces from this browser's wallet, remembers the poll, and publishes its text", async () => {
     const made = await draftPoll({ ...DRAFT, text: "the proposal" }, OFFER);
     expect(await announcePoll("seed", made.pollHex, "the proposal", made.feeSompi)).toBe(made.info.id);
@@ -193,7 +208,6 @@ describe("delegating registered weight", () => {
           ? { roll_id: "r1", weight_sompi: "700", notes: 4, positions: [0, 1, 2, 3], left: 2, transfer_hex: "feed" }
           : { roll_id: "r1", weight_sompi: "30", notes: 2, positions: [4, 5], left: 0, transfer_hex: "beef" },
       );
-    const own = vi.spyOn(web, "browserPostTransfer").mockResolvedValue({ txid: "own", fee_sompi: 1, positions: [3] });
     relay = (hex) => taken(`relay-${hex}`);
     service();
     // Not an address: nothing is asked or built.
@@ -203,33 +217,28 @@ describe("delegating registered weight", () => {
     expect(asked).toEqual(["GET /rolls/r1/pool", "POST /rolls/r1/transfer", "POST /rolls/r1/transfer"]);
     // The second transfer leaves alone what the first one moves.
     expect(built.mock.calls.map((c) => c.slice(1))).toEqual([["aa", "0102ff", TO, []], ["aa", "0102ff", TO, [0, 1, 2, 3]]]);
-    expect(own).not.toHaveBeenCalled();
     expect(delegations("zkas:me", "r1")).toEqual([
       { to: TO, weight_sompi: "700", txid: "relay-feed", positions: [0, 1, 2, 3] },
       { to: TO, weight_sompi: "30", txid: "relay-beef", positions: [4, 5] },
     ]);
 
-    // No relay: a wallet running in this browser pays for the transfers itself.
-    localStorage.clear();
-    relay = noRelay;
-    expect(await delegate("seed", "zkas:me", roll, TO)).toEqual({ weight: 730n, left: 0 });
-    expect(own.mock.calls.map((c) => c.slice(1))).toEqual([["aa", "feed"], ["aa", "beef"]]);
-    expect(delegations("zkas:me", "r1").map((d) => d.txid)).toEqual(["own", "own"]);
-
-    // No relay and a wallet service: not posted through it (it would learn which pool notes, and
-    // so which earlier votes, were this wallet's), and said so.
-    localStorage.clear();
-    browser = false;
-    voteCarrier.mockClear();
-    own.mockClear();
-    await expect(delegate("seed", "zkas:me", roll, TO)).rejects.toThrow(/wallet service/i);
-    expect(voteCarrier).not.toHaveBeenCalled();
-    expect(own).not.toHaveBeenCalled();
-    expect(delegations("zkas:me", "r1")).toEqual([]);
-    // With a relay it delegates like any other wallet.
+    // No relay: nothing is posted, in either wallet mode (a payment of the wallet beside the
+    // transfer would show a holder of its viewing key which votes on the roll were its), and
+    // the wallet says so.
+    for (const mode of [true, false]) {
+      localStorage.clear();
+      browser = mode;
+      relay = noRelay;
+      voteCarrier.mockClear();
+      await expect(delegate("seed", "zkas:me", roll, TO)).rejects.toThrow(/does not post delegations/);
+      expect(voteCarrier).not.toHaveBeenCalled();
+      expect(delegations("zkas:me", "r1")).toEqual([]);
+    }
+    // With a relay a wallet that uses a wallet service delegates like any other.
     relay = (hex) => taken(`relay-${hex}`);
     expect(await delegate("seed", "zkas:me", roll, TO)).toEqual({ weight: 730n, left: 0 });
     expect(voteCarrier).not.toHaveBeenCalled();
+    browser = true;
 
     // The relay refuses the second transfer: the first stays recorded, and the next press goes
     // on from there.

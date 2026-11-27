@@ -170,7 +170,7 @@ const EMPTY_DRAFT: PollDraft = { title: "", choices: [], days: 7, sealed: false,
 
 /** Make a poll: typed here, made by the device's signer at the snapshot the vote service offers,
  *  shown as the device reads it back, and announced on chain in a payment this wallet pays. */
-function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => void }) {
+function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: Roll[]; onMade: () => void }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
   const [shown, setShown] = useState(false);
@@ -183,10 +183,14 @@ function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => v
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
-  const show = () => {
+  // Who votes: every coin holder, or the registrants of a roll whose pool has formed.
+  const [rollId, setRollId] = useState("");
+  const formed = rolls.filter((r) => r.frozen);
+  const roll = formed.find((r) => r.id === rollId);
+  const show = (forRoll = rollId) => {
     setShown(true);
     setOffer(undefined);
-    void snapshotOffer().then(setOffer);
+    void snapshotOffer(forRoll || undefined).then(setOffer);
   };
   const set = (patch: Partial<PollDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const review = async () => {
@@ -194,12 +198,12 @@ function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => v
     setBusy(true);
     try {
       // The newest offer: the opening is counted from the service's tip.
-      const fresh = (await snapshotOffer()) ?? offer;
+      const fresh = (await snapshotOffer(rollId || undefined)) ?? offer;
       if (!fresh) throw new Error(t("vote.createNone"));
       setOffer(fresh);
       const d = Number(days);
       if (!never && !(d > 0 && d <= 3650)) throw new Error(t("vote.createDays"));
-      setMade(await draftPoll({ ...draft, choices: choices.split(/\r?\n/), days: never ? null : d }, fresh, networkOf(status)));
+      setMade(await draftPoll({ ...draft, choices: choices.split(/\r?\n/), days: never && !roll ? null : d, roll: roll?.id }, fresh, networkOf(status)));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -231,7 +235,16 @@ function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => v
   return (
     <section className="control-card vote-poll">
       <div className="card-title-row"><div><h2>{t("vote.createTitle")}</h2><p>{t("vote.createHint")}</p></div></div>
-      {!shown && <button className="btn ghost" onClick={show}>{t("vote.createTitle")}</button>}
+      {!shown && <button className="btn ghost" onClick={() => show()}>{t("vote.createTitle")}</button>}
+      {shown && !made && formed.length > 0 && (
+        <div className="vote-mine">
+          <label className="subtle">{t("vote.createElectorate")}</label>
+          <select value={rollId} disabled={busy} onChange={(e) => { setRollId(e.target.value); show(e.target.value); }}>
+            <option value="">{t("vote.createEveryone")}</option>
+            {formed.map((r) => <option key={r.id} value={r.id}>{t("vote.createRoll", { title: r.info.title })}</option>)}
+          </select>
+        </div>
+      )}
       {shown && offer === undefined && <p className="subtle">{t("vote.loading")}</p>}
       {shown && offer === null && <p className="subtle">{t("vote.createNone")}</p>}
       {doneId && (
@@ -246,11 +259,13 @@ function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => v
           <input value={draft.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} dir="auto" />
           <label className="subtle">{t("vote.createChoices")}</label>
           <textarea value={choices} onChange={(e) => setChoices(e.target.value)} rows={3} dir="auto" />
-          <label className="vote-choice">
-            <input type="checkbox" checked={never} onChange={(e) => setNever(e.target.checked)} />
-            <span>{t("vote.createNever")}</span>
-          </label>
-          {!never && (
+          {!roll && (
+            <label className="vote-choice">
+              <input type="checkbox" checked={never} onChange={(e) => setNever(e.target.checked)} />
+              <span>{t("vote.createNever")}</span>
+            </label>
+          )}
+          {(!never || roll) && (
             <>
               <label className="subtle">{t("vote.createDays")}</label>
               <input value={days} onChange={(e) => setDays(e.target.value)} inputMode="decimal" maxLength={8} />
@@ -262,10 +277,12 @@ function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => v
                 <input type="checkbox" checked={draft.revote} onChange={(e) => set({ revote: e.target.checked })} />
                 <span>{t("vote.createRevote")}</span>
               </label>
-              <label className="vote-choice">
-                <input type="checkbox" checked={draft.hold} onChange={(e) => set({ hold: e.target.checked })} />
-                <span>{t("vote.createHold")}</span>
-              </label>
+              {!roll && (
+                <label className="vote-choice">
+                  <input type="checkbox" checked={draft.hold} onChange={(e) => set({ hold: e.target.checked })} />
+                  <span>{t("vote.createHold")}</span>
+                </label>
+              )}
             </>
           )}
           <label className="subtle">{t("vote.createQuorum")}</label>
@@ -281,7 +298,11 @@ function CreatePoll({ status, onMade }: { status: Status | null; onMade: () => v
           <ul className="vote-setup">
             {made.info.choices.map((c, i) => <li key={i} dir="auto">{c}</li>)}
           </ul>
-          <p className="subtle">{t("vote.createSnapshot", { time: about(t, Math.max(0, offer.tip_daa - made.info.snapshot_daa)) })}</p>
+          <p className="subtle">
+            {made.info.roll
+              ? t("vote.createRollSnapshot", { title: roll?.info.title ?? "", time: about(t, Math.max(0, offer.tip_daa - made.info.snapshot_daa)) })
+              : t("vote.createSnapshot", { time: about(t, Math.max(0, offer.tip_daa - made.info.snapshot_daa)) })}
+          </p>
           <p className="subtle">{t("vote.stateSoon", { time: about(t, Math.max(0, made.info.open_daa - offer.tip_daa)) })}</p>
           <p className="subtle">{made.info.never_closes ? t("vote.stateNever") : t("vote.createRuns", { time: about(t, made.info.close_daa - made.info.open_daa) })}</p>
           <SetupNotes poll={{ info: made.info, tip_daa: offer.tip_daa } as Poll} />
@@ -846,7 +867,7 @@ export function Vote() {
           {openError && <div className="control-error">{openError}</div>}
         </section>
       )}
-      {reachable && <CreatePoll status={status} onMade={() => void refresh()} />}
+      {reachable && <CreatePoll status={status} rolls={rolls} onMade={() => void refresh()} />}
       <section className="control-card vote-poll">
         <div className="card-title-row"><div><h2>{t("vote.serviceTitle")}</h2><p>{t("vote.serviceHint")}</p></div></div>
         <p className="subtle mono" dir="ltr">{voteServiceBase() ?? ""}</p>

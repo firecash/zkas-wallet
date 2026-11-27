@@ -2378,6 +2378,10 @@
     "delegateBad": "Bu bir oy adresi değil (86 karakter, 0-9 ve a-f).",
     "countersEscrow": "Gizli oylarımı kapanıştan sonra açmaları için onlara da ver; böylece bir hizmet kaybolsa bile oy sayılır. Her biri bu seçimleri o zaman önceden bilir.",
     "createRuns": "Oylama {{time}} sürer.",
-    "delegateNeedsRelay": "Bu oylama hizmeti devirleri yayımlamıyor; cüzdan hizmetiniz üzerinden yayımlamak ise o hizmete bu kütükteki hangi oyların size ait olduğunu gösterir. Devirleri yayımlayan bir oylama hizmeti ya da bu tarayıcıda çalışan cüzdan modunu kullanın."
+    "delegateNeedsRelay": "Bu oylama hizmeti devirleri yayımlamıyor. Bu cüzdanın bir devrin yanında yaptığı ödeme, cüzdanın görüntüleme anahtarına sahip herkese, örneğin bir cüzdan hizmetine, bu kütükteki hangi oyların size ait olduğunu gösterir; bu yüzden cüzdan onu kendisi yayımlamaz. Devirleri yayımlayan bir oylama hizmeti kullanın.",
+    "createElectorate": "Kim oy verir",
+    "createEveryone": "Tüm coin sahipleri (oylar herkese açık)",
+    "createRoll": "“{{title}}” kütüğüne kayıtlı olanlar (oylar gizli)",
+    "createRollSnapshot": "“{{title}}” kütüğüne kayıtlı ağırlığı {{time}} önceki haliyle sayar."
   }
 }

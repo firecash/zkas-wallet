@@ -36,6 +36,10 @@ export function page_index_of(bytes: Uint8Array, hash_hex: string): number;
  * leave alone: notes a transfer posted moments ago already moves, which the records do not show
  * yet. Returns `{roll_id, weight_sompi, notes, positions, left, transfer_hex}`; `left` counts the
  * pool notes a further delegation would move.
+ *
+ * There is no function here that pays for posting it: a payment of this wallet beside the
+ * transfer would show anyone who holds the wallet's viewing key which pool notes were its, and
+ * with them its votes on the roll. A vote service's relay posts it.
  */
 export function pool_transfer_with_key(sk_hex: string, roll_hex: string, records_hex: string, to_hex: string, exclude_json: string): string;
 export function page_cursor(bytes: Uint8Array): string;
@@ -408,10 +412,6 @@ export class Engine {
    */
   prepare_announce_carrier(sk_hex: string, poll_hex: string, fee_sompi: string): string;
   /**
-   * The payment that posts a transfer inside a roll's pool ([`pool_transfer_with_key`]).
-   */
-  prepare_transfer_carrier(sk_hex: string, roll_hex: string, transfer_hex: string): string;
-  /**
    * The payment that posts a registration, paid from one settled coin that is not registered
    * (`registered_json`: every position this wallet has registered on the roll): paying with a
    * registered coin would move it and drop its registration.
@@ -555,7 +555,6 @@ export interface InitOutput {
   readonly engine_prepare_reveal_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
   readonly engine_prepare_text_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
-  readonly engine_prepare_transfer_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly engine_roll_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly engine_scanned: (a: number) => bigint;

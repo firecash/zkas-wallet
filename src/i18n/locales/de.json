@@ -2378,6 +2378,10 @@
     "delegateBad": "Das ist keine Abstimmungsadresse (86 Zeichen, 0-9 und a-f).",
     "countersEscrow": "Ihnen auch meine verdeckten Stimmen geben, damit sie sie nach dem Schluss öffnen und die Stimme zählt, selbst wenn ein Dienst ausfällt. Jeder von ihnen kennt diese Wahl dann vorab.",
     "createRuns": "Die Abstimmung läuft {{time}}.",
-    "delegateNeedsRelay": "Dieser Abstimmungsdienst veröffentlicht keine Delegationen, und über deinen Wallet-Dienst veröffentlicht würde dieser sehen, welche Stimmen in diesem Register deine waren. Nutze einen Abstimmungsdienst, der sie veröffentlicht, oder den Wallet-Modus, der in diesem Browser läuft."
+    "delegateNeedsRelay": "Dieser Abstimmungsdienst veröffentlicht keine Delegationen. Eine Zahlung dieses Wallets neben einer Delegation würde jedem, der den Ansichtsschlüssel des Wallets hält, etwa einem Wallet-Dienst, zeigen, welche Stimmen in diesem Register deine waren; deshalb veröffentlicht das Wallet sie nicht selbst. Nutze einen Abstimmungsdienst, der sie veröffentlicht.",
+    "createElectorate": "Wer abstimmt",
+    "createEveryone": "Alle Coin-Inhaber (Stimmen sind öffentlich)",
+    "createRoll": "Die auf „{{title}}“ Registrierten (Stimmen sind privat)",
+    "createRollSnapshot": "Zählt das auf „{{title}}“ registrierte Gewicht, wie es vor {{time}} stand."
   }
 }

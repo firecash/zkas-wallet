@@ -716,6 +716,10 @@
     "delegateBad": "That is not a vote address (86 characters, 0-9 and a-f).",
     "countersEscrow": "Also give them my hidden votes to open after the close, so the vote counts even if one service goes away. Each of them then knows those choices early.",
     "createRuns": "Voting runs for {{time}}.",
-    "delegateNeedsRelay": "This vote service does not post delegations, and posting one through your wallet service would show that service which votes on this roll were yours. Use a vote service that posts them, or the wallet mode that runs in this browser."
+    "delegateNeedsRelay": "This vote service does not post delegations. A payment of this wallet beside one would show anyone who holds the wallet's viewing key, such as a wallet service, which votes on this roll were yours, so the wallet does not post it itself. Use a vote service that posts them.",
+    "createElectorate": "Who votes",
+    "createEveryone": "Every coin holder (votes are public)",
+    "createRoll": "Those registered on “{{title}}” (votes are private)",
+    "createRollSnapshot": "Counts the weight registered on “{{title}}” as it stood {{time}} ago."
   }
 }

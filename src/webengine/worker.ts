@@ -58,7 +58,6 @@ interface LiveEngine {
   prepare_pool_ballot?(skHex: string, pollHex: string, recordsHex: string, choice: number, positionsJson: string): string;
   prepare_reveal_carrier?(skHex: string, pollHex: string, revealsJson: string): string;
   prepare_announce_carrier?(skHex: string, pollHex: string, feeSompi: string): string;
-  prepare_transfer_carrier?(skHex: string, rollHex: string, transferHex: string): string;
   prepare_text_carrier?(skHex: string, pollHex: string, textHex: string): string;
   checkpoint(): Uint8Array;
 }
@@ -178,7 +177,7 @@ async function submit(
 interface VoteMessage {
   type: "vote";
   id: number;
-  op: "weight" | "ballot" | "post" | "unspent" | "roll_weight" | "register" | "pool_weight" | "pool_ballot" | "reveals" | "announce" | "text" | "pool_transfer" | "transfer_post";
+  op: "weight" | "ballot" | "post" | "unspent" | "roll_weight" | "register" | "pool_weight" | "pool_ballot" | "reveals" | "announce" | "text" | "pool_transfer";
   pollHex: string;
   skHex?: string;
   choice?: number;
@@ -201,9 +200,8 @@ interface VoteMessage {
   recordsHex?: string;
   /** `reveals`: the reveals to publish. */
   reveals?: string[];
-  /** `pool_transfer`: the vote address delegated to (hex). `transfer_post`: the transfer (hex). */
+  /** `pool_transfer`: the vote address delegated to (hex). */
   to?: string;
-  transferHex?: string;
   /** `announce`: the fee to pay at least, in sompi. `text`: the proposal text (hex). */
   feeSompi?: string;
   textHex?: string;
@@ -234,10 +232,6 @@ async function voteSetup(eng: LiveEngine, msg: VoteMessage): Promise<{ json: str
     const sent = await sendCarrier(eng, prepared);
     if ("error" in sent) return sent;
     return { json: JSON.stringify({ ...JSON.parse(sent.json), weight_sompi: reg.weight_sompi }) };
-  }
-  if (msg.op === "transfer_post") {
-    if (!eng.prepare_transfer_carrier) return outdated;
-    return sendCarrier(eng, JSON.parse(eng.prepare_transfer_carrier(msg.skHex ?? "", msg.rollHex ?? "", msg.transferHex ?? "")) as Prepared);
   }
   if (msg.op === "announce") {
     if (!eng.prepare_announce_carrier) return outdated;
@@ -284,7 +278,7 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
   if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || eng.vote_weight.length < 3 || !eng.mark_sent || !eng.unspent) return { error: "This browser's wallet engine is out of date; reload the page." };
   try {
     applyReserved(eng, msg.reserved);
-    if (msg.op === "roll_weight" || msg.op === "register" || msg.op === "pool_weight" || msg.op === "pool_ballot" || msg.op === "reveals" || msg.op === "announce" || msg.op === "text" || msg.op === "transfer_post") return await voteSetup(eng, msg);
+    if (msg.op === "roll_weight" || msg.op === "register" || msg.op === "pool_weight" || msg.op === "pool_ballot" || msg.op === "reveals" || msg.op === "announce" || msg.op === "text") return await voteSetup(eng, msg);
     if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? []), JSON.stringify(msg.carriers ?? [])) };
     if (msg.op === "unspent") return { json: JSON.stringify(eng.unspent(JSON.stringify(msg.positions ?? []))) };
     if (msg.op === "ballot") return { json: eng.prepare_ballot(msg.skHex ?? "", msg.pollHex, msg.choice ?? -1, JSON.stringify(msg.positions ?? [])) };
