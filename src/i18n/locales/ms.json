@@ -2186,5 +2186,9 @@
   "tray": {
     "open": "Buka ZKas Wallet",
     "quit": "Keluar dan hentikan perkhidmatan"
+  },
+  "soundSetting": {
+    "title": "Kesan bunyi",
+    "detail": "Bunyi pendek apabila bayaran dihantar atau diterima."
   }
 }

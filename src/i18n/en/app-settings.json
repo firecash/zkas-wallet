@@ -226,5 +226,9 @@
     "hint": "Point the camera at the recipient's address QR code",
     "close": "Close",
     "cancel": "Cancel"
+  },
+  "soundSetting": {
+    "title": "Sound effects",
+    "detail": "A short sound when a payment is sent or received."
   }
 }

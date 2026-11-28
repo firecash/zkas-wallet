@@ -48,6 +48,102 @@ interface LiveEngine {
   mark_sent?(positionsJson: string, txidHex: string, outflow: bigint): void;
   unspent?(positionsJson: string): boolean;
   checkpoint(): Uint8Array;
+  /** Memo and send details learned before their history rows exist (engine 2026-11-29+). */
+  known_bytes?(): Uint8Array;
+  load_known?(bytes: Uint8Array): void;
+  /** Rows still missing a memo or sent details, `[{txid, daa}]`. */
+  details_wanted?(): string;
+  apply_detail_chunk?(bytes: Uint8Array, segment: bigint, chunk: number): number;
+}
+
+/** Checkpoint plus the known details beside it (a separate key: the checkpoint format is fixed). */
+async function saveAll(id: string, eng: LiveEngine, checkpoint?: Uint8Array): Promise<boolean> {
+  const ok = await saveCheckpoint(id, checkpoint ?? eng.checkpoint()).catch(() => false);
+  try {
+    const k = eng.known_bytes?.();
+    if (k) await saveCheckpoint(`${id}:known`, k);
+  } catch {
+    /* only costs a later fetch */
+  }
+  return ok;
+}
+
+interface DetailChunk {
+  segment: number;
+  chunk: number;
+  from_daa: number;
+  to_daa: number;
+  file?: string;
+  sha256: string;
+  bytes: number;
+}
+
+const DETAILS_EVERY_MS = 10 * 60_000;
+let detailsAt = 0;
+let detailsBusy = false;
+
+/**
+ * Complete history rows the engine could not (a memo received while this page was closed, a
+ * payment of this wallet's sent from elsewhere): from the published detail chunks, the full
+ * transactions cut by the hour. Only the hours holding such a row are downloaded, from the same
+ * mirrors as the chain files, so no node is ever asked which block mattered. Checked against
+ * the signed details manifest; the engine only adds details to rows its own scan found.
+ */
+async function fillDetails(
+  files: string[],
+  verify: ((json: string) => string) | undefined,
+  matches: (bytes: Uint8Array, sha: string, size: bigint) => boolean,
+  save: () => Promise<unknown>,
+): Promise<void> {
+  const eng = live;
+  if (!verify || !eng?.details_wanted || !eng.apply_detail_chunk || detailsBusy) return;
+  if (Date.now() - detailsAt < DETAILS_EVERY_MS) return;
+  detailsAt = Date.now();
+  detailsBusy = true;
+  try {
+    const wanted = JSON.parse(eng.details_wanted()) as { txid: string; daa: number }[];
+    if (!wanted.length) return;
+    let man: { segments: number[]; chunks: DetailChunk[] } | null = null;
+    let first = "";
+    for (const base of files) {
+      try {
+        const r = await fetch(`${base}/details-v1.json`);
+        if (!r.ok) continue;
+        man = JSON.parse(verify(await r.text()));
+        first = base;
+        break;
+      } catch {
+        /* next mirror */
+      }
+    }
+    if (!man) return;
+    const published = new Set(man.segments);
+    const needed = new Map<string, DetailChunk>();
+    for (const w of wanted) {
+      const c = man.chunks.find((x) => x.from_daa <= w.daa && w.daa < x.to_daa);
+      if (c?.file && published.has(c.segment)) needed.set(c.file, c);
+    }
+    let filled = 0;
+    for (const c of needed.values()) {
+      for (const base of [first, ...files.filter((b) => b !== first)]) {
+        try {
+          const r = await fetch(`${base}/${c.file}`);
+          if (!r.ok) continue;
+          const bytes = new Uint8Array(await r.arrayBuffer());
+          if (!matches(bytes, c.sha256, BigInt(c.bytes))) continue;
+          filled += eng.apply_detail_chunk(bytes, BigInt(c.segment), c.chunk);
+          break;
+        } catch {
+          /* next mirror */
+        }
+      }
+    }
+    if (filled) await save();
+  } catch {
+    /* tried again in DETAILS_EVERY_MS */
+  } finally {
+    detailsBusy = false;
+  }
 }
 let live: LiveEngine | null = null;
 let current: StartMessage | null = null;
@@ -122,7 +218,7 @@ async function send(msg: SendMessage): Promise<{ txid: string; feeSompi: number;
     // cannot build a second payment from them, and say so instead of "nothing was sent".
     if (prepared.txid) {
       eng.mark_sent(JSON.stringify(prepared.positions), prepared.txid, BigInt(prepared.outflow));
-      await saveCheckpoint(current.id, eng.checkpoint()).catch(() => false);
+      await saveAll(current.id, eng);
     }
     return { error: "The connection dropped while this payment was being sent, so it is not known whether it went out. Check History in a minute; its coins are held back meanwhile, so trying again cannot pay twice." };
   }
@@ -131,7 +227,7 @@ async function send(msg: SendMessage): Promise<{ txid: string; feeSompi: number;
   // Parked, not deleted: the notes leave the balance now and come back on their own if the
   // payment is never mined. Saved at once, so a reload cannot offer the same notes again.
   eng.mark_sent(JSON.stringify(prepared.positions), txid, BigInt(prepared.outflow));
-  await saveCheckpoint(current.id, eng.checkpoint()).catch(() => false);
+  await saveAll(current.id, eng);
   return { txid, feeSompi: prepared.fee, merged: prepared.merged };
 }
 
@@ -171,6 +267,7 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | { type: "s
   });
   const { m } = await ready;
   const { Engine, segment_matches, verify_manifest, warm_prover } = m;
+  const verifyDetails = (m as unknown as { verify_details_manifest?: (json: string) => string }).verify_details_manifest;
   const pageCursor = (m as unknown as { page_cursor?: (b: Uint8Array) => string }).page_cursor;
   const pageIndexOf = (m as unknown as { page_index_of?: (b: Uint8Array, h: string) => number }).page_index_of;
   // Run until stopped. A failed run — a mirror or the gateway unreachable for a moment, the
@@ -188,7 +285,7 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | { type: "s
         create: (boundary, birthday) => new Engine(msg.fvkHex, boundary, birthday),
         restore: (bytes) => Engine.restore(msg.fvkHex, bytes),
         load: () => loadCheckpoint(msg.id),
-        save: (b) => saveCheckpoint(msg.id, b),
+        save: (b) => (live ? saveAll(msg.id, live, b) : saveCheckpoint(msg.id, b)),
         files: msg.files,
         gateway: msg.gateway,
         birthday: msg.birthday,
@@ -198,6 +295,7 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | { type: "s
           post(st);
           // At the tip and idle: build the proving key now (~3 s, once per page) so the first
           // payment does not wait for it.
+          if (st.phase === "synced") void fillDetails(msg.files, verifyDetails, segment_matches, () => (live ? saveAll(msg.id, live) : Promise.resolve(false)));
           if (st.phase === "synced" && !warmed) {
             warmed = true;
             setTimeout(() => {
@@ -211,6 +309,13 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | { type: "s
         },
         onEngine: (e) => {
           live = e as unknown as LiveEngine;
+          // What this wallet learned before a reload (its own sends, memos read while pending).
+          const eng = live;
+          void loadCheckpoint(`${msg.id}:known`)
+            .then((k) => {
+              if (k && eng.load_known) eng.load_known(k);
+            })
+            .catch(() => undefined);
         },
         shouldStop: () => stopped,
         pageCursor,

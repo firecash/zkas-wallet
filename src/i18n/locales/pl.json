@@ -2216,5 +2216,9 @@
   "tray": {
     "open": "Otwórz ZKas Wallet",
     "quit": "Zakończ i zatrzymaj usługi"
+  },
+  "soundSetting": {
+    "title": "Efekty dźwiękowe",
+    "detail": "Krótki dźwięk przy wysłaniu lub otrzymaniu płatności."
   }
 }

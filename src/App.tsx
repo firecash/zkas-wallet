@@ -13,6 +13,7 @@ import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { parsePairingUri } from "./pairing";
 import { attachTapHaptics, successFeedback } from "./haptics";
+import { playSound, setSoundsOn, soundsOn } from "./sounds";
 import { ensureNotificationPermission, notifyOs, useToast } from "./toast";
 import {
   loadTxs,
@@ -35,13 +36,13 @@ import { useMaintenance, mergeInFlight, exclusiveMerge } from "./useMaintenance"
 import { isMaintenanceEnabled, setMaintenanceEnabled } from "./maintenance";
 import { estimateDuration, recordDuration, remainingLabel } from "./timing";
 import { forgetReceipts, loadBaseline, recordArrival, saveBaseline } from "./receipts";
-import { byNewest, isConsolidationRow, usableTime } from "./history";
+import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./history";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, sanitizeAmountInput, shortAddr, trimTrailingZeros } from "./lib/utils";
 import { readLocal, writeLocal } from "./lib/safestore";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
-import { MEMO_MAX_BYTES, clampUtf8Bytes } from "./lib/safetext";
+import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
 import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending } from "./lib/deviceseed";
 import { masterMnemonic, setMasterMnemonic, clearMasterMnemonic, setAccountOf, clearAccountOf, nextFreeAccount, releaseAccount, reserveAccount, accountOf, adoptExistingPhrase, hasMaster } from "./accounts";
 
@@ -1257,6 +1258,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           }
           toast.show("good", hideAmt ? i18n.t("app.receivedToastHidden") : i18n.t("app.receivedToast", { amount }));
           successFeedback();
+          playSound("received");
         }
         lastFinalBalance.current = now;
         saveBaseline(now);
@@ -1473,6 +1475,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       if (opts?.stay) return;
       setTab("history");
       successFeedback();
+      playSound("sent");
       refresh();
       // Land at the top of History (the "Sent" banner) on every width — the tab
       // effect's scrollToPane is mobile-only and would leave a desktop window
@@ -5102,7 +5105,7 @@ function localTxToRow(t: LocalTx): ChainHistoryRow & { confs?: number; local?: b
     amountZkas: t.amountFc,
     feeSompi: Math.round(t.feeFc * 1e8),
     recipient: t.to,
-    memo: null,
+    memo: t.memo ? safeText(t.memo) : null,
     confs: t.confs,
   };
 }
@@ -5276,8 +5279,13 @@ function TxDetail({
 
 /// History as a spreadsheet, for accounting and taxes. Generated on-device from
 /// data the wallet already holds — nothing is uploaded to produce it.
-function historyCsv(rows: ChainHistoryRow[]): string {
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+export function historyCsv(rows: ChainHistoryRow[]): string {
+  // A memo is text from whoever paid you. A cell starting with = + - @ (or a tab / carriage
+  // return) is run as a formula by Excel and LibreOffice, so it is prefixed with ' to stay text.
+  const esc = (v: string) => {
+    const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
   const head = ["kind", "amount_zkas", "fee_zkas", "time_utc", "daa_score", "counterparty", "memo", "private_label", "txid"];
   const lines = rows.map((r) =>
     [
@@ -5674,7 +5682,30 @@ function AppearanceCard() {
           </button>
         ))}
       </div>
+      <SoundSetting />
     </div>
+  );
+}
+
+/// The send and receive sounds (see `sounds.ts`): on unless turned off here. Turning them on
+/// plays the sent sound once, so the user hears what they chose.
+function SoundSetting() {
+  const { t } = useTranslation();
+  const [on, setOn] = useState(soundsOn());
+  return (
+    <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
+      <input
+        type="checkbox"
+        checked={on}
+        style={{ marginTop: 3 }}
+        onChange={(e) => {
+          setSoundsOn(e.target.checked);
+          setOn(e.target.checked);
+          if (e.target.checked) playSound("sent");
+        }}
+      />
+      <span><b>{t("soundSetting.title")}</b><br /><span className="muted small">{t("soundSetting.detail")}</span></span>
+    </label>
   );
 }
 
@@ -6596,7 +6627,7 @@ function Send({
   const [amount, setAmount] = useState(initialRequest?.amount ?? restoredDraft.current?.amount ?? "");
   // Private note to the recipient, sealed inside their encrypted note. Supported
   // by the daemon since day one; the UI simply never offered it.
-  const [memo, setMemo] = useState(initialRequest?.memo ?? restoredDraft.current?.memo ?? "");
+  const [memo, setMemo] = useState(clampUtf8Bytes(initialRequest?.memo ?? restoredDraft.current?.memo ?? "", MEMO_MAX_BYTES));
   const [pickContact, setPickContact] = useState(false);
   // Offered after a successful send to an unknown address — the moment the user
   // actually knows who it was.
@@ -6704,7 +6735,9 @@ function Send({
     // invoice number sealed into Bob's encrypted note. A malformed amount, which
     // parsePaymentUri drops, did the same silently.
     setAmount(amt ?? "");
-    setMemo(m ?? "");
+    // Capped like typing is: a link can carry more than the 512 bytes a note holds, and the
+    // payment then failed only at the end, with "memo too long".
+    setMemo(clampUtf8Bytes(m ?? "", MEMO_MAX_BYTES));
     if (label && address && !findContact(address)) setSuggestedName(label);
   }, []);
 
@@ -6871,6 +6904,7 @@ function Send({
           preFc: pre,
           spentFc: partAmt + partFee,
           payId,
+          ...(memo.trim() ? { memo: memo.trim() } : {}),
         };
       });
     };
@@ -7809,8 +7843,14 @@ const History = memo(function History({
     const mine = new Map(txs.map((t) => [t.txid, t]));
     return rows.map((r) => {
       const l = r.kind === "sent" ? mine.get(r.txid) : undefined;
-      if (!l || !(l.feeFc > 0) || Math.abs(r.amountZkas - (l.amountFc + l.feeFc)) > 1e-8) return r;
-      return { ...r, amountZkas: l.amountFc, amountSompi: Math.round(l.amountFc * 1e8), feeSompi: Math.round(l.feeFc * 1e8) };
+      // Memos cleaned (a received memo is a stranger's text: bidi overrides and invisible
+      // characters would reorder what is shown around it, see safeText) and a sent row
+      // completed from this device's own record. Here because every view, the search and
+      // the CSV read from this list.
+      const filled = withDeviceDetails(r, l, safeText);
+      if (!l) return filled;
+      if (!(l.feeFc > 0) || Math.abs(r.amountZkas - (l.amountFc + l.feeFc)) > 1e-8) return filled;
+      return { ...filled, amountZkas: l.amountFc, amountSompi: Math.round(l.amountFc * 1e8), feeSompi: Math.round(l.feeFc * 1e8) };
     });
   }, [chain?.rows, older, txs]);
   // Search covers what a person actually remembers about a payment: who, what it
@@ -7857,7 +7897,7 @@ const History = memo(function History({
       if (kindFilter !== "all" && kindFilter !== "sent") return false;
       if (!needle) return true;
       const who = `${lookups.name(t.to, "")} ${t.to}`.toLowerCase();
-      return who.includes(needle) || lookups.label(t.txid).toLowerCase().includes(needle) || t.amountFc.toFixed(8).includes(needle) || t.txid.toLowerCase().includes(needle);
+      return who.includes(needle) || (t.memo ?? "").toLowerCase().includes(needle) || lookups.label(t.txid).toLowerCase().includes(needle) || t.amountFc.toFixed(8).includes(needle) || t.txid.toLowerCase().includes(needle);
     },
     [kindFilter, needle, lookups],
   );

@@ -2186,5 +2186,9 @@
   "tray": {
     "open": "ZKas Walletを開く",
     "quit": "終了してサービスを停止"
+  },
+  "soundSetting": {
+    "title": "効果音",
+    "detail": "支払いの送信時や受信時に短い音を鳴らします。"
   }
 }

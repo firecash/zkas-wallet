@@ -2186,5 +2186,9 @@
   "tray": {
     "open": "Mở ZKas Wallet",
     "quit": "Thoát và dừng dịch vụ"
+  },
+  "soundSetting": {
+    "title": "Hiệu ứng âm thanh",
+    "detail": "Một âm thanh ngắn khi gửi hoặc nhận thanh toán."
   }
 }

@@ -107,3 +107,21 @@ export function receiptIsOnChain(receipt: { amountFc: number; ts: number }, chai
 export function isConsolidationRow(row: { kind: string; recipient?: string | null; amountSompi?: number }): boolean {
   return row.kind === "sent" && !row.recipient && (row.amountSompi ?? 0) === 0;
 }
+
+/// A chain row completed from what this device recorded when it sent the payment.
+///
+/// The wallet engine names a sent row's recipient and memo only once it has read the full
+/// transaction, and never for a "private send" (no outgoing-key copy); until then the chain row
+/// replaced the device row and the recipient vanished from History. This device knows both for
+/// payments it made, so it fills them in. A consolidation (no recipient, nothing paid out) is
+/// left alone: giving it a recipient would turn it into a payment in the list. Amounts are
+/// taken from the device only where the chain row folded the fee in (see the caller).
+export function withDeviceDetails<R extends { kind: string; txid: string; recipient?: string | null; memo?: string | null; amountSompi?: number }>(
+  row: R,
+  device: { to?: string; memo?: string } | undefined,
+  clean: (s: string) => string = (s) => s,
+): R {
+  const r = row.memo ? { ...row, memo: clean(row.memo) } : row;
+  if (!device || r.kind !== "sent" || isConsolidationRow(r)) return r;
+  return { ...r, recipient: r.recipient || device.to || r.recipient, memo: r.memo || (device.memo ? clean(device.memo) : r.memo) };
+}

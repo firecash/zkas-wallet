@@ -6,6 +6,10 @@ export function warm_prover(): void;
  */
 export function verify_manifest(json: string): string;
 /**
+ * Does a downloaded segment match its manifest entry (size and SHA-256)?
+ */
+export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
+/**
  * Build the Halo 2 proving key now (a few seconds, once per page): called when the wallet is
  * idle at the tip, so the first payment does not pay for it. Later calls return at once.
  * Where a gateway page ends, read before it is ingested: `{last, count, reorged}` with `last` the
@@ -15,9 +19,9 @@ export function verify_manifest(json: string): string;
  */
 export function page_index_of(bytes: Uint8Array, hash_hex: string): number;
 /**
- * Does a downloaded segment match its manifest entry (size and SHA-256)?
+ * The page's entry point for [`verify_details_manifest_str`].
  */
-export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
+export function verify_details_manifest(json: string): string;
 export function page_cursor(bytes: Uint8Array): string;
 export function address_of_fvk(fvk_hex: string): string;
 /**
@@ -220,6 +224,10 @@ export class Engine {
    */
   checkpoint(): Uint8Array;
   /**
+   * Restore what [`Engine::known_bytes`] returned (after `restore`).
+   */
+  load_known(bytes: Uint8Array): void;
+  /**
    * The matured anchor: the node's tree frontier at a chain block deep enough that a spend
    * rooted there is final when mined (the gateway's `/tree?below=<tip - margin>`). Notes
    * below its leaf count are spendable; the rest are maturing. Witnesses are advanced to it
@@ -232,6 +240,10 @@ export class Engine {
    * See [`Engine::page`].
    */
   ingest_page(bytes: Uint8Array): string;
+  /**
+   * Known transaction details not yet applied, for the page to keep beside the checkpoint.
+   */
+  known_bytes(): Uint8Array;
   /**
    * The mempool's shielded bundles (hex payloads, from the gateway's `/mempool`): what they
    * would do to this wallet once mined. Bundles already counted from the unsettled blocks
@@ -260,6 +272,12 @@ export class Engine {
    */
   static adopt_receipt(fvk_hex: string, receipt: Uint8Array, node_boundary_json: string, birthday: bigint): Engine;
   /**
+   * History rows still missing what only the full transaction holds (received memos, own
+   * sends' recipient, memo and fee), as `[{"txid", "daa"}]`, oldest first: what the page
+   * should fetch the detail chunks for.
+   */
+  details_wanted(): string;
+  /**
    * See [`Engine::segment`].
    */
   ingest_segment(bytes: Uint8Array, index: bigint, from_block_hex: string, to_boundary_json: string): string;
@@ -276,6 +294,13 @@ export class Engine {
    * [`Engine::ingest_page`] up to and including block `stop_hex` (the whole page when absent).
    */
   ingest_page_until(bytes: Uint8Array, stop_hex: string): string;
+  /**
+   * Complete history rows from one published detail chunk (`det-*.zkd`, already checked by
+   * the page against the signed details manifest: `segment_matches`). Returns how many rows
+   * were filled. A chunk only ADDS details to rows this wallet's own scan found; see
+   * `WalletDb::recover_received_from_bundle`.
+   */
+  apply_detail_chunk(bytes: Uint8Array, segment: bigint, chunk: number): number;
   /**
    * Build (or extend) the wallet's spend index, the subtree cache, for at most `budget_ms`;
    * returns true once it covers the anchor. With it a payment's witnesses are O(tree depth)
@@ -294,8 +319,7 @@ export class Engine {
   status(): string;
   /**
    * This wallet's history in walletd's `/api/wallet/history` shape, newest first, so the app's
-   * history view reads it unchanged. Recipient addresses and the per-address breakdown are not
-   * rendered here yet (they need the address encoding), and stay null / empty.
+   * history view reads it unchanged, recipients and per-address breakdown included.
    */
   history(limit: number, offset: number): string;
   /**
@@ -403,12 +427,16 @@ export interface InitOutput {
   readonly address_of_fvk: (a: number, b: number, c: number) => void;
   readonly engine_adopt_receipt: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: bigint) => void;
   readonly engine_anchor_debug: (a: number, b: number) => void;
+  readonly engine_apply_detail_chunk: (a: number, b: number, c: number, d: number, e: bigint, f: number) => void;
   readonly engine_build_spend_index_step: (a: number, b: number) => number;
   readonly engine_checkpoint: (a: number, b: number) => void;
+  readonly engine_details_wanted: (a: number, b: number) => void;
   readonly engine_history: (a: number, b: number, c: number, d: number) => void;
   readonly engine_ingest_page: (a: number, b: number, c: number, d: number) => void;
   readonly engine_ingest_page_until: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly engine_ingest_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
+  readonly engine_known_bytes: (a: number, b: number) => void;
+  readonly engine_load_known: (a: number, b: number, c: number) => void;
   readonly engine_low: (a: number, b: number) => void;
   readonly engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
   readonly engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;
@@ -424,6 +452,7 @@ export interface InitOutput {
   readonly page_cursor: (a: number, b: number, c: number) => void;
   readonly page_index_of: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;
+  readonly verify_details_manifest: (a: number, b: number, c: number) => void;
   readonly verify_manifest: (a: number, b: number, c: number) => void;
   readonly warm_prover: () => void;
   readonly __wbg_get_networkid_suffix: (a: number) => number;

@@ -21,6 +21,10 @@ export type LocalTx = {
   // preFc, so `reconcile` must release their subtractions CUMULATIVELY (see there).
   // Undefined on records from before payIds existed — treated as its own group.
   payId?: string;
+  // The memo sealed into the payment, as typed. Kept so this device's History shows it even
+  // when the wallet engine cannot read it back from the chain (a "private send", or a node
+  // that no longer holds the transaction); it never leaves the device.
+  memo?: string;
   // true until the DAEMON'S balance actually reflects the spend — this is what drives
   // the optimistic subtraction. Cleared ONLY by `reconcile` (daemon balance dropped, or
   // age-out), NEVER by chain confirmations: a shielded spend confirms on-chain in ~1s but

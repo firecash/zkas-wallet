@@ -2201,5 +2201,9 @@
   "tray": {
     "open": "Ouvrir ZKas Wallet",
     "quit": "Quitter et arrêter les services"
+  },
+  "soundSetting": {
+    "title": "Effets sonores",
+    "detail": "Un court son lorsqu'un paiement est envoyé ou reçu."
   }
 }

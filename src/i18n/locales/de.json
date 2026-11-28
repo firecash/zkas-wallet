@@ -2186,5 +2186,9 @@
   "tray": {
     "open": "ZKas Wallet öffnen",
     "quit": "Beenden und Dienste stoppen"
+  },
+  "soundSetting": {
+    "title": "Soundeffekte",
+    "detail": "Ein kurzer Ton, wenn eine Zahlung gesendet oder empfangen wird."
   }
 }

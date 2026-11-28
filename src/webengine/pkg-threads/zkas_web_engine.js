@@ -323,6 +323,38 @@ export function verify_manifest(json) {
 }
 
 /**
+ * The page's entry point for [`verify_details_manifest_str`].
+ * @param {string} json
+ * @returns {string}
+ */
+export function verify_details_manifest(json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passStringToWasm0(json, wasm.__wbindgen_export_3, wasm.__wbindgen_export_4);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.verify_details_manifest(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr2 = r0;
+        var len2 = r1;
+        if (r3) {
+            ptr2 = 0; len2 = 0;
+            throw takeObject(r2);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export_2(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * Does a downloaded segment match its manifest entry (size and SHA-256)?
  * @param {Uint8Array} bytes
  * @param {string} sha256_hex
@@ -773,6 +805,15 @@ export class Engine {
         }
     }
     /**
+     * Restore what [`Engine::known_bytes`] returned (after `restore`).
+     * @param {Uint8Array} bytes
+     */
+    load_known(bytes) {
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_3);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.engine_load_known(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
      * The matured anchor: the node's tree frontier at a chain block deep enough that a spend
      * rooted there is final when mined (the gateway's `/tree?below=<tip - margin>`). Notes
      * below its leaf count are spendable; the rest are maturing. Witnesses are advanced to it
@@ -834,6 +875,23 @@ export class Engine {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export_2(deferred3_0, deferred3_1, 1);
+        }
+    }
+    /**
+     * Known transaction details not yet applied, for the page to keep beside the checkpoint.
+     * @returns {Uint8Array}
+     */
+    known_bytes() {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.engine_known_bytes(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var v1 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_export_2(r0, r1 * 1, 1);
+            return v1;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
         }
     }
     /**
@@ -970,6 +1028,28 @@ export class Engine {
         }
     }
     /**
+     * History rows still missing what only the full transaction holds (received memos, own
+     * sends' recipient, memo and fee), as `[{"txid", "daa"}]`, oldest first: what the page
+     * should fetch the detail chunks for.
+     * @returns {string}
+     */
+    details_wanted() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.engine_details_wanted(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            deferred1_0 = r0;
+            deferred1_1 = r1;
+            return getStringFromWasm0(r0, r1);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_2(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
      * See [`Engine::segment`].
      * @param {Uint8Array} bytes
      * @param {bigint} index
@@ -1084,6 +1164,33 @@ export class Engine {
         }
     }
     /**
+     * Complete history rows from one published detail chunk (`det-*.zkd`, already checked by
+     * the page against the signed details manifest: `segment_matches`). Returns how many rows
+     * were filled. A chunk only ADDS details to rows this wallet's own scan found; see
+     * `WalletDb::recover_received_from_bundle`.
+     * @param {Uint8Array} bytes
+     * @param {bigint} segment
+     * @param {number} chunk
+     * @returns {number}
+     */
+    apply_detail_chunk(bytes, segment, chunk) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.engine_apply_detail_chunk(retptr, this.__wbg_ptr, ptr0, len0, segment, chunk);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeObject(r1);
+            }
+            return r0 >>> 0;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
      * Build (or extend) the wallet's spend index, the subtree cache, for at most `budget_ms`;
      * returns true once it covers the anchor. With it a payment's witnesses are O(tree depth)
      * lookups: without it the first payment after time away rebuilt every coin's witness
@@ -1165,8 +1272,7 @@ export class Engine {
     }
     /**
      * This wallet's history in walletd's `/api/wallet/history` shape, newest first, so the app's
-     * history view reads it unchanged. Recipient addresses and the per-address breakdown are not
-     * rendered here yet (they need the address encoding), and stay null / empty.
+     * history view reads it unchanged, recipients and per-address breakdown included.
      * @param {number} limit
      * @param {number} offset
      * @returns {string}
@@ -1971,7 +2077,7 @@ function __wbg_get_imports() {
 }
 
 function __wbg_init_memory(imports, memory) {
-    imports.wbg.memory = memory || new WebAssembly.Memory({initial:47,maximum:65536,shared:true});
+    imports.wbg.memory = memory || new WebAssembly.Memory({initial:48,maximum:65536,shared:true});
 }
 
 function __wbg_finalize_init(instance, module, thread_stack_size) {

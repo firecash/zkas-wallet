@@ -2186,5 +2186,9 @@
   "tray": {
     "open": "Buka ZKas Wallet",
     "quit": "Keluar dan hentikan layanan"
+  },
+  "soundSetting": {
+    "title": "Efek suara",
+    "detail": "Suara singkat saat pembayaran dikirim atau diterima."
   }
 }

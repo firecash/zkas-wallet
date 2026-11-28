@@ -2186,5 +2186,9 @@
   "tray": {
     "open": "打开 ZKas Wallet",
     "quit": "退出并停止服务"
+  },
+  "soundSetting": {
+    "title": "音效",
+    "detail": "发送或收到付款时播放一段简短的提示音。"
   }
 }
