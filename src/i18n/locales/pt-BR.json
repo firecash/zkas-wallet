@@ -50,7 +50,18 @@
     "loadOlder": "Carregar transações mais antigas",
     "loadingOlder": "Carregando…",
     "arrivingRow": "Chegando · {{amount}} ZKAS — confirmado, aparece aqui em alguns minutos",
-    "held_many": "{{count}} transações enviadas em trânsito — {{amount}} ZKAS retidos até confirmar (devolvidos em ~1h se não confirmarem)."
+    "held_many": "{{count}} transações enviadas em trânsito — {{amount}} ZKAS retidos até confirmar (devolvidos em ~1h se não confirmarem).",
+    "badgeVote": "Votação",
+    "vote": {
+      "ballot": "Cédula enviada",
+      "poll": "Enquete anunciada",
+      "intent": "Enquete agendada",
+      "reveal": "Voto selado revelado",
+      "roll": "Lista de eleitores anunciada",
+      "registration": "Registrado em uma lista de eleitores",
+      "transfer": "Votos delegados",
+      "text": "Texto da proposta publicado"
+    }
   },
   "send": {
     "scanAria": "Escanear QR",

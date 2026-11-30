@@ -49,7 +49,18 @@
     "truncated": "전체 {{total}}건 중 최근 {{shown}}건을 표시하고 있습니다.",
     "loadOlder": "이전 거래 불러오기",
     "loadingOlder": "불러오는 중…",
-    "arrivingRow": "입금 중 · {{amount}} ZKAS — 확인됨, 몇 분 후 여기에 표시"
+    "arrivingRow": "입금 중 · {{amount}} ZKAS — 확인됨, 몇 분 후 여기에 표시",
+    "badgeVote": "투표",
+    "vote": {
+      "ballot": "투표지 게시됨",
+      "poll": "투표 공지됨",
+      "intent": "투표 예약됨",
+      "reveal": "봉인된 투표 공개됨",
+      "roll": "유권자 명부 공지됨",
+      "registration": "유권자 명부에 등록됨",
+      "transfer": "투표권 위임됨",
+      "text": "제안 본문 게시됨"
+    }
   },
   "send": {
     "scanAria": "QR 스캔",

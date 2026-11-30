@@ -49,7 +49,18 @@
     "truncated": "Es werden die neuesten {{shown}} von {{total}} Transaktionen angezeigt.",
     "loadOlder": "Ältere Transaktionen laden",
     "loadingOlder": "Wird geladen…",
-    "arrivingRow": "Im Eingang · {{amount}} ZKAS – bestätigt, erscheint hier in wenigen Minuten"
+    "arrivingRow": "Im Eingang · {{amount}} ZKAS – bestätigt, erscheint hier in wenigen Minuten",
+    "badgeVote": "Abstimmung",
+    "vote": {
+      "ballot": "Stimmzettel abgegeben",
+      "poll": "Umfrage angekündigt",
+      "intent": "Umfrage geplant",
+      "reveal": "Versiegelte Stimme offengelegt",
+      "roll": "Wählerverzeichnis angekündigt",
+      "registration": "Im Wählerverzeichnis registriert",
+      "transfer": "Stimmen übertragen",
+      "text": "Vorschlagstext veröffentlicht"
+    }
   },
   "send": {
     "scanAria": "QR scannen",

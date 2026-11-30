@@ -141,7 +141,18 @@
     "truncated": "Showing the most recent {{shown}} of {{total}} transactions.",
     "loadOlder": "Load older transactions",
     "loadingOlder": "Loading…",
-    "arrivingRow": "Arriving · {{amount}} ZKAS — confirmed, listed here in a few minutes"
+    "arrivingRow": "Arriving · {{amount}} ZKAS — confirmed, listed here in a few minutes",
+    "badgeVote": "Vote",
+    "vote": {
+      "ballot": "Ballot posted",
+      "poll": "Poll announced",
+      "intent": "Poll scheduled",
+      "reveal": "Sealed vote revealed",
+      "roll": "Voter roll announced",
+      "registration": "Registered on a voter roll",
+      "transfer": "Votes delegated",
+      "text": "Proposal text published"
+    }
   },
   "vaultSetting": {
     "title": "Security & backup",

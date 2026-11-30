@@ -50,7 +50,18 @@
     "loadOlder": "Charger les transactions plus anciennes",
     "loadingOlder": "Chargement…",
     "arrivingRow": "En arrivée · {{amount}} ZKAS — confirmé, listé ici dans quelques minutes",
-    "held_many": "{{count}} envois en cours — {{amount}} ZKAS temporairement retenus jusqu'à confirmation (retour automatique sous ~1h si échec)."
+    "held_many": "{{count}} envois en cours — {{amount}} ZKAS temporairement retenus jusqu'à confirmation (retour automatique sous ~1h si échec).",
+    "badgeVote": "Vote",
+    "vote": {
+      "ballot": "Bulletin publié",
+      "poll": "Sondage annoncé",
+      "intent": "Sondage programmé",
+      "reveal": "Vote scellé révélé",
+      "roll": "Liste électorale annoncée",
+      "registration": "Inscrit sur une liste électorale",
+      "transfer": "Votes délégués",
+      "text": "Texte de la proposition publié"
+    }
   },
   "send": {
     "scanAria": "Scanner un QR",

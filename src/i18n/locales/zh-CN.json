@@ -141,7 +141,18 @@
     "truncated": "正在显示 {{total}} 笔交易中最近的 {{shown}} 笔。",
     "loadOlder": "加载更早的交易",
     "loadingOlder": "加载中…",
-    "arrivingRow": "到账中 · {{amount}} ZKAS — 已确认，几分钟后显示在此"
+    "arrivingRow": "到账中 · {{amount}} ZKAS — 已确认，几分钟后显示在此",
+    "badgeVote": "投票",
+    "vote": {
+      "ballot": "已提交选票",
+      "poll": "已发布投票",
+      "intent": "已预定投票",
+      "reveal": "已揭示密封投票",
+      "roll": "已发布选民名册",
+      "registration": "已登记到选民名册",
+      "transfer": "已委托投票权",
+      "text": "已发布提案正文"
+    }
   },
   "vaultSetting": {
     "title": "安全与备份",

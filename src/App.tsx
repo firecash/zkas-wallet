@@ -38,7 +38,7 @@ import { useMaintenance, mergeInFlight, exclusiveMerge } from "./useMaintenance"
 import { isMaintenanceEnabled, setMaintenanceEnabled } from "./maintenance";
 import { estimateDuration, recordDuration, remainingLabel } from "./timing";
 import { forgetReceipts, loadBaseline, recordArrival, saveBaseline } from "./receipts";
-import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./history";
+import { byNewest, isConsolidationRow, usableTime, voteActionOf, withDeviceDetails } from "./history";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, sanitizeAmountInput, shortAddr, trimTrailingZeros } from "./lib/utils";
 import { readLocal, writeLocal } from "./lib/safestore";
@@ -5171,8 +5171,8 @@ function TxDetail({
   const price = useZkasPrice();
   const hide = useHideBalances();
   const contact = findContact(row.recipient);
-  const isConsolidation = isConsolidationRow(row);
-  const kind = isConsolidation ? t("txDetail.kindConsolidation") : row.kind === "coinbase" ? t("txDetail.kindMined") : row.kind === "received" ? t("txDetail.kindReceived") : t("txDetail.kindSent");
+  const isConsolidation = isConsolidationRow(row) && !row.voteAction;
+  const kind = row.voteAction ? t(`history.vote.${row.voteAction}`) : isConsolidation ? t("txDetail.kindConsolidation") : row.kind === "coinbase" ? t("txDetail.kindMined") : row.kind === "received" ? t("txDetail.kindReceived") : t("txDetail.kindSent");
   const sign = row.kind === "sent" ? "−" : "+";
   const copy = async (what: string, value: string) => {
     // `copyText` reports whether it worked and every caller threw that away, so
@@ -5187,7 +5187,7 @@ function TxDetail({
       <div className="card modalcard wide" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{kind}</h2>
         <div className="amt" style={{ fontSize: 30, marginBottom: !hide && fmtFiat(row.amountZkas, price) ? 2 : 10 }}>
-          {hide ? MASK : `${sign} ${trimFc(row.amountZkas.toFixed(8))}`}
+          {hide ? MASK : `${sign} ${trimFc((row.voteAction ? row.feeSompi / 1e8 : row.amountZkas).toFixed(8))}`}
           <span className="unit"> ZKAS</span>
         </div>
         {!hide && fmtFiat(row.amountZkas, price) && (
@@ -7924,6 +7924,10 @@ const History = memo(function History({
       // characters would reorder what is shown around it, see safeText) and a sent row
       // completed from this device's own record. Here because every view, the search and
       // the CSV read from this list.
+      // A vote posted to the ballot box: its memos are the box's binary chunks and its
+      // recipient one of the box's addresses. Named for what it did, never shown as text.
+      const vote = r.kind === "sent" ? voteActionOf(r.memo) : null;
+      if (vote) return { ...r, memo: null, recipient: null, voteAction: vote };
       const filled = withDeviceDetails(r, l, safeText);
       if (!l) return filled;
       if (!(l.feeFc > 0) || Math.abs(r.amountZkas - (l.amountFc + l.feeFc)) > 1e-8) return filled;
@@ -8133,16 +8137,20 @@ const History = memo(function History({
                     {/* A consolidation moves value to yourself, so what actually LEFT
                         the wallet is the fee, not the merged total. A normal send shows
                         the amount sent, unchanged. */}
-                    {r.kind === "sent"
+                    {r.voteAction
+                      ? t("history.minusZkas", { amount: trimFc((r.feeSompi / 1e8).toFixed(8)) })
+                      : r.kind === "sent"
                       ? t("history.minusZkas", { amount: trimFc((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas).toFixed(8)) })
                       : t("history.plusZkas", { amount: trimFc((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas).toFixed(8)) })}
-                    {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
-                      <span className="fiat-sub small"> · {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
+                    {fmtFiat(r.voteAction || isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
+                      <span className="fiat-sub small"> · {fmtFiat(r.voteAction || isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
                     ) : null}
                     </>}
                   </span>
                   <span className={"txrow-badge " + (r.kind === "sent" ? "done" : "recv")}>
-                    {r.kind === "coinbase"
+                    {r.voteAction
+                      ? t("history.badgeVote")
+                      : r.kind === "coinbase"
                       ? t("history.badgeMined")
                       : isConsolidationRow(r)
                         ? t("history.badgeConsolidated")
@@ -8152,7 +8160,9 @@ const History = memo(function History({
                   </span>
                 </div>
                 <div className="txrow-sub">
-                  {isConsolidationRow(r) ? (
+                  {r.voteAction ? (
+                    <span>{t(`history.vote.${r.voteAction}`)}</span>
+                  ) : isConsolidationRow(r) ? (
                     <span>{t("history.mergedNotes")}</span>
                   ) : r.kind === "sent" && r.recipient ? (
                     <span className={lookups.contact(r.recipient) ? "" : "mono"}>

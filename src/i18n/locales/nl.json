@@ -49,7 +49,18 @@
     "truncated": "De {{shown}} meest recente van {{total}} transacties worden weergegeven.",
     "loadOlder": "Oudere transacties laden",
     "loadingOlder": "Laden…",
-    "arrivingRow": "Onderweg · {{amount}} ZKAS — bevestigd, staat hier over een paar minuten"
+    "arrivingRow": "Onderweg · {{amount}} ZKAS — bevestigd, staat hier over een paar minuten",
+    "badgeVote": "Stemming",
+    "vote": {
+      "ballot": "Stembiljet geplaatst",
+      "poll": "Peiling aangekondigd",
+      "intent": "Peiling gepland",
+      "reveal": "Verzegelde stem onthuld",
+      "roll": "Kiezerslijst aangekondigd",
+      "registration": "Ingeschreven op een kiezerslijst",
+      "transfer": "Stemmen gedelegeerd",
+      "text": "Voorsteltekst gepubliceerd"
+    }
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",

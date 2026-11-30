@@ -49,7 +49,18 @@
     "truncated": "Memaparkan {{shown}} transaksi terkini daripada {{total}}.",
     "loadOlder": "Muatkan transaksi lebih lama",
     "loadingOlder": "Memuatkan…",
-    "arrivingRow": "Sedang masuk · {{amount}} ZKAS — disahkan, dipaparkan di sini dalam beberapa minit"
+    "arrivingRow": "Sedang masuk · {{amount}} ZKAS — disahkan, dipaparkan di sini dalam beberapa minit",
+    "badgeVote": "Undi",
+    "vote": {
+      "ballot": "Kertas undi dihantar",
+      "poll": "Tinjauan diumumkan",
+      "intent": "Tinjauan dijadualkan",
+      "reveal": "Undi bermeterai didedahkan",
+      "roll": "Daftar pengundi diumumkan",
+      "registration": "Didaftarkan dalam daftar pengundi",
+      "transfer": "Undi diwakilkan",
+      "text": "Teks cadangan diterbitkan"
+    }
   },
   "vaultSetting": {
     "title": "Keselamatan & sandaran",

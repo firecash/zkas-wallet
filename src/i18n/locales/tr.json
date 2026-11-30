@@ -49,7 +49,18 @@
     "truncated": "Toplam {{total}} işlemden en yeni {{shown}} tanesi gösteriliyor.",
     "loadOlder": "Daha eski işlemleri yükle",
     "loadingOlder": "Yükleniyor…",
-    "arrivingRow": "Geliyor · {{amount}} ZKAS — onaylandı, birkaç dakika içinde burada"
+    "arrivingRow": "Geliyor · {{amount}} ZKAS — onaylandı, birkaç dakika içinde burada",
+    "badgeVote": "Oylama",
+    "vote": {
+      "ballot": "Oy pusulası gönderildi",
+      "poll": "Anket duyuruldu",
+      "intent": "Anket planlandı",
+      "reveal": "Mühürlü oy açıklandı",
+      "roll": "Seçmen listesi duyuruldu",
+      "registration": "Seçmen listesine kaydolundu",
+      "transfer": "Oylar devredildi",
+      "text": "Teklif metni yayımlandı"
+    }
   },
   "send": {
     "scanAria": "QR Tara",

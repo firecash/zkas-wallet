@@ -130,7 +130,18 @@
     "truncated": "正在顯示 {{total}} 筆交易中最近的 {{shown}} 筆。",
     "loadOlder": "載入較早的交易",
     "loadingOlder": "載入中…",
-    "arrivingRow": "到帳中 · {{amount}} ZKAS — 已確認，幾分鐘後顯示於此"
+    "arrivingRow": "到帳中 · {{amount}} ZKAS — 已確認，幾分鐘後顯示於此",
+    "badgeVote": "投票",
+    "vote": {
+      "ballot": "已提交選票",
+      "poll": "已發布投票",
+      "intent": "已預定投票",
+      "reveal": "已揭示密封投票",
+      "roll": "已發布選民名冊",
+      "registration": "已登記到選民名冊",
+      "transfer": "已委託投票權",
+      "text": "已發布提案正文"
+    }
   },
   "sign": {
     "title": "簽署訊息",

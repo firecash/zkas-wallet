@@ -49,7 +49,18 @@
     "truncated": "Menampilkan {{shown}} transaksi terbaru dari {{total}}.",
     "loadOlder": "Muat transaksi lebih lama",
     "loadingOlder": "Memuat…",
-    "arrivingRow": "Masuk · {{amount}} ZKAS — terkonfirmasi, tampil di sini dalam beberapa menit"
+    "arrivingRow": "Masuk · {{amount}} ZKAS — terkonfirmasi, tampil di sini dalam beberapa menit",
+    "badgeVote": "Pemungutan suara",
+    "vote": {
+      "ballot": "Surat suara dikirim",
+      "poll": "Polling diumumkan",
+      "intent": "Polling dijadwalkan",
+      "reveal": "Suara tersegel diungkap",
+      "roll": "Daftar pemilih diumumkan",
+      "registration": "Terdaftar di daftar pemilih",
+      "transfer": "Suara didelegasikan",
+      "text": "Teks proposal diterbitkan"
+    }
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",

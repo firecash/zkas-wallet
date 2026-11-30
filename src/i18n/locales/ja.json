@@ -155,7 +155,18 @@
     "truncated": "{{total}} 件のうち最新の {{shown}} 件を表示しています。",
     "loadOlder": "古い取引を読み込む",
     "loadingOlder": "読み込み中…",
-    "arrivingRow": "着金中 · {{amount}} ZKAS — 確認済み、数分でここに表示されます"
+    "arrivingRow": "着金中 · {{amount}} ZKAS — 確認済み、数分でここに表示されます",
+    "badgeVote": "投票",
+    "vote": {
+      "ballot": "投票用紙を送信しました",
+      "poll": "投票を告知しました",
+      "intent": "投票を予約しました",
+      "reveal": "封印された票を公開しました",
+      "roll": "有権者名簿を告知しました",
+      "registration": "有権者名簿に登録しました",
+      "transfer": "票を委任しました",
+      "text": "提案本文を公開しました"
+    }
   },
   "vaultSetting": {
     "title": "セキュリティとバックアップ",

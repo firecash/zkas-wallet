@@ -49,7 +49,18 @@
     "truncated": "Đang hiển thị {{shown}} giao dịch gần nhất trong tổng số {{total}}.",
     "loadOlder": "Tải các giao dịch cũ hơn",
     "loadingOlder": "Đang tải…",
-    "arrivingRow": "Đang đến · {{amount}} ZKAS — đã xác nhận, sẽ hiện ở đây sau vài phút"
+    "arrivingRow": "Đang đến · {{amount}} ZKAS — đã xác nhận, sẽ hiện ở đây sau vài phút",
+    "badgeVote": "Bỏ phiếu",
+    "vote": {
+      "ballot": "Đã gửi phiếu bầu",
+      "poll": "Đã công bố cuộc thăm dò",
+      "intent": "Đã lên lịch cuộc thăm dò",
+      "reveal": "Đã công khai phiếu niêm phong",
+      "roll": "Đã công bố danh sách cử tri",
+      "registration": "Đã đăng ký vào danh sách cử tri",
+      "transfer": "Đã ủy quyền phiếu bầu",
+      "text": "Đã đăng văn bản đề xuất"
+    }
   },
   "send": {
     "scanAria": "Quét mã QR",

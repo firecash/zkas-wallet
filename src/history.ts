@@ -125,3 +125,32 @@ export function withDeviceDetails<R extends { kind: string; txid: string; recipi
   if (!device || r.kind !== "sent" || isConsolidationRow(r)) return r;
   return { ...r, recipient: r.recipient || device.to || r.recipient, memo: r.memo || (device.memo ? clean(device.memo) : r.memo) };
 }
+
+/// What a vote transaction did, read from its memo: a message to the ballot box is cut into
+/// memos that each start with a 4-byte kind (`shielded-core/src/vote.rs`, `BoxKind::magic`)
+/// followed by binary header bytes (poll id prefix, chunk index and count, length).
+export type VoteAction = "ballot" | "poll" | "intent" | "reveal" | "roll" | "registration" | "transfer" | "text";
+
+const VOTE_MAGICS: Record<string, VoteAction> = {
+  ZKV1: "ballot",
+  ZKP1: "poll",
+  ZKI1: "intent",
+  ZKS1: "reveal",
+  ZKR0: "roll",
+  ZKR1: "registration",
+  ZKT1: "transfer",
+  ZKX1: "text",
+};
+
+/// The vote action a memo carries, or `null` for an ordinary memo. Shown as raw text, these
+/// memos were the box's binary chunks ("ZKP1?� � A& …" in History). The kind alone is not
+/// enough, since a person may type "ZKV1 ..." as a memo: a chunk's next 12 bytes are binary
+/// (the poll id prefix and the chunk numbers), so the memo must also hold a control character
+/// or an undecodable byte (U+FFFD) right after the kind. Typed text has neither.
+export function voteActionOf(memo: string | null | undefined): VoteAction | null {
+  if (!memo || memo.length < 6) return null;
+  const kind = VOTE_MAGICS[memo.slice(0, 4)];
+  if (!kind) return null;
+  // eslint-disable-next-line no-control-regex
+  return /[\u0000-\u0008\u000e-\u001f\u007f�]/.test(memo.slice(4, 20)) ? kind : null;
+}

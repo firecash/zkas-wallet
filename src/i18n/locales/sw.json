@@ -49,7 +49,18 @@
     "truncated": "Inaonyesha miamala {{shown}} ya hivi punde kati ya {{total}}.",
     "loadOlder": "Pakia miamala ya zamani",
     "loadingOlder": "Inapakia…",
-    "arrivingRow": "Zinawasili · {{amount}} ZKAS — zimethibitishwa, zitaonekana hapa baada ya dakika chache"
+    "arrivingRow": "Zinawasili · {{amount}} ZKAS — zimethibitishwa, zitaonekana hapa baada ya dakika chache",
+    "badgeVote": "Kura",
+    "vote": {
+      "ballot": "Kura imetumwa",
+      "poll": "Kura ya maoni imetangazwa",
+      "intent": "Kura ya maoni imepangwa",
+      "reveal": "Kura iliyofungwa imefichuliwa",
+      "roll": "Orodha ya wapiga kura imetangazwa",
+      "registration": "Umesajiliwa kwenye orodha ya wapiga kura",
+      "transfer": "Kura zimekabidhiwa",
+      "text": "Maandishi ya pendekezo yamechapishwa"
+    }
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",

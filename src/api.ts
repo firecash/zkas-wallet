@@ -1387,6 +1387,9 @@ export interface ChainHistoryRow {
   feeSompi: number;
   recipient?: string | null; // sent rows only, and only when recoverable (OVK)
   memo?: string | null;
+  /// Set by the app (not the daemon) for a transaction that posted to the ballot box: what it
+  /// did. Its memo (binary chunks) and box recipient are dropped; what it cost is the fee.
+  voteAction?: import("./history").VoteAction;
 }
 
 export interface PendingOutgoingRow {

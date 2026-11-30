@@ -50,7 +50,18 @@
     "loadOlder": "Carica transazioni precedenti",
     "loadingOlder": "Caricamento…",
     "arrivingRow": "In arrivo · {{amount}} ZKAS — confermati, elencati qui tra pochi minuti",
-    "held_many": "{{count}} transazioni in uscita in volo — {{amount}} ZKAS trattenuti fino a conferma (riaccreditati in ~1 ora se non confermati)."
+    "held_many": "{{count}} transazioni in uscita in volo — {{amount}} ZKAS trattenuti fino a conferma (riaccreditati in ~1 ora se non confermati).",
+    "badgeVote": "Voto",
+    "vote": {
+      "ballot": "Scheda inviata",
+      "poll": "Sondaggio annunciato",
+      "intent": "Sondaggio programmato",
+      "reveal": "Voto sigillato rivelato",
+      "roll": "Lista elettorale annunciata",
+      "registration": "Iscritto a una lista elettorale",
+      "transfer": "Voti delegati",
+      "text": "Testo della proposta pubblicato"
+    }
   },
   "send": {
     "needSeed": "Questo dispositivo non ha ancora la chiave del portafoglio. Inserisci la frase di recupero per abilitare l'invio.",
