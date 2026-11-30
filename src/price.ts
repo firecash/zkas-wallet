@@ -89,6 +89,26 @@ export function refreshPrice(): Promise<ZkasPrice | null> {
   return inflight;
 }
 
+type PriceJson = { mid?: { usd?: string; kas?: string }; last?: { usd?: string; kas?: string } };
+
+/// The OTC price feed's JSON. The desktop app asks its Rust side (`public_price_get`): the Linux
+/// AppImage's WebView verifies HTTPS with a bundled GnuTLS whose CA file path is Debian's
+/// (/etc/ssl/certs/ca-certificates.crt), which RHEL, Rocky and Alma do not have, so there the
+/// WebView's own fetch failed every time and the wallet showed no dollar value. The Rust client
+/// carries its own root certificates and works on every distribution.
+async function priceJson(): Promise<PriceJson | null> {
+  if ("__TAURI_INTERNALS__" in globalThis) {
+    try {
+      const { invoke } = await import("@tauri-apps/api/core");
+      return await invoke<PriceJson>("public_price_get");
+    } catch {
+      // An older desktop shell without the command: the WebView's fetch, as before.
+    }
+  }
+  const r = await fetch(PRICE_URL, { cache: "no-store" });
+  return r.ok ? ((await r.json()) as PriceJson) : null;
+}
+
 async function fetchPrice(): Promise<ZkasPrice | null> {
   // The OTC desk is a clearnet host with no onion, and a fiat figure is the
   // definition of a nicety. With Tor on, serve the last cached price (or none)
@@ -96,12 +116,8 @@ async function fetchPrice(): Promise<ZkasPrice | null> {
   // which, polled on a timer, also leaks exactly when the wallet is open.
   if (!clearnetAllowed()) return mem;
   try {
-    const r = await fetch(PRICE_URL, { cache: "no-store" });
-    if (!r.ok) return mem;
-    const j = (await r.json()) as {
-      mid?: { usd?: string; kas?: string };
-      last?: { usd?: string; kas?: string };
-    };
+    const j = await priceJson();
+    if (!j) return mem;
     // `mid` is the fair market midpoint; `last` is the fallback if mid is absent.
     const usd = parseFigure(j?.mid?.usd) || parseFigure(j?.last?.usd);
     const kas = parseFigure(j?.mid?.kas) || parseFigure(j?.last?.kas);

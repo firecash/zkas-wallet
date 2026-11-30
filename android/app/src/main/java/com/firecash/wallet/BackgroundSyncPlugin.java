@@ -54,6 +54,8 @@ public class BackgroundSyncPlugin extends Plugin {
         // that fires while the app is CLOSED — phone on a lock screen, in public. It was
         // never told, so it announced the exact figure anyway.
         boolean hideAmounts = Boolean.TRUE.equals(call.getBoolean("hideAmounts", false));
+        // Settings > Appearance > Sound effects: off makes payment notifications silent too.
+        boolean sounds = !Boolean.FALSE.equals(call.getBoolean("sounds", true));
         prefs().edit()
             .putString("baseUrl", base)
             .putString("token", token)
@@ -63,6 +65,7 @@ public class BackgroundSyncPlugin extends Plugin {
             .putString("socks", socks)
             .putLong("quietUntil", quiet)
             .putBoolean("hideAmounts", hideAmounts)
+            .putBoolean("sounds", sounds)
             .apply();
         call.resolve();
     }

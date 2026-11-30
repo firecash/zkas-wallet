@@ -47,6 +47,8 @@ public class SyncWorker extends Worker {
     // A channel's sound is fixed once created, so the sound came with a new id; the old silent-
     // default "payments" channel is deleted when this one is made.
     private static final String CHANNEL = "payments_coin";
+    // With the app's sound effects switched off: the same notification, silent.
+    private static final String QUIET_CHANNEL = "payments_quiet";
     private static final String OLD_CHANNEL = "payments";
     // The on-device engine resumes from its persisted checkpoint and then syncs. Give it
     // a bounded window to reach the tip before we compare balances; a WorkManager wake has
@@ -293,6 +295,13 @@ public class SyncWorker extends Worker {
         return frac.isEmpty() ? whole : whole + "." + frac;
     }
 
+    /** Settings > Appearance > Sound effects, as the app last reported it (default on). */
+    private boolean soundsOn() {
+        return getApplicationContext()
+            .getSharedPreferences(BackgroundSyncPlugin.PREFS, Context.MODE_PRIVATE)
+            .getBoolean("sounds", true);
+    }
+
     /** The eye toggle, as the app last reported it (see BackgroundSyncPlugin.configure). */
     private boolean hideAmounts() {
         return getApplicationContext()
@@ -306,20 +315,26 @@ public class SyncWorker extends Worker {
 
     private void notifyPayment(String amountZkas) {
         Context ctx = getApplicationContext();
+        boolean sounds = soundsOn();
+        String channel = sounds ? CHANNEL : QUIET_CHANNEL;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, ctx.getString(R.string.notif_pay_channel), NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel ch = new NotificationChannel(channel, ctx.getString(R.string.notif_pay_channel), NotificationManager.IMPORTANCE_DEFAULT);
             ch.setDescription(ctx.getString(R.string.notif_pay_channel_desc));
-            ch.setSound(coinSound(ctx), new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build());
+            if (sounds) {
+                ch.setSound(coinSound(ctx), new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            } else {
+                ch.setSound(null, null);
+            }
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
             nm.createNotificationChannel(ch);
             nm.deleteNotificationChannel(OLD_CHANNEL);
         }
         Intent open = new Intent(ctx, MainActivity.class);
         PendingIntent tap = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_zkas)
             .setContentTitle(ctx.getString(R.string.notif_pay_title))
             // Hidden means hidden, including here. This notification lands on a lock
@@ -329,9 +344,10 @@ public class SyncWorker extends Worker {
                 ? ctx.getString(R.string.notif_pay_hidden)
                 : ctx.getString(R.string.notif_pay_amount, amountZkas))
             .setContentIntent(tap)
-            // Below Android 8 the sound is set per notification, not per channel.
-            .setSound(coinSound(ctx))
             .setAutoCancel(true);
+        // Below Android 8 the sound is set per notification, not per channel.
+        if (sounds) b.setSound(coinSound(ctx));
+        else b.setSilent(true);
         try {
             NotificationManagerCompat.from(ctx).notify((int) (System.currentTimeMillis() % 100_000), b.build());
         } catch (SecurityException ignored) {

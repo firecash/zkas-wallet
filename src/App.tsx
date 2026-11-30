@@ -5762,6 +5762,8 @@ function SoundSetting() {
         onChange={(e) => {
           setSoundsOn(e.target.checked);
           setOn(e.target.checked);
+          // The background worker's payment notifications follow the same switch.
+          void bgSyncReconfigure();
           if (e.target.checked) playSound("received");
         }}
       />

@@ -12,6 +12,7 @@
 // the wallet token is the same read credential the app already holds, and the
 // daemon it talks to is watch-only. The web bundle only configures and toggles.
 
+import { soundsOn } from "./sounds";
 import { registerPlugin } from "@capacitor/core";
 import { balancesHidden, onHideBalancesChange } from "./hidebal";
 import { getBase, getToken, getWalletdBearer, isNative } from "./api";
@@ -28,7 +29,7 @@ interface BackgroundSyncPlugin {
   /// app is CLOSED, which is exactly when the phone is on a lock screen in public. It was
   /// never told, so `SyncWorker.notifyPayment` put the exact figure on the lock screen and
   /// `WalletWidget` put the balance on the home screen while the app showed `••••••`.
-  configure(opts: { baseUrl: string; token: string; bearer: string; quietUntil: number; hideAmounts: boolean; embedded?: boolean; node?: string; socks?: string }): Promise<void>;
+  configure(opts: { baseUrl: string; token: string; bearer: string; quietUntil: number; hideAmounts: boolean; sounds?: boolean; embedded?: boolean; node?: string; socks?: string }): Promise<void>;
   enable(): Promise<void>;
   disable(): Promise<void>;
   forget(): Promise<void>;
@@ -64,7 +65,7 @@ export function bgSyncEnabled(): boolean {
 
 export async function bgSyncEnable(): Promise<void> {
   // Configure BEFORE enabling so the worker never wakes to stale credentials.
-  await Native.configure({ baseUrl: getBase(), token: getToken(), bearer: getWalletdBearer(), quietUntil: quietUntil(loadTxs()), hideAmounts: balancesHidden(), embedded: embeddedChosen(), node: embeddedNode(), socks: embeddedTor() ? ORBOT_SOCKS : undefined });
+  await Native.configure({ baseUrl: getBase(), token: getToken(), bearer: getWalletdBearer(), quietUntil: quietUntil(loadTxs()), hideAmounts: balancesHidden(), sounds: soundsOn(), embedded: embeddedChosen(), node: embeddedNode(), socks: embeddedTor() ? ORBOT_SOCKS : undefined });
   await Native.enable();
   writeLocal(FLAG, "1");
 }
@@ -113,7 +114,7 @@ onHideBalancesChange(() => {
 export async function bgSyncReconfigure(): Promise<void> {
   if (!bgSyncEnabled()) return;
   try {
-    await Native.configure({ baseUrl: getBase(), token: getToken(), bearer: getWalletdBearer(), quietUntil: quietUntil(loadTxs()), hideAmounts: balancesHidden(), embedded: embeddedChosen(), node: embeddedNode(), socks: embeddedTor() ? ORBOT_SOCKS : undefined });
+    await Native.configure({ baseUrl: getBase(), token: getToken(), bearer: getWalletdBearer(), quietUntil: quietUntil(loadTxs()), hideAmounts: balancesHidden(), sounds: soundsOn(), embedded: embeddedChosen(), node: embeddedNode(), socks: embeddedTor() ? ORBOT_SOCKS : undefined });
   } catch {
     /* best-effort — the next boot re-tries */
   }

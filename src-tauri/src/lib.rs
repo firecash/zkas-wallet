@@ -3794,6 +3794,34 @@ async fn public_explorer_get(path: String) -> Result<serde_json::Value, String> 
         .map_err(|e| format!("explorer returned invalid JSON: {e}"))
 }
 
+/// Relay the OTC desk's public price (`mining-pool.zkas.info/api/otc/price`) into the webview.
+///
+/// The Linux AppImage's WebView verifies HTTPS with a bundled GnuTLS built for Debian, whose CA
+/// file (/etc/ssl/certs/ca-certificates.crt) does not exist on RHEL, Rocky or Alma, so the
+/// WebView's own fetch failed there and the wallet showed no dollar value. This client carries
+/// its own roots. Fixed URL, no arguments, nothing of the wallet's is sent.
+#[tauri::command]
+async fn public_price_get() -> Result<serde_json::Value, String> {
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    let client = CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .user_agent(format!("zkas-desktop/{}", env!("CARGO_PKG_VERSION")))
+            .build()
+            .expect("valid price HTTP client")
+    });
+    client
+        .get("https://mining-pool.zkas.info/api/otc/price")
+        .timeout(std::time::Duration::from_secs(10))
+        .send()
+        .await
+        .map_err(|e| format!("cannot reach the price feed: {e}"))?
+        .error_for_status()
+        .map_err(|e| format!("the price feed returned an error: {e}"))?
+        .json()
+        .await
+        .map_err(|e| format!("the price feed returned invalid JSON: {e}"))
+}
+
 #[derive(Clone, Serialize)]
 struct SelfHostStatus {
     wallet_engine_running: bool,
@@ -4346,6 +4374,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             wallet_config,
+            public_price_get,
             wallet_api_request,
             set_node_source,
             set_fast_sync,
