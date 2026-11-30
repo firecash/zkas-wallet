@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "Geluidseffecten",
     "detail": "Een kort geluid wanneer een betaling wordt verzonden of ontvangen."
+  },
+  "fx": {
+    "sent": "Verzonden",
+    "received": "Ontvangen"
+  },
+  "animSetting": {
+    "title": "Animaties",
+    "detail": "Een korte animatie wanneer een betaling wordt verzonden of binnenkomt."
   }
 }

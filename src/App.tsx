@@ -13,7 +13,8 @@ import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { parsePairingUri } from "./pairing";
 import { attachTapHaptics, successFeedback } from "./haptics";
-import { playSound, setSoundsOn, soundsOn } from "./sounds";
+import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
+import { animationsOn, FxLayer, setAnimationsOn, showFx } from "./fx";
 import { ensureNotificationPermission, notifyOs, useToast } from "./toast";
 import {
   loadTxs,
@@ -805,6 +806,11 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   /// True until the first final reading of this session, so an arrival found by
   /// comparing against the STORED baseline can be told apart from one watched live.
   const firstFinalRead = useRef(true);
+  // The instant "money arriving" ping: the 0-conf incoming figure last seen, per wallet, and
+  // when a ping was last played, so the same payment turning final ~10 min later does not ping
+  // a second time.
+  const lastPendingIn = useRef<{ token: string; value: number } | null>(null);
+  const pingedAt = useRef(0);
   const toast = useToast();
   const refreshInFlight = useRef(false);
   const confirmationNextAt = useRef(new Map<string, number>());
@@ -1217,6 +1223,25 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // climbing from zero, so comparing mid-scan would announce a "payment" for every
       // note the wallet rediscovers about itself. `synced && !warming` is the same
       // condition `balanceIsFinal` uses; the first final reading only sets the baseline.
+      // Money ARRIVING, the moment it does: `pending_in` rises seconds after the payment is
+      // mined, long before the balance it will join is final. Pinged then, the way a payment
+      // app does, unless this wallet's own send explains the rise (its change lands there
+      // too; see `arrivals.ts`). The toast still waits for the final balance below.
+      if (s.has_wallet && s.synced) {
+        const pin = parseFloat(s.pending_in_fc || "0");
+        const tok = getToken() ?? "";
+        const prev = lastPendingIn.current?.token === tok ? lastPendingIn.current.value : null;
+        lastPendingIn.current = { token: tok, value: pin };
+        const change = parseFloat(s.pending_change_fc || "0");
+        if (prev !== null && Number.isFinite(pin) && pin > prev + 1e-9 && !(change > 0) && !ownActivityExplainsRise(loadTxs())) {
+          pingedAt.current = Date.now();
+          successFeedback();
+          playSound("received");
+          showFx("received", trimFc((pin - prev).toFixed(8)));
+        }
+      } else if (!s.has_wallet) {
+        lastPendingIn.current = null;
+      }
       if (s.synced && !s.warming && s.has_wallet) {
         const now = parseFloat(s.balance_fc || "0");
         // This device's own outgoing history. A balance rise that our own settling
@@ -1258,8 +1283,13 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             );
           }
           toast.show("good", hideAmt ? i18n.t("app.receivedToastHidden") : i18n.t("app.receivedToast", { amount }));
-          successFeedback();
-          playSound("received");
+          // Already pinged when it was seen arriving: the toast is enough now.
+          if (Date.now() - pingedAt.current > 30 * 60_000) {
+            successFeedback();
+            playSound("received");
+            showFx("received", amount);
+          }
+          pingedAt.current = 0;
         }
         lastFinalBalance.current = now;
         saveBaseline(now);
@@ -1477,6 +1507,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       setTab("history");
       successFeedback();
       playSound("sent");
+      const paid = sent.reduce((a, x) => a + (Number.isFinite(x.amountFc) ? x.amountFc : 0), 0);
+      showFx("sent", paid > 0 ? trimFc(paid.toFixed(8)) : undefined);
       refresh();
       // Land at the top of History (the "Sent" banner) on every width — the tab
       // effect's scrollToPane is mobile-only and would leave a desktop window
@@ -1495,6 +1527,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
 
   // Native app: every tap on a control answers with a soft haptic tick.
   useEffect(() => attachTapHaptics(), []);
+  // Sound can only start after a gesture: arm it on the first one, so an arrival is heard.
+  useEffect(() => unlockAudio(), []);
 
   // Warm the signer WASM in the background, so the first send/sign never waits on its
   // (lazily-chunked) download + compile. Scheduled on an IDLE callback rather than a
@@ -1656,6 +1690,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
 
   return (
     <div className={`wrap wallet-wrap${status?.has_wallet ? " has-wallet" : ""}`}>
+      <FxLayer />
       <div className="wallet-topline">
         <WalletBar />
         {/* Only once a wallet exists. Before that the connection is not a chip in
@@ -5686,7 +5721,30 @@ function AppearanceCard() {
         ))}
       </div>
       <SoundSetting />
+      <AnimationSetting />
     </div>
+  );
+}
+
+/// The send and receive animations (see `fx.tsx`): on unless turned off here. Turning them on
+/// shows the arrival effect once, so the user sees what they chose.
+function AnimationSetting() {
+  const { t } = useTranslation();
+  const [on, setOn] = useState(animationsOn());
+  return (
+    <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
+      <input
+        type="checkbox"
+        checked={on}
+        style={{ marginTop: 3 }}
+        onChange={(e) => {
+          setAnimationsOn(e.target.checked);
+          setOn(e.target.checked);
+          if (e.target.checked) showFx("received");
+        }}
+      />
+      <span><b>{t("animSetting.title")}</b><br /><span className="muted small">{t("animSetting.detail")}</span></span>
+    </label>
   );
 }
 
@@ -5704,7 +5762,7 @@ function SoundSetting() {
         onChange={(e) => {
           setSoundsOn(e.target.checked);
           setOn(e.target.checked);
-          if (e.target.checked) playSound("sent");
+          if (e.target.checked) playSound("received");
         }}
       />
       <span><b>{t("soundSetting.title")}</b><br /><span className="muted small">{t("soundSetting.detail")}</span></span>

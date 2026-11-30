@@ -2402,5 +2402,13 @@
   "soundSetting": {
     "title": "Efeitos sonoros",
     "detail": "Um som curto quando um pagamento é enviado ou recebido."
+  },
+  "fx": {
+    "sent": "Enviado",
+    "received": "Recebido"
+  },
+  "animSetting": {
+    "title": "Animações",
+    "detail": "Uma breve animação quando um pagamento é enviado ou chega."
   }
 }

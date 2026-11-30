@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "Kesan bunyi",
     "detail": "Bunyi pendek apabila bayaran dihantar atau diterima."
+  },
+  "fx": {
+    "sent": "Dihantar",
+    "received": "Diterima"
+  },
+  "animSetting": {
+    "title": "Animasi",
+    "detail": "Animasi pendek apabila bayaran dihantar atau tiba."
   }
 }

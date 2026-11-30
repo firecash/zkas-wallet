@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "효과음",
     "detail": "결제를 보내거나 받을 때 짧은 소리가 납니다."
+  },
+  "fx": {
+    "sent": "보냄",
+    "received": "받음"
+  },
+  "animSetting": {
+    "title": "애니메이션",
+    "detail": "결제를 보내거나 받을 때 짧은 애니메이션이 표시됩니다."
   }
 }

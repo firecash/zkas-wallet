@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "Ses efektleri",
     "detail": "Bir ödeme gönderildiğinde veya alındığında kısa bir ses."
+  },
+  "fx": {
+    "sent": "Gönderildi",
+    "received": "Alındı"
+  },
+  "animSetting": {
+    "title": "Animasyonlar",
+    "detail": "Bir ödeme gönderildiğinde veya geldiğinde kısa bir animasyon."
   }
 }

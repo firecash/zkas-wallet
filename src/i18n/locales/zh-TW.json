@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "音效",
     "detail": "傳送或收到付款時播放一段簡短的提示音。"
+  },
+  "fx": {
+    "sent": "已傳送",
+    "received": "已收到"
+  },
+  "animSetting": {
+    "title": "動畫",
+    "detail": "傳送或收到付款時播放一段簡短動畫。"
   }
 }

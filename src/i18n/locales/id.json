@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "Efek suara",
     "detail": "Suara singkat saat pembayaran dikirim atau diterima."
+  },
+  "fx": {
+    "sent": "Terkirim",
+    "received": "Diterima"
+  },
+  "animSetting": {
+    "title": "Animasi",
+    "detail": "Animasi singkat saat pembayaran dikirim atau tiba."
   }
 }

@@ -7,6 +7,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.net.Uri;
 import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
@@ -41,7 +43,11 @@ import org.json.JSONObject;
  * the app is alive), waits for it to catch up, and stops it again if it started it.
  */
 public class SyncWorker extends Worker {
-    private static final String CHANNEL = "payments";
+    // "payments_coin": the payment channel with the wallet's own coin chime (res/raw/zkas_coin).
+    // A channel's sound is fixed once created, so the sound came with a new id; the old silent-
+    // default "payments" channel is deleted when this one is made.
+    private static final String CHANNEL = "payments_coin";
+    private static final String OLD_CHANNEL = "payments";
     // The on-device engine resumes from its persisted checkpoint and then syncs. Give it
     // a bounded window to reach the tip before we compare balances; a WorkManager wake has
     // ~10 min, and a wallet that syncs every ~15 min only has a little ground to make up.
@@ -294,12 +300,22 @@ public class SyncWorker extends Worker {
             .getBoolean("hideAmounts", false);
     }
 
+    private static Uri coinSound(Context ctx) {
+        return Uri.parse("android.resource://" + ctx.getPackageName() + "/" + R.raw.zkas_coin);
+    }
+
     private void notifyPayment(String amountZkas) {
         Context ctx = getApplicationContext();
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, ctx.getString(R.string.notif_pay_channel), NotificationManager.IMPORTANCE_DEFAULT);
             ch.setDescription(ctx.getString(R.string.notif_pay_channel_desc));
-            ctx.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+            ch.setSound(coinSound(ctx), new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build());
+            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(ch);
+            nm.deleteNotificationChannel(OLD_CHANNEL);
         }
         Intent open = new Intent(ctx, MainActivity.class);
         PendingIntent tap = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -313,6 +329,8 @@ public class SyncWorker extends Worker {
                 ? ctx.getString(R.string.notif_pay_hidden)
                 : ctx.getString(R.string.notif_pay_amount, amountZkas))
             .setContentIntent(tap)
+            // Below Android 8 the sound is set per notification, not per channel.
+            .setSound(coinSound(ctx))
             .setAutoCancel(true);
         try {
             NotificationManagerCompat.from(ctx).notify((int) (System.currentTimeMillis() % 100_000), b.build());

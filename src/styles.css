@@ -3872,3 +3872,116 @@ input#tx-label { min-height: 44px; }
   .wallet-topline .connection-button > svg:last-child { display: none; }
   .wallet-topline .connection-button { gap: 0; padding-inline: 10px; }
 }
+
+/* ---- Payment effects (fx.tsx): sent and received. Decoration only, never takes a tap. ---- */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+/* Arrival: the balance card flashes green... */
+.card.balance.fx-in { animation: fx-glow 1.6s ease-out; }
+@keyframes fx-glow {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); }
+  18%  { box-shadow: 0 0 0 2px color-mix(in srgb, var(--good) 70%, transparent), 0 0 42px 6px color-mix(in srgb, var(--good) 38%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); }
+}
+.card.balance.fx-in .amt { animation: fx-amt 1.2s ease-out; }
+@keyframes fx-amt {
+  0%, 100% { transform: scale(1); }
+  20%      { transform: scale(1.06); color: var(--good); }
+}
+/* ...a burst of coins goes off from it... */
+.fx-burst {
+  position: absolute;
+  left: 50%;
+  top: var(--fx-top, 33vh);
+  width: 0;
+  height: 0;
+}
+.fx-coin {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%), linear-gradient(135deg, var(--good), color-mix(in srgb, var(--good) 55%, #0a3));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--good) 60%, transparent);
+  opacity: 0;
+  animation: fx-coin 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes fx-coin {
+  0%   { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.4); }
+  15%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1); }
+}
+/* ...and the amount rises out of it. */
+.fx-plus {
+  position: absolute;
+  left: 50%;
+  top: var(--fx-top, 33vh);
+  transform: translate(-50%, 0);
+  max-width: calc(100vw - 32px);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--good);
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--good) 45%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fx-rise 1.8s ease-out forwards;
+}
+@keyframes fx-rise {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+  15%  { opacity: 1; transform: translate(-50%, -14px) scale(1.05); }
+  70%  { opacity: 1; transform: translate(-50%, -56px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -84px) scale(1); }
+}
+/* Sending: a card that pops in, its arrow flying off to the right. */
+.fx-sent {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 28px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.35), 0 0 30px color-mix(in srgb, var(--good) 22%, transparent);
+  backdrop-filter: blur(6px);
+  max-width: calc(100vw - 32px);
+  animation: fx-card 1.8s ease-out forwards;
+}
+.fx-sent-arrow {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--good);
+  animation: fx-fly 1.1s cubic-bezier(0.5, 0, 0.75, 0) 0.25s forwards;
+}
+.fx-sent-text { font-weight: 800; font-size: 1.15rem; }
+.fx-sent-amt { font-size: 0.95rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@keyframes fx-card {
+  0%   { opacity: 0; transform: translate(-50%, 12px) scale(0.9); }
+  12%  { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+  20%  { transform: translate(-50%, 0) scale(1); }
+  78%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -16px) scale(0.98); }
+}
+@keyframes fx-fly {
+  0%   { transform: translateX(0) rotate(-20deg); opacity: 1; }
+  100% { transform: translateX(46vw) rotate(-20deg); opacity: 0; }
+}
+[dir="rtl"] .fx-sent-arrow { animation-name: fx-fly-rtl; transform: scaleX(-1); }
+@keyframes fx-fly-rtl {
+  0%   { transform: scaleX(-1) translateX(0) rotate(-20deg); opacity: 1; }
+  100% { transform: scaleX(-1) translateX(46vw) rotate(-20deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.balance.fx-in .amt { animation: none; }
+}

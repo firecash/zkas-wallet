@@ -8,6 +8,7 @@ import { historyCsv } from "../src/App";
 import { withDeviceDetails } from "../src/history";
 import { safeText } from "../src/lib/safetext";
 import { playSound, setSoundsOn, soundsOn, SOUNDS } from "../src/sounds";
+import { animationsOn, setAnimationsOn, showFx } from "../src/fx";
 import type { ChainHistoryRow } from "../src/api";
 
 const row = (over: Partial<ChainHistoryRow> = {}): ChainHistoryRow => ({
@@ -103,6 +104,32 @@ describe("sound effects", () => {
     expect(started).toHaveLength(0);
     setSoundsOn(true);
     playSound("received");
-    expect(started).toHaveLength(SOUNDS.received.length);
+    // One oscillator per partial of every strike.
+    expect(started).toHaveLength(SOUNDS.received.reduce((n, st) => n + st.partials.length, 0));
+  });
+});
+
+describe("payment animations", () => {
+  afterEach(() => localStorage.clear());
+
+  it("are on unless switched off, and show nothing when off", () => {
+    const seen: string[] = [];
+    const on = (e: Event) => seen.push((e as CustomEvent<{ kind: string }>).detail.kind);
+    window.addEventListener("zkas-fx", on);
+    expect(animationsOn()).toBe(true);
+    showFx("sent", "1");
+    setAnimationsOn(false);
+    showFx("received", "2");
+    window.removeEventListener("zkas-fx", on);
+    expect(seen).toEqual(["sent"]);
+  });
+
+  it("make the balance card glow on arrival", () => {
+    const card = document.createElement("div");
+    card.className = "card balance";
+    document.body.appendChild(card);
+    showFx("received", "5");
+    expect(card.classList.contains("fx-in")).toBe(true);
+    card.remove();
   });
 });

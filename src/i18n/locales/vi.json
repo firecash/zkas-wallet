@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",
     "detail": "Một âm thanh ngắn khi gửi hoặc nhận thanh toán."
+  },
+  "fx": {
+    "sent": "Đã gửi",
+    "received": "Đã nhận"
+  },
+  "animSetting": {
+    "title": "Hiệu ứng chuyển động",
+    "detail": "Một hiệu ứng ngắn khi gửi hoặc nhận thanh toán."
   }
 }

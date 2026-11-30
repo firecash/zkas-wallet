@@ -2387,5 +2387,13 @@
   "soundSetting": {
     "title": "Madoido ya sauti",
     "detail": "Sauti fupi malipo yanapotumwa au kupokelewa."
+  },
+  "fx": {
+    "sent": "Imetumwa",
+    "received": "Imepokelewa"
+  },
+  "animSetting": {
+    "title": "Uhuishaji",
+    "detail": "Uhuishaji mfupi malipo yanapotumwa au kufika."
   }
 }
