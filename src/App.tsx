@@ -27,6 +27,7 @@ import {
   type LocalTx,
 } from "./localtx";
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, signLocal, verifyLocal, type Network } from "./signer";
+import { ReservedCoinsError, reservations } from "./reserve";
 import { consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
 import { useZkasPrice, fmtFiat } from "./price";
@@ -5347,11 +5348,11 @@ function Collapsible({
 }
 
 /** A Settings row that opens a wallet pane (`/?tab=…`), for screens a phone cannot reach from
- *  the hidden tab row. */
-function SettingsLink({ title, to, className }: { title: string; to: "tools"; className?: string }) {
+ *  the hidden tab row, or a page of its own (`/vote`). */
+function SettingsLink({ title, to, className }: { title: string; to: "tools" | "/vote"; className?: string }) {
   return (
     <div className={"card setrow" + (className ? ` ${className}` : "")}>
-      <button type="button" className="setrow-head" onClick={() => (window.location.hash = `#/?tab=${to}`)}>
+      <button type="button" className="setrow-head" onClick={() => (window.location.hash = to.startsWith("/") ? `#${to}` : `#/?tab=${to}`)}>
         <span className="setrow-title" title={title}>{title}</span>
         <span className="setrow-right">
           <ChevronDown className="setrow-chev setrow-chev-go" size={18} aria-hidden="true" />
@@ -5572,6 +5573,8 @@ function SettingsPane({ status }: { status: Status }) {
           the only way to Wallet tools on the web. It opens from here. (Signatures has its own
           card under Preferences on those widths.) */}
       {!viewOnly && !isNative() && <SettingsLink className="phone-only" title={t("walletTools.eyebrow")} to="tools" />}
+      {/* Coin-holder polls: a page of its own, on every platform. A view-only wallet cannot sign a ballot. */}
+      {!viewOnly && <SettingsLink title={t("vote.title")} to="/vote" />}
       {/* Desktop keeps node-source controls (it runs its own daemon). Web/mobile talk
           to the hosted service and do not need — and should not offer — a raw
           daemon-URL override in Settings: it confused users and did not work for the
@@ -6675,6 +6678,9 @@ function Send({
     saveSendDraft(activeToken() ?? "", { to, amount, memo });
   }, [to, amount, memo, confirming, busy]);
   const [fragmented, setFragmented] = useState(false);
+  // The payment needs coins a vote depends on (src/reserve.ts). Nothing was sent; the Confirm
+  // screen says so and the button then spends them with the user's consent.
+  const [reservedHit, setReservedHit] = useState(false);
   const [showConsolidate, setShowConsolidate] = useState(false);
   // What the last comparable send on this device took. `null` until one has
   // finished, which is exactly when a countdown would be a guess.
@@ -6832,7 +6838,7 @@ function Send({
   // stale one would make the real send wait behind it. The send uses this proof only if it is
   // exactly the payment confirmed and its coins are still unspent.
   useEffect(() => {
-    if (!browserModeChosen() || confirming || busy || fragmented || !canProceed) return;
+    if (!browserModeChosen() || confirming || busy || fragmented || reservedHit || !canProceed) return;
     const timer = setTimeout(() => {
       void resolveDeviceSeed(status?.address ?? undefined)
         .then((seed) => browserPrepareAhead(seed.trim(), to.trim(), amt, memo))
@@ -6851,7 +6857,7 @@ function Send({
   // the send only when it was asked for precisely the same payment.
   const ahead = useRef<PreparedAhead | null>(null);
   useEffect(() => {
-    if (!confirming || busy || fragmented) return;
+    if (!confirming || busy || fragmented || reservedHit) return;
     if (browserModeChosen()) {
       // The browser engine proves this payment while the user reads the Confirm screen.
       void resolveDeviceSeed(status?.address ?? undefined)
@@ -6873,7 +6879,7 @@ function Send({
     // Only the opening of the screen starts one; the inputs cannot change while it is up.
   }, [confirming]);
 
-  const doSend = async (allowMultipleTransactions = false) => {
+  const doSend = async (allowMultipleTransactions = false, spendReserved = false) => {
     // A SYNCHRONOUS guard, not just `disabled={busy}`. `busy` is React state, so
     // the button only becomes disabled on the next render — and on a slow phone
     // that render can lag a couple of hundred milliseconds behind the tap. Two
@@ -7002,7 +7008,7 @@ function Send({
       // gateway; no wallet service takes part. Same result shape, so everything below is shared.
       if (browserModeChosen()) onStage("proving");
       const r: { txid: string; fee_sompi?: number; parts?: { txid: string; amount_sompi: number; fee_sompi: number }[] } = browserModeChosen()
-        ? await browserSend(seed.trim(), to.trim(), amt, memo)
+        ? await browserSend(seed.trim(), to.trim(), amt, memo, spendReserved)
         : await sendNonCustodial(
             seed.trim(),
             networkOf(status),
@@ -7013,6 +7019,7 @@ function Send({
             memo,
             allowMultipleTransactions,
             early,
+            spendReserved,
           );
       // Remember how long that actually took, scaled by the notes it spent, so the
       // NEXT send can count down instead of only counting up. Recorded on success
@@ -7028,6 +7035,7 @@ function Send({
       setMemo("");
       setConfirming(false);
       setFragmented(false);
+      setReservedHit(false);
       // Record on-device so the balance drops to a 0-conf figure immediately;
       // onSent switches straight to History where the confirmations tick in live.
       // The daemon reports the fee it actually charged (byte-proportional) —
@@ -7053,7 +7061,13 @@ function Send({
       // the error, or the balance keeps displaying funds that already left and
       // invites a double-send. `stay` keeps this screen mounted so the error —
       // and how much actually went — stays visible.
-      if (e instanceof FragmentedWalletError) {
+      if (e instanceof ReservedCoinsError) {
+        // Refused before a signature or broadcast: the payment needs coins a vote depends on.
+        // Stay on the confirmation; the button now says what sending will cost.
+        setReservedHit(true);
+        setError(t("send.reservedCoins"));
+        setConfirming(true);
+      } else if (e instanceof FragmentedWalletError) {
         // Atomic default: prepare refused before a signature or broadcast. Keep
         // the confirmation visible and let the user choose consolidation or an
         // explicitly non-atomic multi-transaction payment.
@@ -7182,7 +7196,7 @@ function Send({
           </div>
         )}
         <div className="row send-confirm-actions">
-          <button className="btn ghost" disabled={busy} onClick={() => { setConfirming(false); setError(""); }}>
+          <button className="btn ghost" disabled={busy} onClick={() => { setConfirming(false); setReservedHit(false); setError(""); }}>
             {t("send.back")}
           </button>
           {fragmented && (
@@ -7190,7 +7204,7 @@ function Send({
               {t("send.consolidateFirst")}
             </button>
           )}
-          <button className={fragmented ? "btn ghost" : "btn"} disabled={busy} onClick={() => void doSend(fragmented)}>
+          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} disabled={busy} onClick={() => void doSend(fragmented, reservedHit)}>
             {busy ? (
               <>
                 <span className="spin" />{" "}
@@ -7208,7 +7222,7 @@ function Send({
                 {sendProgress && sendProgress.parts > 1 && ` ${t("send.partOf", { part: sendProgress.part, parts: sendProgress.parts })}`}
               </>
             ) : (
-              fragmented ? t("send.sendInParts") : t("send.confirmSend")
+              fragmented ? t("send.sendInParts") : reservedHit ? t("send.sendDropVotes") : t("send.confirmSend")
             )}
           </button>
         </div>
@@ -7240,6 +7254,9 @@ function Send({
         <h2 style={{ margin: 0 }}>{t("send.title")}</h2>
         <span className="muted small">{t("send.spendable", { amount: hide ? MASK : trimFc(Math.max(0, spendable).toFixed(8)) })}{!hide && fmtFiat(spendable, price) ? ` · ${fmtFiat(spendable, price)}` : ""}</span>
       </div>
+      {/* The spendable figure includes coins kept for votes (src/reserve.ts): said here, so the
+          refusal at Confirm is not a surprise. */}
+      {!!status?.address && reservations(status.address).length > 0 && <p className="muted small" style={{ marginTop: 4 }}>{t("send.keptForVotes")}</p>}
 
       <label>{t("send.recipientLabel")}</label>
       <div className="inputwrap">

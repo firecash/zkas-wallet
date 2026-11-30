@@ -2,6 +2,7 @@
 // the seed this browser already holds and handed only to the in-page worker — no wallet service
 // ever receives it. Public chain data comes from ZKas's chain files (Cloudflare CDN, then
 // zkas.info) and the chain gateway, which see this browser's IP, as a node does.
+import { RESERVED_PREFIX, ReservedCoinsError, reservations } from "../reserve";
 import { accountSeedHex, fvkHex, looksLikeHexSeed } from "../signer";
 import { clearnetAllowed } from "../lib/privacy";
 import { event as diagEvent } from "../diag";
@@ -171,13 +172,21 @@ type SendResult = { txid: string; feeSompi: number; merged?: number } | { error:
 const sendWaiters = new Map<number, (r: SendResult) => void>();
 let sendId = 0;
 
-function onWorkerMessage(ev: MessageEvent<{ type: string; id?: number; json?: string; status?: BrowserSyncStatus; result?: SendResult }>) {
+type VoteResult = { json: string } | { error: string };
+const voteWaiters = new Map<number, (r: VoteResult) => void>();
+
+function onWorkerMessage(ev: MessageEvent<{ type: string; id?: number; json?: string; status?: BrowserSyncStatus; result?: SendResult | VoteResult }>) {
+  if (ev.data?.type === "voted" && ev.data.id !== undefined && ev.data.result) {
+    voteWaiters.get(ev.data.id)?.(ev.data.result as VoteResult);
+    voteWaiters.delete(ev.data.id);
+    return;
+  }
   if (ev.data?.type === "history" && ev.data.id !== undefined) {
     historyWaiters.get(ev.data.id)?.(ev.data.json ?? "");
     historyWaiters.delete(ev.data.id);
   }
   if (ev.data?.type === "sent" && ev.data.id !== undefined && ev.data.result) {
-    sendWaiters.get(ev.data.id)?.(ev.data.result);
+    sendWaiters.get(ev.data.id)?.(ev.data.result as SendResult);
     sendWaiters.delete(ev.data.id);
   }
 }
@@ -194,7 +203,7 @@ export async function browserPrepareAhead(secret: string, to: string, amountFc: 
   const w = worker;
   if (!w || !running) return;
   const skHex = await skOf(secret);
-  w.postMessage({ type: "prepare", id: 0, skHex, to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "", recoverable: !browserPrivateSends(running.address) });
+  w.postMessage({ type: "prepare", id: 0, skHex, to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "", recoverable: !browserPrivateSends(running.address), reserved: reservedList(running.address) });
 }
 
 const PRIVATE_KEY = (address: string) => `browser_private_sends:${address}`;
@@ -228,13 +237,22 @@ async function workerSend(msg: Record<string, unknown>): Promise<{ txid: string;
   const id = ++sendId;
   const result = await new Promise<SendResult>((resolve) => {
     sendWaiters.set(id, resolve);
-    w.postMessage({ type: "send", id, to: "", amountSompi: "0", memo: "", recoverable: !browserPrivateSends(running!.address), ...msg });
+    w.postMessage({ type: "send", id, to: "", amountSompi: "0", memo: "", recoverable: !browserPrivateSends(running!.address), reserved: reservedList(running!.address), ...msg });
     setTimeout(() => {
       if (sendWaiters.delete(id)) resolve({ error: "The payment took too long to prepare in this browser. Check History before trying again." });
     }, 600_000);
   });
-  if ("error" in result) throw new Error(result.error);
+  if ("error" in result) {
+    // The engine refused to take coins a vote depends on: the Send screen asks, then repeats.
+    if (result.error.startsWith(RESERVED_PREFIX)) throw new ReservedCoinsError(result.error.slice(RESERVED_PREFIX.length).trim());
+    throw new Error(result.error);
+  }
   return result;
+}
+
+/** The wallet's live reservations in the shape the engine takes. */
+function reservedList(address: string): { position: number; until_daa: number | null }[] {
+  return reservations(address).map((r) => ({ position: r.position, until_daa: r.until_daa }));
 }
 
 /** Wallet tools -> Batch send, in browser mode: every payee in ONE transaction proven here. */
@@ -251,12 +269,165 @@ export async function browserConsolidate(secret: string): Promise<{ consolidated
   return { consolidated: merged, notes_remaining: Math.max(1, before - merged + 1), txid: r.txid };
 }
 
+async function workerVote<T>(msg: Record<string, unknown>): Promise<T> {
+  const w = worker;
+  if (!w || !running) throw new Error("The wallet is still starting in this browser; try again in a moment.");
+  const id = ++sendId;
+  const result = await new Promise<VoteResult>((resolve) => {
+    voteWaiters.set(id, resolve);
+    w.postMessage({ type: "vote", id, reserved: reservedList(running!.address), ...msg });
+    setTimeout(() => {
+      if (voteWaiters.delete(id)) resolve({ error: "The vote took too long to prepare in this browser." });
+    }, 600_000);
+  });
+  if ("error" in result) throw new Error(result.error);
+  return JSON.parse(result.json) as T;
+}
+
+/** What the wallet in this browser can vote with in a poll: its coins from the poll's snapshot,
+ *  as groups of tree positions (one ballot each), leaving out the coins at `exclude`. Nothing
+ *  leaves the page. */
+export function browserVoteWeight(
+  pollHex: string,
+  exclude: number[] = [],
+  carriers: string[] = [],
+): Promise<{ poll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[]; spent_since_snapshot?: boolean }> {
+  return workerVote({ op: "weight", pollHex, exclude, carriers });
+}
+
+/** Whether every coin at `positions` is back in this wallet, unspent: a payment that parked
+ *  them was never mined. */
+export function browserUnspent(positions: number[]): Promise<boolean> {
+  return workerVote({ op: "unspent", pollHex: "", positions });
+}
+
+/** Build, prove and sign one ballot here, with this browser's key. Nothing is spent or sent. */
+export async function browserBallot(secret: string, pollHex: string, choice: number, positions: number[]): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string; reveal_hex?: string | null }> {
+  return workerVote({ op: "ballot", pollHex, skHex: await skOf(secret), choice, positions });
+}
+
+/** Post a finished ballot on chain from this wallet: one ordinary payment whose only cost is
+ *  its fee (0.13 to 0.21 ZKAS). `voted` lists the positions of this wallet's coins that have
+ *  voted in the poll, this ballot's included: the fee is paid from one of those or from a coin
+ *  received after the snapshot, never from a snapshot coin that still has to vote.
+ *
+ *  `positions` is the coin that pays. `lost` means the submit got no answer: the transaction
+ *  `txid` may or may not be on its way, and its coin is held back meanwhile. */
+export async function browserPostBallot(
+  secret: string,
+  pollHex: string,
+  ballotHex: string,
+  voted: number[],
+): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "post", pollHex, skHex: await skOf(secret), ballotHex, voted });
+}
+
+/** This wallet's coins at a voter roll's snapshot, in groups of up to four (one registration
+ *  each), leaving out `exclude` (positions already registered). */
+export function browserRollWeight(rollHex: string, exclude: number[] = []): Promise<{ roll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }> {
+  return workerVote({ op: "roll_weight", pollHex: "", rollHex, exclude });
+}
+
+/** Register the coins at `positions` on a roll and post the registration from this wallet. The
+ *  fee coin is never one of `registered` (every coin registered on the roll): paying with one
+ *  would move it and drop its registration. */
+export async function browserRegister(
+  secret: string,
+  rollHex: string,
+  positions: number[],
+  notes: number,
+  registered: number[],
+): Promise<{ txid: string; fee_sompi: number; positions: number[]; weight_sompi: string; lost?: boolean }> {
+  return workerVote({ op: "register", pollHex: "", rollHex, skHex: await skOf(secret), positions, notes, registered });
+}
+
+/** This wallet's pool notes for a poll voted from a roll's pool (found with the vote key the
+ *  seed gives), grouped into ballots. `recordsHex`: the poll's pool records. */
+export async function browserPoolWeight(
+  secret: string,
+  pollHex: string,
+  recordsHex: string,
+  exclude: number[] = [],
+): Promise<{
+  poll_id: string;
+  weight_sompi: string;
+  notes: number;
+  groups: { positions: number[]; weight_sompi: string }[];
+  /** Every pool note of the wallet: its size, whether that is a standard size, whether it is free (not in `exclude`). */
+  each?: { position: number; weight_sompi: string; standard: boolean; free: boolean }[];
+}> {
+  return poolVote({ op: "pool_weight", pollHex, skHex: await skOf(secret), recordsHex, exclude });
+}
+
+// Votes from a roll's pool need no synced wallet (the seed, the poll and the pool's records are
+// enough), so they are built on the device in every mode. When no engine is syncing in this
+// browser, a worker of their own does it; it downloads nothing and holds no wallet.
+let poolWorker: Worker | null = null;
+async function poolVote<T>(msg: Record<string, unknown>): Promise<T> {
+  if (worker && running) return workerVote<T>(msg);
+  if (typeof Worker === "undefined" || typeof WebAssembly === "undefined") throw new Error("This device cannot build a private vote (no WebAssembly worker).");
+  if (!poolWorker) {
+    poolWorker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    poolWorker.onmessage = onWorkerMessage;
+  }
+  const w = poolWorker;
+  const id = ++sendId;
+  const result = await new Promise<VoteResult>((resolve) => {
+    voteWaiters.set(id, resolve);
+    w.postMessage({ type: "vote", id, ...msg });
+    setTimeout(() => {
+      if (voteWaiters.delete(id)) resolve({ error: "The vote took too long to prepare on this device." });
+    }, 600_000);
+  });
+  if ("error" in result) throw new Error(result.error);
+  return JSON.parse(result.json) as T;
+}
+
+/** Build one ballot from pool notes, signed with the vote key. */
+export async function browserPoolBallot(
+  secret: string,
+  pollHex: string,
+  recordsHex: string,
+  choice: number,
+  positions: number[],
+): Promise<{ poll_id: string; choice: number; weight_sompi: string; ballot_hex: string; reveal_hex?: string | null }> {
+  return poolVote({ op: "pool_ballot", pollHex, skHex: await skOf(secret), recordsHex, choice, positions });
+}
+
+/** Publish reveals of this wallet's sealed ballots, in one payment. */
+export async function browserPostReveals(secret: string, pollHex: string, reveals: string[]): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "reveals", pollHex, skHex: await skOf(secret), reveals });
+}
+
+/** Build a delegation on the device: this wallet's pool notes on a roll (up to four, never the
+ *  pool positions in `exclude`) paid to another holder's vote address, signed with the vote key.
+ *  Needs no synced wallet. */
+export async function devicePoolTransfer(
+  secret: string,
+  rollHex: string,
+  recordsHex: string,
+  to: string,
+  exclude: number[],
+): Promise<{ roll_id: string; weight_sompi: string; notes: number; positions: number[]; left: number; transfer_hex: string }> {
+  return poolVote({ op: "pool_transfer", pollHex: "", rollHex, skHex: await skOf(secret), recordsHex, to, exclude });
+}
+
+/** Announce a poll on chain, paying a fee of at least `feeSompi`. */
+export async function browserAnnounce(secret: string, pollHex: string, feeSompi: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "announce", pollHex, skHex: await skOf(secret), feeSompi });
+}
+
+/** Publish a poll's proposal text (hex) on chain. */
+export async function browserPostText(secret: string, pollHex: string, textHex: string): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
+  return workerVote({ op: "text", pollHex, skHex: await skOf(secret), textHex });
+}
+
 /** Pay `amountFc` ZKAS to `to` from the wallet running in this browser: the payment is built
  *  and proven in the page's worker, signed with this browser's key, and submitted through the
  *  chain gateway. The same result shape as the service path, so History and the balance treat
  *  it identically. Proving takes from a few seconds to a minute in a browser. */
-export async function browserSend(secret: string, to: string, amountFc: number, memo: string): Promise<{ txid: string; fee_sompi: number }> {
-  const r = await workerSend({ skHex: await skOf(secret), to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "" });
+export async function browserSend(secret: string, to: string, amountFc: number, memo: string, spendReserved = false): Promise<{ txid: string; fee_sompi: number }> {
+  const r = await workerSend({ skHex: await skOf(secret), to: to.trim(), amountSompi: BigInt(Math.round(amountFc * 1e8)).toString(), memo: memo ?? "", spendReserved });
   return { txid: r.txid, fee_sompi: r.feeSompi };
 }
 
@@ -316,6 +487,10 @@ function settleWaiters(): void {
   for (const [id, done] of sendWaiters) {
     sendWaiters.delete(id);
     done({ error: "The wallet in this browser was stopped or switched before the payment was sent. Nothing was sent." });
+  }
+  for (const [id, done] of voteWaiters) {
+    voteWaiters.delete(id);
+    done({ error: "The wallet in this browser was stopped or switched before the vote was finished." });
   }
   // "" = no answer: each waiter falls back to its wallet's last list (never stored as one).
   for (const [id, done] of historyWaiters) {

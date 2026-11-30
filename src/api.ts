@@ -1,3 +1,4 @@
+import { reservedPositions } from "./reserve";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { elapsedSince } from "./lib/elapsed";
 // Thin client for the zkas-walletd daemon.
@@ -652,6 +653,57 @@ export interface PrepareResp {
   }[];
 }
 
+export interface VoteWeightResp {
+  poll_id: string;
+  /// Value of every note the wallet still holds from the poll's snapshot.
+  weight_sompi: string;
+  notes: number;
+  /// Ballots needed to vote with all of them (all but the excluded ones).
+  ballots: number;
+  /// The notes as ballots: groups of up to 4 tree positions, largest notes first (at most 256
+  /// listed). One group is passed to `votePrepare` per ballot; positions never change, so
+  /// ballots never share a note.
+  groups: { positions: number[]; weight_sompi: string }[];
+  /// The wallet has sent since the snapshot: notes spent after it still count in the poll
+  /// but are not in `weight_sompi`.
+  spent_since_snapshot: boolean;
+}
+
+export interface VotePrepareResp {
+  session: string;
+  poll_id: string;
+  choice: number;
+  weight_sompi: string;
+  notes: number;
+  spent_since_snapshot: boolean;
+  /// The unsigned ballot bundle; the device signs it with `signBallot`.
+  bundle_hex: string;
+  spend_auth: { index: number; alpha: string }[];
+}
+
+/** `/api/vote/carrier`: the payment that publishes a ballot-box message, for the device to check
+ *  (a payment of 0 to `to`, bounded fee) and sign, then hand to `submit`. */
+export interface VoteCarrierResp {
+  session: string;
+  bundle_hex: string;
+  disclosure: unknown[];
+  spend_auth: { index: number; alpha: string }[];
+  fee_sompi_exact: string;
+  to: string;
+  /// The coin that pays the fee. (The transaction's id exists only once it is signed.)
+  positions: number[];
+}
+
+export interface VoteFinishResp {
+  poll_id: string;
+  choice: number;
+  weight_sompi: string;
+  /// The finished ballot, to post to the ballot box.
+  ballot_hex: string;
+  /// Sealed polls: the ballot's reveal, to keep and publish after the close.
+  reveal_hex?: string;
+}
+
 /// Every request currently in flight, so `abortInFlight` can cut them loose.
 const inFlight = new Set<AbortController>();
 
@@ -892,11 +944,18 @@ async function reqInner<T>(method: string, path: string, body: unknown, timeoutM
   if (status < 200 || status >= 300) {
     throw Object.assign(new Error(typeof data.error === "string" ? data.error : `${status} ${statusText}`.trim()), {
       httpStatus: status,
+      // walletd explained the refusal itself. A 404 WITHOUT this is a route the service does not
+      // have (an older walletd), not a refusal by one that has it.
+      walletdError: typeof data.error === "string",
       // walletd's answer to a retried payment it already broadcast (idempotent sends).
       alreadySent: data.already_sent,
+      // The payment needs coins the wallet's votes depend on (`avoid_positions`); nothing was built.
+      reserved: data.reserved === true,
       // walletd could not tell whether a broadcast went out (the node's connection failed while
       // receiving it). The caller must treat it as in flight, never as a failure.
       outcomeUnknown: data.outcome_unknown === true,
+      // The transaction an unknown outcome is about, when walletd names it.
+      txid: typeof data.txid === "string" ? data.txid : undefined,
     });
   }
   return data as T;
@@ -1191,8 +1250,13 @@ export const api = {
   // floating-point coin amount ever crosses the wire. The one float→integer
   // conversion happens where the user's decimal input is parsed, not here.
   // Proving is the slow step (~seconds per note) — 5-minute ceiling.
-  prepare: (fvk_hex: string, to: string, amountSompi: bigint, fee?: number, memo?: string, allow_partial?: boolean, request_id?: string) =>
-    req<PrepareResp>(
+  // `avoid_positions`: the coins this wallet's votes depend on (src/reserve.ts), looked up here so
+  // that EVERY prepare honours them: sends, the proof started ahead of Confirm, merges, background
+  // maintenance. The service builds without them or answers 409 `reserved`; only a send the user
+  // confirmed passes `spend_avoided`. A service that predates the field ignores it.
+  prepare: (fvk_hex: string, to: string, amountSompi: bigint, fee?: number, memo?: string, allow_partial?: boolean, request_id?: string, spend_avoided?: boolean) => {
+    const avoid = reservedPositions(fvk_hex);
+    return req<PrepareResp>(
       "POST",
       "/api/wallet/prepare",
       {
@@ -1203,9 +1267,12 @@ export const api = {
         memo: memo?.trim() ? memo.trim() : undefined,
         allow_partial,
         request_id,
+        avoid_positions: avoid.length && !spend_avoided ? avoid : undefined,
+        spend_avoided: spend_avoided || undefined,
       },
       300_000,
-    ).then(sanePrepare),
+    ).then(sanePrepare);
+  },
   submit: (session: string, sigs: { index: number; sig: string }[]) =>
     req<{ txid: string; amount_sompi: number; fee_sompi: number; amount_sompi_exact?: string; fee_sompi_exact?: string }>(
       "POST",
@@ -1215,6 +1282,28 @@ export const api = {
     ).then(saneSubmit),
   sign: (message: string) =>
     req<{ address: string; message: string; signature: string; note: string }>("POST", "/api/wallet/sign", { message }, 15_000),
+  // Coin-holder voting (walletd `vote` module). The daemon proves ballots; it never posts one
+  // and never spends anything for a vote. Sompi figures are decimal strings.
+  voteWeight: (poll_hex: string, exclude: number[] = []) => req<VoteWeightResp>("POST", "/api/vote/weight", { poll_hex, exclude }, 60_000),
+  votePrepare: (fvk_hex: string, poll_hex: string, choice: number, positions: number[], salt_hex?: string) =>
+    req<VotePrepareResp>("POST", "/api/vote/prepare", salt_hex ? { fvk_hex, poll_hex, choice, positions, salt_hex } : { fvk_hex, poll_hex, choice, positions }, 300_000),
+  voteFinish: (session: string, sigs: { index: number; sig: string }[]) =>
+    req<VoteFinishResp>("POST", "/api/vote/finish", { session, sigs }, 60_000),
+  // Voter rolls with a wallet service: it proves a registration from the viewing key, to the
+  // vote address the device names; the device checks and signs it (`signRegistration`).
+  voteRollWeight: (roll_hex: string, exclude: number[] = []) =>
+    req<{ roll_id: string; weight_sompi: string; notes: number; groups: { positions: number[]; weight_sompi: string }[] }>("POST", "/api/vote/roll/weight", { roll_hex, exclude }, 60_000),
+  voteRollPrepare: (fvk_hex: string, roll_hex: string, positions: number[], vote_address_hex: string, parts_sompi: string[]) =>
+    req<{ session: string; roll_id: string; weight_sompi: string; bundle_hex: string; disclosure: unknown[]; spend_auth: { index: number; alpha: string }[] }>(
+      "POST",
+      "/api/vote/roll/prepare",
+      { fvk_hex, roll_hex, positions, vote_address_hex, parts_sompi },
+      300_000,
+    ),
+  voteRollFinish: (session: string, sigs: { index: number; sig: string }[]) =>
+    req<{ roll_id: string; weight_sompi: string; registration_hex: string }>("POST", "/api/vote/roll/finish", { session, sigs }, 60_000),
+  voteCarrier: (fvk_hex: string, kind: "ballot" | "reveals" | "registration" | "poll" | "text", id_hex: string, body_hex: string, avoid_positions: number[], fee_sompi?: number) =>
+    req<VoteCarrierResp>("POST", "/api/vote/carrier", { fvk_hex, kind, id_hex, body_hex, avoid_positions, ...(fee_sompi ? { fee_sompi } : {}) }, 300_000),
   // Chain-derived history: recovered from the blocks themselves during scan
   // (coinbase mints, received notes, and — via the OVK — own sends), so unlike
   // the device-local send list it survives a seed restore and other devices.

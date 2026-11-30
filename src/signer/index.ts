@@ -19,6 +19,16 @@ import init, {
   fvk_hex as _fvk_hex,
   sign_spend_auth as _sign_spend_auth,
   verify_and_sign_payment as _verify_and_sign_payment,
+  poll_info as _poll_info,
+  poll_text_hash as _poll_text_hash,
+  sign_ballot as _sign_ballot,
+  sign_sealed_ballot as _sign_sealed_ballot,
+  ballot_salt as _ballot_salt,
+  vote_address as _vote_address,
+  sign_registration as _sign_registration,
+  registration_parts as _registration_parts,
+  make_poll as _make_poll,
+  roll_info as _roll_info,
 } from "./firecash_signer.js";
 import { error as diagError, event as diagEvent } from "../diag/log";
 
@@ -196,6 +206,185 @@ export async function verifyAndSignPayment(
     alphasJson,
   );
   return JSON.parse(out) as DeviceSig[];
+}
+
+/** A poll definition as decoded ON THE DEVICE: what the user is shown and what a ballot is signed for. */
+export interface PollInfo {
+  id: string;
+  title: string;
+  choices: string[];
+  text_hash: string;
+  snapshot_block: string;
+  snapshot_daa: number;
+  open_daa: number;
+  close_daa: number;
+  min_weight_sompi: string;
+  /** False for a poll of any other chain; the signer refuses those. */
+  mainnet: boolean;
+  /** The poll never closes: its count keeps moving for as long as it is counted. */
+  never_closes?: boolean;
+  /** A later ballot of the same coins replaces the earlier one. */
+  revote?: boolean;
+  /** How long voted coins must stay unspent: "none", "close", "unspent", or a DAA score. */
+  hold?: "none" | "close" | "unspent" | number;
+  /** Ballots may be anchored after the snapshot: coins received later vote too. */
+  any_anchor?: boolean;
+  /** Choices stay hidden until reveals, which count up to `reveal_until`. */
+  sealed?: boolean;
+  reveal_until?: number | null;
+  /** Weight (sompi) that must be counted for the result to stand; absent when the poll sets none. */
+  quorum_sompi?: string | null;
+  /** Voted from this voter roll's pool (its id), not with coins. */
+  roll?: string | null;
+}
+
+/** A voter roll as decoded on the device. */
+export interface RollInfo {
+  id: string;
+  title: string;
+  snapshot_daa: number;
+  register_open: number;
+  register_close: number;
+  lock_until: number;
+  has_lock: boolean;
+  freeze_daa: number;
+  /** Each poll counts only registrations whose coins are still unspent (the lock never ends). */
+  standing?: boolean;
+  /** Pool notes may be passed on (delegation); only with a fixed pool. */
+  delegation?: boolean;
+  mainnet: boolean;
+}
+
+/** Decode a voter roll on-device. */
+export async function rollInfo(rollHex: string): Promise<RollInfo> {
+  await ensureSigner();
+  return JSON.parse(_roll_info(rollHex.trim())) as RollInfo;
+}
+
+/** This wallet's vote address on a roll (raw hex): another holder delegates to it. The vote key
+ *  behind it is derived from the seed on this device and never leaves it. */
+export async function voteAddress(seedHex: string, rollHex: string): Promise<string> {
+  await ensureSigner();
+  return _vote_address(seedHex.trim(), rollHex.trim());
+}
+
+/**
+ * Device half of a voter-roll registration a wallet service prepared: checked on this device
+ * (the whole value goes into one pool note of the vote key derived here for this roll, and that
+ * key can read it; the bundle is anchored at the roll's snapshot and moves nothing) and signed.
+ * A registration is signed under the roll's own domain, which no chain takes as a payment.
+ */
+export async function signRegistration(
+  seedHex: string,
+  network: Network,
+  rollHex: string,
+  /** The pool notes this device asked for (sompi, decimal strings): the signer refuses any others. */
+  parts: string[],
+  bundleHex: string,
+  disclosureJson: string,
+  alphasJson: string,
+): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
+  await ensureSigner();
+  const out = JSON.parse(_sign_registration(seedHex.trim(), network, rollHex.trim(), JSON.stringify(parts), bundleHex, disclosureJson, alphasJson)) as { weight_sompi: string; sigs: DeviceSig[] };
+  return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
+}
+
+/** The pool notes a registration of `valueSompi` is split into when the wallet hides its amount:
+ *  standard sizes (1, 2 or 5 times a power of ten) first, the remainder last; at most `maxNotes`. */
+export async function registrationParts(valueSompi: string, maxNotes: number): Promise<string[]> {
+  await ensureSigner();
+  return JSON.parse(_registration_parts(valueSompi, maxNotes)) as string[];
+}
+
+/** The salt that seals this wallet's ballot of these coins in a sealed poll. Derived from the
+ *  seed, so the reveal can always be made again from the seed alone. */
+export async function ballotSalt(seedHex: string, pollHex: string, positions: number[]): Promise<string> {
+  await ensureSigner();
+  return _ballot_salt(seedHex.trim(), pollHex.trim(), JSON.stringify(positions));
+}
+
+/**
+ * Decode a poll definition on-device. Show the user THIS result, never a title or a list of
+ * choices that arrived beside the definition: the id here is the one `signBallot` signs for.
+ */
+/** The hash a poll carries of its proposal text, computed on-device from the text's bytes (hex). */
+export async function pollTextHash(textHex: string): Promise<string> {
+  await ensureSigner();
+  return _poll_text_hash(textHex);
+}
+
+/** What a poll's maker typed, with the snapshot a vote service offered ([`makePoll`]). */
+export interface PollSpec {
+  snapshot: { block: string; daa: number; leaves: number; root: string; nullifiers: number; spent_hash: string };
+  title: string;
+  choices: string[];
+  open_daa: number;
+  /** `null`: the poll never closes. */
+  close_daa: number | null;
+  min_weight_sompi: string;
+  text_hex?: string;
+  revote: boolean;
+  hold: "none" | "close" | "unspent" | number;
+  any_anchor: boolean;
+  reveal_until?: number | null;
+  quorum_sompi?: string | null;
+  /** A voter roll's id: the poll is voted from that roll's pool, and `snapshot` is the pool's. */
+  roll?: string | null;
+}
+
+/** Make a poll definition on the device; throws with the poll's own rule when one is broken. */
+export async function makePoll(network: string, spec: PollSpec): Promise<string> {
+  await ensureSigner();
+  return _make_poll(network, JSON.stringify(spec));
+}
+
+export async function pollInfo(pollHex: string): Promise<PollInfo> {
+  await ensureSigner();
+  return JSON.parse(_poll_info(pollHex.trim())) as PollInfo;
+}
+
+/**
+ * Device half of a coin-holder vote: sign the unsigned ballot `bundleHex` a prover built, for
+ * the poll `pollHex` and the choice index the user approved. The device recomputes the hash
+ * from the poll definition under the poll's own domain, which no chain accepts as a payment, so
+ * this cannot move funds; it refuses a ballot for another poll, another choice or another
+ * snapshot. Returns the signatures and the weight the ballot declares.
+ *
+ * A posted ballot is public: its weight, its choice and the notes it votes with.
+ */
+export async function signBallot(
+  seedHex: string,
+  network: Network,
+  pollHex: string,
+  choice: number,
+  bundleHex: string,
+  alphasJson: string,
+): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
+  await ensureSigner();
+  const out = JSON.parse(_sign_ballot(seedHex.trim(), network, pollHex.trim(), choice, bundleHex, alphasJson)) as {
+    weight_sompi: string;
+    sigs: DeviceSig[];
+  };
+  return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
+}
+
+/** [`signBallot`] for a sealed poll: the signatures cover the choice and `saltHex` (from
+ *  [`ballotSalt`]), neither of which is in the posted ballot. */
+export async function signSealedBallot(
+  seedHex: string,
+  network: Network,
+  pollHex: string,
+  choice: number,
+  saltHex: string,
+  bundleHex: string,
+  alphasJson: string,
+): Promise<{ weightSompi: bigint; sigs: DeviceSig[] }> {
+  await ensureSigner();
+  const out = JSON.parse(_sign_sealed_ballot(seedHex.trim(), network, pollHex.trim(), choice, saltHex.trim(), bundleHex, alphasJson)) as {
+    weight_sompi: string;
+    sigs: DeviceSig[];
+  };
+  return { weightSompi: BigInt(out.weight_sompi), sigs: out.sigs };
 }
 
 /**

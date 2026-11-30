@@ -87,6 +87,7 @@ const NodeRunner = lazy(() => import("./pages/NodeRunner").then((module) => ({ d
 const Mining = lazy(() => import("./pages/Mining").then((module) => ({ default: module.Mining })));
 const Explorer = lazy(() => import("./pages/Explorer").then((module) => ({ default: module.Explorer })));
 const Services = lazy(() => import("./pages/Services").then((module) => ({ default: module.Services })));
+const Vote = lazy(() => import("./pages/Vote").then((module) => ({ default: module.Vote })));
 const SelfHost = lazy(() => import("./pages/SelfHost").then((module) => ({ default: module.SelfHost })));
 const Diagnostics = lazy(() => import("./pages/Diagnostics").then((module) => ({ default: module.Diagnostics })));
 
@@ -173,6 +174,7 @@ function Root({ locked, askNode, whatsNew, pendingWatch }: { locked: boolean; as
             <Route path="/explore" element={<Explorer />} />
             <Route path="/explore/:kind/:id" element={<Explorer />} />
             <Route path="/services" element={<Services />} />
+            <Route path="/vote" element={<Vote />} />
             {/* Pay moved into the wallet's own sections. The route stays so
                 existing links, shortcuts and bookmarks land on it rather than
                 nowhere. */}

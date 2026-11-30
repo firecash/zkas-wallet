@@ -50,6 +50,21 @@ const NOT_DEPLOYED = [
   // no such endpoint"), so the only cost is the rescan it was built to avoid — but the
   // feature is inert against the hosted service until the route is deployed.
   "/api/wallet/scan-receipt",
+  // Coin-holder voting (walletd `vote` module, node branch vote-impl). The hosted daemon is not
+  // built from that branch yet. src/vote.ts reads a 404 walletd did not explain as "your wallet
+  // service does not support voting yet" and shows that instead of a raw error; nothing else
+  // calls these.
+  "/api/vote/weight",
+  "/api/vote/prepare",
+  "/api/vote/finish",
+  // Vote transactions and roll registrations through a wallet service (node branch
+  // vote-setups). A 404 the service did not explain is shown as "does not support voting yet"
+  // (carrier) or leaves the roll without a Register button (roll/weight); private polls are
+  // voted on the device and need none of these.
+  "/api/vote/carrier",
+  "/api/vote/roll/weight",
+  "/api/vote/roll/prepare",
+  "/api/vote/roll/finish",
 ];
 
 describe("daemon endpoints the client depends on", () => {

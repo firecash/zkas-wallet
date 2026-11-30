@@ -1,19 +1,18 @@
 /* tslint:disable */
+/* eslint-disable */
 /**
- * Sign `message`, proving control of the seed's address on `network`. The
- * returned `signature_hex` is `fvk ‖ sig`, interoperable with `shielded-pay` and
- * the mining-pool claim verifier.
+ * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
+ * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
+ * reveal with it is published after the close. A poll voted from a roll's pool is signed with
+ * the wallet's vote key for that roll, which this function derives itself (open or sealed).
  */
-export function sign(seed_hex: string, network: string, message: string): Signature;
+export function sign_sealed_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, salt_hex: string, bundle_hex: string, alphas_json: string): string;
 /**
- * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
- *
- * Twelve words is not a shortcut: an Orchard key lives on the Pallas curve, whose
- * ~128-bit security caps what any seed can buy. A longer phrase would be more to
- * write down for no additional strength — and a phrase people actually finish
- * writing down is the one that saves their funds.
+ * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
+ * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
+ * this device can be made again from the seed.
  */
-export function new_wallet_mnemonic(network: string): MnemonicWallet;
+export function ballot_salt(seed_hex: string, poll_hex: string, positions_json: string): string;
 /**
  * Verify that `signature_hex` (`fvk ‖ sig`) proves control of `address` over
  * `message`. Returns `true` iff valid. The network is taken from the address
@@ -21,27 +20,100 @@ export function new_wallet_mnemonic(network: string): MnemonicWallet;
  */
 export function verify(address: string, message: string, signature_hex: string): boolean;
 /**
- * Device half of a **non-custodial payment**. Given the wallet seed and, from the
- * server's `prepare` response, a spend's `alpha` randomizer and the payment `sighash`,
- * returns the 64-byte RedPallas spend-auth signature (hex). The seed never leaves the
- * device; the server applies this signature and broadcasts. No proving circuit.
+ * Derive the spending key of ONE ACCOUNT from a recovery phrase, as 64-hex.
+ *
+ * This is what makes one phrase back up many wallets. ZIP-32 gives every account
+ * index its own independent key under `m/32'/coin'/account'`, so account 0, 1, 2…
+ * are unlinkable on-chain yet all restore from the same twelve words. The result
+ * is a plain 32-byte secret, so every existing path — address, viewing key,
+ * signing, spending — consumes it unchanged.
+ *
+ * Account 0 is the wallet the phrase creates by default; `add account` simply
+ * asks for the next index, and needs no new backup.
  */
-export function sign_spend_auth(seed_hex: string, alpha_hex: string, sighash_hex: string): string;
-/**
- * Derive the `zkas:` address for an existing seed on a network.
- */
-export function address_from_seed(seed_hex: string, network: string): string;
-/**
- * True if `secret` is a well-formed recovery phrase (right words, right checksum).
- * Lets the UI validate what was typed before trying to open a wallet with it.
- */
-export function is_valid_mnemonic(secret: string): boolean;
+export function account_seed_hex(mnemonic: string, account: number): string;
 /**
  * Generate a brand-new wallet: a random 32-byte seed (browser CSPRNG) and its
  * `zkas:` address. Retries the negligibly-rare case where a random seed is
  * not a valid Orchard spending key.
  */
 export function new_wallet(network: string): Wallet;
+/**
+ * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
+ * screen the user approves a vote on. The id is computed here from the bytes, so what the user
+ * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
+ * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
+ * min_weight_sompi, mainnet}`.
+ */
+export function poll_info(poll_hex: string): string;
+/**
+ * Make a poll definition **on the device** from what its maker typed and the snapshot facts a
+ * vote service offered (`GET /snapshot`). Returns the poll's bytes (hex), valid by the poll's
+ * own rules; the caller shows [`poll_info`] of them before anything is announced.
+ *
+ * `spec_json`: `{snapshot: {block, daa, leaves, root, nullifiers, spent_hash}, title, choices,
+ * open_daa, close_daa (null: never closes), min_weight_sompi, text_hex?, revote, hold ("none",
+ * "close", "unspent" or a DAA score), any_anchor, reveal_until?, quorum_sompi?, roll?}`; amounts
+ * are decimal strings. With `roll` (a voter roll's id, hex) the poll is voted from that roll's
+ * pool and `snapshot` holds the pool's facts (the service's `GET /rolls/:id/snapshot`). The
+ * snapshot facts are the service's word: a poll made from wrong ones is refused by every
+ * counter that checks it.
+ */
+export function make_poll(network: string, spec_json: string): string;
+/**
+ * True if `secret` is a well-formed recovery phrase (right words, right checksum).
+ * Lets the UI validate what was typed before trying to open a wallet with it.
+ */
+export function is_valid_mnemonic(secret: string): boolean;
+/**
+ * The wallet's full viewing key (`ak ‖ nk ‖ rivk`, 96 bytes) as hex, derived from
+ * the seed on-device. Send this to the daemon's non-custodial `/prepare` endpoint so
+ * it can scan watch-only and build the payment proof. Grants viewing, not spend.
+ */
+export function fvk_hex(seed_hex: string): string;
+/**
+ * The `zkas:` address of one account of a recovery phrase, without going through
+ * the raw key — so a caller can preview or discover accounts cheaply.
+ */
+export function account_address(mnemonic: string, network: string, account: number): string;
+/**
+ * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
+ * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
+ * unsigned ballot `bundle_hex` a prover built (walletd `/api/vote/prepare`).
+ *
+ * The hash signed is recomputed here from the poll definition and the choice, under the poll's
+ * own domain. No chain verifies a transaction under that domain, so these signatures cannot
+ * move funds whatever the prover put in the bundle; the checks here protect the vote itself:
+ * this network, this poll, this choice, anchored at this poll's snapshot.
+ *
+ * `alphas_json` is the `spend_auth` array from the prover (`[{index, alpha}]`). Returns JSON
+ * `{weight_sompi, sigs: [{index, sig}]}`: the weight the ballot declares, to show the user.
+ *
+ * A ballot is public once posted: it shows its weight, its choice and the nullifiers of the
+ * notes it votes with, so a later spend of those notes can be linked to it.
+ */
+export function sign_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, bundle_hex: string, alphas_json: string): string;
+/**
+ * Derive the `zkas:` address for an existing seed on a network.
+ */
+export function address_from_seed(seed_hex: string, network: string): string;
+/**
+ * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
+ * vote key behind it is derived from the seed on this device and never leaves it.
+ */
+export function vote_address(seed_hex: string, roll_hex: string): string;
+/**
+ * Sign `message`, proving control of the seed's address on `network`. The
+ * returned `signature_hex` is `fvk ‖ sig`, interoperable with `shielded-pay` and
+ * the mining-pool claim verifier.
+ */
+export function sign(seed_hex: string, network: string, message: string): Signature;
+/**
+ * The pool notes a registration of `value_sompi` (decimal string) is split into when the wallet
+ * hides its amount: standard sizes (1, 2 or 5 times a power of ten) first, the remainder last.
+ * JSON array of decimal strings, at most `max_notes` (1 to 4).
+ */
+export function registration_parts(value_sompi: string, max_notes: number): string;
 /**
  * **The anti-blind-signing entry point** for the non-custodial send.
  *
@@ -64,29 +136,41 @@ export function new_wallet(network: string): Wallet;
  */
 export function verify_and_sign_payment(seed_hex: string, network: string, to_address: string, amount_sompi: bigint, max_fee_sompi: bigint, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
 /**
- * Derive the spending key of ONE ACCOUNT from a recovery phrase, as 64-hex.
- *
- * This is what makes one phrase back up many wallets. ZIP-32 gives every account
- * index its own independent key under `m/32'/coin'/account'`, so account 0, 1, 2…
- * are unlinkable on-chain yet all restore from the same twelve words. The result
- * is a plain 32-byte secret, so every existing path — address, viewing key,
- * signing, spending — consumes it unchanged.
- *
- * Account 0 is the wallet the phrase creates by default; `add account` simply
- * asks for the next index, and needs no new backup.
+ * The hash a poll carries of its proposal text (`Poll::text_hash`), computed **on the device**
+ * from the bytes a service handed over (hex), so the screen shows a proposal only if it is the
+ * text the poll was defined with.
  */
-export function account_seed_hex(mnemonic: string, account: number): string;
+export function poll_text_hash(text_hex: string): string;
 /**
- * The wallet's full viewing key (`ak ‖ nk ‖ rivk`, 96 bytes) as hex, derived from
- * the seed on-device. Send this to the daemon's non-custodial `/prepare` endpoint so
- * it can scan watch-only and build the payment proof. Grants viewing, not spend.
+ * Device half of a **non-custodial payment**. Given the wallet seed and, from the
+ * server's `prepare` response, a spend's `alpha` randomizer and the payment `sighash`,
+ * returns the 64-byte RedPallas spend-auth signature (hex). The seed never leaves the
+ * device; the server applies this signature and broadcasts. No proving circuit.
  */
-export function fvk_hex(seed_hex: string): string;
+export function sign_spend_auth(seed_hex: string, alpha_hex: string, sighash_hex: string): string;
 /**
- * The `zkas:` address of one account of a recovery phrase, without going through
- * the raw key — so a caller can preview or discover accounts cheaply.
+ * Device half of a voter-roll registration prepared by a wallet service: check the unsigned
+ * registration `bundle_hex` against the roll `roll_hex` and the service's `disclosure_json`,
+ * and sign it. The registration spends this wallet's coins under the roll's own domain (no
+ * chain takes it as a payment, so it moves nothing); the device refuses unless the whole value
+ * goes into pool notes of exactly the sizes in `parts_json` (decimal strings, sompi: what this
+ * device asked for) at the vote key it derives itself for this roll, and that key can read
+ * each. Returns `{"weight_sompi": "...", "sigs": [{index, sig}]}`.
  */
-export function account_address(mnemonic: string, network: string, account: number): string;
+export function sign_registration(seed_hex: string, network: string, roll_hex: string, parts_json: string, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
+/**
+ * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
+ */
+export function roll_info(roll_hex: string): string;
+/**
+ * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
+ *
+ * Twelve words is not a shortcut: an Orchard key lives on the Pallas curve, whose
+ * ~128-bit security caps what any seed can buy. A longer phrase would be more to
+ * write down for no additional strength — and a phrase people actually finish
+ * writing down is the one that saves their funds.
+ */
+export function new_wallet_mnemonic(network: string): MnemonicWallet;
 /**
  * r" Deferred promise - an object that has `resolve()` and `reject()`
  * r" functions that can be called outside of the promise body.
@@ -96,6 +180,16 @@ export function account_address(mnemonic: string, network: string, account: numb
  * r" @category General
  */
 export function defer(): Promise<any>;
+/**
+ * Present panic logs to the user in the browser.
+ *
+ * This function should be called after a panic has occurred and the
+ * browser-based panic hook has been activated. It will present the
+ * collected panic logs in a full-screen `DIV` in the browser.
+ * @see {@link initBrowserPanicHook}
+ * @category General
+ */
+export function presentPanicHookLogs(): void;
 /**
  * Initialize Rust panic handler in browser mode.
  *
@@ -108,16 +202,6 @@ export function defer(): Promise<any>;
  * @category General
  */
 export function initBrowserPanicHook(): void;
-/**
- * Present panic logs to the user in the browser.
- *
- * This function should be called after a panic has occurred and the
- * browser-based panic hook has been activated. It will present the
- * collected panic logs in a full-screen `DIV` in the browser.
- * @see {@link initBrowserPanicHook}
- * @category General
- */
-export function presentPanicHookLogs(): void;
 /**
  * Initialize Rust panic handler in console mode.
  *
@@ -312,14 +396,24 @@ export interface InitOutput {
   readonly account_address: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
   readonly account_seed_hex: (a: number, b: number, c: number) => [number, number, number, number];
   readonly address_from_seed: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+  readonly ballot_salt: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
   readonly fvk_hex: (a: number, b: number) => [number, number, number, number];
   readonly is_valid_mnemonic: (a: number, b: number) => number;
+  readonly make_poll: (a: number, b: number, c: number, d: number) => [number, number, number, number];
   readonly new_wallet: (a: number, b: number) => [number, number, number];
   readonly new_wallet_mnemonic: (a: number, b: number) => [number, number, number];
+  readonly poll_info: (a: number, b: number) => [number, number, number, number];
+  readonly poll_text_hash: (a: number, b: number) => [number, number, number, number];
+  readonly registration_parts: (a: number, b: number, c: number) => [number, number, number, number];
+  readonly roll_info: (a: number, b: number) => [number, number, number, number];
   readonly sign: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+  readonly sign_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => [number, number, number, number];
+  readonly sign_registration: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number) => [number, number, number, number];
+  readonly sign_sealed_ballot: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number, number, number];
   readonly sign_spend_auth: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
   readonly verify: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
   readonly verify_and_sign_payment: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: bigint, i: number, j: number, k: number, l: number, m: number, n: number) => [number, number, number, number];
+  readonly vote_address: (a: number, b: number, c: number, d: number) => [number, number, number, number];
   readonly __wbg_get_signature_address: (a: number) => [number, number];
   readonly __wbg_get_signature_signature_hex: (a: number) => [number, number];
   readonly __wbg_get_wallet_address: (a: number) => [number, number];
