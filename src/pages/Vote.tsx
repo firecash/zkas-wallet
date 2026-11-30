@@ -58,6 +58,9 @@ import {
   type VoteStage,
 } from "../vote";
 
+/** Hint in the service URL fields: a URL prefix, the same in every language. */
+const URL_HINT = "https://";
+
 /** ZKAS with at most `decimals` places, trailing zeros dropped. Rounds down: a weight is never overstated. */
 function zkas(sompi: bigint, decimals = 2): string {
   const whole = sompi / 100_000_000n;
@@ -872,7 +875,7 @@ export function Vote() {
         <div className="card-title-row"><div><h2>{t("vote.serviceTitle")}</h2><p>{t("vote.serviceHint")}</p></div></div>
         <p className="subtle mono" dir="ltr">{voteServiceBase() ?? ""}</p>
         <div className="vote-confirm">
-          <input className="mono" value={serviceUrl} onChange={(e) => setServiceUrl(e.target.value)} placeholder="https://" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
+          <input className="mono" value={serviceUrl} onChange={(e) => setServiceUrl(e.target.value)} placeholder={URL_HINT} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
           <button className="btn" disabled={!serviceUrl.trim()} onClick={() => switchService(serviceUrl)}>{t("vote.serviceSave")}</button>
           {chosenVoteService() && <button className="btn ghost" onClick={() => { setServiceUrl(""); switchService(""); }}>{t("vote.serviceReset")}</button>}
         </div>
@@ -887,7 +890,7 @@ export function Vote() {
             </div>
           ))}
           <div className="vote-confirm">
-            <input className="mono" value={counterUrl} onChange={(e) => setCounterUrl(e.target.value)} placeholder="https://" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
+            <input className="mono" value={counterUrl} onChange={(e) => setCounterUrl(e.target.value)} placeholder={URL_HINT} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
             <button className="btn" disabled={!counterUrl.trim()} onClick={addCounter}>{t("vote.countersAdd")}</button>
           </div>
           {counterError && <div className="control-error">{counterError}</div>}

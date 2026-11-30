@@ -230,56 +230,80 @@ export function verify_manifest(json) {
     }
 }
 
-function passArray8ToWasm0(arg, malloc) {
-    const ptr = malloc(arg.length * 1, 1) >>> 0;
-    getUint8ArrayMemory0().set(arg, ptr / 1);
-    WASM_VECTOR_LEN = arg.length;
-    return ptr;
-}
 /**
- * Does a downloaded segment match its manifest entry (size and SHA-256)?
- * @param {Uint8Array} bytes
- * @param {string} sha256_hex
- * @param {bigint} size
- * @returns {boolean}
+ * The pool notes a registration of `value_sompi` (a decimal string) is split into when the
+ * wallet hides its amount: standard sizes first, the remainder last
+ * (`vote_roll::standard_parts`). JSON array of decimal strings.
+ * @param {string} value_sompi
+ * @param {number} max_notes
+ * @returns {string}
  */
-export function segment_matches(bytes, sha256_hex, size) {
-    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_2);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(sha256_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.segment_matches(ptr0, len0, ptr1, len1, size);
-    return ret !== 0;
-}
-
-/**
- * Build the Halo 2 proving key now (a few seconds, once per page): called when the wallet is
- * idle at the tip, so the first payment does not pay for it. Later calls return at once.
- * Where a gateway page ends, read before it is ingested: `{last, count, reorged}` with `last` the
- * page's final block in the form `Engine::low` uses (null for an empty page). Lets the browser
- * ask for the next page while this one is ingested, instead of leaving the network idle.
- * The index of block `hash_hex` in a gateway page, or -1.
- * @param {Uint8Array} bytes
- * @param {string} hash_hex
- * @returns {number}
- */
-export function page_index_of(bytes, hash_hex) {
+export function registration_parts(value_sompi, max_notes) {
+    let deferred3_0;
+    let deferred3_1;
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_2);
+        const ptr0 = passStringToWasm0(value_sompi, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(hash_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
-        const len1 = WASM_VECTOR_LEN;
-        wasm.page_index_of(retptr, ptr0, len0, ptr1, len1);
+        wasm.registration_parts(retptr, ptr0, len0, max_notes);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-        if (r2) {
-            throw takeObject(r1);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr2 = r0;
+        var len2 = r1;
+        if (r3) {
+            ptr2 = 0; len2 = 0;
+            throw takeObject(r2);
         }
-        return r0;
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export_1(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * [`Engine::prepare_pool_ballot`] without a synced wallet (see [`pool_weight_with_key`]).
+ * @param {string} sk_hex
+ * @param {string} poll_hex
+ * @param {string} records_hex
+ * @param {number} choice
+ * @param {string} positions_json
+ * @returns {string}
+ */
+export function pool_ballot_with_key(sk_hex, poll_hex, records_hex, choice, positions_json) {
+    let deferred6_0;
+    let deferred6_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(records_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(positions_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len3 = WASM_VECTOR_LEN;
+        wasm.pool_ballot_with_key(retptr, ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr5 = r0;
+        var len5 = r1;
+        if (r3) {
+            ptr5 = 0; len5 = 0;
+            throw takeObject(r2);
+        }
+        deferred6_0 = ptr5;
+        deferred6_1 = len5;
+        return getStringFromWasm0(ptr5, len5);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export_1(deferred6_0, deferred6_1, 1);
     }
 }
 
@@ -312,6 +336,97 @@ export function verify_details_manifest(json) {
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
         wasm.__wbindgen_export_1(deferred3_0, deferred3_1, 1);
+    }
+}
+
+function passArray8ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 1, 1) >>> 0;
+    getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+/**
+ * Build the Halo 2 proving key now (a few seconds, once per page): called when the wallet is
+ * idle at the tip, so the first payment does not pay for it. Later calls return at once.
+ * Where a gateway page ends, read before it is ingested: `{last, count, reorged}` with `last` the
+ * page's final block in the form `Engine::low` uses (null for an empty page). Lets the browser
+ * ask for the next page while this one is ingested, instead of leaving the network idle.
+ * The index of block `hash_hex` in a gateway page, or -1.
+ * @param {Uint8Array} bytes
+ * @param {string} hash_hex
+ * @returns {number}
+ */
+export function page_index_of(bytes, hash_hex) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(hash_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len1 = WASM_VECTOR_LEN;
+        wasm.page_index_of(retptr, ptr0, len0, ptr1, len1);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return r0;
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * A delegation: a transfer of this wallet's pool notes on a roll (up to four, the largest, each
+ * to a note of its own size) to another holder's vote address (`to_hex`, 43 bytes: what their wallet shows as its vote address
+ * for the roll), built and signed with the vote key on this device. `records_hex` is the roll's
+ * pool as of now (the vote service's `/rolls/:id/pool`). `exclude_json` lists pool positions to
+ * leave alone: notes a transfer posted moments ago already moves, which the records do not show
+ * yet. Returns `{roll_id, weight_sompi, notes, positions, left, transfer_hex}`; `left` counts the
+ * pool notes a further delegation would move.
+ *
+ * There is no function here that pays for posting it: a payment of this wallet beside the
+ * transfer would show anyone who holds the wallet's viewing key which pool notes were its, and
+ * with them its votes on the roll. A vote service's relay posts it.
+ * @param {string} sk_hex
+ * @param {string} roll_hex
+ * @param {string} records_hex
+ * @param {string} to_hex
+ * @param {string} exclude_json
+ * @returns {string}
+ */
+export function pool_transfer_with_key(sk_hex, roll_hex, records_hex, to_hex, exclude_json) {
+    let deferred7_0;
+    let deferred7_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(records_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(to_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(exclude_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len4 = WASM_VECTOR_LEN;
+        wasm.pool_transfer_with_key(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr6 = r0;
+        var len6 = r1;
+        if (r3) {
+            ptr6 = 0; len6 = 0;
+            throw takeObject(r2);
+        }
+        deferred7_0 = ptr6;
+        deferred7_1 = len6;
+        return getStringFromWasm0(ptr6, len6);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export_1(deferred7_0, deferred7_1, 1);
     }
 }
 
@@ -375,6 +490,66 @@ export function address_of_fvk(fvk_hex) {
         wasm.__wbindgen_add_to_stack_pointer(16);
         wasm.__wbindgen_export_1(deferred3_0, deferred3_1, 1);
     }
+}
+
+/**
+ * [`Engine::pool_weight`] without a synced wallet: a vote from a roll's pool needs the seed (for
+ * the vote key), the poll and the pool's records, and nothing of the wallet's chain state. A
+ * wallet that reads the chain through a wallet service builds its private votes with this, on
+ * the device, so the service never sees the vote key.
+ * @param {string} sk_hex
+ * @param {string} poll_hex
+ * @param {string} records_hex
+ * @param {string} exclude_json
+ * @returns {string}
+ */
+export function pool_weight_with_key(sk_hex, poll_hex, records_hex, exclude_json) {
+    let deferred6_0;
+    let deferred6_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(records_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(exclude_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+        const len3 = WASM_VECTOR_LEN;
+        wasm.pool_weight_with_key(retptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr5 = r0;
+        var len5 = r1;
+        if (r3) {
+            ptr5 = 0; len5 = 0;
+            throw takeObject(r2);
+        }
+        deferred6_0 = ptr5;
+        deferred6_1 = len5;
+        return getStringFromWasm0(ptr5, len5);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export_1(deferred6_0, deferred6_1, 1);
+    }
+}
+
+/**
+ * Does a downloaded segment match its manifest entry (size and SHA-256)?
+ * @param {Uint8Array} bytes
+ * @param {string} sha256_hex
+ * @param {bigint} size
+ * @returns {boolean}
+ */
+export function segment_matches(bytes, sha256_hex, size) {
+    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_2);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passStringToWasm0(sha256_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.segment_matches(ptr0, len0, ptr1, len1, size);
+    return ret !== 0;
 }
 
 let stack_pointer = 128;
@@ -881,6 +1056,86 @@ export class Engine {
         }
     }
     /**
+     * This wallet's pool notes for a poll voted from a roll's pool, in groups of up to four,
+     * leaving out the positions in `exclude_json` (pool notes already voted with). The weight
+     * and count cover every pool note.
+     * `records_hex` is the pool's records (the vote service's `/polls/:id/pool`); they must lead
+     * to the poll's pool root, so a wrong set yields nothing. The pool notes are found with the
+     * vote key derived from the seed, so this needs the spending key.
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {string} records_hex
+     * @param {string} exclude_json
+     * @returns {string}
+     */
+    pool_weight(sk_hex, poll_hex, records_hex, exclude_json) {
+        let deferred6_0;
+        let deferred6_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(records_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            const ptr3 = passStringToWasm0(exclude_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len3 = WASM_VECTOR_LEN;
+            wasm.engine_pool_weight(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr5 = r0;
+            var len5 = r1;
+            if (r3) {
+                ptr5 = 0; len5 = 0;
+                throw takeObject(r2);
+            }
+            deferred6_0 = ptr5;
+            deferred6_1 = len5;
+            return getStringFromWasm0(ptr5, len5);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred6_0, deferred6_1, 1);
+        }
+    }
+    /**
+     * This wallet's coins at a voter roll's snapshot, in groups of up to four (one registration
+     * each), largest first; `exclude_json` lists positions already registered.
+     * @param {string} roll_hex
+     * @param {string} exclude_json
+     * @returns {string}
+     */
+    roll_weight(roll_hex, exclude_json) {
+        let deferred4_0;
+        let deferred4_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(roll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(exclude_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            wasm.engine_roll_weight(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr3 = r0;
+            var len3 = r1;
+            if (r3) {
+                ptr3 = 0; len3 = 0;
+                throw takeObject(r2);
+            }
+            deferred4_0 = ptr3;
+            deferred4_1 = len3;
+            return getStringFromWasm0(ptr3, len3);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred4_0, deferred4_1, 1);
+        }
+    }
+    /**
      * The mempool's shielded bundles (hex payloads, from the gateway's `/mempool`): what they
      * would do to this wallet once mined. Bundles already counted from the unsettled blocks
      * are skipped, so a payment crossing from mempool to block is counted once.
@@ -899,6 +1154,53 @@ export class Engine {
             }
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
+     * What this wallet can vote with in the poll `poll_hex` (`kaspa_shielded_core::vote`): the
+     * notes it still holds that were in the tree at the poll's snapshot. A note spent after the
+     * snapshot still counts in the poll, but is no longer in this wallet and is not included.
+     * Returns `{poll_id, weight_sompi, notes, groups: [{positions, weight_sompi}]}`: one group
+     * (up to 4 notes, largest first) per ballot, to pass to [`Engine::prepare_ballot`].
+     * `exclude_json` is a list of positions to leave out of the groups (notes already voted
+     * with): the grouping shifts when the wallet spends a note, so a caller names what it has
+     * used instead of remembering old groups. `weight_sompi` and `notes` cover every note.
+     * `carriers_json` lists the transaction ids (hex) of the payments this wallet made to post
+     * its own ballots in this poll: they spend coins that had voted, so they are not what
+     * `spent_since_snapshot` warns about.
+     * @param {string} poll_hex
+     * @param {string} exclude_json
+     * @param {string} carriers_json
+     * @returns {string}
+     */
+    vote_weight(poll_hex, exclude_json, carriers_json) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(exclude_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(carriers_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            wasm.engine_vote_weight(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr4 = r0;
+            var len4 = r1;
+            if (r3) {
+                ptr4 = 0; len4 = 0;
+                throw takeObject(r2);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
         }
     }
     /**
@@ -961,6 +1263,30 @@ export class Engine {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * Tell the engine which coins a vote depends on: a ballot in a poll that holds its coins, or
+     * a registration on a voter roll, stops counting when one of its coins is spent.
+     * `reserved_json` = `[{position, until_daa}]` (`until_daa` null: until the page releases it).
+     * Payments, merges and the fees of vote transactions then leave these coins alone;
+     * a payment that cannot be made without them fails with an error that starts with
+     * [`RESERVED_ERROR`], and is made anyway when its options say `spend_reserved`.
+     * @param {string} reserved_json
+     */
+    set_reserved(reserved_json) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(reserved_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.engine_set_reserved(retptr, this.__wbg_ptr, ptr0, len0);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            if (r1) {
+                throw takeObject(r0);
+            }
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
         }
     }
     /**
@@ -1074,6 +1400,104 @@ export class Engine {
         }
     }
     /**
+     * Build, prove and sign one ballot for `choice` (an index into the poll's choices) with the
+     * notes at `positions_json` (one group from [`Engine::vote_weight`]; positions never change,
+     * so ballots from different groups never share a note). `sk_hex` is used for this call only.
+     * Nothing is spent and nothing is submitted: the result's `ballot_hex` is posted to the
+     * ballot box by a relay, or by this wallet with [`Engine::prepare_carrier`].
+     *
+     * The ballot reveals its weight, its choice and the nullifiers of the notes it votes with,
+     * so a later spend of those notes can be linked to it.
+     *
+     * A sealed poll's ballot does not show its choice; the result then also has `reveal_hex`,
+     * which opens it once published after the close. Its salt comes from the seed
+     * ([`kaspa_shielded_core::vote::derive_salt`]), so the same call makes the same reveal again.
+     * A poll that takes ballots anchored after its snapshot is voted here at the snapshot.
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {number} choice
+     * @param {string} positions_json
+     * @returns {string}
+     */
+    prepare_ballot(sk_hex, poll_hex, choice, positions_json) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(positions_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_ballot(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, choice, ptr2, len2);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr4 = r0;
+            var len4 = r1;
+            if (r3) {
+                ptr4 = 0; len4 = 0;
+                throw takeObject(r2);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * Build the ordinary payment that posts `ballot_hex` to the poll's ballot box, paid from
+     * one settled coin of this wallet (the fee only; the rest returns as change). Returns the
+     * shape of [`Engine::prepare_payment`], to submit and then [`Engine::mark_sent`]. The
+     * ballot is checked first, so the fee is never paid for one that cannot count.
+     *
+     * `voted_json` lists the positions of this wallet's coins that have already voted in this
+     * poll, including the ballot being posted. The fee is paid only with a coin received after
+     * the snapshot or one of those: a snapshot coin that has not voted yet would leave the wallet,
+     * and with it that coin's weight in every later ballot of this poll.
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {string} ballot_hex
+     * @param {string} voted_json
+     * @returns {string}
+     */
+    prepare_carrier(sk_hex, poll_hex, ballot_hex, voted_json) {
+        let deferred6_0;
+        let deferred6_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(ballot_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            const ptr3 = passStringToWasm0(voted_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len3 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr5 = r0;
+            var len5 = r1;
+            if (r3) {
+                ptr5 = 0; len5 = 0;
+                throw takeObject(r2);
+            }
+            deferred6_0 = ptr5;
+            deferred6_1 = len5;
+            return getStringFromWasm0(ptr5, len5);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred6_0, deferred6_1, 1);
+        }
+    }
+    /**
      * The general form of [`Engine::prepare_send`]: several payees in one transaction
      * (`payees_json` = `[{to, amount_sompi, memo}]`), or a consolidation (`opts.consolidate`:
      * no payees; the wallet's settled coins merged into one, paid to itself), with
@@ -1177,6 +1601,129 @@ export class Engine {
         }
     }
     /**
+     * Build a ballot from pool notes (positions from [`Engine::pool_weight`]), signed with the
+     * vote key. Same result shape as [`Engine::prepare_ballot`]. Post it through a relay: paying
+     * the carrier from this wallet would show one of its coins beside the vote.
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {string} records_hex
+     * @param {number} choice
+     * @param {string} positions_json
+     * @returns {string}
+     */
+    prepare_pool_ballot(sk_hex, poll_hex, records_hex, choice, positions_json) {
+        let deferred6_0;
+        let deferred6_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(records_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            const ptr3 = passStringToWasm0(positions_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len3 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_pool_ballot(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr5 = r0;
+            var len5 = r1;
+            if (r3) {
+                ptr5 = 0; len5 = 0;
+                throw takeObject(r2);
+            }
+            deferred6_0 = ptr5;
+            deferred6_1 = len5;
+            return getStringFromWasm0(ptr5, len5);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred6_0, deferred6_1, 1);
+        }
+    }
+    /**
+     * Build a registration on a roll: the coins at `positions_json` (one group from
+     * [`Engine::roll_weight`]) paid whole into the roll's pool, to this wallet's vote key for the
+     * roll, as `notes` pool notes of standard sizes (1 to 4). Nothing is spent; post the result's
+     * `registration_hex` with [`Engine::prepare_registration_carrier`] (or a relay). Until the
+     * roll's lock ends these coins must not move, or the registration is dropped.
+     * @param {string} sk_hex
+     * @param {string} roll_hex
+     * @param {string} positions_json
+     * @param {number} notes
+     * @returns {string}
+     */
+    prepare_registration(sk_hex, roll_hex, positions_json, notes) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(positions_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_registration(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, notes);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr4 = r0;
+            var len4 = r1;
+            if (r3) {
+                ptr4 = 0; len4 = 0;
+                throw takeObject(r2);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * The payment that publishes a poll's proposal text (`text_hex`), which must be the text
+     * whose hash the poll carries.
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {string} text_hex
+     * @returns {string}
+     */
+    prepare_text_carrier(sk_hex, poll_hex, text_hex) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(text_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_text_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr4 = r0;
+            var len4 = r1;
+            if (r3) {
+                ptr4 = 0; len4 = 0;
+                throw takeObject(r2);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
      * Build (or extend) the wallet's spend index, the subtree cache, for at most `budget_ms`;
      * returns true once it covers the anchor. With it a payment's witnesses are O(tree depth)
      * lookups: without it the first payment after time away rebuilt every coin's witness
@@ -1189,6 +1736,125 @@ export class Engine {
     build_spend_index_step(budget_ms) {
         const ret = wasm.engine_build_spend_index_step(this.__wbg_ptr, budget_ms);
         return ret !== 0;
+    }
+    /**
+     * The payment that publishes reveals of this wallet's sealed ballots (`reveals_json`: hex of
+     * each), after the poll's close, many per carrier (up to the limit of one message).
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {string} reveals_json
+     * @returns {string}
+     */
+    prepare_reveal_carrier(sk_hex, poll_hex, reveals_json) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(reveals_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_reveal_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr4 = r0;
+            var len4 = r1;
+            if (r3) {
+                ptr4 = 0; len4 = 0;
+                throw takeObject(r2);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * The payment that announces a poll on chain (its definition, for any service that lists
+     * announced polls), paying a fee of at least `fee_sompi`: such a service takes only
+     * announcements that paid its price. The poll must be valid and of this network.
+     * @param {string} sk_hex
+     * @param {string} poll_hex
+     * @param {string} fee_sompi
+     * @returns {string}
+     */
+    prepare_announce_carrier(sk_hex, poll_hex, fee_sompi) {
+        let deferred5_0;
+        let deferred5_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(fee_sompi, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_announce_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr4 = r0;
+            var len4 = r1;
+            if (r3) {
+                ptr4 = 0; len4 = 0;
+                throw takeObject(r2);
+            }
+            deferred5_0 = ptr4;
+            deferred5_1 = len4;
+            return getStringFromWasm0(ptr4, len4);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * The payment that posts a registration, paid from one settled coin that is not registered
+     * (`registered_json`: every position this wallet has registered on the roll): paying with a
+     * registered coin would move it and drop its registration.
+     * @param {string} sk_hex
+     * @param {string} roll_hex
+     * @param {string} registration_hex
+     * @param {string} registered_json
+     * @returns {string}
+     */
+    prepare_registration_carrier(sk_hex, roll_hex, registration_hex, registered_json) {
+        let deferred6_0;
+        let deferred6_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(sk_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            const ptr2 = passStringToWasm0(registration_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len2 = WASM_VECTOR_LEN;
+            const ptr3 = passStringToWasm0(registered_json, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len3 = WASM_VECTOR_LEN;
+            wasm.engine_prepare_registration_carrier(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr5 = r0;
+            var len5 = r1;
+            if (r3) {
+                ptr5 = 0; len5 = 0;
+                throw takeObject(r2);
+            }
+            deferred6_0 = ptr5;
+            deferred6_1 = len5;
+            return getStringFromWasm0(ptr5, len5);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred6_0, deferred6_1, 1);
+        }
     }
     /**
      * @returns {string}
