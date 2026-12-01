@@ -4,6 +4,16 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc30 — 2026-12-01
+
+Engine: zkas-rusty `fc37e06c` (wallet daemon with coin-holder voting and memo details). Signer: zkas-signer `3475559`.
+
+- **Coin-holder voting.** Settings > Vote, and a "Poll open" line on the wallet home when there is a poll this wallet can vote in. Vote with the coins held at a poll's snapshot, make a poll, share it with a link, and see the running count. Private polls (voter rolls), sealed votes and delegation are in the app too. Votes show in History as "Vote · Ballot posted", "Poll announced" and so on.
+- **Memos everywhere.** A sent payment keeps its recipient and memo in History on every device. A memo received while the wallet was closed now appears within about an hour on phones, desktop and in the browser (it waited for a 12-hour block of chain data, or was lost on phones after ~30 hours). The memo field shows how much of its 512 bytes is used when it is nearly full. Received memos are cleaned of hidden characters, and the CSV export cannot be turned into spreadsheet formulas.
+- **Sounds and animations.** A coin chime the moment a payment arrives, a whoosh when one is sent, a coin burst on the balance and a "Sent" card. Both can be turned off in Settings > Appearance. On Android, payment notifications play the chime, and are silent when sound effects are off.
+- **Desktop on RHEL, Rocky and Alma Linux** shows the dollar value again (the AppImage could not verify HTTPS certificates on those systems).
+- Clearer messages when a payment is refused because the wallet's view of the chain was out of date, and when a vote cannot pay its posting fee yet.
+
 ## 1.0.52-rc29 — 2026-11-07
 
 Engine: zkas-rusty `312c6fb` (the zkas-v1.0.14 wallet daemon).
