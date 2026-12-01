@@ -158,7 +158,9 @@
     "gettingReady": "Dompet anda sudah terkini; syiling anda sedang disediakan untuk dibelanjakan. Mengambil beberapa saat.",
     "reservedCoins": "Pembayaran ini memerlukan syiling yang menjadi asas undi anda. Tiada apa yang dihantar. Jika dihantar, undi tersebut tidak dikira lagi.",
     "sendDropVotes": "Hantar juga dan lepaskan undi tersebut",
-    "keptForVotes": "Sebahagian syiling anda disimpan untuk undi anda. Pembayaran yang memerlukannya akan bertanya dahulu."
+    "keptForVotes": "Sebahagian syiling anda disimpan untuk undi anda. Pembayaran yang memerlukannya akan bertanya dahulu.",
+    "memoRoom": "{{used}} / {{max}} bait digunakan",
+    "memoFull": "Nota penuh ({{max}} bait)"
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "Sambungan terputus semasa menghantar, jadi tidak diketahui sama ada pembayaran keluar. Semak Sejarah dalam seminit. Syilingnya ditahan buat sementara, jadi mencuba lagi tidak boleh membayar dua kali.",
     "browserNoWallet": "Tiada dompet dalam pelayar ini.",
     "browserStorage": "Pelayar ini tidak menyimpan tetapan.",
-    "browserClearnet": "Jalankan dalam pelayar ini memerlukan akses clearnet, yang dimatikan dalam mod Tor."
+    "browserClearnet": "Jalankan dalam pelayar ini memerlukan akses clearnet, yang dimatikan dalam mod Tor.",
+    "anchorStale": "Paparan rantaian dompet sudah lapuk, jadi rangkaian menolak bayaran ini. Tiada apa yang dihantar. Biarkan penyegerakan selesai, kemudian cuba lagi."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
@@ -2323,8 +2326,8 @@
     "readProposal": "Baca cadangan",
     "hideProposal": "Sembunyikan cadangan",
     "proposalMismatch": "Teks daripada perkhidmatan ini bukan teks yang digunakan semasa undian ditakrifkan, jadi ia tidak dipaparkan.",
-    "openTitle": "Buka undian dengan id-nya",
-    "openPlaceholder": "Id undian (64 aksara)",
+    "openTitle": "Ada id atau pautan tinjauan?",
+    "openPlaceholder": "Id atau pautan tinjauan",
     "openButton": "Buka",
     "openNotFound": "Perkhidmatan ini tidak mengenali undian dengan id itu.",
     "unlistedNote": "Belum ada dalam senarai awam. Anda melihatnya kerana anda membukanya. Undi di dalamnya membantu ia disenaraikan.",
@@ -2393,7 +2396,17 @@
     "createElectorate": "Siapa yang mengundi",
     "createEveryone": "Semua pemegang syiling (undi adalah terbuka)",
     "createRoll": "Mereka yang berdaftar pada “{{title}}” (undi adalah peribadi)",
-    "createRollSnapshot": "Mengira berat yang didaftarkan pada “{{title}}” seperti keadaannya {{time}} yang lalu."
+    "createRollSnapshot": "Mengira berat yang didaftarkan pada “{{title}}” seperti keadaannya {{time}} yang lalu.",
+    "copyLink": "Salin pautan",
+    "linkCopied": "Pautan disalin",
+    "createStart": "Mulakan tinjauan",
+    "createMore": "Lagi pilihan",
+    "advancedTitle": "Perkhidmatan undi dan pengira",
+    "homeOpen": "Tinjauan dibuka",
+    "homeVote": "Undi",
+    "homeDismiss": "Sembunyikan tinjauan ini di sini",
+    "createPreparing": "Perkhidmatan undi masih menyediakan petikan untuk tinjauan baharu. Ini mengambil beberapa minit selepas ia bermula.",
+    "createRetry": "Cuba lagi"
   },
   "soundSetting": {
     "title": "Kesan bunyi",

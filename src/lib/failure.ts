@@ -34,6 +34,10 @@ export function serverText(raw: string): string | null {
   if (m.includes("not a shielded orchard address") || m.includes("invalid recipient address")) return i18n.t("serverError.badRecipient");
   // The node's own refusal, as the browser's gateway and the wallet service pass it on.
   if (m.includes("nullifier already claimed")) return i18n.t("serverError.alreadyClaimed");
+  // Built against a point in the chain the network no longer takes (the wallet's view was out of
+  // date, or it came back from a long sleep). Recoverable by waiting for the wallet to catch up;
+  // the generic "refused" below said nothing of that.
+  if (m.includes("anchor not final")) return i18n.t("serverError.anchorStale");
   if (m.includes("rejected transaction") || m.includes("network refused the payment") || m.includes("would not accept this payment")) return i18n.t("serverError.refused");
   // The in-browser wallet's messages: its worker has no translations, so they are said here.
   if (m.includes("still starting in this browser")) return i18n.t("serverError.browserStarting");

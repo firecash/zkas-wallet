@@ -1895,7 +1895,9 @@
     "gettingReady": "ウォレットは最新です。コインを支払いに使えるよう準備しています。数秒かかります。",
     "reservedCoins": "この支払いには、あなたの投票が依存しているコインが必要です。まだ何も送信されていません。送信すると、それらの投票は数えられなくなります。",
     "sendDropVotes": "それでも送信して投票を取り下げる",
-    "keptForVotes": "一部のコインは投票のために確保されています。それらが必要な支払いは事前に確認します。"
+    "keptForVotes": "一部のコインは投票のために確保されています。それらが必要な支払いは事前に確認します。",
+    "memoRoom": "{{used}} / {{max}} バイト使用",
+    "memoFull": "メモがいっぱいです（{{max}} バイト）"
   },
   "sign": {
     "title": "メッセージに署名",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "送信中に接続が切れたため、支払いが送られたか分かりません。1分後に履歴を確認してください。その間コインは保留されるため、再試行しても二重に支払われることはありません。",
     "browserNoWallet": "このブラウザにウォレットはありません。",
     "browserStorage": "このブラウザは設定を保存しませんでした。",
-    "browserClearnet": "このブラウザで実行するにはクリアネット接続が必要ですが、Torモードではオフです。"
+    "browserClearnet": "このブラウザで実行するにはクリアネット接続が必要ですが、Torモードではオフです。",
+    "anchorStale": "ウォレットのチェーン情報が古かったため、ネットワークがこの支払いを拒否しました。何も送信されていません。同期が終わるのを待ってから、もう一度お試しください。"
   },
   "tray": {
     "open": "ZKas Walletを開く",
@@ -2323,8 +2326,8 @@
     "readProposal": "提案を読む",
     "hideProposal": "提案を隠す",
     "proposalMismatch": "このサービスが返したテキストは投票の定義に使われたものと一致しないため、表示しません。",
-    "openTitle": "ID で投票を開く",
-    "openPlaceholder": "投票 ID（64 文字）",
+    "openTitle": "投票のIDかリンクをお持ちですか？",
+    "openPlaceholder": "投票のIDまたはリンク",
     "openButton": "開く",
     "openNotFound": "このサービスはその ID の投票を知りません。",
     "unlistedNote": "まだ公開リストにありません。あなたが開いたので表示されています。投票するとリスト入りを後押しします。",
@@ -2393,7 +2396,17 @@
     "createElectorate": "投票できる人",
     "createEveryone": "すべてのコイン保有者（投票は公開）",
     "createRoll": "「{{title}}」に登録した人（投票は非公開）",
-    "createRollSnapshot": "「{{title}}」に登録された重みを、{{time}}前の状態で数えます。"
+    "createRollSnapshot": "「{{title}}」に登録された重みを、{{time}}前の状態で数えます。",
+    "copyLink": "リンクをコピー",
+    "linkCopied": "リンクをコピーしました",
+    "createStart": "投票を作成",
+    "createMore": "その他のオプション",
+    "advancedTitle": "投票サービスと集計者",
+    "homeOpen": "受付中の投票",
+    "homeVote": "投票する",
+    "homeDismiss": "ここではこの投票を隠す",
+    "createPreparing": "投票サービスは、新しい投票の基準となるスナップショットをまだ準備中です。起動後、数分かかります。",
+    "createRetry": "もう一度試す"
   },
   "soundSetting": {
     "title": "効果音",

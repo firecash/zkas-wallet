@@ -650,8 +650,8 @@
     "readProposal": "Read the proposal",
     "hideProposal": "Hide the proposal",
     "proposalMismatch": "The text this service gave is not the one the poll was defined with, so it is not shown.",
-    "openTitle": "Open a poll by its id",
-    "openPlaceholder": "Poll id (64 characters)",
+    "openTitle": "Have a poll id or link?",
+    "openPlaceholder": "Poll id or link",
     "openButton": "Open",
     "openNotFound": "This service does not know a poll with that id.",
     "unlistedNote": "Not in the public list yet. You see it because you opened it. Votes in it help it get listed.",
@@ -720,6 +720,16 @@
     "createElectorate": "Who votes",
     "createEveryone": "Every coin holder (votes are public)",
     "createRoll": "Those registered on “{{title}}” (votes are private)",
-    "createRollSnapshot": "Counts the weight registered on “{{title}}” as it stood {{time}} ago."
+    "createRollSnapshot": "Counts the weight registered on “{{title}}” as it stood {{time}} ago.",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "createStart": "Start a poll",
+    "createMore": "More options",
+    "advancedTitle": "Vote service and counters",
+    "homeOpen": "Poll open",
+    "homeVote": "Vote",
+    "homeDismiss": "Hide this poll here",
+    "createPreparing": "The vote service is still preparing the snapshot new polls are made at. This takes a few minutes after it starts.",
+    "createRetry": "Try again"
   }
 }

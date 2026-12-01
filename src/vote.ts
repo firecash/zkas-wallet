@@ -352,13 +352,14 @@ export interface SnapshotOffer {
 }
 
 /** The snapshot the vote service offers to make polls at (for a poll voted from a roll's pool:
- *  that pool's facts); `null` when it offers none. */
-export async function snapshotOffer(rollId?: string): Promise<SnapshotOffer | null> {
+ *  that pool's facts); `"preparing"` while the service is still building it (minutes after it
+ *  starts, and once a day), `null` when it offers none. */
+export async function snapshotOffer(rollId?: string): Promise<SnapshotOffer | "preparing" | null> {
   try {
     const o = await serviceJson<SnapshotOffer>(rollId ? `/rolls/${rollId}/snapshot` : "/snapshot", undefined, 120_000);
     return typeof o?.block === "string" && Number.isSafeInteger(o.daa) && Number.isSafeInteger(o.tip_daa) ? o : null;
-  } catch {
-    return null;
+  } catch (e) {
+    return /being prepared/i.test((e as Error).message) ? "preparing" : null;
   }
 }
 
@@ -1452,4 +1453,60 @@ export async function spreadReveals(address: string, pollId: string): Promise<nu
   }
   if (taken) saveRecord(address, pollId, record);
   return taken;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pointing people at a poll: a link that opens it, and the wallet home's "a poll is open" card.
+// ---------------------------------------------------------------------------------------------
+
+/** A link that opens the poll in the web wallet (`#/vote?poll=<id>`), for sharing it. The app
+ *  opens the same `?poll=` itself, so a link pasted into a phone's browser lands on it too. */
+export function pollLink(id: string): string {
+  return `https://wallet.zkas.info/#/vote?poll=${id.trim().toLowerCase()}`;
+}
+
+/** A poll id taken from what a person pasted: the bare id, or a link with `poll=<id>` in it. */
+export function pollIdFrom(text: string): string | null {
+  const m = text.trim().toLowerCase().match(/(?:poll=)?([0-9a-f]{64})/);
+  return m ? m[1] : null;
+}
+
+const HOME_DISMISSED_KEY = "vote_home_dismissed";
+const HOME_EVERY_MS = 30 * 60_000;
+let homeCache: { at: number; polls: Poll[] } | null = null;
+
+function homeDismissed(): string[] {
+  try {
+    const v = JSON.parse(readLocal(HOME_DISMISSED_KEY) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Stop offering this poll on the wallet home (it stays on the Vote page). */
+export function dismissHomePoll(id: string): void {
+  writeLocal(HOME_DISMISSED_KEY, JSON.stringify([id, ...homeDismissed().filter((x) => x !== id)].slice(0, 50)));
+}
+
+/**
+ * The open poll this wallet could still vote in, for the wallet home: open and counting, not
+ * dismissed, and no ballot of this wallet's recorded on this device. A wallet with no coins, or
+ * one made after the poll's snapshot, holds no weight in it and is not asked. The list is asked
+ * at most every 30 minutes (the same request the Vote page makes, carrying nothing of the
+ * wallet's), and never when the vote service is off for privacy (Tor without an onion).
+ */
+export async function pollToVote(
+  address: string,
+  wallet: { hasCoins: boolean; birthday?: number },
+  now = Date.now(),
+): Promise<{ id: string; title: string } | null> {
+  if (!address || !wallet.hasCoins || voteServiceBase() === null) return null;
+  if (!homeCache || now - homeCache.at > HOME_EVERY_MS) homeCache = { at: now, polls: await listPolls() };
+  const dismissed = new Set(homeDismissed());
+  const born = wallet.birthday ?? 0;
+  const p = homeCache.polls.find(
+    (x) => x.open && x.ready && !x.final && !x.info.roll && x.info.snapshot_daa >= born && !dismissed.has(x.id) && castRecord(address, x.id).length === 0,
+  );
+  return p ? { id: p.id, title: p.info.title } : null;
 }

@@ -142,7 +142,9 @@
     "gettingReady": "Il wallet è aggiornato; sto preparando le monete per spenderle. Ci vogliono pochi secondi.",
     "reservedCoins": "Questo pagamento richiede monete da cui dipendono i tuoi voti. Non è stato inviato nulla. Se lo invii, quei voti smetteranno di contare.",
     "sendDropVotes": "Invia comunque e rinuncia a quei voti",
-    "keptForVotes": "Alcune tue monete sono tenute da parte per i tuoi voti. Un pagamento che ne ha bisogno chiederà prima."
+    "keptForVotes": "Alcune tue monete sono tenute da parte per i tuoi voti. Un pagamento che ne ha bisogno chiederà prima.",
+    "memoRoom": "{{used}} / {{max}} byte usati",
+    "memoFull": "La nota è piena ({{max}} byte)"
   },
   "sign": {
     "title": "Firma messaggio",
@@ -2210,7 +2212,8 @@
     "browserUnknown": "La connessione si è interrotta durante l'invio, quindi non si sa se il pagamento è partito. Controlla la cronologia tra un minuto. Le sue monete restano trattenute nel frattempo, quindi riprovare non può pagare due volte.",
     "browserNoWallet": "In questo browser non c'è alcun wallet.",
     "browserStorage": "Questo browser non ha salvato l'impostazione.",
-    "browserClearnet": "Esegui in questo browser richiede l'accesso clearnet, disattivato in modalità Tor."
+    "browserClearnet": "Esegui in questo browser richiede l'accesso clearnet, disattivato in modalità Tor.",
+    "anchorStale": "La vista della catena del portafoglio era superata, quindi la rete ha rifiutato questo pagamento. Non è stato inviato nulla. Attendi la fine della sincronizzazione e riprova."
   },
   "tray": {
     "open": "Apri ZKas Wallet",
@@ -2338,8 +2341,8 @@
     "readProposal": "Leggi la proposta",
     "hideProposal": "Nascondi la proposta",
     "proposalMismatch": "Il testo fornito da questo servizio non è quello con cui è stata definita la votazione, quindi non viene mostrato.",
-    "openTitle": "Apri una votazione tramite il suo id",
-    "openPlaceholder": "Id della votazione (64 caratteri)",
+    "openTitle": "Hai un id o un link del sondaggio?",
+    "openPlaceholder": "Id o link del sondaggio",
     "openButton": "Apri",
     "openNotFound": "Questo servizio non conosce una votazione con quell'id.",
     "unlistedNote": "Non ancora nell'elenco pubblico. La vedi perché l'hai aperta. I voti aiutano a farla elencare.",
@@ -2408,7 +2411,17 @@
     "createElectorate": "Chi vota",
     "createEveryone": "Tutti i titolari di monete (voti pubblici)",
     "createRoll": "Gli iscritti a «{{title}}» (voti privati)",
-    "createRollSnapshot": "Conta il peso registrato su «{{title}}» com'era {{time}} fa."
+    "createRollSnapshot": "Conta il peso registrato su «{{title}}» com'era {{time}} fa.",
+    "copyLink": "Copia link",
+    "linkCopied": "Link copiato",
+    "createStart": "Avvia un sondaggio",
+    "createMore": "Altre opzioni",
+    "advancedTitle": "Servizio di voto e contatori",
+    "homeOpen": "Sondaggio aperto",
+    "homeVote": "Vota",
+    "homeDismiss": "Nascondi qui questo sondaggio",
+    "createPreparing": "Il servizio di voto sta ancora preparando lo snapshot su cui si creano i sondaggi. Servono alcuni minuti dopo l'avvio.",
+    "createRetry": "Riprova"
   },
   "soundSetting": {
     "title": "Effetti sonori",

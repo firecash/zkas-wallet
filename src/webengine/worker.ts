@@ -115,7 +115,7 @@ async function fillDetails(
   try {
     const wanted = JSON.parse(eng.details_wanted()) as { txid: string; daa: number }[];
     if (!wanted.length) return;
-    let man: { segments: number[]; chunks: DetailChunk[] } | null = null;
+    let man: { chunks: DetailChunk[] } | null = null;
     let first = "";
     for (const base of files) {
       try {
@@ -129,11 +129,13 @@ async function fillDetails(
       }
     }
     if (!man) return;
-    const published = new Set(man.segments);
+    // Every listed chunk, the finished hours of the segment still being filled included: the
+    // manifest is signed and each chunk pinned by its SHA-256, and a chunk that lacks a row's
+    // transaction just leaves the row to the next pass.
     const needed = new Map<string, DetailChunk>();
     for (const w of wanted) {
       const c = man.chunks.find((x) => x.from_daa <= w.daa && w.daa < x.to_daa);
-      if (c?.file && published.has(c.segment)) needed.set(c.file, c);
+      if (c?.file) needed.set(c.file, c);
     }
     let filled = 0;
     for (const c of needed.values()) {

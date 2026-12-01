@@ -31,3 +31,19 @@ describe("vote rows in History", () => {
     }
   });
 });
+
+import { pollIdFrom, pollLink } from "../src/vote";
+
+describe("poll links", () => {
+  const id = "3fe00fe6100b4126841a97f3998dc5b96e01848f8d65305468d230ebf4012d73";
+  it("open the poll they were made for", () => {
+    expect(pollLink(id)).toBe(`https://wallet.zkas.info/#/vote?poll=${id}`);
+    expect(pollIdFrom(pollLink(id))).toBe(id);
+  });
+  it("take a bare id, a link, or text around them; refuse anything else", () => {
+    expect(pollIdFrom(`  ${id.toUpperCase()} `)).toBe(id);
+    expect(pollIdFrom(`see https://wallet.zkas.info/#/vote?poll=${id} thanks`)).toBe(id);
+    expect(pollIdFrom("3fe00fe6")).toBeNull();
+    expect(pollIdFrom("")).toBeNull();
+  });
+});

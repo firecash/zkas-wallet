@@ -222,7 +222,8 @@
     "browserUnknown": "The connection dropped while sending, so it is not known whether the payment went out. Check History in a minute. Its coins are held back meanwhile, so trying again cannot pay twice.",
     "browserNoWallet": "There is no wallet in this browser.",
     "browserStorage": "This browser would not store the setting.",
-    "browserClearnet": "Run in this browser needs clearnet access, which is off in Tor mode."
+    "browserClearnet": "Run in this browser needs clearnet access, which is off in Tor mode.",
+    "anchorStale": "The wallet's view of the chain was out of date, so the network refused this payment. Nothing was sent. Let it finish syncing, then try again."
   },
   "tray": {
     "open": "Open ZKas Wallet",

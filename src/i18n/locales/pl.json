@@ -78,7 +78,9 @@
     "gettingReady": "Portfel jest aktualny; przygotowuję monety do wydania. To potrwa kilka sekund.",
     "reservedCoins": "Ta płatność wymaga monet, od których zależą twoje głosy. Nic nie zostało wysłane. Jeśli ją wyślesz, te głosy przestaną się liczyć.",
     "sendDropVotes": "Wyślij mimo to i zrezygnuj z tych głosów",
-    "keptForVotes": "Część twoich monet jest zachowana dla twoich głosów. Płatność, która ich wymaga, najpierw zapyta."
+    "keptForVotes": "Część twoich monet jest zachowana dla twoich głosów. Płatność, która ich wymaga, najpierw zapyta.",
+    "memoRoom": "Użyto {{used}} / {{max}} bajtów",
+    "memoFull": "Notatka jest pełna ({{max}} bajtów)"
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -2225,7 +2227,8 @@
     "browserUnknown": "Połączenie zerwało się podczas wysyłania, więc nie wiadomo, czy płatność wyszła. Sprawdź historię za minutę. Jej monety są w tym czasie wstrzymane, więc ponowna próba nie zapłaci dwa razy.",
     "browserNoWallet": "W tej przeglądarce nie ma portfela.",
     "browserStorage": "Ta przeglądarka nie zapisała ustawienia.",
-    "browserClearnet": "Uruchamianie w przeglądarce wymaga dostępu do clearnetu, który jest wyłączony w trybie Tor."
+    "browserClearnet": "Uruchamianie w przeglądarce wymaga dostępu do clearnetu, który jest wyłączony w trybie Tor.",
+    "anchorStale": "Widok łańcucha w portfelu był nieaktualny, więc sieć odrzuciła tę płatność. Nic nie wysłano. Poczekaj na koniec synchronizacji i spróbuj ponownie."
   },
   "tray": {
     "open": "Otwórz ZKas Wallet",
@@ -2353,8 +2356,8 @@
     "readProposal": "Przeczytaj propozycję",
     "hideProposal": "Ukryj propozycję",
     "proposalMismatch": "Tekst podany przez tę usługę nie jest tym, z którym zdefiniowano głosowanie, więc nie jest wyświetlany.",
-    "openTitle": "Otwórz głosowanie po identyfikatorze",
-    "openPlaceholder": "Identyfikator głosowania (64 znaki)",
+    "openTitle": "Masz id lub link ankiety?",
+    "openPlaceholder": "Id lub link ankiety",
     "openButton": "Otwórz",
     "openNotFound": "Ta usługa nie zna głosowania o tym identyfikatorze.",
     "unlistedNote": "Jeszcze nie ma go na liście publicznej. Widzisz je, bo je otworzyłeś. Głosy w nim pomagają umieścić je na liście.",
@@ -2423,7 +2426,17 @@
     "createElectorate": "Kto głosuje",
     "createEveryone": "Wszyscy posiadacze monet (głosy są jawne)",
     "createRoll": "Zarejestrowani w „{{title}}” (głosy są prywatne)",
-    "createRollSnapshot": "Liczy wagę zarejestrowaną w „{{title}}” według stanu sprzed {{time}}."
+    "createRollSnapshot": "Liczy wagę zarejestrowaną w „{{title}}” według stanu sprzed {{time}}.",
+    "copyLink": "Kopiuj link",
+    "linkCopied": "Skopiowano link",
+    "createStart": "Utwórz ankietę",
+    "createMore": "Więcej opcji",
+    "advancedTitle": "Usługa głosowania i liczący",
+    "homeOpen": "Ankieta otwarta",
+    "homeVote": "Głosuj",
+    "homeDismiss": "Ukryj tu tę ankietę",
+    "createPreparing": "Usługa głosowania wciąż przygotowuje migawkę dla nowych ankiet. Po uruchomieniu trwa to kilka minut.",
+    "createRetry": "Spróbuj ponownie"
   },
   "soundSetting": {
     "title": "Efekty dźwiękowe",

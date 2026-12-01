@@ -1785,6 +1785,14 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                   : () => setShowConsolidate(true)
               }
             />
+            {!viewOnly && (
+              <OpenPollCard
+                address={status.address ?? ""}
+                synced={!!status.synced}
+                hasCoins={parseFloat(status.balance_fc || "0") > 0}
+                birthday={status.birthday}
+              />
+            )}
           {/* The two things people open a wallet to DO, as the two biggest targets on
               the screen.
               Before this they were tabs — 13px text in a 9px-padded pill, the same
@@ -5397,6 +5405,64 @@ function SettingsLink({ title, to, className }: { title: string; to: "tools" | "
   );
 }
 
+/// How much of the memo's 512 bytes is used, once it is nearly full. The field stops taking text
+/// at the limit (`clampUtf8Bytes`), and without this it just stopped, with no reason given. Bytes,
+/// not characters: a letter outside ASCII takes two to four.
+function MemoRoom({ memo }: { memo: string }) {
+  const { t } = useTranslation();
+  const used = new TextEncoder().encode(memo).length;
+  if (used < MEMO_MAX_BYTES * 0.8) return null;
+  return (
+    <div className={"fieldhint memo-room" + (used >= MEMO_MAX_BYTES ? " full" : "")} aria-live="polite">
+      {used >= MEMO_MAX_BYTES ? t("send.memoFull", { max: MEMO_MAX_BYTES }) : t("send.memoRoom", { used, max: MEMO_MAX_BYTES })}
+    </div>
+  );
+}
+
+/// "A poll is open" on the wallet home, for a poll this wallet can still vote in.
+///
+/// Voting lived only behind Settings > Vote, where nobody found it ("where voting?"). One line
+/// under the balance, gone once the wallet has voted or the person closes it. Nothing is asked
+/// until the wallet is synced, and the list is asked at most every 30 minutes (`pollToVote`).
+function OpenPollCard({ address, synced, hasCoins, birthday }: { address: string; synced: boolean; hasCoins: boolean; birthday?: number }) {
+  const { t } = useTranslation();
+  const [poll, setPoll] = useState<{ id: string; title: string } | null>(null);
+  useEffect(() => {
+    if (!synced || !address) return;
+    let live = true;
+    const ask = () =>
+      void import("./vote")
+        .then((v) => v.pollToVote(address, { hasCoins, birthday }))
+        .then((p) => live && setPoll(p ? { ...p, title: safeText(p.title) } : null))
+        .catch(() => undefined);
+    ask();
+    const timer = window.setInterval(ask, 30 * 60_000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [address, synced, hasCoins, birthday]);
+  if (!poll) return null;
+  return (
+    <div className="card poll-home" role="note">
+      <button type="button" className="poll-home-open" onClick={() => (window.location.hash = `#/vote?poll=${poll.id}`)}>
+        <span className="poll-home-label">{t("vote.homeOpen")}</span>
+        <span className="poll-home-title" dir="auto">{poll.title}</span>
+        <span className="poll-home-go">{t("vote.homeVote")} →</span>
+      </button>
+      <button
+        type="button"
+        className="poll-home-close"
+        aria-label={t("vote.homeDismiss")}
+        title={t("vote.homeDismiss")}
+        onClick={() => void import("./vote").then((v) => { v.dismissHomePoll(poll.id); setPoll(null); })}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 /** The way back from a wallet pane opened from Settings on a phone, where there is no tab row. */
 function PhoneBackToWallet({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
@@ -6174,6 +6240,7 @@ function RequestAmount({ address }: { address: string }) {
       {/* Capped by BYTES, not characters: the field is 512 bytes of UTF-8, and 400
           characters only fits inside that in ASCII. See clampUtf8Bytes. */}
       <input value={memo} onChange={(e) => setMemo(clampUtf8Bytes(e.target.value, MEMO_MAX_BYTES))} placeholder={t("requestAmount.memoPlaceholder")} />
+      <MemoRoom memo={memo} />
 
       <div className={"qr-vault" + (ready ? "" : " empty")}>
         <span className="qr-aura" aria-hidden="true" />
@@ -7469,6 +7536,7 @@ function Send({
             placeholder={t("send.memoPlaceholder")}
             autoFocus
           />
+          <MemoRoom memo={memo} />
           <div className="fieldhint">
             {t("send.memoHint")}
           </div>

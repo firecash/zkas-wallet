@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { api, type Status } from "../api";
 import { resolveDeviceSeed } from "../lib/deviceseed";
 import { safeText } from "../lib/safetext";
-import { networkOf } from "../lib/utils";
+import { copyText, networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
 import { browserModeChosen } from "../webengine";
 import { hasReservation } from "../reserve";
@@ -29,6 +30,8 @@ import {
   listPolls,
   listRolls,
   openPoll,
+  pollIdFrom,
+  pollLink,
   NotPosted,
   planVote,
   pollKeepsCoins,
@@ -61,6 +64,25 @@ import {
 /** Hint in the service URL fields: a URL prefix, the same in every language. */
 const URL_HINT = "https://";
 
+/** Copy a link that opens this poll (see `pollLink`): what to send people instead of the id. */
+function ShareLink({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className="linkbtn vote-share"
+      onClick={() => void copyText(pollLink(id)).then((ok) => {
+        if (!ok) return;
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      })}
+    >
+      {copied ? t("vote.linkCopied") : t("vote.copyLink")}
+    </button>
+  );
+}
+
 /** ZKAS with at most `decimals` places, trailing zeros dropped. Rounds down: a weight is never overstated. */
 function zkas(sompi: bigint, decimals = 2): string {
   const whole = sompi / 100_000_000n;
@@ -90,14 +112,19 @@ function stateLine(t: TFunction, p: Poll): string {
 function SetupNotes({ poll }: { poll: Poll }) {
   const { t } = useTranslation();
   const i = poll.info;
+  // Once voting is over, the rules for voters (hold, vote again, any anchor) say nothing a
+  // reader can act on; what the poll is (private, sealed) still explains the count.
+  const over = !i.never_closes && (poll.closed || poll.tip_daa >= i.close_daa);
   const lines: string[] = [];
   if (i.roll) lines.push(t("vote.setupRoll"));
   if (i.sealed) lines.push(t("vote.setupSealed"));
-  if (i.hold === "close") lines.push(t("vote.setupHoldClose"));
-  else if (i.hold === "unspent") lines.push(t("vote.setupHoldUnspent"));
-  else if (typeof i.hold === "number") lines.push(t("vote.setupHoldUntil", { time: about(t, Math.max(0, i.hold - poll.tip_daa)) }));
-  if (i.revote) lines.push(t("vote.setupRevote"));
-  if (i.any_anchor) lines.push(t("vote.setupAnyAnchor"));
+  if (!over) {
+    if (i.hold === "close") lines.push(t("vote.setupHoldClose"));
+    else if (i.hold === "unspent") lines.push(t("vote.setupHoldUnspent"));
+    else if (typeof i.hold === "number") lines.push(t("vote.setupHoldUntil", { time: about(t, Math.max(0, i.hold - poll.tip_daa)) }));
+    if (i.revote) lines.push(t("vote.setupRevote"));
+    if (i.any_anchor) lines.push(t("vote.setupAnyAnchor"));
+  }
   if (!lines.length) return null;
   return (
     <ul className="vote-setup subtle">
@@ -177,7 +204,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
   const { t } = useTranslation();
   const address = status?.address ?? "";
   const [shown, setShown] = useState(false);
-  const [offer, setOffer] = useState<SnapshotOffer | null | undefined>(undefined);
+  const [offer, setOffer] = useState<SnapshotOffer | "preparing" | null | undefined>(undefined);
   const [draft, setDraft] = useState<PollDraft>(EMPTY_DRAFT);
   const [choices, setChoices] = useState("");
   const [days, setDays] = useState("7");
@@ -201,8 +228,9 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
     setBusy(true);
     try {
       // The newest offer: the opening is counted from the service's tip.
-      const fresh = (await snapshotOffer(rollId || undefined)) ?? offer;
-      if (!fresh) throw new Error(t("vote.createNone"));
+      const got = await snapshotOffer(rollId || undefined);
+      const fresh = got && got !== "preparing" ? got : offer && offer !== "preparing" ? offer : null;
+      if (!fresh) throw new Error(t(got === "preparing" ? "vote.createPreparing" : "vote.createNone"));
       setOffer(fresh);
       const d = Number(days);
       if (!never && !(d > 0 && d <= 3650)) throw new Error(t("vote.createDays"));
@@ -238,7 +266,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
   return (
     <section className="control-card vote-poll">
       <div className="card-title-row"><div><h2>{t("vote.createTitle")}</h2><p>{t("vote.createHint")}</p></div></div>
-      {!shown && <button className="btn ghost" onClick={() => show()}>{t("vote.createTitle")}</button>}
+      {!shown && <button className="btn ghost" onClick={() => show()}>{t("vote.createStart")}</button>}
       {shown && !made && formed.length > 0 && (
         <div className="vote-mine">
           <label className="subtle">{t("vote.createElectorate")}</label>
@@ -250,18 +278,34 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
       )}
       {shown && offer === undefined && <p className="subtle">{t("vote.loading")}</p>}
       {shown && offer === null && <p className="subtle">{t("vote.createNone")}</p>}
+      {shown && offer === "preparing" && (
+        <div className="vote-mine">
+          <p className="subtle">{t("vote.createPreparing")}</p>
+          <button className="btn ghost" onClick={() => show()}>{t("vote.createRetry")}</button>
+        </div>
+      )}
       {doneId && (
         <div className="msg ok">
           {t("vote.createDone")} <span className="mono" dir="ltr" style={{ overflowWrap: "anywhere" }}>{doneId}</span>
+          <div className="vote-confirm"><ShareLink id={doneId} /></div>
         </div>
       )}
-      {shown && offer && !made && (
+      {shown && offer && offer !== "preparing" && !made && (
         <div className="vote-mine">
           {!offer.lists_announced && <div className="inline-warning">{t("vote.createNotListed")}</div>}
           <label className="subtle">{t("vote.createQuestion")}</label>
           <input value={draft.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} dir="auto" />
           <label className="subtle">{t("vote.createChoices")}</label>
           <textarea value={choices} onChange={(e) => setChoices(e.target.value)} rows={3} dir="auto" />
+          {(!never || roll) && (
+            <>
+              <label className="subtle">{t("vote.createDays")}</label>
+              <input value={days} onChange={(e) => setDays(e.target.value)} inputMode="decimal" maxLength={8} />
+            </>
+          )}
+          {/* The rules most polls leave alone, folded away so the form reads as three fields. */}
+          <details className="vote-more">
+            <summary>{t("vote.createMore")}</summary>
           {!roll && (
             <label className="vote-choice">
               <input type="checkbox" checked={never} onChange={(e) => setNever(e.target.checked)} />
@@ -270,8 +314,6 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
           )}
           {(!never || roll) && (
             <>
-              <label className="subtle">{t("vote.createDays")}</label>
-              <input value={days} onChange={(e) => setDays(e.target.value)} inputMode="decimal" maxLength={8} />
               <label className="vote-choice">
                 <input type="checkbox" checked={draft.sealed} onChange={(e) => set({ sealed: e.target.checked })} />
                 <span>{t("vote.createSealed")}</span>
@@ -292,10 +334,11 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
           <input value={draft.quorumZkas} onChange={(e) => set({ quorumZkas: e.target.value })} inputMode="decimal" maxLength={20} />
           <label className="subtle">{t("vote.createText")}</label>
           <textarea value={draft.text} onChange={(e) => set({ text: e.target.value })} rows={5} dir="auto" />
+          </details>
           <button className="btn" disabled={busy || !draft.title.trim() || !choices.trim()} onClick={() => void review()}>{t("vote.createReview")}</button>
         </div>
       )}
-      {shown && offer && made && (
+      {shown && offer && offer !== "preparing" && made && (
         <div className="vote-mine">
           <strong dir="auto">{made.info.title}</strong>
           <ul className="vote-setup">
@@ -693,7 +736,9 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
         </div>
       )}
       {unsettled.map((u) => <div className="inline-warning" key={u.name}>{t("vote.unsettled", { choice: u.name, amount: zkas(u.weight, 8) })}</div>)}
-      {mine.heldSompi === 0n && !mine.cast.length && (delegatedAway > 0n ? <p className="subtle">{t("vote.delegateDone", { amount: zkas(delegatedAway, 8) })}</p> : <p className="subtle">{t(poll.info.roll ? "vote.rollNoWeight" : "vote.noCoins")}</p>)}
+      {/* "Held no coins" is wrong for a wallet whose snapshot coins were spent since: the line
+          below says that instead, and the two together contradicted each other. */}
+      {mine.heldSompi === 0n && !mine.cast.length && !mine.spentSinceSnapshot && (delegatedAway > 0n ? <p className="subtle">{t("vote.delegateDone", { amount: zkas(delegatedAway, 8) })}</p> : <p className="subtle">{t(poll.info.roll ? "vote.rollNoWeight" : "vote.noCoins")}</p>)}
       {mine.spentSinceSnapshot && <p className="subtle">{t("vote.spentSince")}</p>}
       {canVote && (
         <>
@@ -791,23 +836,47 @@ export function Vote() {
     if (!address || !sealedOpen) return;
     for (const id of sealedOpen.split(" ")) void spreadReveals(address, id).catch(() => undefined);
   }, [address, sealedOpen]);
-  // Open a poll by its id (one announced on chain that the list does not show yet).
+  // Open a poll by its id (one announced on chain that the list does not show yet), or by a
+  // link to it (`pollLink`): pasted here, or opened as `#/vote?poll=<id>`.
   const [openId, setOpenId] = useState("");
   const [openError, setOpenError] = useState("");
   const [opening, setOpening] = useState(false);
-  const open = async () => {
+  const [focus, setFocus] = useState<string | null>(null);
+  const open = async (raw: string) => {
+    const id = pollIdFrom(raw);
+    if (!id) return;
     setOpening(true);
     setOpenError("");
     try {
-      await openPoll(openId);
+      // A listed poll needs no opening; one the list lacks is kept on this device.
+      if (!(polls ?? []).some((p) => p.id === id)) await openPoll(id);
       setOpenId("");
       await refresh();
+      setFocus(id);
     } catch {
       setOpenError(t("vote.openNotFound"));
     } finally {
       setOpening(false);
     }
   };
+  const [params, setParams] = useSearchParams();
+  const linked = params.get("poll");
+  useEffect(() => {
+    if (!linked || !reachable) return;
+    const next = new URLSearchParams(params);
+    next.delete("poll");
+    setParams(next, { replace: true });
+    void open(linked);
+    // Once per link: `open` and `params` change with every render.
+  }, [linked, reachable]);
+  // Bring the opened poll into view once its card is on the page.
+  useEffect(() => {
+    if (!focus) return;
+    const el = document.getElementById(`poll-${focus}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setFocus(null);
+  }, [focus, polls]);
   // Which vote service this device asks. Anyone can run one.
   const [serviceUrl, setServiceUrl] = useState(chosenVoteService());
   const [serviceError, setServiceError] = useState("");
@@ -843,7 +912,7 @@ export function Vote() {
       {empty && <section className="control-card"><p className="subtle">{empty}</p></section>}
       <Rolls rolls={rolls} status={status} />
       {(polls ?? []).map((poll) => (
-        <section className="control-card vote-poll" key={poll.id}>
+        <section className="control-card vote-poll" key={poll.id} id={`poll-${poll.id}`}>
           <div className="card-title-row"><div><h2 dir="auto">{poll.info.title}</h2><p>{stateLine(t, poll)}</p></div></div>
           {poll.unlisted && (
             <div className="vote-mine">
@@ -858,25 +927,32 @@ export function Vote() {
           <OtherCounters poll={poll} />
           {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} />}
           {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}
+          {!poll.info.roll && <div className="vote-confirm"><ShareLink id={poll.id} /></div>}
         </section>
       ))}
       {reachable && (
         <section className="control-card vote-poll">
-          <div className="card-title-row"><div><h2>{t("vote.openTitle")}</h2></div></div>
-          <div className="vote-confirm">
-            <input className="mono" value={openId} onChange={(e) => setOpenId(e.target.value)} placeholder={t("vote.openPlaceholder")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={80} />
-            <button className="btn" disabled={opening || openId.trim().length !== 64} onClick={() => void open()}>{t("vote.openButton")}</button>
-          </div>
+          <details className="vote-more" open={!!openError}>
+            <summary>{t("vote.openTitle")}</summary>
+            <div className="vote-confirm">
+              <input className="mono" value={openId} onChange={(e) => setOpenId(e.target.value)} placeholder={t("vote.openPlaceholder")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
+              <button className="btn" disabled={opening || !pollIdFrom(openId)} onClick={() => void open(openId)}>{t("vote.openButton")}</button>
+            </div>
+          </details>
           {openError && <div className="control-error">{openError}</div>}
         </section>
       )}
       {reachable && <CreatePoll status={status} rolls={rolls} onMade={() => void refresh()} />}
+      {/* Who lists and counts the polls, and whom to check that count against: set once by the
+          few who care, folded away for everyone else. Open while one is set by hand. */}
       <section className="control-card vote-poll">
+        <details className="vote-more" open={!!chosenVoteService() || counters.length > 0}>
+        <summary>{t("vote.advancedTitle")}</summary>
         <div className="card-title-row"><div><h2>{t("vote.serviceTitle")}</h2><p>{t("vote.serviceHint")}</p></div></div>
         <p className="subtle mono" dir="ltr">{voteServiceBase() ?? ""}</p>
         <div className="vote-confirm">
           <input className="mono" value={serviceUrl} onChange={(e) => setServiceUrl(e.target.value)} placeholder={URL_HINT} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={200} />
-          <button className="btn" disabled={!serviceUrl.trim()} onClick={() => switchService(serviceUrl)}>{t("vote.serviceSave")}</button>
+          <button className="btn" disabled={!serviceUrl.trim() || serviceUrl.trim().replace(/\/+$/, "") === chosenVoteService()} onClick={() => switchService(serviceUrl)}>{t("vote.serviceSave")}</button>
           {chosenVoteService() && <button className="btn ghost" onClick={() => { setServiceUrl(""); switchService(""); }}>{t("vote.serviceReset")}</button>}
         </div>
         {serviceError && <div className="control-error">{serviceError}</div>}
@@ -901,6 +977,7 @@ export function Vote() {
             </label>
           )}
         </div>
+        </details>
       </section>
     </main>
   );

@@ -141,7 +141,9 @@
     "gettingReady": "Deine Wallet ist aktuell; deine Münzen werden zum Ausgeben vorbereitet. Das dauert ein paar Sekunden.",
     "reservedCoins": "Diese Zahlung braucht Münzen, von denen deine Stimmen abhängen. Es wurde nichts gesendet. Wenn du sie sendest, zählen diese Stimmen nicht mehr.",
     "sendDropVotes": "Trotzdem senden und diese Stimmen aufgeben",
-    "keptForVotes": "Einige deiner Münzen werden für deine Stimmen zurückgehalten. Eine Zahlung, die sie braucht, fragt vorher."
+    "keptForVotes": "Einige deiner Münzen werden für deine Stimmen zurückgehalten. Eine Zahlung, die sie braucht, fragt vorher.",
+    "memoRoom": "{{used}} / {{max}} Bytes belegt",
+    "memoFull": "Die Notiz ist voll ({{max}} Bytes)"
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "Die Verbindung brach beim Senden ab, daher ist unklar, ob die Zahlung rausging. Prüfe in einer Minute den Verlauf. Ihre Münzen bleiben solange zurückgehalten, ein erneuter Versuch kann also nicht doppelt zahlen.",
     "browserNoWallet": "In diesem Browser gibt es keine Wallet.",
     "browserStorage": "Dieser Browser hat die Einstellung nicht gespeichert.",
-    "browserClearnet": "„In diesem Browser ausführen“ braucht Clearnet-Zugang, der im Tor-Modus aus ist."
+    "browserClearnet": "„In diesem Browser ausführen“ braucht Clearnet-Zugang, der im Tor-Modus aus ist.",
+    "anchorStale": "Der Stand der Kette im Wallet war veraltet, daher hat das Netzwerk diese Zahlung abgelehnt. Es wurde nichts gesendet. Warte, bis die Synchronisierung fertig ist, und versuche es dann erneut."
   },
   "tray": {
     "open": "ZKas Wallet öffnen",
@@ -2323,8 +2326,8 @@
     "readProposal": "Vorschlag lesen",
     "hideProposal": "Vorschlag ausblenden",
     "proposalMismatch": "Der Text dieses Dienstes ist nicht der, mit dem die Abstimmung definiert wurde, und wird deshalb nicht angezeigt.",
-    "openTitle": "Abstimmung per ID öffnen",
-    "openPlaceholder": "Abstimmungs-ID (64 Zeichen)",
+    "openTitle": "Umfrage-ID oder Link?",
+    "openPlaceholder": "Umfrage-ID oder Link",
     "openButton": "Öffnen",
     "openNotFound": "Dieser Dienst kennt keine Abstimmung mit dieser ID.",
     "unlistedNote": "Noch nicht in der öffentlichen Liste. Du siehst sie, weil du sie geöffnet hast. Stimmen darin helfen, dass sie gelistet wird.",
@@ -2393,7 +2396,17 @@
     "createElectorate": "Wer abstimmt",
     "createEveryone": "Alle Coin-Inhaber (Stimmen sind öffentlich)",
     "createRoll": "Die auf „{{title}}“ Registrierten (Stimmen sind privat)",
-    "createRollSnapshot": "Zählt das auf „{{title}}“ registrierte Gewicht, wie es vor {{time}} stand."
+    "createRollSnapshot": "Zählt das auf „{{title}}“ registrierte Gewicht, wie es vor {{time}} stand.",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "createStart": "Umfrage starten",
+    "createMore": "Weitere Optionen",
+    "advancedTitle": "Abstimmungsdienst und Zähler",
+    "homeOpen": "Umfrage offen",
+    "homeVote": "Abstimmen",
+    "homeDismiss": "Diese Umfrage hier ausblenden",
+    "createPreparing": "Der Abstimmungsdienst bereitet den Snapshot für neue Umfragen noch vor. Das dauert nach dem Start einige Minuten.",
+    "createRetry": "Erneut versuchen"
   },
   "soundSetting": {
     "title": "Soundeffekte",

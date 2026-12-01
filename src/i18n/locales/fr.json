@@ -142,7 +142,9 @@
     "gettingReady": "Votre portefeuille est à jour ; préparation de vos pièces pour la dépense. Cela prend quelques secondes.",
     "reservedCoins": "Ce paiement a besoin de pièces dont dépendent vos votes. Rien n'a été envoyé. Si vous l'envoyez, ces votes ne compteront plus.",
     "sendDropVotes": "Envoyer quand même et abandonner ces votes",
-    "keptForVotes": "Certaines de vos pièces sont gardées pour vos votes. Un paiement qui en a besoin demandera d'abord."
+    "keptForVotes": "Certaines de vos pièces sont gardées pour vos votes. Un paiement qui en a besoin demandera d'abord.",
+    "memoRoom": "{{used}} / {{max}} octets utilisés",
+    "memoFull": "La note est pleine ({{max}} octets)"
   },
   "sign": {
     "title": "Signer un message",
@@ -2210,7 +2212,8 @@
     "browserUnknown": "La connexion a été coupée pendant l'envoi : on ne sait pas si le paiement est parti. Vérifiez l'historique dans une minute. Ses pièces restent retenues en attendant, donc réessayer ne peut pas payer deux fois.",
     "browserNoWallet": "Il n'y a aucun portefeuille dans ce navigateur.",
     "browserStorage": "Ce navigateur n'a pas enregistré le réglage.",
-    "browserClearnet": "Exécuter dans ce navigateur nécessite un accès clearnet, désactivé en mode Tor."
+    "browserClearnet": "Exécuter dans ce navigateur nécessite un accès clearnet, désactivé en mode Tor.",
+    "anchorStale": "La vue de la chaîne du portefeuille était dépassée, le réseau a donc refusé ce paiement. Rien n'a été envoyé. Laissez la synchronisation se terminer, puis réessayez."
   },
   "tray": {
     "open": "Ouvrir ZKas Wallet",
@@ -2338,8 +2341,8 @@
     "readProposal": "Lire la proposition",
     "hideProposal": "Masquer la proposition",
     "proposalMismatch": "Le texte fourni par ce service n'est pas celui avec lequel le vote a été défini ; il n'est donc pas affiché.",
-    "openTitle": "Ouvrir un vote par son identifiant",
-    "openPlaceholder": "Identifiant du vote (64 caractères)",
+    "openTitle": "Un identifiant ou un lien de sondage ?",
+    "openPlaceholder": "Identifiant ou lien du sondage",
     "openButton": "Ouvrir",
     "openNotFound": "Ce service ne connaît aucun vote avec cet identifiant.",
     "unlistedNote": "Pas encore dans la liste publique. Vous le voyez parce que vous l'avez ouvert. Y voter aide à le faire lister.",
@@ -2408,7 +2411,17 @@
     "createElectorate": "Qui vote",
     "createEveryone": "Tous les détenteurs de pièces (votes publics)",
     "createRoll": "Les inscrits sur « {{title}} » (votes privés)",
-    "createRollSnapshot": "Compte le poids inscrit sur « {{title}} » tel qu'il était il y a {{time}}."
+    "createRollSnapshot": "Compte le poids inscrit sur « {{title}} » tel qu'il était il y a {{time}}.",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "createStart": "Lancer un sondage",
+    "createMore": "Plus d'options",
+    "advancedTitle": "Service de vote et compteurs",
+    "homeOpen": "Sondage ouvert",
+    "homeVote": "Voter",
+    "homeDismiss": "Masquer ce sondage ici",
+    "createPreparing": "Le service de vote prépare encore l'instantané sur lequel les sondages sont créés. Cela prend quelques minutes après son démarrage.",
+    "createRetry": "Réessayer"
   },
   "soundSetting": {
     "title": "Effets sonores",

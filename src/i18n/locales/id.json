@@ -141,7 +141,9 @@
     "gettingReady": "Dompet Anda sudah terbaru; koin Anda sedang disiapkan untuk dibelanjakan. Butuh beberapa detik.",
     "reservedCoins": "Pembayaran ini membutuhkan koin yang menjadi dasar suara Anda. Tidak ada yang dikirim. Jika dikirim, suara tersebut tidak dihitung lagi.",
     "sendDropVotes": "Tetap kirim dan lepaskan suara tersebut",
-    "keptForVotes": "Sebagian koin Anda disimpan untuk suara Anda. Pembayaran yang membutuhkannya akan bertanya dulu."
+    "keptForVotes": "Sebagian koin Anda disimpan untuk suara Anda. Pembayaran yang membutuhkannya akan bertanya dulu.",
+    "memoRoom": "{{used}} / {{max}} byte terpakai",
+    "memoFull": "Catatan penuh ({{max}} byte)"
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "Koneksi terputus saat mengirim, jadi tidak diketahui apakah pembayaran terkirim. Periksa Riwayat dalam semenit. Koinnya ditahan sementara, jadi mencoba lagi tidak bisa membayar dua kali.",
     "browserNoWallet": "Tidak ada dompet di browser ini.",
     "browserStorage": "Browser ini tidak menyimpan pengaturan.",
-    "browserClearnet": "Jalankan di browser ini memerlukan akses clearnet, yang mati dalam mode Tor."
+    "browserClearnet": "Jalankan di browser ini memerlukan akses clearnet, yang mati dalam mode Tor.",
+    "anchorStale": "Tampilan rantai di dompet sudah usang, jadi jaringan menolak pembayaran ini. Tidak ada yang terkirim. Tunggu sinkronisasi selesai, lalu coba lagi."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
@@ -2323,8 +2326,8 @@
     "readProposal": "Baca proposal",
     "hideProposal": "Sembunyikan proposal",
     "proposalMismatch": "Teks dari layanan ini bukan teks yang dipakai saat pemungutan suara didefinisikan, jadi tidak ditampilkan.",
-    "openTitle": "Buka pemungutan suara dengan id-nya",
-    "openPlaceholder": "Id pemungutan suara (64 karakter)",
+    "openTitle": "Punya id atau tautan polling?",
+    "openPlaceholder": "Id atau tautan polling",
     "openButton": "Buka",
     "openNotFound": "Layanan ini tidak mengenal pemungutan suara dengan id tersebut.",
     "unlistedNote": "Belum ada di daftar publik. Anda melihatnya karena Anda membukanya. Suara di dalamnya membantu agar terdaftar.",
@@ -2393,7 +2396,17 @@
     "createElectorate": "Siapa yang memilih",
     "createEveryone": "Semua pemegang koin (suara bersifat publik)",
     "createRoll": "Yang terdaftar di “{{title}}” (suara bersifat pribadi)",
-    "createRollSnapshot": "Menghitung bobot yang terdaftar di “{{title}}” seperti keadaannya {{time}} yang lalu."
+    "createRollSnapshot": "Menghitung bobot yang terdaftar di “{{title}}” seperti keadaannya {{time}} yang lalu.",
+    "copyLink": "Salin tautan",
+    "linkCopied": "Tautan disalin",
+    "createStart": "Mulai polling",
+    "createMore": "Opsi lainnya",
+    "advancedTitle": "Layanan voting dan penghitung",
+    "homeOpen": "Polling dibuka",
+    "homeVote": "Pilih",
+    "homeDismiss": "Sembunyikan polling ini di sini",
+    "createPreparing": "Layanan voting masih menyiapkan snapshot untuk polling baru. Ini butuh beberapa menit setelah layanan berjalan.",
+    "createRetry": "Coba lagi"
   },
   "soundSetting": {
     "title": "Efek suara",

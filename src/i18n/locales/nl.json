@@ -141,7 +141,9 @@
     "gettingReady": "Je wallet is bijgewerkt; je munten worden klaargezet om te besteden. Dit duurt een paar seconden.",
     "reservedCoins": "Deze betaling heeft munten nodig waarvan je stemmen afhangen. Er is niets verzonden. Als je verzendt, tellen die stemmen niet meer.",
     "sendDropVotes": "Toch verzenden en die stemmen opgeven",
-    "keptForVotes": "Sommige van je munten worden bewaard voor je stemmen. Een betaling die ze nodig heeft, vraagt het eerst."
+    "keptForVotes": "Sommige van je munten worden bewaard voor je stemmen. Een betaling die ze nodig heeft, vraagt het eerst.",
+    "memoRoom": "{{used}} / {{max}} bytes gebruikt",
+    "memoFull": "De notitie is vol ({{max}} bytes)"
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "De verbinding viel weg tijdens het verzenden, dus het is onbekend of de betaling is vertrokken. Kijk over een minuut in de geschiedenis. De munten worden intussen vastgehouden, dus opnieuw proberen kan niet dubbel betalen.",
     "browserNoWallet": "Er is geen wallet in deze browser.",
     "browserStorage": "Deze browser heeft de instelling niet opgeslagen.",
-    "browserClearnet": "Uitvoeren in deze browser heeft clearnet nodig, en dat staat uit in Tor-modus."
+    "browserClearnet": "Uitvoeren in deze browser heeft clearnet nodig, en dat staat uit in Tor-modus.",
+    "anchorStale": "Het beeld van de keten in de wallet was verouderd, dus het netwerk weigerde deze betaling. Er is niets verzonden. Laat de synchronisatie afronden en probeer het opnieuw."
   },
   "tray": {
     "open": "ZKas Wallet openen",
@@ -2323,8 +2326,8 @@
     "readProposal": "Voorstel lezen",
     "hideProposal": "Voorstel verbergen",
     "proposalMismatch": "De tekst van deze dienst is niet de tekst waarmee de stemming is gedefinieerd en wordt daarom niet getoond.",
-    "openTitle": "Een stemming openen via haar id",
-    "openPlaceholder": "Stemmings-id (64 tekens)",
+    "openTitle": "Een peiling-id of link?",
+    "openPlaceholder": "Peiling-id of link",
     "openButton": "Openen",
     "openNotFound": "Deze dienst kent geen stemming met dat id.",
     "unlistedNote": "Nog niet in de openbare lijst. Je ziet haar omdat je haar hebt geopend. Stemmen erin helpen haar op de lijst te krijgen.",
@@ -2393,7 +2396,17 @@
     "createElectorate": "Wie stemt",
     "createEveryone": "Alle munthouders (stemmen zijn openbaar)",
     "createRoll": "Wie op “{{title}}” is geregistreerd (stemmen zijn privé)",
-    "createRollSnapshot": "Telt het op “{{title}}” geregistreerde gewicht zoals het {{time}} geleden was."
+    "createRollSnapshot": "Telt het op “{{title}}” geregistreerde gewicht zoals het {{time}} geleden was.",
+    "copyLink": "Link kopiëren",
+    "linkCopied": "Link gekopieerd",
+    "createStart": "Peiling starten",
+    "createMore": "Meer opties",
+    "advancedTitle": "Stemdienst en tellers",
+    "homeOpen": "Peiling open",
+    "homeVote": "Stemmen",
+    "homeDismiss": "Deze peiling hier verbergen",
+    "createPreparing": "De stemdienst bereidt de momentopname voor nieuwe peilingen nog voor. Dat duurt na het starten een paar minuten.",
+    "createRetry": "Opnieuw proberen"
   },
   "soundSetting": {
     "title": "Geluidseffecten",

@@ -141,7 +141,9 @@
     "gettingReady": "Ví của bạn đã cập nhật; đang chuẩn bị xu để chi tiêu. Mất vài giây.",
     "reservedCoins": "Khoản thanh toán này cần những coin mà phiếu bầu của bạn phụ thuộc vào. Chưa có gì được gửi. Nếu gửi, các phiếu đó sẽ không còn được tính.",
     "sendDropVotes": "Vẫn gửi và bỏ các phiếu đó",
-    "keptForVotes": "Một số coin của bạn đang được giữ cho phiếu bầu. Khoản thanh toán cần đến chúng sẽ hỏi trước."
+    "keptForVotes": "Một số coin của bạn đang được giữ cho phiếu bầu. Khoản thanh toán cần đến chúng sẽ hỏi trước.",
+    "memoRoom": "Đã dùng {{used}} / {{max}} byte",
+    "memoFull": "Ghi chú đã đầy ({{max}} byte)"
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "Kết nối bị ngắt khi đang gửi nên không rõ thanh toán đã đi chưa. Hãy xem Lịch sử sau một phút. Trong lúc đó các xu của nó bị giữ lại, nên thử lại không thể trả hai lần.",
     "browserNoWallet": "Không có ví nào trong trình duyệt này.",
     "browserStorage": "Trình duyệt này không lưu cài đặt.",
-    "browserClearnet": "Chạy trong trình duyệt này cần truy cập clearnet, vốn bị tắt ở chế độ Tor."
+    "browserClearnet": "Chạy trong trình duyệt này cần truy cập clearnet, vốn bị tắt ở chế độ Tor.",
+    "anchorStale": "Thông tin chuỗi trong ví đã cũ nên mạng từ chối khoản thanh toán này. Chưa có gì được gửi. Hãy chờ đồng bộ xong rồi thử lại."
   },
   "tray": {
     "open": "Mở ZKas Wallet",
@@ -2323,8 +2326,8 @@
     "readProposal": "Đọc đề xuất",
     "hideProposal": "Ẩn đề xuất",
     "proposalMismatch": "Văn bản dịch vụ này đưa ra không phải văn bản đã dùng khi tạo cuộc bỏ phiếu, nên không được hiển thị.",
-    "openTitle": "Mở cuộc bỏ phiếu bằng id",
-    "openPlaceholder": "Id cuộc bỏ phiếu (64 ký tự)",
+    "openTitle": "Có mã hoặc liên kết thăm dò?",
+    "openPlaceholder": "Mã hoặc liên kết thăm dò",
     "openButton": "Mở",
     "openNotFound": "Dịch vụ này không biết cuộc bỏ phiếu nào có id đó.",
     "unlistedNote": "Chưa có trong danh sách công khai. Bạn thấy nó vì bạn đã mở nó. Phiếu bầu giúp nó được liệt kê.",
@@ -2393,7 +2396,17 @@
     "createElectorate": "Ai bỏ phiếu",
     "createEveryone": "Mọi người nắm giữ coin (phiếu công khai)",
     "createRoll": "Những người đã đăng ký trên “{{title}}” (phiếu riêng tư)",
-    "createRollSnapshot": "Đếm trọng số đã đăng ký trên “{{title}}” theo tình trạng cách đây {{time}}."
+    "createRollSnapshot": "Đếm trọng số đã đăng ký trên “{{title}}” theo tình trạng cách đây {{time}}.",
+    "copyLink": "Sao chép liên kết",
+    "linkCopied": "Đã sao chép liên kết",
+    "createStart": "Tạo cuộc thăm dò",
+    "createMore": "Thêm tùy chọn",
+    "advancedTitle": "Dịch vụ bỏ phiếu và bộ đếm",
+    "homeOpen": "Đang mở thăm dò",
+    "homeVote": "Bỏ phiếu",
+    "homeDismiss": "Ẩn cuộc thăm dò này ở đây",
+    "createPreparing": "Dịch vụ bỏ phiếu vẫn đang chuẩn bị ảnh chụp để tạo cuộc thăm dò mới. Việc này mất vài phút sau khi khởi động.",
+    "createRetry": "Thử lại"
   },
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",

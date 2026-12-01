@@ -78,7 +78,9 @@
     "gettingReady": "Your wallet is up to date; getting your coins ready to spend. This takes a few seconds.",
     "reservedCoins": "This payment needs coins your votes depend on. Nothing was sent. If you send it, those votes stop counting.",
     "sendDropVotes": "Send anyway and drop those votes",
-    "keptForVotes": "Some of your coins are kept for your votes. A payment that needs them asks first."
+    "keptForVotes": "Some of your coins are kept for your votes. A payment that needs them asks first.",
+    "memoRoom": "{{used}} / {{max}} bytes used",
+    "memoFull": "The note is full ({{max}} bytes)"
   },
   "sign": {
     "title": "Sign message",

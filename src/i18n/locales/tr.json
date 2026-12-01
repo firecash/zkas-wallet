@@ -141,7 +141,9 @@
     "gettingReady": "Cüzdanınız güncel; paralarınız harcamaya hazırlanıyor. Birkaç saniye sürer.",
     "reservedCoins": "Bu ödeme, oylarınızın bağlı olduğu coinleri gerektiriyor. Hiçbir şey gönderilmedi. Gönderirseniz bu oylar sayılmaz olur.",
     "sendDropVotes": "Yine de gönder ve bu oylardan vazgeç",
-    "keptForVotes": "Coinlerinizin bir kısmı oylarınız için tutuluyor. Onlara ihtiyaç duyan bir ödeme önce sorar."
+    "keptForVotes": "Coinlerinizin bir kısmı oylarınız için tutuluyor. Onlara ihtiyaç duyan bir ödeme önce sorar.",
+    "memoRoom": "{{used}} / {{max}} bayt kullanıldı",
+    "memoFull": "Not dolu ({{max}} bayt)"
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "Gönderirken bağlantı koptu, ödemenin çıkıp çıkmadığı bilinmiyor. Bir dakika sonra geçmişe bakın. Paraları bu arada bekletiliyor, yani tekrar denemek iki kez ödeyemez.",
     "browserNoWallet": "Bu tarayıcıda cüzdan yok.",
     "browserStorage": "Bu tarayıcı ayarı kaydetmedi.",
-    "browserClearnet": "Bu tarayıcıda çalıştırmak için clearnet erişimi gerekir; Tor modunda kapalıdır."
+    "browserClearnet": "Bu tarayıcıda çalıştırmak için clearnet erişimi gerekir; Tor modunda kapalıdır.",
+    "anchorStale": "Cüzdanın zincir görünümü eskiydi, bu yüzden ağ bu ödemeyi reddetti. Hiçbir şey gönderilmedi. Eşitlemenin bitmesini bekleyip yeniden deneyin."
   },
   "tray": {
     "open": "ZKas Wallet'ı aç",
@@ -2323,8 +2326,8 @@
     "readProposal": "Öneriyi oku",
     "hideProposal": "Öneriyi gizle",
     "proposalMismatch": "Bu hizmetin verdiği metin, oylamanın tanımlandığı metin değil; bu yüzden gösterilmiyor.",
-    "openTitle": "Kimliğiyle bir oylama aç",
-    "openPlaceholder": "Oylama kimliği (64 karakter)",
+    "openTitle": "Anket kimliği ya da bağlantısı mı var?",
+    "openPlaceholder": "Anket kimliği veya bağlantısı",
     "openButton": "Aç",
     "openNotFound": "Bu hizmet bu kimliğe sahip bir oylama tanımıyor.",
     "unlistedNote": "Henüz genel listede değil. Açtığınız için görüyorsunuz. Oylar listelenmesine yardımcı olur.",
@@ -2393,7 +2396,17 @@
     "createElectorate": "Kim oy verir",
     "createEveryone": "Tüm coin sahipleri (oylar herkese açık)",
     "createRoll": "“{{title}}” kütüğüne kayıtlı olanlar (oylar gizli)",
-    "createRollSnapshot": "“{{title}}” kütüğüne kayıtlı ağırlığı {{time}} önceki haliyle sayar."
+    "createRollSnapshot": "“{{title}}” kütüğüne kayıtlı ağırlığı {{time}} önceki haliyle sayar.",
+    "copyLink": "Bağlantıyı kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "createStart": "Anket başlat",
+    "createMore": "Daha fazla seçenek",
+    "advancedTitle": "Oylama hizmeti ve sayıcılar",
+    "homeOpen": "Açık anket",
+    "homeVote": "Oy ver",
+    "homeDismiss": "Bu anketi burada gizle",
+    "createPreparing": "Oylama hizmeti yeni anketlerin oluşturulduğu anlık görüntüyü hâlâ hazırlıyor. Başladıktan sonra birkaç dakika sürer.",
+    "createRetry": "Tekrar dene"
   },
   "soundSetting": {
     "title": "Ses efektleri",

@@ -142,7 +142,9 @@
     "gettingReady": "Sua carteira está em dia; preparando suas moedas para gastar. Leva alguns segundos.",
     "reservedCoins": "Este pagamento precisa de moedas das quais seus votos dependem. Nada foi enviado. Se você enviar, esses votos deixarão de contar.",
     "sendDropVotes": "Enviar mesmo assim e abrir mão desses votos",
-    "keptForVotes": "Algumas das suas moedas estão guardadas para seus votos. Um pagamento que precise delas perguntará antes."
+    "keptForVotes": "Algumas das suas moedas estão guardadas para seus votos. Um pagamento que precise delas perguntará antes.",
+    "memoRoom": "{{used}} / {{max}} bytes usados",
+    "memoFull": "A nota está cheia ({{max}} bytes)"
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -2210,7 +2212,8 @@
     "browserUnknown": "A conexão caiu durante o envio, então não se sabe se o pagamento saiu. Confira o histórico em um minuto. As moedas dele ficam retidas enquanto isso, então tentar de novo não pode pagar duas vezes.",
     "browserNoWallet": "Não há carteira neste navegador.",
     "browserStorage": "Este navegador não salvou a configuração.",
-    "browserClearnet": "Executar neste navegador precisa de acesso à clearnet, que fica desligado no modo Tor."
+    "browserClearnet": "Executar neste navegador precisa de acesso à clearnet, que fica desligado no modo Tor.",
+    "anchorStale": "A visão da cadeia da carteira estava desatualizada, então a rede recusou este pagamento. Nada foi enviado. Deixe a sincronização terminar e tente de novo."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",
@@ -2338,8 +2341,8 @@
     "readProposal": "Ler a proposta",
     "hideProposal": "Ocultar a proposta",
     "proposalMismatch": "O texto fornecido por este serviço não é o usado para definir a votação, por isso não é exibido.",
-    "openTitle": "Abrir uma votação pelo id",
-    "openPlaceholder": "Id da votação (64 caracteres)",
+    "openTitle": "Tem o id ou link de uma enquete?",
+    "openPlaceholder": "Id ou link da enquete",
     "openButton": "Abrir",
     "openNotFound": "Este serviço não conhece uma votação com esse id.",
     "unlistedNote": "Ainda não está na lista pública. Você a vê porque a abriu. Votos nela ajudam a listá-la.",
@@ -2408,7 +2411,17 @@
     "createElectorate": "Quem vota",
     "createEveryone": "Todos os detentores de moedas (votos públicos)",
     "createRoll": "Os registrados em “{{title}}” (votos privados)",
-    "createRollSnapshot": "Conta o peso registrado em “{{title}}” como estava há {{time}}."
+    "createRollSnapshot": "Conta o peso registrado em “{{title}}” como estava há {{time}}.",
+    "copyLink": "Copiar link",
+    "linkCopied": "Link copiado",
+    "createStart": "Criar uma enquete",
+    "createMore": "Mais opções",
+    "advancedTitle": "Serviço de votação e contadores",
+    "homeOpen": "Enquete aberta",
+    "homeVote": "Votar",
+    "homeDismiss": "Ocultar esta enquete aqui",
+    "createPreparing": "O serviço de votação ainda está preparando o snapshot em que as enquetes são criadas. Isso leva alguns minutos após iniciar.",
+    "createRetry": "Tentar de novo"
   },
   "soundSetting": {
     "title": "Efeitos sonoros",

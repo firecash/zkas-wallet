@@ -3985,3 +3985,62 @@ input#tx-label { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   .card.balance.fx-in .amt { animation: none; }
 }
+
+/* ---- Voting: the wallet home's "a poll is open" line, and the Vote page's folded sections ---- */
+.card.poll-home {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.poll-home-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.poll-home-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--good);
+}
+.poll-home-title {
+  flex: 1 1 12ch;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.poll-home-go { color: var(--good); font-weight: 700; white-space: nowrap; }
+.poll-home-close {
+  flex: none;
+  width: 44px;
+  background: none;
+  border: 0;
+  color: var(--muted, inherit);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.vote-more { margin-top: 8px; }
+.vote-more > summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 600;
+  list-style: revert;
+}
+.vote-more[open] > summary { margin-bottom: 6px; }
+.vote-share { margin-top: 6px; }
+.memo-room { text-align: end; }
+.memo-room.full { color: var(--ember); }

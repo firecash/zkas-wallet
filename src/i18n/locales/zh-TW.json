@@ -78,7 +78,9 @@
     "gettingReady": "錢包已是最新；正在準備可用於付款的幣，需要幾秒鐘。",
     "reservedCoins": "這筆付款需要用到您的投票所依賴的幣。尚未傳送任何內容。如果傳送，這些投票將不再計入。",
     "sendDropVotes": "仍然傳送並放棄這些投票",
-    "keptForVotes": "您的部分幣正為投票而保留。需要動用它們的付款會先詢問您。"
+    "keptForVotes": "您的部分幣正為投票而保留。需要動用它們的付款會先詢問您。",
+    "memoRoom": "已用 {{used}} / {{max}} 位元組",
+    "memoFull": "備註已滿（{{max}} 位元組）"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -2195,7 +2197,8 @@
     "browserUnknown": "送出時連線中斷，無法確定付款是否已送出。請一分鐘後查看歷史紀錄。在此期間相關的幣會被保留，因此重試不會重複付款。",
     "browserNoWallet": "此瀏覽器中沒有錢包。",
     "browserStorage": "此瀏覽器未儲存該設定。",
-    "browserClearnet": "在此瀏覽器中執行需要明網連線，而 Tor 模式下已關閉。"
+    "browserClearnet": "在此瀏覽器中執行需要明網連線，而 Tor 模式下已關閉。",
+    "anchorStale": "錢包的鏈上檢視已過時，網路因此拒絕了這筆付款。沒有傳送任何內容。請等待同步完成後再試。"
   },
   "tray": {
     "open": "開啟 ZKas Wallet",
@@ -2323,8 +2326,8 @@
     "readProposal": "閱讀提案",
     "hideProposal": "隱藏提案",
     "proposalMismatch": "此服務提供的文字與投票定義時的文字不符，因此不予顯示。",
-    "openTitle": "透過 ID 開啟投票",
-    "openPlaceholder": "投票 ID（64 個字元）",
+    "openTitle": "有投票 ID 或連結？",
+    "openPlaceholder": "投票 ID 或連結",
     "openButton": "開啟",
     "openNotFound": "此服務不認識該 ID 的投票。",
     "unlistedNote": "尚未進入公開列表。因為您開啟了它才會顯示。在其中投票有助於它被列出。",
@@ -2393,7 +2396,17 @@
     "createElectorate": "誰可以投票",
     "createEveryone": "所有持幣者（投票公開）",
     "createRoll": "在「{{title}}」上登記的人（投票保密）",
-    "createRollSnapshot": "統計 {{time}} 前在「{{title}}」上登記的權重。"
+    "createRollSnapshot": "統計 {{time}} 前在「{{title}}」上登記的權重。",
+    "copyLink": "複製連結",
+    "linkCopied": "已複製連結",
+    "createStart": "發起投票",
+    "createMore": "更多選項",
+    "advancedTitle": "投票服務與計票方",
+    "homeOpen": "進行中的投票",
+    "homeVote": "去投票",
+    "homeDismiss": "在此隱藏此投票",
+    "createPreparing": "投票服務仍在準備用於發起新投票的快照。啟動後需要幾分鐘。",
+    "createRetry": "重試"
   },
   "soundSetting": {
     "title": "音效",
