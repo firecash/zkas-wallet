@@ -2228,7 +2228,8 @@
     "browserNoWallet": "W tej przeglądarce nie ma portfela.",
     "browserStorage": "Ta przeglądarka nie zapisała ustawienia.",
     "browserClearnet": "Uruchamianie w przeglądarce wymaga dostępu do clearnetu, który jest wyłączony w trybie Tor.",
-    "anchorStale": "Widok łańcucha w portfelu był nieaktualny, więc sieć odrzuciła tę płatność. Nic nie wysłano. Poczekaj na koniec synchronizacji i spróbuj ponownie."
+    "anchorStale": "Widok łańcucha w portfelu był nieaktualny, więc sieć odrzuciła tę płatność. Nic nie wysłano. Poczekaj na koniec synchronizacji i spróbuj ponownie.",
+    "feeNotSettled": "Opłata za publikację wymaga Twojej monety, która już się ustaliła — około 10 minut po jej otrzymaniu."
   },
   "tray": {
     "open": "Otwórz ZKas Wallet",
@@ -2436,7 +2437,8 @@
     "homeVote": "Głosuj",
     "homeDismiss": "Ukryj tu tę ankietę",
     "createPreparing": "Usługa głosowania wciąż przygotowuje migawkę dla nowych ankiet. Po uruchomieniu trwa to kilka minut.",
-    "createRetry": "Spróbuj ponownie"
+    "createRetry": "Spróbuj ponownie",
+    "feeWaits": "Żadna z Twoich monet nie ustaliła się jeszcze, by opłacić publikację (około 10 minut po płatności). Zagłosujesz za kilka minut."
   },
   "soundSetting": {
     "title": "Efekty dźwiękowe",

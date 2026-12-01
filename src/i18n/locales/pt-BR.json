@@ -2213,7 +2213,8 @@
     "browserNoWallet": "Não há carteira neste navegador.",
     "browserStorage": "Este navegador não salvou a configuração.",
     "browserClearnet": "Executar neste navegador precisa de acesso à clearnet, que fica desligado no modo Tor.",
-    "anchorStale": "A visão da cadeia da carteira estava desatualizada, então a rede recusou este pagamento. Nada foi enviado. Deixe a sincronização terminar e tente de novo."
+    "anchorStale": "A visão da cadeia da carteira estava desatualizada, então a rede recusou este pagamento. Nada foi enviado. Deixe a sincronização terminar e tente de novo.",
+    "feeNotSettled": "Pagar a taxa de publicação exige uma moeda sua já assentada, cerca de 10 minutos depois de chegar."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",
@@ -2421,7 +2422,8 @@
     "homeVote": "Votar",
     "homeDismiss": "Ocultar esta enquete aqui",
     "createPreparing": "O serviço de votação ainda está preparando o snapshot em que as enquetes são criadas. Isso leva alguns minutos após iniciar.",
-    "createRetry": "Tentar de novo"
+    "createRetry": "Tentar de novo",
+    "feeWaits": "Nenhuma moeda sua está assentada ainda para pagar a taxa (cerca de 10 minutos após um pagamento). Você poderá votar em alguns minutos."
   },
   "soundSetting": {
     "title": "Efeitos sonoros",

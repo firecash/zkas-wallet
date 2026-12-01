@@ -2198,7 +2198,8 @@
     "browserNoWallet": "Hakuna pochi katika kivinjari hiki.",
     "browserStorage": "Kivinjari hiki hakikuhifadhi mpangilio.",
     "browserClearnet": "Kuendesha katika kivinjari hiki kunahitaji ufikiaji wa clearnet, ambao umezimwa katika hali ya Tor.",
-    "anchorStale": "Mwonekano wa mnyororo kwenye pochi ulikuwa umepitwa na wakati, hivyo mtandao umekataa malipo haya. Hakuna kilichotumwa. Subiri usawazishaji ukamilike, kisha ujaribu tena."
+    "anchorStale": "Mwonekano wa mnyororo kwenye pochi ulikuwa umepitwa na wakati, hivyo mtandao umekataa malipo haya. Hakuna kilichotumwa. Subiri usawazishaji ukamilike, kisha ujaribu tena.",
+    "feeNotSettled": "Kulipa ada ya kuchapisha kunahitaji sarafu yako iliyotulia, takriban dakika 10 baada ya kufika."
   },
   "tray": {
     "open": "Fungua ZKas Wallet",
@@ -2406,7 +2407,8 @@
     "homeVote": "Piga kura",
     "homeDismiss": "Ficha kura hii hapa",
     "createPreparing": "Huduma ya kura bado inaandaa picha ya hali ambayo kura mpya za maoni huundwa juu yake. Inachukua dakika chache baada ya kuanza.",
-    "createRetry": "Jaribu tena"
+    "createRetry": "Jaribu tena",
+    "feeWaits": "Hakuna sarafu yako iliyotulia bado kulipa ada (takriban dakika 10 baada ya malipo). Unaweza kupiga kura baada ya dakika chache."
   },
   "soundSetting": {
     "title": "Madoido ya sauti",

@@ -2198,7 +2198,8 @@
     "browserNoWallet": "Không có ví nào trong trình duyệt này.",
     "browserStorage": "Trình duyệt này không lưu cài đặt.",
     "browserClearnet": "Chạy trong trình duyệt này cần truy cập clearnet, vốn bị tắt ở chế độ Tor.",
-    "anchorStale": "Thông tin chuỗi trong ví đã cũ nên mạng từ chối khoản thanh toán này. Chưa có gì được gửi. Hãy chờ đồng bộ xong rồi thử lại."
+    "anchorStale": "Thông tin chuỗi trong ví đã cũ nên mạng từ chối khoản thanh toán này. Chưa có gì được gửi. Hãy chờ đồng bộ xong rồi thử lại.",
+    "feeNotSettled": "Trả phí đăng cần một đồng xu của bạn đã ổn định, khoảng 10 phút sau khi nhận."
   },
   "tray": {
     "open": "Mở ZKas Wallet",
@@ -2406,7 +2407,8 @@
     "homeVote": "Bỏ phiếu",
     "homeDismiss": "Ẩn cuộc thăm dò này ở đây",
     "createPreparing": "Dịch vụ bỏ phiếu vẫn đang chuẩn bị ảnh chụp để tạo cuộc thăm dò mới. Việc này mất vài phút sau khi khởi động.",
-    "createRetry": "Thử lại"
+    "createRetry": "Thử lại",
+    "feeWaits": "Chưa có đồng xu nào của bạn ổn định để trả phí (khoảng 10 phút sau một khoản thanh toán). Bạn có thể bỏ phiếu sau vài phút."
   },
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",

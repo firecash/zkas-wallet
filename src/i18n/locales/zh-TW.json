@@ -2198,7 +2198,8 @@
     "browserNoWallet": "此瀏覽器中沒有錢包。",
     "browserStorage": "此瀏覽器未儲存該設定。",
     "browserClearnet": "在此瀏覽器中執行需要明網連線，而 Tor 模式下已關閉。",
-    "anchorStale": "錢包的鏈上檢視已過時，網路因此拒絕了這筆付款。沒有傳送任何內容。請等待同步完成後再試。"
+    "anchorStale": "錢包的鏈上檢視已過時，網路因此拒絕了這筆付款。沒有傳送任何內容。請等待同步完成後再試。",
+    "feeNotSettled": "支付發布費需要一枚已確認的幣，幣到帳約 10 分鐘後確認。"
   },
   "tray": {
     "open": "開啟 ZKas Wallet",
@@ -2406,7 +2407,8 @@
     "homeVote": "去投票",
     "homeDismiss": "在此隱藏此投票",
     "createPreparing": "投票服務仍在準備用於發起新投票的快照。啟動後需要幾分鐘。",
-    "createRetry": "重試"
+    "createRetry": "重試",
+    "feeWaits": "你還沒有可用於支付發布費的已確認的幣（付款約 10 分鐘後確認）。幾分鐘後即可投票。"
   },
   "soundSetting": {
     "title": "音效",

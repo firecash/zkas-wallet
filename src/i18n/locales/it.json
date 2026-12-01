@@ -2213,7 +2213,8 @@
     "browserNoWallet": "In questo browser non c'è alcun wallet.",
     "browserStorage": "Questo browser non ha salvato l'impostazione.",
     "browserClearnet": "Esegui in questo browser richiede l'accesso clearnet, disattivato in modalità Tor.",
-    "anchorStale": "La vista della catena del portafoglio era superata, quindi la rete ha rifiutato questo pagamento. Non è stato inviato nulla. Attendi la fine della sincronizzazione e riprova."
+    "anchorStale": "La vista della catena del portafoglio era superata, quindi la rete ha rifiutato questo pagamento. Non è stato inviato nulla. Attendi la fine della sincronizzazione e riprova.",
+    "feeNotSettled": "Pagare la commissione di pubblicazione richiede una tua moneta già consolidata, circa 10 minuti dopo il suo arrivo."
   },
   "tray": {
     "open": "Apri ZKas Wallet",
@@ -2421,7 +2422,8 @@
     "homeVote": "Vota",
     "homeDismiss": "Nascondi qui questo sondaggio",
     "createPreparing": "Il servizio di voto sta ancora preparando lo snapshot su cui si creano i sondaggi. Servono alcuni minuti dopo l'avvio.",
-    "createRetry": "Riprova"
+    "createRetry": "Riprova",
+    "feeWaits": "Nessuna tua moneta è ancora consolidata per pagare la commissione (circa 10 minuti dopo un pagamento). Potrai votare tra qualche minuto."
   },
   "soundSetting": {
     "title": "Effetti sonori",

@@ -2198,7 +2198,8 @@
     "browserNoWallet": "Tidak ada dompet di browser ini.",
     "browserStorage": "Browser ini tidak menyimpan pengaturan.",
     "browserClearnet": "Jalankan di browser ini memerlukan akses clearnet, yang mati dalam mode Tor.",
-    "anchorStale": "Tampilan rantai di dompet sudah usang, jadi jaringan menolak pembayaran ini. Tidak ada yang terkirim. Tunggu sinkronisasi selesai, lalu coba lagi."
+    "anchorStale": "Tampilan rantai di dompet sudah usang, jadi jaringan menolak pembayaran ini. Tidak ada yang terkirim. Tunggu sinkronisasi selesai, lalu coba lagi.",
+    "feeNotSettled": "Membayar biaya posting perlu koin Anda yang sudah mapan, sekitar 10 menit setelah koin tiba."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
@@ -2406,7 +2407,8 @@
     "homeVote": "Pilih",
     "homeDismiss": "Sembunyikan polling ini di sini",
     "createPreparing": "Layanan voting masih menyiapkan snapshot untuk polling baru. Ini butuh beberapa menit setelah layanan berjalan.",
-    "createRetry": "Coba lagi"
+    "createRetry": "Coba lagi",
+    "feeWaits": "Belum ada koin Anda yang mapan untuk membayar biaya posting (sekitar 10 menit setelah pembayaran). Anda bisa memilih beberapa menit lagi."
   },
   "soundSetting": {
     "title": "Efek suara",

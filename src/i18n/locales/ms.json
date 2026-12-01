@@ -2198,7 +2198,8 @@
     "browserNoWallet": "Tiada dompet dalam pelayar ini.",
     "browserStorage": "Pelayar ini tidak menyimpan tetapan.",
     "browserClearnet": "Jalankan dalam pelayar ini memerlukan akses clearnet, yang dimatikan dalam mod Tor.",
-    "anchorStale": "Paparan rantaian dompet sudah lapuk, jadi rangkaian menolak bayaran ini. Tiada apa yang dihantar. Biarkan penyegerakan selesai, kemudian cuba lagi."
+    "anchorStale": "Paparan rantaian dompet sudah lapuk, jadi rangkaian menolak bayaran ini. Tiada apa yang dihantar. Biarkan penyegerakan selesai, kemudian cuba lagi.",
+    "feeNotSettled": "Membayar yuran penghantaran perlukan syiling anda yang sudah mantap, kira-kira 10 minit selepas ia tiba."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
@@ -2406,7 +2407,8 @@
     "homeVote": "Undi",
     "homeDismiss": "Sembunyikan tinjauan ini di sini",
     "createPreparing": "Perkhidmatan undi masih menyediakan petikan untuk tinjauan baharu. Ini mengambil beberapa minit selepas ia bermula.",
-    "createRetry": "Cuba lagi"
+    "createRetry": "Cuba lagi",
+    "feeWaits": "Belum ada syiling anda yang mantap untuk membayar yuran (kira-kira 10 minit selepas bayaran). Anda boleh mengundi dalam beberapa minit."
   },
   "soundSetting": {
     "title": "Kesan bunyi",

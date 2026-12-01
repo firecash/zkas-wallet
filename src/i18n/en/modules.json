@@ -223,7 +223,8 @@
     "browserNoWallet": "There is no wallet in this browser.",
     "browserStorage": "This browser would not store the setting.",
     "browserClearnet": "Run in this browser needs clearnet access, which is off in Tor mode.",
-    "anchorStale": "The wallet's view of the chain was out of date, so the network refused this payment. Nothing was sent. Let it finish syncing, then try again."
+    "anchorStale": "The wallet's view of the chain was out of date, so the network refused this payment. Nothing was sent. Let it finish syncing, then try again.",
+    "feeNotSettled": "Paying the posting fee needs a coin of yours that has settled, which happens about 10 minutes after it arrives."
   },
   "tray": {
     "open": "Open ZKas Wallet",

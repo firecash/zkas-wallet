@@ -2198,7 +2198,8 @@
     "browserNoWallet": "Bu tarayıcıda cüzdan yok.",
     "browserStorage": "Bu tarayıcı ayarı kaydetmedi.",
     "browserClearnet": "Bu tarayıcıda çalıştırmak için clearnet erişimi gerekir; Tor modunda kapalıdır.",
-    "anchorStale": "Cüzdanın zincir görünümü eskiydi, bu yüzden ağ bu ödemeyi reddetti. Hiçbir şey gönderilmedi. Eşitlemenin bitmesini bekleyip yeniden deneyin."
+    "anchorStale": "Cüzdanın zincir görünümü eskiydi, bu yüzden ağ bu ödemeyi reddetti. Hiçbir şey gönderilmedi. Eşitlemenin bitmesini bekleyip yeniden deneyin.",
+    "feeNotSettled": "Gönderme ücretini ödemek için oturmuş bir coin gerekir; bu, gelişinden yaklaşık 10 dakika sonra olur."
   },
   "tray": {
     "open": "ZKas Wallet'ı aç",
@@ -2406,7 +2407,8 @@
     "homeVote": "Oy ver",
     "homeDismiss": "Bu anketi burada gizle",
     "createPreparing": "Oylama hizmeti yeni anketlerin oluşturulduğu anlık görüntüyü hâlâ hazırlıyor. Başladıktan sonra birkaç dakika sürer.",
-    "createRetry": "Tekrar dene"
+    "createRetry": "Tekrar dene",
+    "feeWaits": "Ücreti ödeyecek oturmuş bir coin'iniz henüz yok (bir ödemeden yaklaşık 10 dakika sonra). Birkaç dakika içinde oy verebilirsiniz."
   },
   "soundSetting": {
     "title": "Ses efektleri",

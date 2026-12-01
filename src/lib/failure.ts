@@ -38,6 +38,8 @@ export function serverText(raw: string): string | null {
   // date, or it came back from a long sleep). Recoverable by waiting for the wallet to catch up;
   // the generic "refused" below said nothing of that.
   if (m.includes("anchor not final")) return i18n.t("serverError.anchorStale");
+  // A ballot or announcement this wallet posts itself pays a fee from a settled coin.
+  if (m.includes("no settled coin of this wallet covers")) return i18n.t("serverError.feeNotSettled");
   if (m.includes("rejected transaction") || m.includes("network refused the payment") || m.includes("would not accept this payment")) return i18n.t("serverError.refused");
   // The in-browser wallet's messages: its worker has no translations, so they are said here.
   if (m.includes("still starting in this browser")) return i18n.t("serverError.browserStarting");

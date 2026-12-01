@@ -730,6 +730,7 @@
     "homeVote": "Vote",
     "homeDismiss": "Hide this poll here",
     "createPreparing": "The vote service is still preparing the snapshot new polls are made at. This takes a few minutes after it starts.",
-    "createRetry": "Try again"
+    "createRetry": "Try again",
+    "feeWaits": "None of your coins has settled yet to pay the posting fee (coins settle about 10 minutes after a payment). You can vote in a few minutes."
   }
 }

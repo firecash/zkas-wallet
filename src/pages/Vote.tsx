@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { api, type Status } from "../api";
 import { resolveDeviceSeed } from "../lib/deviceseed";
+import { failureText } from "../lib/failure";
 import { safeText } from "../lib/safetext";
 import { copyText, networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
@@ -149,7 +150,7 @@ function Proposal({ poll }: { poll: Poll }) {
       // proposal's paragraphs into one.
       setText((await proposalText(poll.info)).split(/\r?\n/).map((line) => safeText(line)).join("\n"));
     } catch (e) {
-      setError(e instanceof ProposalMismatch ? t("vote.proposalMismatch") : (e as Error).message);
+      setError(e instanceof ProposalMismatch ? t("vote.proposalMismatch") : failureText(e));
     } finally {
       setBusy(false);
     }
@@ -182,7 +183,7 @@ function UnpublishedText({ poll, status, onDone }: { poll: Poll; status: Status 
       await publishText(await resolveDeviceSeed(status?.address ?? ""), poll.poll_hex, networkOf(status));
       onDone();
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -236,7 +237,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
       if (!never && !(d > 0 && d <= 3650)) throw new Error(t("vote.createDays"));
       setMade(await draftPoll({ ...draft, choices: choices.split(/\r?\n/), days: never && !roll ? null : d, roll: roll?.id }, fresh, networkOf(status)));
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -252,12 +253,16 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
       setMade(null);
       setDraft(EMPTY_DRAFT);
       setChoices("");
+      setDays("7");
+      setNever(false);
+      // Closed after announcing: the empty form under "Announced" read as if it had not worked.
+      setShown(false);
       // The text goes out in a payment of its own, from another settled coin; when none is
       // free yet it stays on this device and the poll's card offers to publish it.
       if (draft.text.trim()) await publishText(seed, made.pollHex, networkOf(status)).catch(() => undefined);
       onMade();
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -266,7 +271,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
   return (
     <section className="control-card vote-poll">
       <div className="card-title-row"><div><h2>{t("vote.createTitle")}</h2><p>{t("vote.createHint")}</p></div></div>
-      {!shown && <button className="btn ghost" onClick={() => show()}>{t("vote.createStart")}</button>}
+      {!shown && <button className="btn ghost" onClick={() => { setDoneId(""); show(); }}>{t("vote.createStart")}</button>}
       {shown && !made && formed.length > 0 && (
         <div className="vote-mine">
           <label className="subtle">{t("vote.createElectorate")}</label>
@@ -296,7 +301,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
           <label className="subtle">{t("vote.createQuestion")}</label>
           <input value={draft.title} onChange={(e) => set({ title: e.target.value })} maxLength={120} dir="auto" />
           <label className="subtle">{t("vote.createChoices")}</label>
-          <textarea value={choices} onChange={(e) => setChoices(e.target.value)} rows={3} dir="auto" />
+          <textarea value={choices} onChange={(e) => setChoices(e.target.value)} rows={3} dir="auto" style={{ fontFamily: "inherit" }} />
           {(!never || roll) && (
             <>
               <label className="subtle">{t("vote.createDays")}</label>
@@ -333,7 +338,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
           <label className="subtle">{t("vote.createQuorum")}</label>
           <input value={draft.quorumZkas} onChange={(e) => set({ quorumZkas: e.target.value })} inputMode="decimal" maxLength={20} />
           <label className="subtle">{t("vote.createText")}</label>
-          <textarea value={draft.text} onChange={(e) => set({ text: e.target.value })} rows={5} dir="auto" />
+          <textarea value={draft.text} onChange={(e) => set({ text: e.target.value })} rows={5} dir="auto" style={{ fontFamily: "inherit" }} />
           </details>
           <button className="btn" disabled={busy || !draft.title.trim() || !choices.trim()} onClick={() => void review()}>{t("vote.createReview")}</button>
         </div>
@@ -357,7 +362,6 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
           {offer.lists_announced && BigInt(offer.announced_min_weight_sompi || "0") > 0n && (
             <p className="subtle">{t("vote.createSeconded", { amount: zkas(BigInt(offer.announced_min_weight_sompi)) })}</p>
           )}
-          <p className="subtle mono" dir="ltr" style={{ overflowWrap: "anywhere" }}>{made.info.id}</p>
           <div className="vote-confirm">
             <button className="btn" disabled={busy} onClick={() => void announce()}>{t("vote.createAnnounce")}</button>
             <button className="btn ghost" disabled={busy} onClick={() => setMade(null)}>{t("vote.createBack")}</button>
@@ -386,7 +390,7 @@ function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
       await publishReveals(seed, address, poll.poll_hex, networkOf(status));
       setMessage(t("vote.revealDone"));
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -419,7 +423,7 @@ function Delegate({ roll, status }: { roll: Roll; status: Status | null }) {
     try {
       await what(await resolveDeviceSeed(address));
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
       setDone(delegations(address, roll.id));
@@ -479,7 +483,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
       const seed = await resolveDeviceSeed(address);
       await registerOnRoll(seed, address, r, hide ? 4 : 1, 4, networkOf(status));
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(null);
       void load();
@@ -503,7 +507,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
             {kept(r.id) && (
               <button
                 className="btn ghost"
-                onClick={() => void resolveDeviceSeed(address).then((seed) => releaseRollCoins(seed, address, r.id)).then(() => setTick((n) => n + 1)).catch((e) => setError((e as Error).message))}
+                onClick={() => void resolveDeviceSeed(address).then((seed) => releaseRollCoins(seed, address, r.id)).then(() => setTick((n) => n + 1)).catch((e) => setError(failureText(e)))}
               >
                 {t("vote.releaseCoins")}
               </button>
@@ -630,8 +634,8 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     } catch (e) {
       // Right after a page load the status can say "synced" (from the last session) before the
       // engine in this browser is running: not an error to show, asked again in a moment.
-      if (/still starting in this browser/.test((e as Error).message)) setRetry((n) => n + 1);
-      else setError((e as Error).message);
+      if (/still starting in this browser/.test(String((e as Error)?.message ?? e))) setRetry((n) => n + 1);
+      else setError(failureText(e));
     }
   }, [address, oddToo, poll.current, poll.id, poll.info, poll.poll_hex, synced]);
   // Not while ballots are being cast: the record then holds the ballot in flight as "handed in,
@@ -654,7 +658,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       if (p.groups.length === 0) setError(t("vote.nothingFree", { choice: poll.info.choices[choice] }));
       else setPlan(p);
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     }
   };
 
@@ -679,8 +683,8 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       const cause = e instanceof NotPosted ? e.reason : (e as Error);
       const code = cause instanceof VoteServiceError ? cause.code : undefined;
       if (code === "not_open") setError(t("vote.notOpen"));
-      else if (e instanceof NotPosted) setError(t("vote.savedNotPosted", { error: code === "no_relay" ? t("vote.noRelay") : cause.message }));
-      else setError(cause.message);
+      else if (e instanceof NotPosted) setError(t("vote.savedNotPosted", { error: code === "no_relay" ? t("vote.noRelay") : failureText(cause) }));
+      else setError(failureText(cause));
     } finally {
       setStage(null);
       void load();
@@ -698,6 +702,10 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     .map((name, i) => ({ name, weight: mine.unsettled.filter((b) => b.choice === i).reduce((s, b) => s + BigInt(b.weight_sompi), 0n) }))
     .filter((u) => u.weight > 0n);
   const canVote = mine.freeBallots > 0 || unsettled.length > 0;
+  // A ballot this wallet posts itself pays its fee from a settled coin. Without one, say so before
+  // the vote is chosen and proven, not after (it failed only at the posting step).
+  const spendable = parseFloat(status?.spendable_fc ?? status?.balance_fc ?? "0");
+  const feeWaits = !poll.relay && !(spendable > 0);
   // A wallet that delegated its weight on the poll's roll has nothing to vote with; said as that.
   const delegatedAway = poll.info.roll ? delegations(address, poll.info.roll).reduce((a, d) => a + BigInt(d.weight_sompi), 0n) : 0n;
   return (
@@ -724,7 +732,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
         <button
           className="btn ghost"
           disabled={busy}
-          onClick={() => void resolveDeviceSeed(address).then((seed) => releasePollCoins(seed, address, poll.id)).then(() => load()).catch((e) => setError((e as Error).message))}
+          onClick={() => void resolveDeviceSeed(address).then((seed) => releasePollCoins(seed, address, poll.id)).then(() => load()).catch((e) => setError(failureText(e)))}
         >
           {t("vote.releaseCoins")}
         </button>
@@ -758,6 +766,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
           {/* What a private vote still gives away: its weight, when that is not a standard size. */}
           {poll.info.roll && mine.exposes && <p className="subtle">{t("vote.privateWeightNote")}{browser ? "" : ` ${t("vote.privateServiceNote")}`}</p>}
           {!poll.relay && <div className="inline-warning">{!poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
+          {feeWaits && !poll.info.roll && <div className="inline-warning">{t("vote.feeWaits")}</div>}
           {/* The relay that posts a sealed ballot holds its reveal, so it knows the choice early.
               A voter who would rather not: this wallet posts and reveals by itself. */}
           {poll.relay && poll.info.sealed && !poll.info.roll && (
@@ -780,7 +789,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
           {plan.remaining > 0 && <p className="subtle">{t("vote.remaining", { count: plan.remaining })}</p>}
         </div>
       ) : (
-        <button className="btn" disabled={choice === null || !canPost} onClick={() => void review()}>{choice === null ? t("vote.choose") : t("vote.voteButton", { choice: poll.info.choices[choice] })}</button>
+        <button className="btn" disabled={choice === null || !canPost || feeWaits} onClick={() => void review()}>{choice === null ? t("vote.choose") : t("vote.voteButton", { choice: poll.info.choices[choice] })}</button>
       ))}
     </div>
   );

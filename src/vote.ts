@@ -1473,7 +1473,7 @@ export function pollIdFrom(text: string): string | null {
 
 const HOME_DISMISSED_KEY = "vote_home_dismissed";
 const HOME_EVERY_MS = 30 * 60_000;
-let homeCache: { at: number; polls: Poll[] } | null = null;
+let homeCache: { at: number; polls: Poll[]; free: Map<string, boolean> } | null = null;
 
 function homeDismissed(): string[] {
   try {
@@ -1502,11 +1502,26 @@ export async function pollToVote(
   now = Date.now(),
 ): Promise<{ id: string; title: string } | null> {
   if (!address || !wallet.hasCoins || voteServiceBase() === null) return null;
-  if (!homeCache || now - homeCache.at > HOME_EVERY_MS) homeCache = { at: now, polls: await listPolls() };
+  if (!homeCache || now - homeCache.at > HOME_EVERY_MS) homeCache = { at: now, polls: await listPolls(), free: new Map() };
   const dismissed = new Set(homeDismissed());
   const born = wallet.birthday ?? 0;
-  const p = homeCache.polls.find(
+  const candidates = homeCache.polls.filter(
     (x) => x.open && x.ready && !x.final && !x.info.roll && x.info.snapshot_daa >= born && !dismissed.has(x.id) && castRecord(address, x.id).length === 0,
   );
-  return p ? { id: p.id, title: p.info.title } : null;
+  // The weight check the Vote page makes, for the few polls that could be offered: a wallet with
+  // coins today may have held none at the poll's snapshot, and the card then sent it to a poll
+  // that says "this wallet cannot vote". Remembered with the list, so asked once per 30 minutes.
+  for (const x of candidates.slice(0, 3)) {
+    let free = homeCache.free.get(`${address}:${x.id}`);
+    if (free === undefined) {
+      // Not remembered when the wallet could not answer (its engine still starting): asked again
+      // on the next pass instead of hiding the poll for half an hour.
+      const st = await standing(address, x.info, x.poll_hex).catch(() => null);
+      if (!st) continue;
+      free = st.freeSompi > 0n;
+      homeCache.free.set(`${address}:${x.id}`, free);
+    }
+    if (free) return { id: x.id, title: x.info.title };
+  }
+  return null;
 }

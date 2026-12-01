@@ -5436,7 +5436,9 @@ function OpenPollCard({ address, synced, hasCoins, birthday }: { address: string
         .then((p) => live && setPoll(p ? { ...p, title: safeText(p.title) } : null))
         .catch(() => undefined);
     ask();
-    const timer = window.setInterval(ask, 30 * 60_000);
+    // Every 5 minutes: cheap (the list and each answer are remembered for 30 minutes), and a
+    // wallet whose engine was still starting on the first pass is answered on the next.
+    const timer = window.setInterval(ask, 5 * 60_000);
     return () => {
       live = false;
       clearInterval(timer);

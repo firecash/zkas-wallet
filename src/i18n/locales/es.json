@@ -2213,7 +2213,8 @@
     "browserNoWallet": "No hay ninguna billetera en este navegador.",
     "browserStorage": "Este navegador no guardó el ajuste.",
     "browserClearnet": "Ejecutar en este navegador necesita acceso a clearnet, que está desactivado en modo Tor.",
-    "anchorStale": "La vista de la cadena del monedero estaba desactualizada, así que la red rechazó este pago. No se envió nada. Deja que termine de sincronizar y vuelve a intentarlo."
+    "anchorStale": "La vista de la cadena del monedero estaba desactualizada, así que la red rechazó este pago. No se envió nada. Deja que termine de sincronizar y vuelve a intentarlo.",
+    "feeNotSettled": "Pagar la comisión de publicación necesita una moneda tuya ya asentada, lo que ocurre unos 10 minutos después de recibirla."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",
@@ -2421,7 +2422,8 @@
     "homeVote": "Votar",
     "homeDismiss": "Ocultar esta encuesta aquí",
     "createPreparing": "El servicio de votación todavía está preparando la instantánea sobre la que se crean las encuestas. Tarda unos minutos tras arrancar.",
-    "createRetry": "Reintentar"
+    "createRetry": "Reintentar",
+    "feeWaits": "Ninguna de tus monedas está asentada aún para pagar la comisión (se asientan unos 10 minutos después de un pago). Podrás votar en unos minutos."
   },
   "soundSetting": {
     "title": "Efectos de sonido",

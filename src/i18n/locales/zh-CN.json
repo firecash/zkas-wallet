@@ -2198,7 +2198,8 @@
     "browserNoWallet": "此浏览器中没有钱包。",
     "browserStorage": "此浏览器未保存该设置。",
     "browserClearnet": "在此浏览器中运行需要明网访问，而 Tor 模式下已关闭。",
-    "anchorStale": "钱包的链上视图已过时，网络因此拒绝了这笔付款。没有发送任何内容。请等待同步完成后再试。"
+    "anchorStale": "钱包的链上视图已过时，网络因此拒绝了这笔付款。没有发送任何内容。请等待同步完成后再试。",
+    "feeNotSettled": "支付发布费需要一枚已确认的币，币到账约 10 分钟后确认。"
   },
   "tray": {
     "open": "打开 ZKas Wallet",
@@ -2406,7 +2407,8 @@
     "homeVote": "去投票",
     "homeDismiss": "在此隐藏此投票",
     "createPreparing": "投票服务仍在准备用于发起新投票的快照。启动后需要几分钟。",
-    "createRetry": "重试"
+    "createRetry": "重试",
+    "feeWaits": "你还没有可用于支付发布费的已确认的币（付款约 10 分钟后确认）。几分钟后即可投票。"
   },
   "soundSetting": {
     "title": "音效",

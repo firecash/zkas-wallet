@@ -2198,7 +2198,8 @@
     "browserNoWallet": "In diesem Browser gibt es keine Wallet.",
     "browserStorage": "Dieser Browser hat die Einstellung nicht gespeichert.",
     "browserClearnet": "„In diesem Browser ausführen“ braucht Clearnet-Zugang, der im Tor-Modus aus ist.",
-    "anchorStale": "Der Stand der Kette im Wallet war veraltet, daher hat das Netzwerk diese Zahlung abgelehnt. Es wurde nichts gesendet. Warte, bis die Synchronisierung fertig ist, und versuche es dann erneut."
+    "anchorStale": "Der Stand der Kette im Wallet war veraltet, daher hat das Netzwerk diese Zahlung abgelehnt. Es wurde nichts gesendet. Warte, bis die Synchronisierung fertig ist, und versuche es dann erneut.",
+    "feeNotSettled": "Die Gebühr zum Posten braucht eine bestätigte Münze von dir; das ist etwa 10 Minuten nach ihrem Eingang der Fall."
   },
   "tray": {
     "open": "ZKas Wallet öffnen",
@@ -2406,7 +2407,8 @@
     "homeVote": "Abstimmen",
     "homeDismiss": "Diese Umfrage hier ausblenden",
     "createPreparing": "Der Abstimmungsdienst bereitet den Snapshot für neue Umfragen noch vor. Das dauert nach dem Start einige Minuten.",
-    "createRetry": "Erneut versuchen"
+    "createRetry": "Erneut versuchen",
+    "feeWaits": "Noch keine deiner Münzen ist bestätigt, um die Gebühr zu zahlen (etwa 10 Minuten nach einer Zahlung). Du kannst in ein paar Minuten abstimmen."
   },
   "soundSetting": {
     "title": "Soundeffekte",

@@ -2198,7 +2198,8 @@
     "browserNoWallet": "Er is geen wallet in deze browser.",
     "browserStorage": "Deze browser heeft de instelling niet opgeslagen.",
     "browserClearnet": "Uitvoeren in deze browser heeft clearnet nodig, en dat staat uit in Tor-modus.",
-    "anchorStale": "Het beeld van de keten in de wallet was verouderd, dus het netwerk weigerde deze betaling. Er is niets verzonden. Laat de synchronisatie afronden en probeer het opnieuw."
+    "anchorStale": "Het beeld van de keten in de wallet was verouderd, dus het netwerk weigerde deze betaling. Er is niets verzonden. Laat de synchronisatie afronden en probeer het opnieuw.",
+    "feeNotSettled": "Voor de plaatsingskosten is een bevestigde munt van jou nodig; dat is zo'n 10 minuten na aankomst."
   },
   "tray": {
     "open": "ZKas Wallet openen",
@@ -2406,7 +2407,8 @@
     "homeVote": "Stemmen",
     "homeDismiss": "Deze peiling hier verbergen",
     "createPreparing": "De stemdienst bereidt de momentopname voor nieuwe peilingen nog voor. Dat duurt na het starten een paar minuten.",
-    "createRetry": "Opnieuw proberen"
+    "createRetry": "Opnieuw proberen",
+    "feeWaits": "Nog geen van je munten is bevestigd om de kosten te betalen (ongeveer 10 minuten na een betaling). Je kunt over een paar minuten stemmen."
   },
   "soundSetting": {
     "title": "Geluidseffecten",
