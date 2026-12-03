@@ -49,6 +49,8 @@ interface LiveEngine {
   unspent?(positionsJson: string): boolean;
   vote_weight?(pollHex: string, excludeJson: string, carriersJson: string): string;
   prepare_ballot?(skHex: string, pollHex: string, choice: number, positionsJson: string): string;
+  snapshot_needs_state?(defHex: string): string | undefined;
+  remember_anchor?(boundaryJson: string): void;
   prepare_carrier?(skHex: string, pollHex: string, ballotHex: string, votedJson: string): string;
   set_reserved?(reservedJson: string): void;
   roll_weight?(rollHex: string, excludeJson: string): string;
@@ -367,6 +369,20 @@ async function poolVote(msg: VoteMessage): Promise<{ json: string } | { error: s
   }
 }
 
+/** A wallet whose coins are kept as slices past a poll's snapshot needs the tree state there: the
+ *  gateway's, which the engine's witness root check then judges. */
+async function snapshotState(eng: LiveEngine, defHex: string | undefined): Promise<void> {
+  if (!defHex || !eng.snapshot_needs_state || !eng.remember_anchor || !current) return;
+  const block = eng.snapshot_needs_state(defHex);
+  if (!block) return;
+  try {
+    const r = await fetch(`${current.gateway}/tree?block=${block}`);
+    if (r.ok) eng.remember_anchor(await r.text());
+  } catch {
+    /* the vote is refused by the witness check, never built wrong */
+  }
+}
+
 async function vote(msg: VoteMessage): Promise<{ json: string } | { error: string }> {
   const eng = live;
   // Built with the vote key alone: no wallet state is needed, synced or not.
@@ -376,6 +392,7 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
   if (!eng.vote_weight || !eng.prepare_ballot || !eng.prepare_carrier || eng.prepare_carrier.length < 4 || eng.vote_weight.length < 3 || !eng.mark_sent || !eng.unspent) return { error: "This browser's wallet engine is out of date; reload the page." };
   try {
     applyReserved(eng, msg.reserved);
+    await snapshotState(eng, msg.pollHex || msg.rollHex);
     if (msg.op === "roll_weight" || msg.op === "register" || msg.op === "pool_weight" || msg.op === "pool_ballot" || msg.op === "reveals" || msg.op === "announce" || msg.op === "text") return await voteSetup(eng, msg);
     if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? []), JSON.stringify(msg.carriers ?? [])) };
     if (msg.op === "unspent") return { json: JSON.stringify(eng.unspent(JSON.stringify(msg.positions ?? []))) };
@@ -432,6 +449,8 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessag
   });
   const { m } = await ready;
   const { Engine, segment_matches, verify_manifest, warm_prover } = m;
+  // Absent from an engine built before light files: full segments then.
+  const verify_light_manifest = (m as { verify_light_manifest?: (json: string) => string }).verify_light_manifest;
   const verifyDetails = (m as unknown as { verify_details_manifest?: (json: string) => string }).verify_details_manifest;
   const pageCursor = (m as unknown as { page_cursor?: (b: Uint8Array) => string }).page_cursor;
   const pageIndexOf = (m as unknown as { page_index_of?: (b: Uint8Array, h: string) => number }).page_index_of;
@@ -446,6 +465,7 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessag
       await runSync({
         fetch: (u) => fetch(u),
         verifyManifest: verify_manifest,
+        verifyLightManifest: verify_light_manifest,
         segmentMatches: segment_matches,
         create: (boundary, birthday) => new Engine(msg.fvkHex, boundary, birthday),
         restore: (bytes) => Engine.restore(msg.fvkHex, bytes),

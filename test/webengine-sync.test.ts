@@ -72,6 +72,94 @@ function deps(over: Partial<SyncDeps> & { treeSize?: (cursor: number) => number;
   return { d, calls, statuses, get eng() { return eng; }, get store() { return store; } };
 }
 
+describe("light chain files", () => {
+  // The light form of segment k names segment k's file; segment 2 pays the wallet.
+  const LIGHT = {
+    segments: MANIFEST.segments.map((s) => ({ index: s.index, file: `lgt-${s.index}.zkl`, sha256: `l${s.index}`, bytes: 2, blocks: s.blocks, segment_sha256: s.sha256, from_block: s.from.block, to_block: s.to.block })),
+  };
+  class LightEngine extends FakeEngine {
+    light: number[] = [];
+    full: number[] = [];
+    ingest_light_segment(b: Uint8Array, index: bigint, from: string, to: string) {
+      if (index === 2n) return JSON.stringify({ needs_full: true });
+      this.light.push(Number(index));
+      return super.ingest_segment(b, index, from, to);
+    }
+    ingest_segment(b: Uint8Array, index: bigint, from: string, to: string) {
+      this.full.push(Number(index));
+      return super.ingest_segment(b, index, from, to);
+    }
+  }
+  const withLight = (over: Partial<SyncDeps> = {}) => {
+    const t = deps({ create: () => (made = new LightEngine(0)), verifyLightManifest: (j) => j, ...over });
+    let made: LightEngine | null = null;
+    const fetch0 = t.d.fetch;
+    t.d.fetch = (async (u: string) => (u.endsWith("/light-v1.json") ? (t.calls.push(u), new Response(JSON.stringify(LIGHT))) : fetch0(u))) as typeof fetch;
+    return { t, eng: () => made! };
+  };
+
+  it("reads light files, and a segment that concerns the wallet whole", async () => {
+    const { t, eng } = withLight();
+    await runSync(t.d);
+    expect(eng().light).toEqual([1]);
+    expect(eng().full).toEqual([2]);
+    expect(t.calls.some((u) => u.endsWith("/lgt-1.zkl"))).toBe(true);
+    expect(t.calls.some((u) => u.endsWith("/seg-1.zks"))).toBe(false);
+    expect(t.calls.some((u) => u.endsWith("/seg-2.zks"))).toBe(true);
+    expect(eng().cursor).toBe(220);
+    expect(t.statuses.at(-1)).toBe("synced");
+  });
+
+  it("skips a segment by its probe when nothing in it is for the wallet", async () => {
+    const PROBED = { segments: LIGHT.segments.map((l) => ({ ...l, probe_file: `prb-${l.index}.zkp`, probe_sha256: `p${l.index}`, probe_bytes: 1 })) };
+    class ProbeEngine extends LightEngine {
+      probed: number[] = [];
+      roots = 0;
+      set_slice_roots() { this.roots = 3; return 3; }
+      ingest_probe_segment(_b: Uint8Array, index: bigint) {
+        this.probed.push(Number(index));
+        if (index === 1n) {
+          this.cursor = MANIFEST.segments[0].to.daa;
+          return JSON.stringify({ jumped: true });
+        }
+        return JSON.stringify({ needs_light: true });
+      }
+    }
+    let made: ProbeEngine | null = null;
+    const t = deps({ create: () => (made = new ProbeEngine(0)), verifyLightManifest: (j) => j });
+    const fetch0 = t.d.fetch;
+    t.d.fetch = (async (u: string) => {
+      if (u.endsWith("/light-v1.json")) return (t.calls.push(u), new Response(JSON.stringify(PROBED)));
+      if (u.endsWith("/slices-v1.json")) return (t.calls.push(u), new Response("{}"));
+      return fetch0(u);
+    }) as typeof fetch;
+    await runSync(t.d);
+    expect(made!.roots).toBe(3);
+    expect(made!.probed).toEqual([1, 2]);
+    expect(made!.light).toEqual([]);
+    expect(made!.full).toEqual([2]);
+    expect(t.calls.some((u) => u.endsWith("/prb-1.zkp"))).toBe(true);
+    expect(t.calls.some((u) => u.endsWith("/lgt-1.zkl") || u.endsWith("/seg-1.zks"))).toBe(false);
+    expect(t.calls.some((u) => u.endsWith("/lgt-2.zkl"))).toBe(true);
+    expect(made!.cursor).toBe(220);
+  });
+
+  it("falls back to full segments when no light manifest verifies", async () => {
+    const { t, eng } = withLight({ verifyLightManifest: () => { throw new Error("not signed"); } });
+    await runSync(t.d);
+    expect(eng().light).toEqual([]);
+    expect(eng().full).toEqual([1, 2]);
+    expect(t.calls.some((u) => u.endsWith(".zkl"))).toBe(false);
+  });
+
+  it("falls back to the full segment when the light file does not match its entry", async () => {
+    const { t, eng } = withLight({ segmentMatches: (_b, sha) => !sha.startsWith("l") });
+    await runSync(t.d);
+    expect(eng().full).toEqual([1, 2]);
+    expect(eng().light).toEqual([]);
+  });
+});
+
 describe("browser sync loop", () => {
   it("syncs files then the gateway, checks the tree, and saves", async () => {
     const t = deps();

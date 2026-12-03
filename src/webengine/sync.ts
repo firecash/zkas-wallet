@@ -10,6 +10,14 @@ export interface EngineLike {
   low(): string;
   scanned(): bigint;
   ingest_segment(bytes: Uint8Array, index: bigint, fromBlock: string, toBoundaryJson: string): string;
+  /** A light segment file; answers `{"needs_full": true}` (nothing ingested) when the segment may
+   *  pay or spend this wallet, and the full segment is ingested instead. */
+  ingest_light_segment?(bytes: Uint8Array, index: bigint, fromBlock: string, toBoundaryJson: string): string;
+  /** A probe file (no commitments): `{"jumped": true}` when the segment held nothing for the wallet
+   *  and was skipped whole, else `{"needs_light": true}` (nothing changed). */
+  ingest_probe_segment?(bytes: Uint8Array, index: bigint, fromBlock: string, toBoundaryJson: string): string;
+  /** The signed slice roots, checked against the newest signed segment end. */
+  set_slice_roots?(manifestJson: string, newestToJson: string): number;
   ingest_page(bytes: Uint8Array): string;
   /** `ingest_page` up to and including block `stop` (parallel page streams). */
   ingest_page_until?(bytes: Uint8Array, stop: string): string;
@@ -46,6 +54,20 @@ export interface Segment {
 export interface Manifest {
   segments: Segment[];
 }
+/** One light file (`light-v1.json`): the light form of the segment whose SHA-256 it names. */
+export interface LightEntry {
+  index: number;
+  file: string;
+  sha256: string;
+  bytes: number;
+  blocks: number;
+  segment_sha256: string;
+  from_block: string;
+  to_block: string;
+  probe_file?: string;
+  probe_sha256?: string;
+  probe_bytes?: number;
+}
 
 export interface BrowserSyncStatus {
   phase: "starting" | "files" | "tip" | "synced" | "error";
@@ -76,6 +98,8 @@ export interface BrowserSyncStatus {
 export interface SyncDeps {
   fetch: typeof fetch;
   verifyManifest(json: string): string;
+  /** Verifies the light manifest (`verify_light_manifest`); without it only full segments are read. */
+  verifyLightManifest?(json: string): string;
   segmentMatches(bytes: Uint8Array, sha256: string, size: bigint): boolean;
   create(boundaryJson: string, birthday: bigint): EngineLike;
   restore(bytes: Uint8Array): EngineLike;
@@ -324,6 +348,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
   phase("tip_fetch", { ms: ms(t), tip });
   const shortGap = !!eng && tip > 0 && tip - Number(eng.scanned()) < MANIFEST_MIN_GAP;
   let segs: Segment[] = [];
+  const light = new Map<number, LightEntry>();
   if (!shortGap) {
     t = performance.now();
     let manifestBytes = 0;
@@ -338,6 +363,17 @@ export async function runSync(d: SyncDeps): Promise<void> {
     );
     phase("manifest", { ms: ms(t), kb: Math.round(manifestBytes / 1024), segments: manifest.segments.length });
     segs = manifest.segments;
+    // The light files: each segment's commitments and ephemeral keys with 8-byte nullifiers and
+    // 12-byte ciphertexts (~half the bytes). A segment that may pay or spend this wallet is then
+    // downloaded whole, from the same mirrors, so they learn no more than with full files.
+    if (d.verifyLightManifest) {
+      try {
+        const lm = JSON.parse(d.verifyLightManifest(await (await get(`${d.files.filter((b) => !bad.has(b))[0]}/light-v1.json`)).text())) as { segments: LightEntry[] };
+        for (const l of lm.segments) light.set(l.index, l);
+      } catch {
+        /* no light files: full segments as before */
+      }
+    }
   }
 
   // Or start at the signed boundary of the segment the birthday falls in.
@@ -362,6 +398,19 @@ export async function runSync(d: SyncDeps): Promise<void> {
     eng = d.create(JSON.stringify(start.from), BigInt(d.birthday));
   }
   d.onEngine?.(eng);
+
+  // Slice roots: with them a wallet's coins are witnessed from their slices, the leaves behind
+  // each segment end are dropped, and a segment that holds nothing for the wallet is skipped by
+  // its probe file. Optional: without them the segments are read as before.
+  let slicesOn = false;
+  if (segs.length && eng.set_slice_roots && light.size) {
+    try {
+      const text = await (await get(`${d.files.filter((b) => !bad.has(b))[0]}/slices-v1.json`)).text();
+      slicesOn = eng.set_slice_roots(text, JSON.stringify(segs[segs.length - 1].to)) > 0;
+    } catch {
+      /* no slice roots: no probes */
+    }
+  }
 
   // 1. Published segments. Downloads run AHEAD of ingest (up to SEGMENT_READ_AHEAD at once), so
   // the network and the decryption overlap instead of taking turns: each segment used to sit
@@ -391,7 +440,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
   };
   // Every segment from the first mirror (the CDN), the others only if it fails: rotating by
   // index sent half the downloads through our own servers.
-  const fetchSegment = (s: Segment) =>
+  const fetchFull = (s: Segment) =>
     fromMirrors(
       (b) => `${b}/${s.file}`,
       0,
@@ -401,8 +450,52 @@ export async function runSync(d: SyncDeps): Promise<void> {
         return b;
       },
     );
+  const lightOf = (s: Segment): LightEntry | undefined => {
+    const l = light.get(s.index);
+    return l && eng?.ingest_light_segment && l.segment_sha256 === s.sha256 && l.to_block === s.to.block && l.from_block === s.from.block && l.blocks === s.blocks ? l : undefined;
+  };
+  // A light file that cannot be had is not a failure: the full segment is.
+  const fetchProbe = async (l: LightEntry): Promise<Uint8Array | null> => {
+    for (const base of d.files.filter((b) => !bad.has(b))) {
+      try {
+        const b = new Uint8Array(await (await get(`${base}/${l.probe_file}`)).arrayBuffer());
+        if (d.segmentMatches(b, l.probe_sha256!, BigInt(l.probe_bytes!))) return b;
+      } catch {
+        /* the next mirror */
+      }
+    }
+    return null;
+  };
+  const fetchSegment = async (s: Segment): Promise<{ bytes: Uint8Array; light: boolean; probe?: boolean }> => {
+    const l = lightOf(s);
+    if (l && slicesOn && l.probe_file && l.probe_sha256 && l.probe_bytes && eng?.ingest_probe_segment) {
+      const p = await fetchProbe(l);
+      if (p) return { bytes: p, light: false, probe: true };
+    }
+    if (l) {
+      try {
+        const bytes = await new Promise<Uint8Array>((ok, no) => {
+          const live = d.files.filter((b) => !bad.has(b));
+          let i = 0;
+          const next = (): void => {
+            if (i >= live.length) return no(new Error("no mirror served the light file"));
+            const base = live[i++];
+            get(`${base}/${l.file}`)
+              .then((r) => readAll(r, s.index))
+              .then((b) => (d.segmentMatches(b, l.sha256, BigInt(l.bytes)) ? ok(b) : next()))
+              .catch(() => next());
+          };
+          next();
+        });
+        return { bytes, light: true };
+      } catch {
+        /* the full segment below */
+      }
+    }
+    return { bytes: await fetchFull(s), light: false };
+  };
   const pending = segs.filter((s) => s.to.daa > Number(eng!.scanned()));
-  const inflight = new Map<number, Promise<Uint8Array>>();
+  const inflight = new Map<number, Promise<{ bytes: Uint8Array; light: boolean; probe?: boolean }>>();
   const started = new Map<number, number>();
   const ensure = (i: number) => {
     const s = pending[i];
@@ -422,12 +515,12 @@ export async function runSync(d: SyncDeps): Promise<void> {
     for (let k = 0; k <= SEGMENT_READ_AHEAD; k++) ensure(i + k);
     const tWait = performance.now();
     const tick = setInterval(() => {
-      downloading = { done: received.get(s.index) ?? 0, total: Number(s.bytes) };
+      downloading = { done: received.get(s.index) ?? 0, total: Number(lightOf(s)?.bytes ?? s.bytes) };
       report("files");
     }, DOWNLOAD_REPORT_MS);
-    let bytes: Uint8Array;
+    let got: { bytes: Uint8Array; light: boolean; probe?: boolean };
     try {
-      bytes = await inflight.get(i)!;
+      got = await inflight.get(i)!;
     } finally {
       clearInterval(tick);
       downloading = null;
@@ -435,17 +528,73 @@ export async function runSync(d: SyncDeps): Promise<void> {
     inflight.delete(i);
     const waited = ms(tWait);
     const tIngest = performance.now();
+    if (got.probe && eng.ingest_probe_segment) {
+      let jumped = false;
+      try {
+        jumped = !!JSON.parse(eng.ingest_probe_segment(got.bytes, BigInt(s.index), s.from.block, JSON.stringify(s.to))).jumped;
+      } catch {
+        jumped = false;
+      }
+      if (jumped) {
+        phase("segment", { index: s.index, probe: true, kb: Math.round(got.bytes.length / 1024), ingest_ms: 0 });
+        signedTo.set(s.to.block, s.to);
+        if (++sinceSave >= SAVE_EVERY_SEGMENTS) {
+          sinceSave = 0;
+          await d.save(eng.checkpoint());
+        }
+        report("files");
+        continue;
+      }
+      // Something in it may be for this wallet: the light (or full) segment.
+      const l = lightOf(s);
+      got = { bytes: new Uint8Array(0), light: false };
+      if (l) {
+        for (const base of d.files.filter((b) => !bad.has(b))) {
+          try {
+            const b = await readAll(await get(`${base}/${l.file}`), s.index);
+            if (d.segmentMatches(b, l.sha256, BigInt(l.bytes))) {
+              got = { bytes: b, light: true };
+              break;
+            }
+          } catch {
+            /* the next mirror */
+          }
+        }
+      }
+      if (!got.light) got = { bytes: await fetchFull(s), light: false };
+    }
+    let bytes = got.bytes;
+    let viaLight = got.light;
     try {
       // The segment's signed end frontier: an engine holding no note adopts it instead of
       // hashing the segment's leaves.
-      eng.ingest_segment(bytes, BigInt(s.index), s.from.block, JSON.stringify(s.to));
+      if (viaLight && eng.ingest_light_segment) {
+        let r: { needs_full?: boolean };
+        try {
+          r = JSON.parse(eng.ingest_light_segment(bytes, BigInt(s.index), s.from.block, JSON.stringify(s.to)));
+        } catch (e) {
+          // A cursor between the blocks a light file names: the full segment names them all.
+          if (!String(e).includes("does not continue")) throw e;
+          r = { needs_full: true };
+        }
+        if (r.needs_full) {
+          // This segment may pay or spend the wallet: read it whole.
+          viaLight = false;
+          received.delete(s.index);
+          bytes = await fetchFull(s);
+          eng.ingest_segment(bytes, BigInt(s.index), s.from.block, JSON.stringify(s.to));
+          phase("light_needs_full", { index: s.index });
+        }
+      } else {
+        eng.ingest_segment(bytes, BigInt(s.index), s.from.block, JSON.stringify(s.to));
+      }
     } catch (e) {
       // The cursor is not in this segment (a gap, or the wallet already past it): the gateway
       // serves from the cursor whatever the files hold.
       if (String(e).includes("does not continue")) break;
       throw e;
     }
-    phase("segment", { index: s.index, kb: Math.round(bytes.length / 1024), download_ms: Math.round(performance.now() - (started.get(i) ?? tWait)) - ms(tIngest), waited_ms: waited, ingest_ms: ms(tIngest) });
+    phase("segment", { index: s.index, light: viaLight, kb: Math.round(bytes.length / 1024), download_ms: Math.round(performance.now() - (started.get(i) ?? tWait)) - ms(tIngest), waited_ms: waited, ingest_ms: ms(tIngest) });
     signedTo.set(s.to.block, s.to);
     const now = privateState(eng);
     if (now !== savedState || ++sinceSave >= SAVE_EVERY_SEGMENTS) {
