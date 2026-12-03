@@ -416,5 +416,42 @@
     "net": "App requests",
     "app": "App & performance",
     "libs": "Libraries"
+  },
+  "voteActivity": {
+    "votedFor": "Voted · {{choice}}",
+    "head": {
+      "ballot": "Voted",
+      "poll": "Created a poll",
+      "intent": "Scheduled a poll",
+      "reveal": "Revealed a vote",
+      "roll": "Created a voter roll",
+      "registration": "Joined a voter roll",
+      "transfer": "Delegated votes",
+      "text": "Published a proposal"
+    },
+    "inPoll": "in “{{title}}”",
+    "aPoll": "in a poll",
+    "aRoll": "on a voter roll",
+    "fee": "fee {{fee}} ZKAS",
+    "feeMany": "fee {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "fee ••••",
+    "unknownPoll": "A poll this device has not listed yet",
+    "unknownRoll": "A voter roll this device has not listed yet",
+    "explain": {
+      "ballot": "Your coins held at the poll's snapshot were counted for this choice. They never left your wallet: posting a ballot costs only the network fee.",
+      "poll": "You announced this poll on chain, at the announcement fee shown below.",
+      "intent": "You scheduled this poll on chain; it opens at its snapshot.",
+      "reveal": "You opened your sealed vote so the count can include it.",
+      "roll": "You announced this voter roll on chain.",
+      "registration": "You registered coins on this voter roll, so they can vote in its polls.",
+      "transfer": "You moved your votes on this roll to another voter.",
+      "text": "You published the full proposal text, so anyone can read it."
+    },
+    "yourChoice": "Your choice",
+    "feesTotal": "Fees, all transactions",
+    "openPoll": "Open the poll",
+    "openVote": "Open Vote",
+    "privacy": "On chain this is a shielded transaction: nobody can tell which wallet posted it.",
+    "transactions": "Transactions ({{count}})"
   }
 }

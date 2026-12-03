@@ -20,6 +20,7 @@ import { api } from "./api";
 import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
+import { rememberTitles } from "./voteActivity";
 import { resolveDeviceSeed } from "./lib/deviceseed";
 import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
 import { ballotSalt, fvkHex, makePoll, pollInfo, pollTextHash, registrationParts, rollInfo, signBallot, signRegistration, verifyAndSignPayment, voteAddress, signSealedBallot, type Network, type PollInfo, type RollInfo } from "./signer";
@@ -519,6 +520,7 @@ export async function listPolls(): Promise<Poll[]> {
     const info = await pollInfo(String(p.poll_hex ?? "")).catch(() => null);
     if (info && info.mainnet && info.id === p.id && Array.isArray(p.totals_sompi) && p.totals_sompi.length === info.choices.length) out.push({ ...p, info });
   }
+  rememberTitles(out);
   return out;
 }
 
@@ -1185,6 +1187,7 @@ export async function listRolls(): Promise<Roll[]> {
     const info = await rollInfo(String(r.roll_hex ?? "")).catch(() => null);
     if (info && info.mainnet && info.id === r.id) out.push({ ...r, info });
   }
+  rememberTitles(out);
   return out;
 }
 

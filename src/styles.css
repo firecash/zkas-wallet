@@ -4044,3 +4044,32 @@ input#tx-label { min-height: 44px; }
 .vote-share { margin-top: 6px; }
 .memo-room { text-align: end; }
 .memo-room.full { color: var(--ember); }
+
+/* Vote transactions in History (VoteActivity.tsx): what was done, in which poll, at what fee. */
+.txrow-vote { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ink); }
+.txrow-vote-head { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ballot-icon { flex: none; color: var(--vote, #8ea2ff); }
+.txrow-badge.vote { color: var(--vote, #8ea2ff); border: 1px solid rgb(142 162 255 / 0.45); background: rgb(142 162 255 / 0.1); }
+.txrow-vote-poll { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); opacity: 0.85; }
+.txrow-vote-fee { flex: none; color: var(--muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.vote-detail-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vote, #8ea2ff); }
+.vote-detail-poll { font-size: 17px; font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
+.vote-detail-tx { background: none; border: 0; padding: 0; color: inherit; font-size: 12px; cursor: pointer; text-decoration: underline dotted; }
+
+/* Vote page: state line, your vote, the leading choice, empty and past polls. */
+.vote-state { display: flex; align-items: center; gap: 8px; }
+.vote-state-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+.vote-state-dot.open { background: var(--good); box-shadow: 0 0 0 3px rgb(var(--good-rgb, 34 197 94) / 0.18); }
+.vote-state-dot.wait { background: var(--ember); }
+.vote-mine-chip { display: inline-flex; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--vote, #8ea2ff); border: 1px solid rgb(142 162 255 / 0.45); background: rgb(142 162 255 / 0.1); }
+.vote-total.lead .vote-bar div { background: var(--good); }
+.vote-total:not(.lead) .vote-bar div { opacity: 0.55; }
+.vote-won { margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--good); border: 1px solid currentColor; vertical-align: middle; }
+.vote-empty { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.vote-past { margin-top: 4px; }
+.vote-past > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+.vote-past > summary::-webkit-details-marker { display: none; }
+.vote-nothing-open p { margin: 0; color: var(--muted); }
+.vote-past > summary::before { content: "▸ "; }
+.vote-past[open] > summary::before { content: "▾ "; }
+.vote-past > .vote-poll { opacity: 0.92; }

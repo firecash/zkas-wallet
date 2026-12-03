@@ -1390,6 +1390,12 @@ export interface ChainHistoryRow {
   /// Set by the app (not the daemon) for a transaction that posted to the ballot box: what it
   /// did. Its memo (binary chunks) and box recipient are dropped; what it cost is the fee.
   voteAction?: import("./history").VoteAction;
+  /// From the engine (rusty af962fc6 and later): a vote transaction's message kind and the first 8
+  /// bytes (hex) of the poll or roll id, read from the memo's raw bytes.
+  vote?: import("./voteActivity").EngineVote | null;
+  /// Set by the app: the poll prefix, and the transactions a folded vote row stands for.
+  votePoll?: string;
+  voteTxids?: string[];
 }
 
 export interface PendingOutgoingRow {

@@ -570,7 +570,7 @@
     "stateSoon": "Opens in about {{time}}",
     "stateOpen": "Open. Closes in about {{time}}",
     "stateCounting": "Closed. The count is settling.",
-    "stateFinal": "Final result",
+    "stateFinal": "Closed · final result",
     "statePreparing": "The count is being prepared.",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
@@ -731,6 +731,12 @@
     "homeDismiss": "Hide this poll here",
     "createPreparing": "The vote service is still preparing the snapshot new polls are made at. This takes a few minutes after it starts.",
     "createRetry": "Try again",
-    "feeWaits": "None of your coins has settled yet to pay the posting fee (coins settle about 10 minutes after a payment). You can vote in a few minutes."
+    "feeWaits": "None of your coins has settled yet to pay the posting fee (coins settle about 10 minutes after a payment). You can vote in a few minutes.",
+    "noBallotsFinal": "No ballots were cast in this poll.",
+    "noBallotsYet": "No ballots counted yet.",
+    "won": "Won",
+    "youVoted": "You voted · {{choice}}",
+    "noneOpen": "No poll is open right now. Finished polls and their results are below.",
+    "pastTitle": "Past polls ({{count}})"
   }
 }

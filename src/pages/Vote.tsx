@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { choicesVoted } from "../voteActivity";
 import { api, type Status } from "../api";
 import { resolveDeviceSeed } from "../lib/deviceseed";
 import { failureText } from "../lib/failure";
@@ -88,7 +89,19 @@ function ShareLink({ id }: { id: string }) {
 function zkas(sompi: bigint, decimals = 2): string {
   const whole = sompi / 100_000_000n;
   const fraction = (sompi % 100_000_000n).toString().padStart(8, "0").slice(0, decimals).replace(/0+$/, "");
-  return `${whole}${fraction ? `.${fraction}` : ""}`;
+  return `${whole.toLocaleString("en-US")}${fraction ? `.${fraction}` : ""}`;
+}
+
+/** After the close, how long (DAA, ~1 h on mainnet) a count may still move: late ballots mined just
+ *  before the close. Past it a poll is shown as finished, whatever the service's flag says. */
+const SETTLE_DAA = 3_600;
+
+/** Finished: closed and settled (or sealed and past its reveal window). Shown under "Past polls". */
+function finished(p: Poll): boolean {
+  if (p.final) return true;
+  if (p.info.never_closes || p.open || p.tip_daa < p.info.close_daa) return false;
+  const end = p.info.sealed && p.info.reveal_until ? p.info.reveal_until : p.info.close_daa;
+  return p.tip_daa >= end + SETTLE_DAA;
 }
 
 /** A span of DAA scores as rough time. Mainnet makes one block a second. */
@@ -99,7 +112,7 @@ function about(t: TFunction, seconds: number): string {
 }
 
 function stateLine(t: TFunction, p: Poll): string {
-  if (p.final) return t("vote.stateFinal");
+  if (finished(p)) return t("vote.stateFinal");
   if (p.info.never_closes) return p.tip_daa < p.info.open_daa ? t("vote.stateSoon", { time: about(t, p.info.open_daa - p.tip_daa) }) : t("vote.stateNever");
   if (p.info.sealed && p.info.reveal_until && p.tip_daa > p.info.close_daa && p.tip_daa <= p.info.reveal_until) {
     return t("vote.stateRevealing", { time: about(t, p.info.reveal_until - p.tip_daa) });
@@ -581,13 +594,26 @@ function Totals({ poll }: { poll: Poll }) {
   } catch {
     quorum = 0n;
   }
+  const lead = sum > 0n ? totals.reduce((best, v, i) => (v > totals[best] ? i : best), 0) : -1;
+  const done = finished(poll);
+  if (sum === 0n && !poll.open && poll.ready && BigInt(poll.sealed_sompi ?? "0") === 0n) {
+    return (
+      <div className="vote-totals">
+        <p className="vote-empty">{done ? t("vote.noBallotsFinal") : t("vote.noBallotsYet")}</p>
+      </div>
+    );
+  }
   return (
     <div className="vote-totals">
       {poll.info.choices.map((choice, i) => {
         const percent = sum > 0n ? Number((totals[i] * 1000n) / sum) / 10 : 0;
+        const leading = i === lead && totals.filter((v) => v === totals[lead]).length === 1;
         return (
-          <div className="vote-total" key={i}>
-            <div className="vote-total-head"><strong dir="auto">{choice}</strong><span>{t("vote.choiceLine", { amount: zkas(totals[i]), percent })}</span></div>
+          <div className={"vote-total" + (leading ? " lead" : "")} key={i}>
+            <div className="vote-total-head">
+              <strong dir="auto">{choice}{leading && done && <span className="vote-won">{t("vote.won")}</span>}</strong>
+              <span>{t("vote.choiceLine", { amount: zkas(totals[i]), percent })}</span>
+            </div>
             <div className="vote-bar"><div style={{ width: `${percent}%` }} /></div>
           </div>
         );
@@ -914,22 +940,30 @@ export function Vote() {
     setCounterUrl("");
     setCounters(voteCounters());
   };
-  const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? t("vote.none") : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
-  return (
-    <main className="control-page vote-page">
-      <div className="control-heading"><div><span className="eyebrow">{t("vote.eyebrow")}</span><h1>{t("vote.title")}</h1><p>{t("vote.intro")}</p></div></div>
-      {empty && <section className="control-card"><p className="subtle">{empty}</p></section>}
-      <Rolls rolls={rolls} status={status} />
-      {(polls ?? []).map((poll) => (
+  const active = (polls ?? []).filter((p) => !finished(p));
+  const past = (polls ?? []).filter((p) => finished(p));
+  const focusOpen = focus ?? "";
+  const card = (poll: Poll) => {
+    const mine = choicesVoted(address, poll.id, poll.info.choices);
+    return (
         <section className="control-card vote-poll" key={poll.id} id={`poll-${poll.id}`}>
-          <div className="card-title-row"><div><h2 dir="auto">{poll.info.title}</h2><p>{stateLine(t, poll)}</p></div></div>
+          <div className="card-title-row">
+            <div>
+              <h2 dir="auto">{poll.info.title}</h2>
+              <p className="vote-state">
+                <span className={"vote-state-dot " + (poll.open ? "open" : finished(poll) ? "done" : "wait")} />
+                {stateLine(t, poll)}
+              </p>
+              {mine.length > 0 && <span className="vote-mine-chip" dir="auto">{t("vote.youVoted", { choice: mine.join(", ") })}</span>}
+            </div>
+          </div>
           {poll.unlisted && (
             <div className="vote-mine">
               <p className="subtle">{t("vote.unlistedNote")}</p>
               <button className="btn ghost" onClick={() => { forgetOpenedPoll(poll.id); void refresh(); }}>{t("vote.openRemove")}</button>
             </div>
           )}
-          <SetupNotes poll={poll} />
+          {!finished(poll) && <SetupNotes poll={poll} />}
           <Proposal poll={poll} />
           <UnpublishedText poll={poll} status={status} onDone={() => void refresh()} />
           <Totals poll={poll} />
@@ -938,7 +972,24 @@ export function Vote() {
           {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}
           {!poll.info.roll && <div className="vote-confirm"><ShareLink id={poll.id} /></div>}
         </section>
-      ))}
+    );
+  };
+  const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? t("vote.none") : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
+  return (
+    <main className="control-page vote-page">
+      <div className="control-heading"><div><span className="eyebrow">{t("vote.eyebrow")}</span><h1>{t("vote.title")}</h1><p>{t("vote.intro")}</p></div></div>
+      {empty && <section className="control-card"><p className="subtle">{empty}</p></section>}
+      <Rolls rolls={rolls} status={status} />
+      {active.map((poll) => card(poll))}
+      {polls !== null && active.length === 0 && past.length > 0 && (
+        <section className="control-card vote-nothing-open"><p>{t("vote.noneOpen")}</p></section>
+      )}
+      {past.length > 0 && (
+        <details className="vote-past" open={past.some((p) => p.id === focusOpen)}>
+          <summary className="control-card">{t("vote.pastTitle", { count: past.length })}</summary>
+          {past.map((poll) => card(poll))}
+        </details>
+      )}
       {reachable && (
         <section className="control-card vote-poll">
           <details className="vote-more" open={!!openError}>

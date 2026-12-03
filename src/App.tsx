@@ -38,7 +38,9 @@ import { useMaintenance, mergeInFlight, exclusiveMerge } from "./useMaintenance"
 import { isMaintenanceEnabled, setMaintenanceEnabled } from "./maintenance";
 import { estimateDuration, recordDuration, remainingLabel } from "./timing";
 import { forgetReceipts, loadBaseline, recordArrival, saveBaseline } from "./receipts";
-import { byNewest, isConsolidationRow, usableTime, voteActionOf, withDeviceDetails } from "./history";
+import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./history";
+import { foldVoteRows, pollByPrefix, voteOf } from "./voteActivity";
+import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivity";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, sanitizeAmountInput, shortAddr, trimTrailingZeros } from "./lib/utils";
 import { readLocal, writeLocal } from "./lib/safestore";
@@ -5190,6 +5192,22 @@ function TxDetail({
     setCopied(what);
     setTimeout(() => setCopied(""), 1500);
   };
+  const when = usableTime(row.timestamp) ? fmtTime(row.timestamp) : t("txDetail.daa", { daa: row.daaScore });
+  if (row.voteAction) {
+    return (
+      <VoteDetail
+        row={row as VoteRow}
+        address={loadStatusCache()?.address ?? undefined}
+        f={{ time: when, fee: trimFc((row.feeSompi / 1e8).toFixed(8)), hidden: hide }}
+        onClose={onClose}
+        onOpenPoll={(id) => {
+          onClose();
+          location.hash = id ? `#/vote?poll=${id}` : "#/vote";
+        }}
+        copy={copyText}
+      />
+    );
+  }
   return createPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard wide" onClick={(e) => e.stopPropagation()}>
@@ -5248,7 +5266,7 @@ function TxDetail({
         </div>
         <div className="detail-row">
           <span className="k">{t("txDetail.when")}</span>
-          <span className="v">{usableTime(row.timestamp) ? fmtTime(row.timestamp) : t("txDetail.daa", { daa: row.daaScore })}</span>
+          <span className="v">{when}</span>
         </div>
         {row.feeSompi > 0 && (
           <div className="detail-row">
@@ -7988,7 +8006,7 @@ const History = memo(function History({
     // knows what left the wallet, not how it split): "-0.53" for a payment of 0.5 + 0.03 fee
     // (test wallet, 2 Nov). This device recorded the payment itself; use its amount and fee.
     const mine = new Map(txs.map((t) => [t.txid, t]));
-    return rows.map((r) => {
+    return foldVoteRows(rows.map((r) => {
       const l = r.kind === "sent" ? mine.get(r.txid) : undefined;
       // Memos cleaned (a received memo is a stranger's text: bidi overrides and invisible
       // characters would reorder what is shown around it, see safeText) and a sent row
@@ -7996,13 +8014,13 @@ const History = memo(function History({
       // the CSV read from this list.
       // A vote posted to the ballot box: its memos are the box's binary chunks and its
       // recipient one of the box's addresses. Named for what it did, never shown as text.
-      const vote = r.kind === "sent" ? voteActionOf(r.memo) : null;
-      if (vote) return { ...r, memo: null, recipient: null, voteAction: vote };
+      const vote = voteOf(r);
+      if (vote) return { ...r, memo: null, recipient: null, voteAction: vote.action, votePoll: vote.poll };
       const filled = withDeviceDetails(r, l, safeText);
       if (!l) return filled;
       if (!(l.feeFc > 0) || Math.abs(r.amountZkas - (l.amountFc + l.feeFc)) > 1e-8) return filled;
       return { ...filled, amountZkas: l.amountFc, amountSompi: Math.round(l.amountFc * 1e8), feeSompi: Math.round(l.feeFc * 1e8) };
-    });
+    }));
   }, [chain?.rows, older, txs]);
   // Search covers what a person actually remembers about a payment: who, what it
   // was for, and roughly how much — not the txid they never read.
@@ -8014,7 +8032,7 @@ const History = memo(function History({
       allRows.filter((r) => {
         if (kindFilter !== "all" && r.kind !== kindFilter) return false;
         if (!needle) return true;
-        const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : "";
+        const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : r.voteAction ? (pollByPrefix(r.votePoll)?.title ?? "") : "";
         return (
           who.toLowerCase().includes(needle) ||
           (r.memo ?? "").toLowerCase().includes(needle) ||
@@ -8189,6 +8207,7 @@ const History = memo(function History({
               );
             }
             const r = row.row;
+            const when = usableTime(r.timestamp) ? fmtTime(r.timestamp) : t("history.daa", { daa: r.daaScore });
             return (
               <button
                 // Index included deliberately: one transaction can produce several rows of
@@ -8201,26 +8220,29 @@ const History = memo(function History({
                 style={{ textAlign: "start", width: "100%", font: "inherit", color: "inherit" }}
                 onClick={() => setDetail(r)}
               >
+                {r.voteAction ? (
+                  <VoteRowContent
+                    row={r as VoteRow}
+                    address={loadStatusCache()?.address ?? undefined}
+                    f={{ time: when, fee: trimFc((r.feeSompi / 1e8).toFixed(8)), hidden: hide }}
+                  />
+                ) : (<>
                 <div className="txrow-main">
                   <span className={"txrow-amt " + (r.kind === "sent" ? "neg" : "pos")}>
                     {hide ? MASK : <>
                     {/* A consolidation moves value to yourself, so what actually LEFT
                         the wallet is the fee, not the merged total. A normal send shows
                         the amount sent, unchanged. */}
-                    {r.voteAction
-                      ? t("history.minusZkas", { amount: trimFc((r.feeSompi / 1e8).toFixed(8)) })
-                      : r.kind === "sent"
+                    {r.kind === "sent"
                       ? t("history.minusZkas", { amount: trimFc((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas).toFixed(8)) })
                       : t("history.plusZkas", { amount: trimFc((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas).toFixed(8)) })}
-                    {fmtFiat(r.voteAction || isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
-                      <span className="fiat-sub small"> · {fmtFiat(r.voteAction || isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
+                    {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
+                      <span className="fiat-sub small"> · {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
                     ) : null}
                     </>}
                   </span>
                   <span className={"txrow-badge " + (r.kind === "sent" ? "done" : "recv")}>
-                    {r.voteAction
-                      ? t("history.badgeVote")
-                      : r.kind === "coinbase"
+                    {r.kind === "coinbase"
                       ? t("history.badgeMined")
                       : isConsolidationRow(r)
                         ? t("history.badgeConsolidated")
@@ -8230,9 +8252,7 @@ const History = memo(function History({
                   </span>
                 </div>
                 <div className="txrow-sub">
-                  {r.voteAction ? (
-                    <span>{t(`history.vote.${r.voteAction}`)}</span>
-                  ) : isConsolidationRow(r) ? (
+                  {isConsolidationRow(r) ? (
                     <span>{t("history.mergedNotes")}</span>
                   ) : r.kind === "sent" && r.recipient ? (
                     <span className={lookups.contact(r.recipient) ? "" : "mono"}>
@@ -8243,13 +8263,14 @@ const History = memo(function History({
                   ) : (
                     <span className="mono">{shortAddr(r.txid)}</span>
                   )}
-                  <span>{usableTime(r.timestamp) ? fmtTime(r.timestamp) : t("history.daa", { daa: r.daaScore })}</span>
+                  <span>{when}</span>
                 </div>
                 {r.kind === "sent" && r.memo && (
                   <div className="txrow-sub">
                     <span className="memo">{t("history.memoQuoted", { memo: r.memo })}</span>
                   </div>
                 )}
+                </>)}
                 {lookups.label(r.txid) && <div className="txrow-label">{lookups.label(r.txid)}</div>}
               </button>
             );
