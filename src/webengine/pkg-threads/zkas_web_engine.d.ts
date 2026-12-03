@@ -11,6 +11,10 @@
 export function page_index_of(bytes: Uint8Array, hash_hex: string): number;
 export function page_cursor(bytes: Uint8Array): string;
 /**
+ * The page's entry point for [`verify_light_manifest_str`].
+ */
+export function verify_light_manifest(json: string): string;
+/**
  * Does a downloaded segment match its manifest entry (size and SHA-256)?
  */
 export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
@@ -269,9 +273,6 @@ export class Engine {
    * this wallet has ingested) or "below_base" (below the leaves it holds); the last anchor stays.
    */
   set_anchor(boundary_json: string): string | undefined;
-  /**
-   * See [`Engine::page`].
-   */
   ingest_page(bytes: Uint8Array): string;
   /**
    * Known transaction details not yet applied, for the page to keep beside the checkpoint.
@@ -389,6 +390,14 @@ export class Engine {
    */
   prepare_payment(sk_hex: string, payees_json: string, opts_json: string): string;
   /**
+   * [`Engine::remember_anchor_json`].
+   */
+  remember_anchor(boundary_json: string): void;
+  /**
+   * [`Engine::slice_roots_from`].
+   */
+  set_slice_roots(manifest_json: string, newest_to_json: string): number;
+  /**
    * [`Engine::ingest_page`] up to and including block `stop_hex` (the whole page when absent).
    */
   ingest_page_until(bytes: Uint8Array, stop_hex: string): string;
@@ -406,6 +415,15 @@ export class Engine {
    */
   prepare_pool_ballot(sk_hex: string, poll_hex: string, records_hex: string, choice: number, positions_json: string): string;
   /**
+   * [`Engine::segment_light`]: a light segment, or `{"needs_full": true}`.
+   */
+  ingest_light_segment(bytes: Uint8Array, index: bigint, from_block_hex: string, to_boundary_json: string): string;
+  /**
+   * See [`Engine::page`].
+   * [`Engine::probe_segment`].
+   */
+  ingest_probe_segment(bytes: Uint8Array, index: bigint, from_block_hex: string, to_boundary_json: string): string;
+  /**
    * Build a registration on a roll: the coins at `positions_json` (one group from
    * [`Engine::roll_weight`]) paid whole into the roll's pool, to this wallet's vote key for the
    * roll, as `notes` pool notes of standard sizes (1 to 4). Nothing is spent; post the result's
@@ -418,6 +436,10 @@ export class Engine {
    * whose hash the poll carries.
    */
   prepare_text_carrier(sk_hex: string, poll_hex: string, text_hex: string): string;
+  /**
+   * [`Engine::snapshot_block_needed`].
+   */
+  snapshot_needs_state(def_hex: string): string | undefined;
   /**
    * Build (or extend) the wallet's spend index, the subtree cache, for at most `budget_ms`;
    * returns true once it covers the anchor. With it a payment's witnesses are O(tree depth)
@@ -572,8 +594,10 @@ export interface InitOutput {
   readonly engine_checkpoint: (a: number, b: number) => void;
   readonly engine_details_wanted: (a: number, b: number) => void;
   readonly engine_history: (a: number, b: number, c: number, d: number) => void;
+  readonly engine_ingest_light_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
   readonly engine_ingest_page: (a: number, b: number, c: number, d: number) => void;
   readonly engine_ingest_page_until: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly engine_ingest_probe_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
   readonly engine_ingest_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
   readonly engine_known_bytes: (a: number, b: number) => void;
   readonly engine_load_known: (a: number, b: number, c: number) => void;
@@ -591,12 +615,15 @@ export interface InitOutput {
   readonly engine_prepare_reveal_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
   readonly engine_prepare_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number, i: number) => void;
   readonly engine_prepare_text_carrier: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+  readonly engine_remember_anchor: (a: number, b: number, c: number, d: number) => void;
   readonly engine_restore: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly engine_roll_weight: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly engine_scanned: (a: number) => bigint;
   readonly engine_set_anchor: (a: number, b: number, c: number, d: number) => void;
   readonly engine_set_mempool: (a: number, b: number, c: number, d: number) => void;
   readonly engine_set_reserved: (a: number, b: number, c: number, d: number) => void;
+  readonly engine_set_slice_roots: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+  readonly engine_snapshot_needs_state: (a: number, b: number, c: number, d: number) => void;
   readonly engine_status: (a: number, b: number) => void;
   readonly engine_tip_frontier: (a: number, b: number) => void;
   readonly engine_unspent: (a: number, b: number, c: number) => number;
@@ -609,6 +636,7 @@ export interface InitOutput {
   readonly registration_parts: (a: number, b: number, c: number, d: number) => void;
   readonly segment_matches: (a: number, b: number, c: number, d: number, e: bigint) => number;
   readonly verify_details_manifest: (a: number, b: number, c: number) => void;
+  readonly verify_light_manifest: (a: number, b: number, c: number) => void;
   readonly verify_manifest: (a: number, b: number, c: number) => void;
   readonly warm_prover: () => void;
   readonly __wbg_get_networkid_suffix: (a: number) => number;
