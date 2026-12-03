@@ -4,6 +4,14 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc31 — 2026-12-03
+
+Engine: zkas-rusty `af962fc6` (light chain files, probe files and slice witnesses). Signer: zkas-signer `3475559`.
+
+- **Syncing downloads far less.** "Run on this phone", the desktop and the browser read a light form of each 12-hour block of chain data where it is published: about half the bytes, and about a fifth for a block that holds nothing for the wallet once its coins are settled. Only the hundred-block stretches that may pay or spend the wallet are read in full from the node (on phones and desktop) or the whole 12-hour block from the same mirror (in the browser), so the mirror learns nothing new.
+- **Much less memory on phones and desktop.** A wallet holding an old coin no longer keeps every piece of chain data since that coin: it keeps a few values per coin and about half a day of chain data. A wallet saved in this mode is rescanned from its birthday if opened by an older version of the app.
+- Voting with coins kept this way at an older poll snapshot reads the snapshot's state from the node or gateway first.
+
 ## 1.0.52-rc30 — 2026-12-01
 
 Engine: zkas-rusty `fc37e06c` (wallet daemon with coin-holder voting and memo details). Signer: zkas-signer `3475559`.
