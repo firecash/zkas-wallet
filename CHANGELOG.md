@@ -4,6 +4,14 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc32 — 2026-12-04
+
+Engine: zkas-rusty `91112fba` (history rows name vote transactions). Signer: zkas-signer `3475559`.
+
+- **Voting in History reads as what you did.** "Voted · Yes in “Poll title”", "Joined a voter roll", "Created a poll", with the fee shown small, never as a payment. A vote posted as several transactions is one row. Its details name the poll and your choice, list every transaction and open the poll.
+- **The Vote page puts open polls first.** Finished polls fold under "Past polls" with "Final result", the winning choice marked, and "You voted" on polls you voted in. A poll nobody voted in says so instead of showing empty bars, and polls closed long ago no longer say the count is settling.
+- Voting texts in all 24 languages.
+
 ## 1.0.52-rc31 — 2026-12-03
 
 Engine: zkas-rusty `af962fc6` (light chain files, probe files and slice witnesses). Signer: zkas-signer `3475559`.
