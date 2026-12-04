@@ -2215,7 +2215,7 @@
     "stateSoon": "Opent over ongeveer {{time}}",
     "stateOpen": "Open. Sluit over ongeveer {{time}}",
     "stateCounting": "Gesloten. De telling wordt definitief.",
-    "stateFinal": "Einduitslag",
+    "stateFinal": "Gesloten · eindresultaat",
     "statePreparing": "De telling wordt voorbereid.",
     "notSynced": "Je wallet is nog aan het synchroniseren. Je kunt stemmen zodra hij bij is.",
     "checking": "Je munten bij de momentopname worden gecontroleerd…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Deze peiling hier verbergen",
     "createPreparing": "De stemdienst bereidt de momentopname voor nieuwe peilingen nog voor. Dat duurt na het starten een paar minuten.",
     "createRetry": "Opnieuw proberen",
-    "feeWaits": "Nog geen van je munten is bevestigd om de kosten te betalen (ongeveer 10 minuten na een betaling). Je kunt over een paar minuten stemmen."
+    "feeWaits": "Nog geen van je munten is bevestigd om de kosten te betalen (ongeveer 10 minuten na een betaling). Je kunt over een paar minuten stemmen.",
+    "noBallotsFinal": "In deze peiling is niet gestemd.",
+    "noBallotsYet": "Nog geen stemmen geteld.",
+    "won": "Gewonnen",
+    "pastTitle": "Eerdere peilingen ({{count}})",
+    "youVoted": "Je stemde · {{choice}}",
+    "noneOpen": "Er is nu geen peiling open. Afgelopen peilingen en hun uitslagen staan hieronder."
   },
   "soundSetting": {
     "title": "Geluidseffecten",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Animaties",
     "detail": "Een korte animatie wanneer een betaling wordt verzonden of binnenkomt."
+  },
+  "voteActivity": {
+    "votedFor": "Gestemd · {{choice}}",
+    "head": {
+      "ballot": "Gestemd",
+      "poll": "Peiling gemaakt",
+      "intent": "Peiling gepland",
+      "reveal": "Stem onthuld",
+      "roll": "Kiezerslijst gemaakt",
+      "registration": "Ingeschreven op een kiezerslijst",
+      "transfer": "Stemmen gedelegeerd",
+      "text": "Voorstel gepubliceerd"
+    },
+    "inPoll": "in ‘{{title}}’",
+    "aPoll": "in een peiling",
+    "aRoll": "op een kiezerslijst",
+    "fee": "kosten {{fee}} ZKAS",
+    "feeMany": "kosten {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "kosten ••••",
+    "unknownPoll": "Een peiling die dit apparaat nog niet heeft gezien",
+    "unknownRoll": "Een kiezerslijst die dit apparaat nog niet heeft gezien",
+    "explain": {
+      "ballot": "Je munten op het peilmoment van de peiling zijn voor deze keuze geteld. Ze hebben je wallet nooit verlaten: stemmen kost alleen de netwerkkosten.",
+      "poll": "Je hebt deze peiling on-chain aangekondigd, tegen de aankondigingskosten hieronder.",
+      "intent": "Je hebt deze peiling on-chain gepland; ze opent op haar peilmoment.",
+      "reveal": "Je hebt je verzegelde stem geopend zodat die meegeteld kan worden.",
+      "roll": "Je hebt deze kiezerslijst on-chain aangekondigd.",
+      "registration": "Je hebt munten op deze lijst ingeschreven zodat ze in haar peilingen kunnen stemmen.",
+      "transfer": "Je hebt je stemmen op deze lijst aan iemand anders overgedragen.",
+      "text": "Je hebt de volledige tekst van het voorstel gepubliceerd, zodat iedereen hem kan lezen."
+    },
+    "yourChoice": "Jouw keuze",
+    "feesTotal": "Kosten, alle transacties",
+    "transactions": "Transacties ({{count}})",
+    "openPoll": "Peiling openen",
+    "openVote": "Stemmen openen",
+    "privacy": "On-chain is dit een afgeschermde transactie: niemand kan zien welke wallet hem verstuurde."
   }
 }

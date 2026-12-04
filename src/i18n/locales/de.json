@@ -2215,7 +2215,7 @@
     "stateSoon": "Öffnet in etwa {{time}}",
     "stateOpen": "Offen. Schließt in etwa {{time}}",
     "stateCounting": "Geschlossen. Die Zählung wird endgültig.",
-    "stateFinal": "Endergebnis",
+    "stateFinal": "Geschlossen · Endergebnis",
     "statePreparing": "Die Zählung wird vorbereitet.",
     "notSynced": "Deine Wallet synchronisiert noch. Du kannst abstimmen, sobald sie aktuell ist.",
     "checking": "Deine Coins zum Snapshot werden geprüft…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Diese Umfrage hier ausblenden",
     "createPreparing": "Der Abstimmungsdienst bereitet den Snapshot für neue Umfragen noch vor. Das dauert nach dem Start einige Minuten.",
     "createRetry": "Erneut versuchen",
-    "feeWaits": "Noch keine deiner Münzen ist bestätigt, um die Gebühr zu zahlen (etwa 10 Minuten nach einer Zahlung). Du kannst in ein paar Minuten abstimmen."
+    "feeWaits": "Noch keine deiner Münzen ist bestätigt, um die Gebühr zu zahlen (etwa 10 Minuten nach einer Zahlung). Du kannst in ein paar Minuten abstimmen.",
+    "noBallotsFinal": "In dieser Umfrage wurden keine Stimmen abgegeben.",
+    "noBallotsYet": "Noch keine Stimmen gezählt.",
+    "won": "Gewonnen",
+    "pastTitle": "Vergangene Umfragen ({{count}})",
+    "youVoted": "Du hast gewählt · {{choice}}",
+    "noneOpen": "Gerade ist keine Umfrage offen. Beendete Umfragen und ihre Ergebnisse stehen unten."
   },
   "soundSetting": {
     "title": "Soundeffekte",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Animationen",
     "detail": "Eine kurze Animation, wenn eine Zahlung gesendet wird oder eintrifft."
+  },
+  "voteActivity": {
+    "votedFor": "Abgestimmt · {{choice}}",
+    "head": {
+      "ballot": "Abgestimmt",
+      "poll": "Umfrage erstellt",
+      "intent": "Umfrage geplant",
+      "reveal": "Stimme offengelegt",
+      "roll": "Wählerliste erstellt",
+      "registration": "Wählerliste beigetreten",
+      "transfer": "Stimmen delegiert",
+      "text": "Vorschlag veröffentlicht"
+    },
+    "inPoll": "in „{{title}}“",
+    "aPoll": "in einer Umfrage",
+    "aRoll": "auf einer Wählerliste",
+    "fee": "Gebühr {{fee}} ZKAS",
+    "feeMany": "Gebühr {{fee}} ZKAS · {{count}} Tx",
+    "feeHidden": "Gebühr ••••",
+    "unknownPoll": "Eine Umfrage, die dieses Gerät noch nicht aufgelistet hat",
+    "unknownRoll": "Eine Wählerliste, die dieses Gerät noch nicht aufgelistet hat",
+    "explain": {
+      "ballot": "Deine Coins zum Stichtag der Umfrage wurden für diese Wahl gezählt. Sie haben deine Wallet nie verlassen: Ein Stimmzettel kostet nur die Netzwerkgebühr.",
+      "poll": "Du hast diese Umfrage on-chain angekündigt, zur unten angezeigten Ankündigungsgebühr.",
+      "intent": "Du hast diese Umfrage on-chain geplant; sie öffnet zu ihrem Stichtag.",
+      "reveal": "Du hast deine versiegelte Stimme geöffnet, damit sie gezählt werden kann.",
+      "roll": "Du hast diese Wählerliste on-chain angekündigt.",
+      "registration": "Du hast Coins auf dieser Wählerliste registriert, damit sie in ihren Umfragen abstimmen können.",
+      "transfer": "Du hast deine Stimmen auf dieser Liste an eine andere Person übertragen.",
+      "text": "Du hast den vollständigen Vorschlagstext veröffentlicht, damit ihn jeder lesen kann."
+    },
+    "yourChoice": "Deine Wahl",
+    "feesTotal": "Gebühren, alle Transaktionen",
+    "transactions": "Transaktionen ({{count}})",
+    "openPoll": "Umfrage öffnen",
+    "openVote": "Abstimmen öffnen",
+    "privacy": "On-chain ist dies eine geschützte Transaktion: Niemand kann erkennen, welche Wallet sie gesendet hat."
   }
 }

@@ -2215,7 +2215,7 @@
     "stateSoon": "Dibuka dalam sekitar {{time}}",
     "stateOpen": "Dibuka. Ditutup dalam sekitar {{time}}",
     "stateCounting": "Ditutup. Penghitungan sedang difinalkan.",
-    "stateFinal": "Hasil akhir",
+    "stateFinal": "Ditutup · hasil akhir",
     "statePreparing": "Penghitungan sedang disiapkan.",
     "notSynced": "Dompet Anda masih menyinkronkan. Anda dapat memberi suara setelah dompet mutakhir.",
     "checking": "Memeriksa koin Anda pada snapshot…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Sembunyikan polling ini di sini",
     "createPreparing": "Layanan voting masih menyiapkan snapshot untuk polling baru. Ini butuh beberapa menit setelah layanan berjalan.",
     "createRetry": "Coba lagi",
-    "feeWaits": "Belum ada koin Anda yang mapan untuk membayar biaya posting (sekitar 10 menit setelah pembayaran). Anda bisa memilih beberapa menit lagi."
+    "feeWaits": "Belum ada koin Anda yang mapan untuk membayar biaya posting (sekitar 10 menit setelah pembayaran). Anda bisa memilih beberapa menit lagi.",
+    "noBallotsFinal": "Tidak ada suara di polling ini.",
+    "noBallotsYet": "Belum ada suara yang dihitung.",
+    "won": "Menang",
+    "pastTitle": "Polling sebelumnya ({{count}})",
+    "youVoted": "Pilihanmu · {{choice}}",
+    "noneOpen": "Tidak ada polling yang terbuka sekarang. Polling yang selesai dan hasilnya ada di bawah."
   },
   "soundSetting": {
     "title": "Efek suara",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Animasi",
     "detail": "Animasi singkat saat pembayaran dikirim atau tiba."
+  },
+  "voteActivity": {
+    "votedFor": "Memilih · {{choice}}",
+    "head": {
+      "ballot": "Memilih",
+      "poll": "Membuat polling",
+      "intent": "Menjadwalkan polling",
+      "reveal": "Membuka suara",
+      "roll": "Membuat daftar pemilih",
+      "registration": "Bergabung ke daftar pemilih",
+      "transfer": "Mendelegasikan suara",
+      "text": "Menerbitkan proposal"
+    },
+    "inPoll": "di “{{title}}”",
+    "aPoll": "di sebuah polling",
+    "aRoll": "di daftar pemilih",
+    "fee": "biaya {{fee}} ZKAS",
+    "feeMany": "biaya {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "biaya ••••",
+    "unknownPoll": "Polling yang belum dicantumkan perangkat ini",
+    "unknownRoll": "Daftar pemilih yang belum dicantumkan perangkat ini",
+    "explain": {
+      "ballot": "Koinmu pada snapshot polling dihitung untuk pilihan ini. Koin itu tidak pernah meninggalkan dompetmu: memilih hanya memakan biaya jaringan.",
+      "poll": "Kamu mengumumkan polling ini di chain, dengan biaya pengumuman di bawah.",
+      "intent": "Kamu menjadwalkan polling ini di chain; polling dibuka saat snapshot-nya.",
+      "reveal": "Kamu membuka suara tersegelmu agar bisa dihitung.",
+      "roll": "Kamu mengumumkan daftar pemilih ini di chain.",
+      "registration": "Kamu mendaftarkan koin di daftar ini agar bisa memilih di polling-nya.",
+      "transfer": "Kamu memindahkan suaramu di daftar ini ke orang lain.",
+      "text": "Kamu menerbitkan teks lengkap proposal agar siapa pun bisa membacanya."
+    },
+    "yourChoice": "Pilihanmu",
+    "feesTotal": "Biaya, semua transaksi",
+    "transactions": "Transaksi ({{count}})",
+    "openPoll": "Buka polling",
+    "openVote": "Buka Voting",
+    "privacy": "Di chain ini transaksi terlindungi: tak ada yang tahu dompet mana yang mengirimnya."
   }
 }

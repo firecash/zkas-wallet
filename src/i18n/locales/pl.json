@@ -2245,7 +2245,7 @@
     "stateSoon": "Otwarcie za około {{time}}",
     "stateOpen": "Otwarte. Zamknięcie za około {{time}}",
     "stateCounting": "Zamknięte. Liczenie się ustala.",
-    "stateFinal": "Wynik końcowy",
+    "stateFinal": "Zamknięta · wynik końcowy",
     "statePreparing": "Liczenie jest przygotowywane.",
     "notSynced": "Twój portfel wciąż się synchronizuje. Zagłosujesz, gdy będzie aktualny.",
     "checking": "Sprawdzanie twoich monet z migawki…",
@@ -2438,7 +2438,13 @@
     "homeDismiss": "Ukryj tu tę ankietę",
     "createPreparing": "Usługa głosowania wciąż przygotowuje migawkę dla nowych ankiet. Po uruchomieniu trwa to kilka minut.",
     "createRetry": "Spróbuj ponownie",
-    "feeWaits": "Żadna z Twoich monet nie ustaliła się jeszcze, by opłacić publikację (około 10 minut po płatności). Zagłosujesz za kilka minut."
+    "feeWaits": "Żadna z Twoich monet nie ustaliła się jeszcze, by opłacić publikację (około 10 minut po płatności). Zagłosujesz za kilka minut.",
+    "noBallotsFinal": "W tej ankiecie nikt nie głosował.",
+    "noBallotsYet": "Jeszcze nie policzono głosów.",
+    "won": "Wygrało",
+    "pastTitle": "Poprzednie ankiety ({{count}})",
+    "youVoted": "Twój głos · {{choice}}",
+    "noneOpen": "Żadna ankieta nie jest teraz otwarta. Zakończone ankiety i ich wyniki są poniżej."
   },
   "soundSetting": {
     "title": "Efekty dźwiękowe",
@@ -2451,5 +2457,42 @@
   "animSetting": {
     "title": "Animacje",
     "detail": "Krótka animacja przy wysłaniu lub nadejściu płatności."
+  },
+  "voteActivity": {
+    "votedFor": "Zagłosowano · {{choice}}",
+    "head": {
+      "ballot": "Zagłosowano",
+      "poll": "Utworzono ankietę",
+      "intent": "Zaplanowano ankietę",
+      "reveal": "Ujawniono głos",
+      "roll": "Utworzono listę wyborców",
+      "registration": "Dołączono do listy wyborców",
+      "transfer": "Przekazano głosy",
+      "text": "Opublikowano propozycję"
+    },
+    "inPoll": "w „{{title}}”",
+    "aPoll": "w ankiecie",
+    "aRoll": "na liście wyborców",
+    "fee": "opłata {{fee}} ZKAS",
+    "feeMany": "opłata {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "opłata ••••",
+    "unknownPoll": "Ankieta, której to urządzenie jeszcze nie widziało",
+    "unknownRoll": "Lista wyborców, której to urządzenie jeszcze nie widziało",
+    "explain": {
+      "ballot": "Twoje monety z chwili migawki ankiety policzono dla tego wyboru. Nigdy nie opuściły portfela: głos kosztuje tylko opłatę sieciową.",
+      "poll": "Ogłosiłeś tę ankietę w łańcuchu, za opłatą za ogłoszenie podaną niżej.",
+      "intent": "Zaplanowałeś tę ankietę w łańcuchu; otworzy się w chwili migawki.",
+      "reveal": "Otworzyłeś swój zapieczętowany głos, aby mógł zostać policzony.",
+      "roll": "Ogłosiłeś tę listę wyborców w łańcuchu.",
+      "registration": "Zarejestrowałeś monety na tej liście, aby mogły głosować w jej ankietach.",
+      "transfer": "Przekazałeś swoje głosy z tej listy innej osobie.",
+      "text": "Opublikowałeś pełny tekst propozycji, aby każdy mógł go przeczytać."
+    },
+    "yourChoice": "Twój wybór",
+    "feesTotal": "Opłaty, wszystkie transakcje",
+    "transactions": "Transakcje ({{count}})",
+    "openPoll": "Otwórz ankietę",
+    "openVote": "Otwórz Głosowanie",
+    "privacy": "W łańcuchu to transakcja chroniona: nikt nie wie, który portfel ją wysłał."
   }
 }

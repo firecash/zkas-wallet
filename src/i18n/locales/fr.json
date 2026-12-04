@@ -2230,7 +2230,7 @@
     "stateSoon": "Ouvre dans environ {{time}}",
     "stateOpen": "Ouvert. Ferme dans environ {{time}}",
     "stateCounting": "Fermé. Le décompte se stabilise.",
-    "stateFinal": "Résultat final",
+    "stateFinal": "Clos · résultat final",
     "statePreparing": "Le décompte est en préparation.",
     "notSynced": "Votre portefeuille est encore en cours de synchronisation. Vous pourrez voter une fois à jour.",
     "checking": "Vérification de vos pièces à l'instantané…",
@@ -2423,7 +2423,13 @@
     "homeDismiss": "Masquer ce sondage ici",
     "createPreparing": "Le service de vote prépare encore l'instantané sur lequel les sondages sont créés. Cela prend quelques minutes après son démarrage.",
     "createRetry": "Réessayer",
-    "feeWaits": "Aucune de vos pièces n'est encore confirmée pour payer les frais (environ 10 minutes après un paiement). Vous pourrez voter dans quelques minutes."
+    "feeWaits": "Aucune de vos pièces n'est encore confirmée pour payer les frais (environ 10 minutes après un paiement). Vous pourrez voter dans quelques minutes.",
+    "noBallotsFinal": "Aucun bulletin n'a été déposé dans ce sondage.",
+    "noBallotsYet": "Aucun bulletin compté pour l'instant.",
+    "won": "Gagnant",
+    "pastTitle": "Sondages passés ({{count}})",
+    "youVoted": "Vous avez voté · {{choice}}",
+    "noneOpen": "Aucun sondage n'est ouvert pour l'instant. Les sondages terminés et leurs résultats sont ci-dessous."
   },
   "soundSetting": {
     "title": "Effets sonores",
@@ -2436,5 +2442,42 @@
   "animSetting": {
     "title": "Animations",
     "detail": "Une courte animation lorsqu'un paiement est envoyé ou arrive."
+  },
+  "voteActivity": {
+    "votedFor": "Voté · {{choice}}",
+    "head": {
+      "ballot": "Voté",
+      "poll": "Sondage créé",
+      "intent": "Sondage programmé",
+      "reveal": "Vote révélé",
+      "roll": "Liste électorale créée",
+      "registration": "Inscrit sur une liste électorale",
+      "transfer": "Votes délégués",
+      "text": "Proposition publiée"
+    },
+    "inPoll": "dans « {{title}} »",
+    "aPoll": "dans un sondage",
+    "aRoll": "sur une liste électorale",
+    "fee": "frais {{fee}} ZKAS",
+    "feeMany": "frais {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "frais ••••",
+    "unknownPoll": "Un sondage que cet appareil n'a pas encore listé",
+    "unknownRoll": "Une liste électorale que cet appareil n'a pas encore listée",
+    "explain": {
+      "ballot": "Vos pièces au moment de l'instantané du sondage ont été comptées pour ce choix. Elles n'ont jamais quitté votre portefeuille : voter ne coûte que les frais de réseau.",
+      "poll": "Vous avez annoncé ce sondage sur la chaîne, aux frais d'annonce indiqués ci-dessous.",
+      "intent": "Vous avez programmé ce sondage sur la chaîne ; il s'ouvre à son instantané.",
+      "reveal": "Vous avez ouvert votre vote scellé pour qu'il soit compté.",
+      "roll": "Vous avez annoncé cette liste électorale sur la chaîne.",
+      "registration": "Vous avez inscrit des pièces sur cette liste pour qu'elles puissent voter dans ses sondages.",
+      "transfer": "Vous avez confié vos votes sur cette liste à quelqu'un d'autre.",
+      "text": "Vous avez publié le texte complet de la proposition pour que chacun puisse le lire."
+    },
+    "yourChoice": "Votre choix",
+    "feesTotal": "Frais, toutes les transactions",
+    "transactions": "Transactions ({{count}})",
+    "openPoll": "Ouvrir le sondage",
+    "openVote": "Ouvrir Voter",
+    "privacy": "Sur la chaîne, c'est une transaction protégée : personne ne peut savoir quel portefeuille l'a envoyée."
   }
 }

@@ -2230,7 +2230,7 @@
     "stateSoon": "Apre tra circa {{time}}",
     "stateOpen": "Aperta. Chiude tra circa {{time}}",
     "stateCounting": "Chiusa. Il conteggio si sta consolidando.",
-    "stateFinal": "Risultato finale",
+    "stateFinal": "Chiuso · risultato finale",
     "statePreparing": "Il conteggio è in preparazione.",
     "notSynced": "Il tuo portafoglio si sta ancora sincronizzando. Potrai votare quando sarà aggiornato.",
     "checking": "Controllo delle tue monete all'istantanea…",
@@ -2423,7 +2423,13 @@
     "homeDismiss": "Nascondi qui questo sondaggio",
     "createPreparing": "Il servizio di voto sta ancora preparando lo snapshot su cui si creano i sondaggi. Servono alcuni minuti dopo l'avvio.",
     "createRetry": "Riprova",
-    "feeWaits": "Nessuna tua moneta è ancora consolidata per pagare la commissione (circa 10 minuti dopo un pagamento). Potrai votare tra qualche minuto."
+    "feeWaits": "Nessuna tua moneta è ancora consolidata per pagare la commissione (circa 10 minuti dopo un pagamento). Potrai votare tra qualche minuto.",
+    "noBallotsFinal": "In questo sondaggio non è stato espresso alcun voto.",
+    "noBallotsYet": "Nessun voto ancora conteggiato.",
+    "won": "Vincitore",
+    "pastTitle": "Sondaggi passati ({{count}})",
+    "youVoted": "Hai votato · {{choice}}",
+    "noneOpen": "Nessun sondaggio è aperto ora. I sondaggi conclusi e i loro risultati sono qui sotto."
   },
   "soundSetting": {
     "title": "Effetti sonori",
@@ -2436,5 +2442,42 @@
   "animSetting": {
     "title": "Animazioni",
     "detail": "Una breve animazione quando un pagamento viene inviato o arriva."
+  },
+  "voteActivity": {
+    "votedFor": "Votato · {{choice}}",
+    "head": {
+      "ballot": "Votato",
+      "poll": "Sondaggio creato",
+      "intent": "Sondaggio programmato",
+      "reveal": "Voto rivelato",
+      "roll": "Lista elettorale creata",
+      "registration": "Iscritto a una lista elettorale",
+      "transfer": "Voti delegati",
+      "text": "Proposta pubblicata"
+    },
+    "inPoll": "in «{{title}}»",
+    "aPoll": "in un sondaggio",
+    "aRoll": "in una lista elettorale",
+    "fee": "commissione {{fee}} ZKAS",
+    "feeMany": "commissione {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "commissione ••••",
+    "unknownPoll": "Un sondaggio che questo dispositivo non ha ancora elencato",
+    "unknownRoll": "Una lista elettorale che questo dispositivo non ha ancora elencato",
+    "explain": {
+      "ballot": "Le tue monete al momento dell'istantanea del sondaggio sono state contate per questa scelta. Non hanno mai lasciato il tuo wallet: votare costa solo la commissione di rete.",
+      "poll": "Hai annunciato questo sondaggio sulla chain, con la commissione di annuncio indicata sotto.",
+      "intent": "Hai programmato questo sondaggio sulla chain; si apre alla sua istantanea.",
+      "reveal": "Hai aperto il tuo voto sigillato perché possa essere conteggiato.",
+      "roll": "Hai annunciato questa lista elettorale sulla chain.",
+      "registration": "Hai registrato monete in questa lista perché possano votare nei suoi sondaggi.",
+      "transfer": "Hai trasferito i tuoi voti di questa lista a un'altra persona.",
+      "text": "Hai pubblicato il testo completo della proposta, così chiunque può leggerlo."
+    },
+    "yourChoice": "La tua scelta",
+    "feesTotal": "Commissioni, tutte le transazioni",
+    "transactions": "Transazioni ({{count}})",
+    "openPoll": "Apri il sondaggio",
+    "openVote": "Apri Vota",
+    "privacy": "Sulla chain è una transazione schermata: nessuno può sapere quale wallet l'ha inviata."
   }
 }

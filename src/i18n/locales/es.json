@@ -2230,7 +2230,7 @@
     "stateSoon": "Abre en unos {{time}}",
     "stateOpen": "Abierta. Cierra en unos {{time}}",
     "stateCounting": "Cerrada. El recuento se está asentando.",
-    "stateFinal": "Resultado final",
+    "stateFinal": "Cerrada · resultado final",
     "statePreparing": "Se está preparando el recuento.",
     "notSynced": "Tu billetera aún se está sincronizando. Podrás votar cuando esté al día.",
     "checking": "Comprobando tus monedas en la instantánea…",
@@ -2423,7 +2423,13 @@
     "homeDismiss": "Ocultar esta encuesta aquí",
     "createPreparing": "El servicio de votación todavía está preparando la instantánea sobre la que se crean las encuestas. Tarda unos minutos tras arrancar.",
     "createRetry": "Reintentar",
-    "feeWaits": "Ninguna de tus monedas está asentada aún para pagar la comisión (se asientan unos 10 minutos después de un pago). Podrás votar en unos minutos."
+    "feeWaits": "Ninguna de tus monedas está asentada aún para pagar la comisión (se asientan unos 10 minutos después de un pago). Podrás votar en unos minutos.",
+    "noBallotsFinal": "No se emitieron votos en esta encuesta.",
+    "noBallotsYet": "Aún no hay votos contados.",
+    "won": "Ganó",
+    "pastTitle": "Encuestas pasadas ({{count}})",
+    "youVoted": "Votaste · {{choice}}",
+    "noneOpen": "No hay ninguna encuesta abierta ahora. Las encuestas terminadas y sus resultados están abajo."
   },
   "soundSetting": {
     "title": "Efectos de sonido",
@@ -2436,5 +2442,42 @@
   "animSetting": {
     "title": "Animaciones",
     "detail": "Una breve animación al enviar o recibir un pago."
+  },
+  "voteActivity": {
+    "votedFor": "Votaste · {{choice}}",
+    "head": {
+      "ballot": "Votaste",
+      "poll": "Creaste una encuesta",
+      "intent": "Programaste una encuesta",
+      "reveal": "Revelaste un voto",
+      "roll": "Creaste un padrón",
+      "registration": "Te uniste a un padrón",
+      "transfer": "Delegaste votos",
+      "text": "Publicaste una propuesta"
+    },
+    "inPoll": "en «{{title}}»",
+    "aPoll": "en una encuesta",
+    "aRoll": "en un padrón",
+    "fee": "comisión {{fee}} ZKAS",
+    "feeMany": "comisión {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "comisión ••••",
+    "unknownPoll": "Una encuesta que este dispositivo aún no ha listado",
+    "unknownRoll": "Un padrón que este dispositivo aún no ha listado",
+    "explain": {
+      "ballot": "Tus monedas en la instantánea de la encuesta se contaron para esta opción. Nunca salieron de tu billetera: votar solo cuesta la comisión de red.",
+      "poll": "Anunciaste esta encuesta en la cadena, con la comisión de anuncio indicada abajo.",
+      "intent": "Programaste esta encuesta en la cadena; se abre en su instantánea.",
+      "reveal": "Abriste tu voto sellado para que el recuento pueda incluirlo.",
+      "roll": "Anunciaste este padrón en la cadena.",
+      "registration": "Registraste monedas en este padrón para que puedan votar en sus encuestas.",
+      "transfer": "Pasaste tus votos de este padrón a otra persona.",
+      "text": "Publicaste el texto completo de la propuesta para que cualquiera pueda leerlo."
+    },
+    "yourChoice": "Tu opción",
+    "feesTotal": "Comisiones, todas las transacciones",
+    "transactions": "Transacciones ({{count}})",
+    "openPoll": "Abrir la encuesta",
+    "openVote": "Abrir Votar",
+    "privacy": "En la cadena es una transacción protegida: nadie puede saber qué billetera la envió."
   }
 }

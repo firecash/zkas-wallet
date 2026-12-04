@@ -2215,7 +2215,7 @@
     "stateSoon": "約 {{time}}後開放",
     "stateOpen": "進行中。約 {{time}}後結束",
     "stateCounting": "已結束。計票正在確認。",
-    "stateFinal": "最終結果",
+    "stateFinal": "已結束 · 最終結果",
     "statePreparing": "正在準備計票。",
     "notSynced": "您的錢包仍在同步。同步完成後即可投票。",
     "checking": "正在檢查您在快照時的幣…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "在此隱藏此投票",
     "createPreparing": "投票服務仍在準備用於發起新投票的快照。啟動後需要幾分鐘。",
     "createRetry": "重試",
-    "feeWaits": "你還沒有可用於支付發布費的已確認的幣（付款約 10 分鐘後確認）。幾分鐘後即可投票。"
+    "feeWaits": "你還沒有可用於支付發布費的已確認的幣（付款約 10 分鐘後確認）。幾分鐘後即可投票。",
+    "noBallotsFinal": "此投票沒有任何選票。",
+    "noBallotsYet": "尚未計入選票。",
+    "won": "勝出",
+    "pastTitle": "過往投票 ({{count}})",
+    "youVoted": "你投了 · {{choice}}",
+    "noneOpen": "目前沒有開放的投票。已結束的投票與結果在下方。"
   },
   "soundSetting": {
     "title": "音效",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "動畫",
     "detail": "傳送或收到付款時播放一段簡短動畫。"
+  },
+  "voteActivity": {
+    "votedFor": "已投票 · {{choice}}",
+    "head": {
+      "ballot": "已投票",
+      "poll": "已建立投票",
+      "intent": "已排定投票",
+      "reveal": "已揭露選票",
+      "roll": "已建立選民名冊",
+      "registration": "已加入選民名冊",
+      "transfer": "已委託投票權",
+      "text": "已發布提案"
+    },
+    "inPoll": "於「{{title}}」",
+    "aPoll": "於某個投票",
+    "aRoll": "於某個選民名冊",
+    "fee": "手續費 {{fee}} ZKAS",
+    "feeMany": "手續費 {{fee}} ZKAS · {{count}} 筆",
+    "feeHidden": "手續費 ••••",
+    "unknownPoll": "此裝置尚未列出的投票",
+    "unknownRoll": "此裝置尚未列出的選民名冊",
+    "explain": {
+      "ballot": "你在投票快照時持有的幣已計入這個選項。它們從未離開你的錢包:投票只需網路手續費。",
+      "poll": "你已在鏈上公布此投票,公告費如下。",
+      "intent": "你已在鏈上排定此投票,將於快照時開放。",
+      "reveal": "你已打開密封選票,以便計入計票。",
+      "roll": "你已在鏈上公布此選民名冊。",
+      "registration": "你已在此名冊登記幣,以便在其投票中投票。",
+      "transfer": "你已將此名冊上的投票權轉給他人。",
+      "text": "你已發布提案全文,任何人都能閱讀。"
+    },
+    "yourChoice": "你的選擇",
+    "feesTotal": "手續費(全部交易)",
+    "transactions": "交易 ({{count}})",
+    "openPoll": "開啟投票",
+    "openVote": "開啟投票頁",
+    "privacy": "在鏈上這是一筆屏蔽交易:沒人知道是哪個錢包送出的。"
   }
 }

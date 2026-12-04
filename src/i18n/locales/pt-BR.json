@@ -2230,7 +2230,7 @@
     "stateSoon": "Abre em cerca de {{time}}",
     "stateOpen": "Aberta. Fecha em cerca de {{time}}",
     "stateCounting": "Encerrada. A contagem está se consolidando.",
-    "stateFinal": "Resultado final",
+    "stateFinal": "Encerrada · resultado final",
     "statePreparing": "A contagem está sendo preparada.",
     "notSynced": "Sua carteira ainda está sincronizando. Você poderá votar quando ela estiver atualizada.",
     "checking": "Verificando suas moedas no instantâneo…",
@@ -2423,7 +2423,13 @@
     "homeDismiss": "Ocultar esta enquete aqui",
     "createPreparing": "O serviço de votação ainda está preparando o snapshot em que as enquetes são criadas. Isso leva alguns minutos após iniciar.",
     "createRetry": "Tentar de novo",
-    "feeWaits": "Nenhuma moeda sua está assentada ainda para pagar a taxa (cerca de 10 minutos após um pagamento). Você poderá votar em alguns minutos."
+    "feeWaits": "Nenhuma moeda sua está assentada ainda para pagar a taxa (cerca de 10 minutos após um pagamento). Você poderá votar em alguns minutos.",
+    "noBallotsFinal": "Nenhum voto foi dado nesta enquete.",
+    "noBallotsYet": "Nenhum voto contado ainda.",
+    "won": "Venceu",
+    "pastTitle": "Enquetes anteriores ({{count}})",
+    "youVoted": "Você votou · {{choice}}",
+    "noneOpen": "Nenhuma enquete está aberta agora. As encerradas e seus resultados estão abaixo."
   },
   "soundSetting": {
     "title": "Efeitos sonoros",
@@ -2436,5 +2442,42 @@
   "animSetting": {
     "title": "Animações",
     "detail": "Uma breve animação quando um pagamento é enviado ou chega."
+  },
+  "voteActivity": {
+    "votedFor": "Votou · {{choice}}",
+    "head": {
+      "ballot": "Votou",
+      "poll": "Criou uma enquete",
+      "intent": "Agendou uma enquete",
+      "reveal": "Revelou um voto",
+      "roll": "Criou uma lista de eleitores",
+      "registration": "Entrou numa lista de eleitores",
+      "transfer": "Delegou votos",
+      "text": "Publicou uma proposta"
+    },
+    "inPoll": "em “{{title}}”",
+    "aPoll": "em uma enquete",
+    "aRoll": "numa lista de eleitores",
+    "fee": "taxa {{fee}} ZKAS",
+    "feeMany": "taxa {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "taxa ••••",
+    "unknownPoll": "Uma enquete que este aparelho ainda não listou",
+    "unknownRoll": "Uma lista de eleitores que este aparelho ainda não listou",
+    "explain": {
+      "ballot": "Suas moedas no instantâneo da enquete foram contadas para esta opção. Elas nunca saíram da sua carteira: votar custa só a taxa de rede.",
+      "poll": "Você anunciou esta enquete na blockchain, com a taxa de anúncio mostrada abaixo.",
+      "intent": "Você agendou esta enquete na blockchain; ela abre no seu instantâneo.",
+      "reveal": "Você abriu seu voto selado para que a contagem possa incluí-lo.",
+      "roll": "Você anunciou esta lista de eleitores na blockchain.",
+      "registration": "Você registrou moedas nesta lista para que possam votar nas enquetes dela.",
+      "transfer": "Você passou seus votos desta lista para outra pessoa.",
+      "text": "Você publicou o texto completo da proposta para que qualquer pessoa possa lê-lo."
+    },
+    "yourChoice": "Sua opção",
+    "feesTotal": "Taxas, todas as transações",
+    "transactions": "Transações ({{count}})",
+    "openPoll": "Abrir a enquete",
+    "openVote": "Abrir Votar",
+    "privacy": "Na blockchain esta é uma transação blindada: ninguém sabe qual carteira a enviou."
   }
 }

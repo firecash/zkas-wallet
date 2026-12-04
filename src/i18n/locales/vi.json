@@ -2215,7 +2215,7 @@
     "stateSoon": "Mở sau khoảng {{time}}",
     "stateOpen": "Đang mở. Đóng sau khoảng {{time}}",
     "stateCounting": "Đã đóng. Kết quả kiểm phiếu đang được chốt.",
-    "stateFinal": "Kết quả cuối cùng",
+    "stateFinal": "Đã đóng · kết quả cuối",
     "statePreparing": "Đang chuẩn bị kiểm phiếu.",
     "notSynced": "Ví của bạn vẫn đang đồng bộ. Bạn có thể bỏ phiếu khi ví đã cập nhật.",
     "checking": "Đang kiểm tra coin của bạn tại thời điểm chụp nhanh…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Ẩn cuộc thăm dò này ở đây",
     "createPreparing": "Dịch vụ bỏ phiếu vẫn đang chuẩn bị ảnh chụp để tạo cuộc thăm dò mới. Việc này mất vài phút sau khi khởi động.",
     "createRetry": "Thử lại",
-    "feeWaits": "Chưa có đồng xu nào của bạn ổn định để trả phí (khoảng 10 phút sau một khoản thanh toán). Bạn có thể bỏ phiếu sau vài phút."
+    "feeWaits": "Chưa có đồng xu nào của bạn ổn định để trả phí (khoảng 10 phút sau một khoản thanh toán). Bạn có thể bỏ phiếu sau vài phút.",
+    "noBallotsFinal": "Không có phiếu nào trong cuộc thăm dò này.",
+    "noBallotsYet": "Chưa kiểm phiếu nào.",
+    "won": "Thắng",
+    "pastTitle": "Các cuộc thăm dò trước ({{count}})",
+    "youVoted": "Bạn đã chọn · {{choice}}",
+    "noneOpen": "Hiện không có cuộc thăm dò nào mở. Các cuộc đã kết thúc và kết quả ở bên dưới."
   },
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Hiệu ứng chuyển động",
     "detail": "Một hiệu ứng ngắn khi gửi hoặc nhận thanh toán."
+  },
+  "voteActivity": {
+    "votedFor": "Đã bỏ phiếu · {{choice}}",
+    "head": {
+      "ballot": "Đã bỏ phiếu",
+      "poll": "Đã tạo cuộc thăm dò",
+      "intent": "Đã lên lịch cuộc thăm dò",
+      "reveal": "Đã công bố phiếu",
+      "roll": "Đã tạo danh sách cử tri",
+      "registration": "Đã vào danh sách cử tri",
+      "transfer": "Đã ủy quyền phiếu",
+      "text": "Đã đăng đề xuất"
+    },
+    "inPoll": "trong “{{title}}”",
+    "aPoll": "trong một cuộc thăm dò",
+    "aRoll": "trong một danh sách cử tri",
+    "fee": "phí {{fee}} ZKAS",
+    "feeMany": "phí {{fee}} ZKAS · {{count}} gd",
+    "feeHidden": "phí ••••",
+    "unknownPoll": "Một cuộc thăm dò thiết bị này chưa liệt kê",
+    "unknownRoll": "Một danh sách cử tri thiết bị này chưa liệt kê",
+    "explain": {
+      "ballot": "Coin của bạn tại thời điểm chụp của cuộc thăm dò đã được tính cho lựa chọn này. Chúng chưa từng rời ví: bỏ phiếu chỉ tốn phí mạng.",
+      "poll": "Bạn đã công bố cuộc thăm dò này trên chuỗi, với phí công bố ghi bên dưới.",
+      "intent": "Bạn đã lên lịch cuộc thăm dò này trên chuỗi; nó mở tại thời điểm chụp.",
+      "reveal": "Bạn đã mở phiếu niêm phong để được kiểm đếm.",
+      "roll": "Bạn đã công bố danh sách cử tri này trên chuỗi.",
+      "registration": "Bạn đã đăng ký coin vào danh sách này để chúng bỏ phiếu trong các cuộc thăm dò của nó.",
+      "transfer": "Bạn đã chuyển phiếu của mình trong danh sách này cho người khác.",
+      "text": "Bạn đã đăng toàn văn đề xuất để ai cũng đọc được."
+    },
+    "yourChoice": "Lựa chọn của bạn",
+    "feesTotal": "Phí, mọi giao dịch",
+    "transactions": "Giao dịch ({{count}})",
+    "openPoll": "Mở cuộc thăm dò",
+    "openVote": "Mở Bỏ phiếu",
+    "privacy": "Trên chuỗi đây là giao dịch được che chắn: không ai biết ví nào đã gửi."
   }
 }

@@ -2215,7 +2215,7 @@
     "stateSoon": "Yaklaşık {{time}} sonra açılacak",
     "stateOpen": "Açık. Yaklaşık {{time}} sonra kapanacak",
     "stateCounting": "Kapandı. Sayım kesinleşiyor.",
-    "stateFinal": "Kesin sonuç",
+    "stateFinal": "Kapandı · nihai sonuç",
     "statePreparing": "Sayım hazırlanıyor.",
     "notSynced": "Cüzdanınız hâlâ eşitleniyor. Güncel olduğunda oy verebilirsiniz.",
     "checking": "Anlık görüntüdeki coinleriniz kontrol ediliyor…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Bu anketi burada gizle",
     "createPreparing": "Oylama hizmeti yeni anketlerin oluşturulduğu anlık görüntüyü hâlâ hazırlıyor. Başladıktan sonra birkaç dakika sürer.",
     "createRetry": "Tekrar dene",
-    "feeWaits": "Ücreti ödeyecek oturmuş bir coin'iniz henüz yok (bir ödemeden yaklaşık 10 dakika sonra). Birkaç dakika içinde oy verebilirsiniz."
+    "feeWaits": "Ücreti ödeyecek oturmuş bir coin'iniz henüz yok (bir ödemeden yaklaşık 10 dakika sonra). Birkaç dakika içinde oy verebilirsiniz.",
+    "noBallotsFinal": "Bu ankette hiç oy kullanılmadı.",
+    "noBallotsYet": "Henüz sayılan oy yok.",
+    "won": "Kazandı",
+    "pastTitle": "Geçmiş anketler ({{count}})",
+    "youVoted": "Oyun · {{choice}}",
+    "noneOpen": "Şu anda açık anket yok. Biten anketler ve sonuçları aşağıda."
   },
   "soundSetting": {
     "title": "Ses efektleri",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Animasyonlar",
     "detail": "Bir ödeme gönderildiğinde veya geldiğinde kısa bir animasyon."
+  },
+  "voteActivity": {
+    "votedFor": "Oy verildi · {{choice}}",
+    "head": {
+      "ballot": "Oy verildi",
+      "poll": "Anket oluşturuldu",
+      "intent": "Anket planlandı",
+      "reveal": "Oy açıklandı",
+      "roll": "Seçmen listesi oluşturuldu",
+      "registration": "Seçmen listesine katılındı",
+      "transfer": "Oylar devredildi",
+      "text": "Öneri yayımlandı"
+    },
+    "inPoll": "“{{title}}” anketinde",
+    "aPoll": "bir ankette",
+    "aRoll": "bir seçmen listesinde",
+    "fee": "ücret {{fee}} ZKAS",
+    "feeMany": "ücret {{fee}} ZKAS · {{count}} işlem",
+    "feeHidden": "ücret ••••",
+    "unknownPoll": "Bu cihazın henüz listelemediği bir anket",
+    "unknownRoll": "Bu cihazın henüz listelemediği bir seçmen listesi",
+    "explain": {
+      "ballot": "Anketin anlık görüntüsündeki coin'lerin bu seçenek için sayıldı. Cüzdanından hiç çıkmadılar: oy vermek yalnızca ağ ücretine mal olur.",
+      "poll": "Bu anketi zincirde, aşağıdaki duyuru ücretiyle duyurdun.",
+      "intent": "Bu anketi zincirde planladın; anlık görüntüsünde açılır.",
+      "reveal": "Mühürlü oyunu sayıma girebilmesi için açtın.",
+      "roll": "Bu seçmen listesini zincirde duyurdun.",
+      "registration": "Coin'lerini bu listeye kaydettin, böylece anketlerinde oy verebilirler.",
+      "transfer": "Bu listedeki oylarını başka birine devrettin.",
+      "text": "Önerinin tam metnini herkes okuyabilsin diye yayımladın."
+    },
+    "yourChoice": "Seçimin",
+    "feesTotal": "Ücretler, tüm işlemler",
+    "transactions": "İşlemler ({{count}})",
+    "openPoll": "Anketi aç",
+    "openVote": "Oylamayı aç",
+    "privacy": "Zincirde bu korumalı bir işlemdir: hangi cüzdanın gönderdiğini kimse bilemez."
   }
 }

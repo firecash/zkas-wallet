@@ -2215,7 +2215,7 @@
     "stateSoon": "Itafunguliwa baada ya takriban {{time}}",
     "stateOpen": "Imefunguliwa. Itafungwa baada ya takriban {{time}}",
     "stateCounting": "Imefungwa. Hesabu inakamilishwa.",
-    "stateFinal": "Matokeo ya mwisho",
+    "stateFinal": "Imefungwa · matokeo ya mwisho",
     "statePreparing": "Hesabu inaandaliwa.",
     "notSynced": "Pochi yako bado inasawazisha. Utaweza kupiga kura itakapokuwa ya kisasa.",
     "checking": "Inakagua sarafu zako wakati wa picha…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Ficha kura hii hapa",
     "createPreparing": "Huduma ya kura bado inaandaa picha ya hali ambayo kura mpya za maoni huundwa juu yake. Inachukua dakika chache baada ya kuanza.",
     "createRetry": "Jaribu tena",
-    "feeWaits": "Hakuna sarafu yako iliyotulia bado kulipa ada (takriban dakika 10 baada ya malipo). Unaweza kupiga kura baada ya dakika chache."
+    "feeWaits": "Hakuna sarafu yako iliyotulia bado kulipa ada (takriban dakika 10 baada ya malipo). Unaweza kupiga kura baada ya dakika chache.",
+    "noBallotsFinal": "Hakuna kura iliyopigwa katika kura hii ya maoni.",
+    "noBallotsYet": "Bado hakuna kura iliyohesabiwa.",
+    "won": "Imeshinda",
+    "pastTitle": "Kura za maoni zilizopita ({{count}})",
+    "youVoted": "Kura yako · {{choice}}",
+    "noneOpen": "Hakuna kura ya maoni iliyo wazi sasa. Zilizokamilika na matokeo yake ziko hapa chini."
   },
   "soundSetting": {
     "title": "Madoido ya sauti",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Uhuishaji",
     "detail": "Uhuishaji mfupi malipo yanapotumwa au kufika."
+  },
+  "voteActivity": {
+    "votedFor": "Umepiga kura · {{choice}}",
+    "head": {
+      "ballot": "Umepiga kura",
+      "poll": "Umeunda kura ya maoni",
+      "intent": "Umepanga kura ya maoni",
+      "reveal": "Umefichua kura",
+      "roll": "Umeunda orodha ya wapiga kura",
+      "registration": "Umejiunga na orodha ya wapiga kura",
+      "transfer": "Umekabidhi kura",
+      "text": "Umechapisha pendekezo"
+    },
+    "inPoll": "katika “{{title}}”",
+    "aPoll": "katika kura ya maoni",
+    "aRoll": "kwenye orodha ya wapiga kura",
+    "fee": "ada {{fee}} ZKAS",
+    "feeMany": "ada {{fee}} ZKAS · miamala {{count}}",
+    "feeHidden": "ada ••••",
+    "unknownPoll": "Kura ya maoni ambayo kifaa hiki bado hakijaorodhesha",
+    "unknownRoll": "Orodha ya wapiga kura ambayo kifaa hiki bado hakijaorodhesha",
+    "explain": {
+      "ballot": "Sarafu zako wakati wa picha ya kura zilihesabiwa kwa chaguo hili. Hazikuwahi kuondoka kwenye pochi yako: kupiga kura kunagharimu ada ya mtandao tu.",
+      "poll": "Ulitangaza kura hii ya maoni kwenye mnyororo, kwa ada ya tangazo iliyo hapa chini.",
+      "intent": "Ulipanga kura hii ya maoni kwenye mnyororo; inafunguka wakati wa picha yake.",
+      "reveal": "Ulifungua kura yako iliyofungwa ili ihesabiwe.",
+      "roll": "Ulitangaza orodha hii ya wapiga kura kwenye mnyororo.",
+      "registration": "Ulisajili sarafu kwenye orodha hii ili zipige kura katika kura zake za maoni.",
+      "transfer": "Ulihamisha kura zako za orodha hii kwa mtu mwingine.",
+      "text": "Ulichapisha maandishi kamili ya pendekezo ili kila mtu ayasome."
+    },
+    "yourChoice": "Chaguo lako",
+    "feesTotal": "Ada, miamala yote",
+    "transactions": "Miamala ({{count}})",
+    "openPoll": "Fungua kura ya maoni",
+    "openVote": "Fungua Kura",
+    "privacy": "Kwenye mnyororo huu ni muamala uliolindwa: hakuna anayejua pochi ipi iliutuma."
   }
 }

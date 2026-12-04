@@ -2215,7 +2215,7 @@
     "stateSoon": "Dibuka dalam kira-kira {{time}}",
     "stateOpen": "Dibuka. Ditutup dalam kira-kira {{time}}",
     "stateCounting": "Ditutup. Kiraan sedang dimuktamadkan.",
-    "stateFinal": "Keputusan muktamad",
+    "stateFinal": "Ditutup · keputusan akhir",
     "statePreparing": "Kiraan sedang disediakan.",
     "notSynced": "Dompet anda masih menyegerak. Anda boleh mengundi apabila ia terkini.",
     "checking": "Menyemak syiling anda pada petikan…",
@@ -2408,7 +2408,13 @@
     "homeDismiss": "Sembunyikan tinjauan ini di sini",
     "createPreparing": "Perkhidmatan undi masih menyediakan petikan untuk tinjauan baharu. Ini mengambil beberapa minit selepas ia bermula.",
     "createRetry": "Cuba lagi",
-    "feeWaits": "Belum ada syiling anda yang mantap untuk membayar yuran (kira-kira 10 minit selepas bayaran). Anda boleh mengundi dalam beberapa minit."
+    "feeWaits": "Belum ada syiling anda yang mantap untuk membayar yuran (kira-kira 10 minit selepas bayaran). Anda boleh mengundi dalam beberapa minit.",
+    "noBallotsFinal": "Tiada undi dibuang dalam undian ini.",
+    "noBallotsYet": "Belum ada undi dikira.",
+    "won": "Menang",
+    "pastTitle": "Undian lalu ({{count}})",
+    "youVoted": "Undi anda · {{choice}}",
+    "noneOpen": "Tiada undian dibuka sekarang. Undian yang tamat dan keputusannya di bawah."
   },
   "soundSetting": {
     "title": "Kesan bunyi",
@@ -2421,5 +2427,42 @@
   "animSetting": {
     "title": "Animasi",
     "detail": "Animasi pendek apabila bayaran dihantar atau tiba."
+  },
+  "voteActivity": {
+    "votedFor": "Mengundi · {{choice}}",
+    "head": {
+      "ballot": "Mengundi",
+      "poll": "Mencipta undian",
+      "intent": "Menjadualkan undian",
+      "reveal": "Mendedahkan undi",
+      "roll": "Mencipta senarai pengundi",
+      "registration": "Menyertai senarai pengundi",
+      "transfer": "Mewakilkan undi",
+      "text": "Menerbitkan cadangan"
+    },
+    "inPoll": "dalam “{{title}}”",
+    "aPoll": "dalam satu undian",
+    "aRoll": "dalam senarai pengundi",
+    "fee": "yuran {{fee}} ZKAS",
+    "feeMany": "yuran {{fee}} ZKAS · {{count}} tx",
+    "feeHidden": "yuran ••••",
+    "unknownPoll": "Undian yang belum disenaraikan peranti ini",
+    "unknownRoll": "Senarai pengundi yang belum disenaraikan peranti ini",
+    "explain": {
+      "ballot": "Syiling anda pada syot kilat undian dikira untuk pilihan ini. Ia tidak pernah meninggalkan dompet anda: mengundi hanya mengenakan yuran rangkaian.",
+      "poll": "Anda mengumumkan undian ini di rantai, pada yuran pengumuman di bawah.",
+      "intent": "Anda menjadualkan undian ini di rantai; ia dibuka pada syot kilatnya.",
+      "reveal": "Anda membuka undi bermeterai anda supaya boleh dikira.",
+      "roll": "Anda mengumumkan senarai pengundi ini di rantai.",
+      "registration": "Anda mendaftarkan syiling dalam senarai ini supaya ia boleh mengundi dalam undiannya.",
+      "transfer": "Anda memindahkan undi anda dalam senarai ini kepada orang lain.",
+      "text": "Anda menerbitkan teks penuh cadangan supaya sesiapa boleh membacanya."
+    },
+    "yourChoice": "Pilihan anda",
+    "feesTotal": "Yuran, semua transaksi",
+    "transactions": "Transaksi ({{count}})",
+    "openPoll": "Buka undian",
+    "openVote": "Buka Undi",
+    "privacy": "Di rantai ini transaksi terlindung: tiada siapa tahu dompet mana yang menghantarnya."
   }
 }
