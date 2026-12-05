@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Çok fazla yanlış deneme. {{time}} sonra tekrar deneyin."
+  },
+  "typedLockGate": {
+    "enterPin": "Uygulama kilidi PIN'i",
+    "enterPassphrase": "Uygulama kilidi parolası",
+    "wrongPin": "Yanlış PIN.",
+    "wrongPassphrase": "Yanlış parola.",
+    "continue": "Devam",
+    "cancel": "İptal",
+    "backupIntro": "Yedek dosyası tüm cüzdanınızı içerir. Önce uygulama kilidi PIN'inizi veya parolanızı girin.",
+    "viewKeyIntro": "Görüntüleme anahtarı bu cüzdanın gönderdiği veya aldığı her ödemeyi gösterir. Önce uygulama kilidi PIN'inizi veya parolanızı girin."
   }
 }

@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Te veel foute pogingen. Probeer het over {{time}} opnieuw."
+  },
+  "typedLockGate": {
+    "enterPin": "Pincode van de app-vergrendeling",
+    "enterPassphrase": "Wachtwoord van de app-vergrendeling",
+    "wrongPin": "Verkeerde pincode.",
+    "wrongPassphrase": "Verkeerd wachtwoord.",
+    "continue": "Doorgaan",
+    "cancel": "Annuleren",
+    "backupIntro": "Een back-upbestand bevat je hele wallet. Typ eerst de pincode of het wachtwoord van je app-vergrendeling.",
+    "viewKeyIntro": "De kijksleutel toont elke betaling die deze wallet verstuurt of ontvangt. Typ eerst de pincode of het wachtwoord van je app-vergrendeling."
   }
 }

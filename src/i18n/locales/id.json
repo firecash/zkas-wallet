@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Terlalu banyak percobaan yang salah. Coba lagi dalam {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN kunci aplikasi",
+    "enterPassphrase": "Kata sandi kunci aplikasi",
+    "wrongPin": "PIN salah.",
+    "wrongPassphrase": "Kata sandi salah.",
+    "continue": "Lanjutkan",
+    "cancel": "Batal",
+    "backupIntro": "File cadangan berisi seluruh dompet Anda. Ketik dulu PIN atau kata sandi kunci aplikasi.",
+    "viewKeyIntro": "Kunci lihat menampilkan setiap pembayaran yang dikirim atau diterima dompet ini. Ketik dulu PIN atau kata sandi kunci aplikasi."
   }
 }

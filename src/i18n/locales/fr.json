@@ -2491,5 +2491,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Trop d'essais incorrects. Réessayez dans {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "Code PIN du verrouillage",
+    "enterPassphrase": "Mot de passe du verrouillage",
+    "wrongPin": "Code PIN erroné.",
+    "wrongPassphrase": "Mot de passe incorrect.",
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "backupIntro": "Un fichier de sauvegarde contient tout votre portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app.",
+    "viewKeyIntro": "La clé de visualisation montre chaque paiement envoyé ou reçu par ce portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app."
   }
 }

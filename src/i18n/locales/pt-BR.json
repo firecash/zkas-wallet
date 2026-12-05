@@ -2491,5 +2491,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Muitas tentativas erradas. Tente de novo em {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN do bloqueio do app",
+    "enterPassphrase": "Senha do bloqueio do app",
+    "wrongPin": "PIN incorreto.",
+    "wrongPassphrase": "Senha incorreta.",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "backupIntro": "Um arquivo de backup contém a sua carteira inteira. Digite primeiro o PIN ou a senha do bloqueio do app.",
+    "viewKeyIntro": "A chave de visualização mostra cada pagamento que esta carteira envia ou recebe. Digite primeiro o PIN ou a senha do bloqueio do app."
   }
 }

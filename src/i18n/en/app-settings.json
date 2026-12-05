@@ -243,5 +243,15 @@
   "animSetting": {
     "title": "Animations",
     "detail": "A short animation when a payment is sent or arrives."
+  },
+  "typedLockGate": {
+    "enterPin": "Your app lock PIN",
+    "enterPassphrase": "Your app lock passphrase",
+    "wrongPin": "Wrong PIN.",
+    "wrongPassphrase": "Wrong passphrase.",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "backupIntro": "A backup file holds your whole wallet. Type your app lock PIN or passphrase first.",
+    "viewKeyIntro": "The viewing key shows every payment this wallet makes or receives. Type your app lock PIN or passphrase first."
   }
 }

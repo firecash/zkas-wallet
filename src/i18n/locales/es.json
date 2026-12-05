@@ -2491,5 +2491,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Demasiados intentos fallidos. Vuelve a intentarlo en {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN del bloqueo de la app",
+    "enterPassphrase": "Contraseña del bloqueo de la app",
+    "wrongPin": "PIN incorrecto.",
+    "wrongPassphrase": "Contraseña incorrecta.",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "backupIntro": "Un archivo de copia contiene toda tu billetera. Primero escribe el PIN o la contraseña del bloqueo de la app.",
+    "viewKeyIntro": "La clave de visualización muestra cada pago que esta billetera envía o recibe. Primero escribe el PIN o la contraseña del bloqueo de la app."
   }
 }

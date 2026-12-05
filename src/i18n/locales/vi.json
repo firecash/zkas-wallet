@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Nhập sai quá nhiều lần. Hãy thử lại sau {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "Mã PIN khóa ứng dụng",
+    "enterPassphrase": "Mật khẩu khóa ứng dụng",
+    "wrongPin": "Sai mã PIN.",
+    "wrongPassphrase": "Sai mật khẩu.",
+    "continue": "Tiếp tục",
+    "cancel": "Hủy",
+    "backupIntro": "Tệp sao lưu chứa toàn bộ ví của bạn. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước.",
+    "viewKeyIntro": "Khóa xem cho thấy mọi khoản thanh toán ví này gửi hoặc nhận. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước."
   }
 }

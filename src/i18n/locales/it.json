@@ -2491,5 +2491,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Troppi tentativi errati. Riprova tra {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN del blocco app",
+    "enterPassphrase": "Password del blocco app",
+    "wrongPin": "PIN errato.",
+    "wrongPassphrase": "Password errata.",
+    "continue": "Continua",
+    "cancel": "Annulla",
+    "backupIntro": "Un file di backup contiene tutto il tuo wallet. Prima digita il PIN o la password del blocco app.",
+    "viewKeyIntro": "La chiave di sola lettura mostra ogni pagamento che questo wallet invia o riceve. Prima digita il PIN o la password del blocco app."
   }
 }

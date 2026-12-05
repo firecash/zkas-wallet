@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "錯誤次數過多。請在 {{time}} 後重試。"
+  },
+  "typedLockGate": {
+    "enterPin": "應用程式鎖 PIN 碼",
+    "enterPassphrase": "應用程式鎖密碼",
+    "wrongPin": "PIN 碼錯誤。",
+    "wrongPassphrase": "密碼錯誤。",
+    "continue": "繼續",
+    "cancel": "取消",
+    "backupIntro": "備份檔案包含你的整個錢包。請先輸入應用程式鎖的 PIN 碼或密碼。",
+    "viewKeyIntro": "查看密鑰會顯示此錢包傳送或收到的每一筆付款。請先輸入應用程式鎖的 PIN 碼或密碼。"
   }
 }

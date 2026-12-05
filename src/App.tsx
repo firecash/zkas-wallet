@@ -102,6 +102,7 @@ import {
 } from "./contacts";
 import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lockKind, LockThrottled, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting, DEFAULT_LOCK_AFTER_S, MAX_LOCK_AFTER_S } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
+import { TypedLockGate, typedGateRequired } from "./TypedLockGate";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
 import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
 import { startPrewarm, stopPrewarm } from "./prewarm";
@@ -5545,7 +5546,7 @@ function AccessTokenSetting() {
 /// The disclosure has to be stated plainly, because it is permanent: the key
 /// reveals every amount and memo this wallet has ever seen and ever will, and it
 /// cannot be revoked without moving the coins to a new wallet.
-function WatchOnAnotherDevice({ status }: { status: Status }) {
+export function WatchOnAnotherDevice({ status }: { status: Status }) {
   const { t } = useTranslation();
   // Key-first: the view key ITSELF is what another wallet or tool wants — paste it
   // into "Watch a wallet", or scan its QR. (A "watch link" was worse: it needed a
@@ -5555,6 +5556,9 @@ function WatchOnAnotherDevice({ status }: { status: Status }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  // The typed app-lock secret first, when there is a lock: this key discloses every
+  // amount and memo for good, so an open app (or a fingerprint) is not enough.
+  const [gate, setGate] = useState(false);
 
   const reveal = async () => {
     setBusy(true);
@@ -5596,8 +5600,18 @@ function WatchOnAnotherDevice({ status }: { status: Status }) {
       <div className="msg warn">
         {t("watchOnAnotherDevice.warn")}
       </div>
-      {!key && (
-        <button className="btn" disabled={busy} onClick={() => void reveal()}>
+      {!key && gate && (
+        <TypedLockGate
+          intro={t("typedLockGate.viewKeyIntro")}
+          onVerified={() => {
+            setGate(false);
+            void reveal();
+          }}
+          onCancel={() => setGate(false)}
+        />
+      )}
+      {!key && !gate && (
+        <button className="btn" disabled={busy} onClick={() => (typedGateRequired() ? setGate(true) : void reveal())}>
           {busy ? t("watchOnAnotherDevice.preparing") : t("watchOnAnotherDevice.showViewKey")}
         </button>
       )}
@@ -9625,7 +9639,7 @@ function RenameWallet({ wallet, onClose }: { wallet: WalletRef; onClose: () => v
 /// up" while the app holds the one secret that matters, in this device's
 /// storage. The encryption therefore has to happen here (see `backup.ts`), not
 /// in walletd.
-function DeviceSeedBackup() {
+export function DeviceSeedBackup() {
   const { t } = useTranslation();
   const [pass, setPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
@@ -9633,6 +9647,10 @@ function DeviceSeedBackup() {
   const [err, setErr] = useState("");
   const [done, setDone] = useState<{ path: string; folder: string } | null>(null);
   const [mode, setMode] = useState<"backup" | "restore">("backup");
+  // Exporting the wallet asks for the TYPED app-lock secret, like showing the recovery
+  // phrase does. An open app, or a fingerprint, is not enough to hand the whole wallet
+  // away under a password of the holder's choosing. No lock set: unchanged.
+  const [gateOk, setGateOk] = useState(false);
   // The last backup document, kept so the native (clipboard) path can offer
   // "copy again" without re-encrypting.
   const [lastDoc, setLastDoc] = useState("");
@@ -9783,6 +9801,10 @@ function DeviceSeedBackup() {
   }
 
   if (mode === "restore") return <RestoreSeedBackup onBack={() => setMode("backup")} />;
+
+  if (typedGateRequired() && !gateOk) {
+    return <TypedLockGate intro={t("typedLockGate.backupIntro")} onVerified={() => setGateOk(true)} />;
+  }
 
   return (
     <>

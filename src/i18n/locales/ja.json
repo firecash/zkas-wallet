@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "間違いが多すぎます。{{time}} 後にもう一度お試しください。"
+  },
+  "typedLockGate": {
+    "enterPin": "アプリロックのPIN",
+    "enterPassphrase": "アプリロックのパスワード",
+    "wrongPin": "PINが間違っています。",
+    "wrongPassphrase": "パスワードが間違っています。",
+    "continue": "続ける",
+    "cancel": "キャンセル",
+    "backupIntro": "バックアップファイルにはウォレット全体が含まれます。先にアプリロックのPINまたはパスワードを入力してください。",
+    "viewKeyIntro": "閲覧キーでは、このウォレットが送受信するすべての支払いが見えます。先にアプリロックのPINまたはパスワードを入力してください。"
   }
 }

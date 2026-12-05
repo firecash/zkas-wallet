@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "错误次数过多。请在 {{time}} 后重试。"
+  },
+  "typedLockGate": {
+    "enterPin": "应用锁 PIN 码",
+    "enterPassphrase": "应用锁密码",
+    "wrongPin": "PIN 码错误。",
+    "wrongPassphrase": "密码错误。",
+    "continue": "继续",
+    "cancel": "取消",
+    "backupIntro": "备份文件包含你的整个钱包。请先输入应用锁的 PIN 码或密码。",
+    "viewKeyIntro": "查看密钥会显示此钱包发送或收到的每一笔付款。请先输入应用锁的 PIN 码或密码。"
   }
 }

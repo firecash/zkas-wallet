@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Zu viele falsche Versuche. Versuche es in {{time}} erneut."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN der App-Sperre",
+    "enterPassphrase": "Passwort der App-Sperre",
+    "wrongPin": "Falsche PIN.",
+    "wrongPassphrase": "Falsches Passwort.",
+    "continue": "Weiter",
+    "cancel": "Abbrechen",
+    "backupIntro": "Eine Backup-Datei enthält deine ganze Wallet. Gib zuerst die PIN oder das Passwort deiner App-Sperre ein.",
+    "viewKeyIntro": "Der Betrachtungsschlüssel zeigt jede Zahlung, die diese Wallet sendet oder empfängt. Gib zuerst die PIN oder das Passwort deiner App-Sperre ein."
   }
 }

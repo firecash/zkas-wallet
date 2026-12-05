@@ -2476,5 +2476,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Majaribio mengi yasiyo sahihi. Jaribu tena baada ya {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN ya kufuli ya programu",
+    "enterPassphrase": "Nenosiri la kufuli ya programu",
+    "wrongPin": "PIN si sahihi.",
+    "wrongPassphrase": "Nenosiri si sahihi.",
+    "continue": "Endelea",
+    "cancel": "Ghairi",
+    "backupIntro": "Faili ya nakala rudufu ina pochi yako yote. Kwanza andika PIN au nenosiri la kufuli ya programu.",
+    "viewKeyIntro": "Ufunguo wa kutazama unaonyesha kila malipo ambayo pochi hii inatuma au kupokea. Kwanza andika PIN au nenosiri la kufuli ya programu."
   }
 }

@@ -2506,5 +2506,15 @@
   },
   "lockWait": {
     "tryAgainIn": "Zbyt wiele błędnych prób. Spróbuj ponownie za {{time}}."
+  },
+  "typedLockGate": {
+    "enterPin": "PIN blokady aplikacji",
+    "enterPassphrase": "Hasło blokady aplikacji",
+    "wrongPin": "Zły PIN.",
+    "wrongPassphrase": "Złe hasło.",
+    "continue": "Dalej",
+    "cancel": "Anuluj",
+    "backupIntro": "Plik kopii zawiera cały portfel. Najpierw wpisz PIN lub hasło blokady aplikacji.",
+    "viewKeyIntro": "Klucz podglądu pokazuje każdą płatność wysłaną lub odebraną przez ten portfel. Najpierw wpisz PIN lub hasło blokady aplikacji."
   }
 }
