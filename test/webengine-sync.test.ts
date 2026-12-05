@@ -144,6 +144,69 @@ describe("light chain files", () => {
     expect(made!.cursor).toBe(220);
   });
 
+  it("goes straight to the light file of a segment that ends past the published slice roots", async () => {
+    // The engine never jumps a segment whose end is past roots x 2^slice_level ("past the
+    // published slice roots"): its probe could only answer needs_light, after a download and a
+    // check, and the light file then followed in turn. 3 roots at level 6 cover 192 leaves:
+    // segment 1 (ends at 100) is probed, segment 2 (ends at 200) is not.
+    const PROBED = { segments: LIGHT.segments.map((l) => ({ ...l, probe_file: `prb-${l.index}.zkp`, probe_sha256: `p${l.index}`, probe_bytes: 1 })) };
+    class ProbeEngine extends LightEngine {
+      probed: number[] = [];
+      set_slice_roots() { return 3; }
+      ingest_probe_segment(_b: Uint8Array, index: bigint) {
+        this.probed.push(Number(index));
+        if (index === 1n) {
+          this.cursor = MANIFEST.segments[0].to.daa;
+          return JSON.stringify({ jumped: true });
+        }
+        return JSON.stringify({ needs_light: true });
+      }
+    }
+    let made: ProbeEngine | null = null;
+    const phases: [string, Record<string, unknown>][] = [];
+    const t = deps({ create: () => (made = new ProbeEngine(0)), verifyLightManifest: (j) => j, onPhase: (ev, f) => phases.push([ev, f]) });
+    const fetch0 = t.d.fetch;
+    t.d.fetch = (async (u: string) => {
+      if (u.endsWith("/light-v1.json")) return (t.calls.push(u), new Response(JSON.stringify(PROBED)));
+      if (u.endsWith("/slices-v1.json")) return (t.calls.push(u), new Response(JSON.stringify({ slice_level: 6 })));
+      return fetch0(u);
+    }) as typeof fetch;
+    await runSync(t.d);
+    expect(made!.probed).toEqual([1]);
+    expect(t.calls.some((u) => u.endsWith("/prb-1.zkp"))).toBe(true);
+    expect(t.calls.some((u) => u.endsWith("/prb-2.zkp"))).toBe(false);
+    expect(t.calls.some((u) => u.endsWith("/lgt-2.zkl"))).toBe(true);
+    expect(made!.full).toEqual([2]);
+    expect(made!.cursor).toBe(220);
+    // The probe's own time is logged (it was a constant 0), and the skipped one is marked.
+    const segPhases = phases.filter(([ev]) => ev === "segment").map(([, f]) => f);
+    expect(typeof segPhases[0].ingest_ms).toBe("number");
+    expect(segPhases[0].probe).toBe(true);
+    expect(segPhases[1].past_slices).toBe(true);
+  });
+
+  it("probes every segment when the slices manifest states no level", async () => {
+    const PROBED = { segments: LIGHT.segments.map((l) => ({ ...l, probe_file: `prb-${l.index}.zkp`, probe_sha256: `p${l.index}`, probe_bytes: 1 })) };
+    class ProbeEngine extends LightEngine {
+      probed: number[] = [];
+      set_slice_roots() { return 1; }
+      ingest_probe_segment(_b: Uint8Array, index: bigint) {
+        this.probed.push(Number(index));
+        return JSON.stringify({ needs_light: true });
+      }
+    }
+    let made: ProbeEngine | null = null;
+    const t = deps({ create: () => (made = new ProbeEngine(0)), verifyLightManifest: (j) => j });
+    const fetch0 = t.d.fetch;
+    t.d.fetch = (async (u: string) => {
+      if (u.endsWith("/light-v1.json")) return (t.calls.push(u), new Response(JSON.stringify(PROBED)));
+      if (u.endsWith("/slices-v1.json")) return (t.calls.push(u), new Response("{}"));
+      return fetch0(u);
+    }) as typeof fetch;
+    await runSync(t.d);
+    expect(made!.probed).toEqual([1, 2]);
+  });
+
   it("falls back to full segments when no light manifest verifies", async () => {
     const { t, eng } = withLight({ verifyLightManifest: () => { throw new Error("not signed"); } });
     await runSync(t.d);
@@ -381,6 +444,65 @@ describe("browser sync loop", () => {
       return e;
     };
     await runSync(t.d);
+    expect(t.statuses.at(-1)).toBe("synced");
+  });
+
+  it("saves during the files phase every 15 s, not only every 20 segments", async () => {
+    // A tab iOS suspends or kills part-way through the chain files resumed up to 20 segments back.
+    const t = deps();
+    const saved: number[] = [];
+    const save0 = t.d.save;
+    t.d.save = async (b) => { saved.push(b[0]); return save0(b); };
+    let now = 1_000_000;
+    const spy = vi.spyOn(Date, "now").mockImplementation(() => (now += 16_000));
+    try {
+      await runSync(t.d);
+    } finally {
+      spy.mockRestore();
+    }
+    // After segment 1 (cursor 100): the wallet's own state did not change, so only the clock saved it.
+    expect(saved).toContain(100);
+  });
+
+  it("does not save on the clock while segments come quickly", async () => {
+    const t = deps();
+    const saved: number[] = [];
+    const save0 = t.d.save;
+    t.d.save = async (b) => { saved.push(b[0]); return save0(b); };
+    await runSync(t.d);
+    expect(saved).not.toContain(100);
+  });
+
+  it("saves now when asked, at the engine's current boundary", async () => {
+    const t = deps({ create: () => new FakeEngine(0, 3) });
+    let saveNow: (() => Promise<{ ok: boolean; scanned: number } | null>) | null = null;
+    t.d.onSaveNow = (fn) => (saveNow = fn);
+    const asked: ({ ok: boolean; scanned: number } | null)[] = [];
+    const fetch0 = t.d.fetch;
+    t.d.fetch = (async (u: string) => {
+      // The page is hidden while the next gateway page downloads.
+      if (u.includes("/blocks?after=b200")) asked.push(await saveNow!());
+      return fetch0(u as never);
+    }) as typeof fetch;
+    await runSync(t.d);
+    expect(asked).toEqual([{ ok: true, scanned: 200 }]);
+  });
+
+  it("never saves the engine while a reorg is being undone", async () => {
+    const t = deps();
+    let saveNow: (() => Promise<{ ok: boolean; scanned: number } | null>) | null = null;
+    t.d.onSaveNow = (fn) => (saveNow = fn);
+    t.d.create = () => new FakeEngine(0, 2, true);
+    const during: unknown[] = [];
+    const load0 = t.d.load;
+    let loads = 0;
+    t.d.load = async () => {
+      // The first load is the resume at start; the next is the reorg's way back.
+      if (loads++ > 0) during.push(await saveNow!());
+      return load0();
+    };
+    await runSync(t.d);
+    expect(during).toEqual([null]);
     expect(t.statuses.at(-1)).toBe("synced");
   });
 });

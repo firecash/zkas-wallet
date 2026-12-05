@@ -164,6 +164,28 @@ async function fillDetails(
 let live: LiveEngine | null = null;
 let current: StartMessage | null = null;
 let warmed = false;
+/** The running sync's "save the checkpoint now" (`SyncDeps.onSaveNow`): set only while a run
+ *  is in progress. After a failed run the engine may be the very state that failed (a tree that
+ *  differs from the node's, whose checkpoint was just deleted), so there is nothing to save. */
+let saveHook: (() => Promise<{ ok: boolean; scanned: number } | null>) | null = null;
+let savingNow = false;
+
+/** The page is going to the background (or away): write the checkpoint now. iOS suspends a
+ *  hidden Safari tab within seconds and may kill it later, and the files phase otherwise saves
+ *  only every 15 s or 20 segments. The sync loop decides whether its engine is at a boundary it
+ *  saves at itself (see `onSaveNow` in sync.ts). One save at a time. */
+async function saveNow(reason: string): Promise<void> {
+  const hook = saveHook;
+  if (stopped || !hook || savingNow) return;
+  savingNow = true;
+  const t0 = performance.now();
+  try {
+    const r = await hook().catch(() => ({ ok: false, scanned: 0 }));
+    (self as unknown as Worker).postMessage({ type: "diag", ev: "save_now", fields: { reason, ok: r?.ok ?? false, skipped: !r, ms: Math.round(performance.now() - t0), scanned: r?.scanned ?? 0 } });
+  } finally {
+    savingNow = false;
+  }
+}
 
 interface SendMessage {
   type: "send" | "prepare";
@@ -410,10 +432,14 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
 
 const post = (status: BrowserSyncStatus) => (self as unknown as Worker).postMessage({ type: "status", status });
 
-self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessage | { type: "stop" } | { type: "history"; id: number; limit: number; offset: number }>) => {
+self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessage | { type: "stop" } | { type: "save"; reason?: string } | { type: "history"; id: number; limit: number; offset: number }>) => {
   const msg = ev.data;
   if (msg.type === "stop") {
     stopped = true;
+    return;
+  }
+  if (msg.type === "save") {
+    await saveNow(String(msg.reason ?? "page"));
     return;
   }
   if (msg.type === "prepare") {
@@ -503,6 +529,9 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessag
             .catch(() => undefined);
         },
         shouldStop: () => stopped,
+        onSaveNow: (fn) => {
+          saveHook = fn;
+        },
         pageCursor,
         pageIndexOf,
         ...(msg.receipt && (Engine as unknown as { adopt_receipt?: unknown }).adopt_receipt
@@ -524,8 +553,10 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessag
         saveAnchor: (json) => saveCheckpoint(`${msg.id}:anchor`, new TextEncoder().encode(json)),
         onPhase: (ev, fields) => (self as unknown as Worker).postMessage({ type: "diag", ev, fields }),
       });
+      saveHook = null;
       return; // only a stop ends a run cleanly
     } catch (e) {
+      saveHook = null;
       // A tree that disagrees with the node is never kept: the retry rebuilds from the birthday.
       if (String(e).includes("tree differs")) await deleteCheckpoint(msg.id);
       const prev: BrowserSyncStatus = last ?? { phase: "starting", scanned: 0, tip: 0, birthday: msg.birthday, balanceSompi: "0", notes: 0, verified: null };

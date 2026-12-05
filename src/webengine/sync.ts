@@ -132,6 +132,10 @@ export interface SyncDeps {
   /** Timing of each sync phase, for the diagnostic log (what a slow catch-up spent its time on). */
   onPhase?(ev: string, fields: Record<string, number | string | boolean>): void;
   sleep?(ms: number): Promise<void>;
+  /** Receives this run's "save the checkpoint now" (the page is being hidden or unloaded). It
+   *  saves only while the engine is at a boundary the loop saves at itself, and answers null
+   *  when it is not (no engine yet, or a reorg being undone). */
+  onSaveNow?(save: () => Promise<{ ok: boolean; scanned: number } | null>): void;
 }
 
 /** How far below the tip (DAA) the matured anchor is taken: consensus wants 600 blue score of
@@ -147,6 +151,10 @@ export const SEGMENT_READ_AHEAD = 2;
 // the wallet's oldest note, so writing it after every segment of chain cost hundreds of MB
 // of IndexedDB per day of chain restored for a wallet holding one old note.
 const SAVE_EVERY_SEGMENTS = 20;
+/** ...and at least this often while catching up through the files, so a tab the phone suspends
+ *  or kills (iOS does both to a backgrounded Safari tab) resumes from seconds ago, not from up to
+ *  20 segments back. The same cadence as the gateway catch-up (GATEWAY_SAVE_MS). */
+const FILES_SAVE_MS = 15_000;
 
 /** What a save must capture: the wallet's own state, not its position in the chain. */
 function privateState(eng: EngineLike): string {
@@ -288,6 +296,17 @@ export async function runSync(d: SyncDeps): Promise<void> {
     }
   };
   const ms = (t0: number) => Math.round(performance.now() - t0);
+  // Between two engine calls the engine is always at a whole segment, probe or page: every await
+  // below sits between them, and each call ingests completely or throws having changed nothing.
+  // The one exception is undoing a reorg (the engine's cursor is off the selected chain until the
+  // last checkpoint is restored): saving it then would make that checkpoint the reorged one.
+  let consistent = true;
+  d.onSaveNow?.(async () => {
+    const e = eng;
+    if (!e || !consistent) return null;
+    const ok = await d.save(e.checkpoint());
+    return { ok, scanned: Number(e.scanned()) };
+  });
   let t = performance.now();
   const saved = await d.load();
   if (saved) {
@@ -403,14 +422,26 @@ export async function runSync(d: SyncDeps): Promise<void> {
   // each segment end are dropped, and a segment that holds nothing for the wallet is skipped by
   // its probe file. Optional: without them the segments are read as before.
   let slicesOn = false;
+  // Leaves the published slice roots cover (roots x 2^slice_level). A probe can never skip a
+  // segment that ends past them: the engine's `jump_to_frontier` refuses a frontier "past the
+  // published slice roots" (after `probe_segment`'s other checks, none of which change the
+  // wallet), so its answer there is always `needs_light`. Such a segment (the newest ones, past
+  // the last complete slice) goes straight to its light file instead of downloading and
+  // checking a probe first and then the light file in turn (~5 s on the newest segment).
+  // Infinity (probe everything) when the manifest does not state its slice level.
+  let sliceCover = Infinity;
   if (segs.length && eng.set_slice_roots && light.size) {
     try {
       const text = await (await get(`${d.files.filter((b) => !bad.has(b))[0]}/slices-v1.json`)).text();
-      slicesOn = eng.set_slice_roots(text, JSON.stringify(segs[segs.length - 1].to)) > 0;
+      const roots = eng.set_slice_roots(text, JSON.stringify(segs[segs.length - 1].to));
+      slicesOn = roots > 0;
+      const level = (JSON.parse(text) as { slice_level?: unknown }).slice_level;
+      if (slicesOn && typeof level === "number" && Number.isInteger(level) && level >= 0 && level < 48) sliceCover = roots * 2 ** level;
     } catch {
       /* no slice roots: no probes */
     }
   }
+  const probeMayJump = (s: Segment) => !(Number(s.to.size) > sliceCover);
 
   // 1. Published segments. Downloads run AHEAD of ingest (up to SEGMENT_READ_AHEAD at once), so
   // the network and the decryption overlap instead of taking turns: each segment used to sit
@@ -468,7 +499,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
   };
   const fetchSegment = async (s: Segment): Promise<{ bytes: Uint8Array; light: boolean; probe?: boolean }> => {
     const l = lightOf(s);
-    if (l && slicesOn && l.probe_file && l.probe_sha256 && l.probe_bytes && eng?.ingest_probe_segment) {
+    if (l && slicesOn && probeMayJump(s) && l.probe_file && l.probe_sha256 && l.probe_bytes && eng?.ingest_probe_segment) {
       const p = await fetchProbe(l);
       if (p) return { bytes: p, light: false, probe: true };
     }
@@ -507,7 +538,9 @@ export async function runSync(d: SyncDeps): Promise<void> {
     }
   };
   let sinceSave = 0;
+  let lastFilesSave = Date.now();
   let savedState = privateState(eng);
+  const saveDue = () => ++sinceSave >= SAVE_EVERY_SEGMENTS || Date.now() - lastFilesSave >= FILES_SAVE_MS;
   const signedTo = new Map<string, unknown>();
   for (let i = 0; i < pending.length; i++) {
     const s = pending[i];
@@ -527,7 +560,10 @@ export async function runSync(d: SyncDeps): Promise<void> {
     }
     inflight.delete(i);
     const waited = ms(tWait);
-    const tIngest = performance.now();
+    let tIngest = performance.now();
+    // Time the probe check took (most of a restore's segments end here, so it is most of the
+    // time a catch-up spends: it was logged as a constant 0).
+    let probeMs: number | null = null;
     if (got.probe && eng.ingest_probe_segment) {
       let jumped = false;
       try {
@@ -535,11 +571,13 @@ export async function runSync(d: SyncDeps): Promise<void> {
       } catch {
         jumped = false;
       }
+      probeMs = ms(tIngest);
       if (jumped) {
-        phase("segment", { index: s.index, probe: true, kb: Math.round(got.bytes.length / 1024), ingest_ms: 0 });
+        phase("segment", { index: s.index, probe: true, kb: Math.round(got.bytes.length / 1024), download_ms: Math.round(tIngest - (started.get(i) ?? tWait)), waited_ms: waited, ingest_ms: probeMs });
         signedTo.set(s.to.block, s.to);
-        if (++sinceSave >= SAVE_EVERY_SEGMENTS) {
+        if (saveDue()) {
           sinceSave = 0;
+          lastFilesSave = Date.now();
           await d.save(eng.checkpoint());
         }
         report("files");
@@ -562,6 +600,8 @@ export async function runSync(d: SyncDeps): Promise<void> {
         }
       }
       if (!got.light) got = { bytes: await fetchFull(s), light: false };
+      // The segment's own ingest starts now: the probe and the download above are not part of it.
+      tIngest = performance.now();
     }
     let bytes = got.bytes;
     let viaLight = got.light;
@@ -594,11 +634,21 @@ export async function runSync(d: SyncDeps): Promise<void> {
       if (String(e).includes("does not continue")) break;
       throw e;
     }
-    phase("segment", { index: s.index, light: viaLight, kb: Math.round(bytes.length / 1024), download_ms: Math.round(performance.now() - (started.get(i) ?? tWait)) - ms(tIngest), waited_ms: waited, ingest_ms: ms(tIngest) });
+    phase("segment", {
+      index: s.index,
+      light: viaLight,
+      kb: Math.round(bytes.length / 1024),
+      download_ms: Math.round(performance.now() - (started.get(i) ?? tWait)) - ms(tIngest) - (probeMs ?? 0),
+      waited_ms: waited,
+      ingest_ms: ms(tIngest),
+      ...(probeMs !== null ? { probe_ms: probeMs } : {}),
+      ...(slicesOn && !probeMayJump(s) ? { past_slices: true } : {}),
+    });
     signedTo.set(s.to.block, s.to);
     const now = privateState(eng);
-    if (now !== savedState || ++sinceSave >= SAVE_EVERY_SEGMENTS) {
+    if (now !== savedState || saveDue()) {
       sinceSave = 0;
+      lastFilesSave = Date.now();
       savedState = now;
       await d.save(eng.checkpoint());
     }
@@ -750,11 +800,13 @@ export async function runSync(d: SyncDeps): Promise<void> {
         ahead = null;
         if (String(e).includes("reorged")) {
           // The cursor left the selected chain: go back to the last saved checkpoint.
+          consistent = false;
           const ck = await d.load();
           if (!ck) throw e;
           eng.free?.();
           eng = d.restore(ck);
           d.onEngine?.(eng);
+          consistent = true;
           continue;
         }
         throw e;
