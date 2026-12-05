@@ -13,7 +13,8 @@
 import { useEffect, useState } from "react";
 import { clearnetAllowed } from "./lib/privacy";
 import { elapsedSince } from "./lib/elapsed";
-import { currentLanguage } from "./i18n";
+import i18n, { currentLanguage } from "./i18n";
+import { currencyChoice, displayCurrency, formatMoney, onCurrencyChoice } from "./displaycurrency";
 
 const PRICE_URL = "https://mining-pool.zkas.info/api/otc/price";
 const CACHE_KEY = "zkas_price_v1";
@@ -29,7 +30,36 @@ export const PRICE_MAX_AGE_MS = 3_600_000;
 
 /// `asOf`: when the feed says the figure was taken (ms). `fetchedAt`: when this device last got
 /// it, which only decides whether to ask again.
-export type ZkasPrice = { usdPerZkas: number; kasPerZkas: number; asOf: number; fetchedAt?: number };
+export type ZkasPrice = { usdPerZkas: number; kasPerZkas: number; asOf: number; fetchedAt?: number; fx?: FxTable };
+
+/// The feed's display-currency table: units of each currency per ONE US dollar (BTC and KAS
+/// included). `asOf` in ms. `stale` / `staleCurrencies`: the server says its sources for all /
+/// some of them stopped updating.
+export type FxTable = { asOf: number; rates: Record<string, number>; stale: boolean; staleCurrencies: string[] };
+
+/// An fx table older than this is shown with "~" (and its date on tap); older than FX_HIDE_MS
+/// it is not used at all.
+export const FX_APPROX_MS = 3 * 86_400_000;
+export const FX_HIDE_MS = 14 * 86_400_000;
+
+/// Read the feed's (or the cache's) `fx` into a table, or undefined when there is none usable.
+/// Accepts the documented shape only: {"base":"USD","asOf":…,"rates":{…},…}. Anything else —
+/// an older experimental shape, a different base — is ignored rather than guessed at.
+export function parseFx(v: unknown, now = Date.now()): FxTable | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const o = v as { base?: unknown; asOf?: unknown; rates?: unknown; stale?: unknown; staleCurrencies?: unknown };
+  if (o.base !== undefined && o.base !== "USD") return undefined;
+  if (!o.rates || typeof o.rates !== "object") return undefined;
+  const rates: Record<string, number> = {};
+  for (const [k, r] of Object.entries(o.rates as Record<string, unknown>)) {
+    if (/^[A-Z]{3}$/.test(k) && typeof r === "number" && Number.isFinite(r) && r > 0) rates[k] = r;
+  }
+  if (Object.keys(rates).length === 0) return undefined;
+  const asOf = feedAsOf(o.asOf, now);
+  if (asOf === undefined) return undefined;
+  const staleCurrencies = Array.isArray(o.staleCurrencies) ? o.staleCurrencies.filter((c): c is string => typeof c === "string") : [];
+  return { asOf, rates, stale: o.stale === true, staleCurrencies };
+}
 
 let mem: ZkasPrice | null = null;
 const listeners = new Set<() => void>();
@@ -79,7 +109,8 @@ export function sanePrice(p: unknown): ZkasPrice | null {
   // the figure would be treated as stale on every tick and refetched every time.
   const asOf = typeof q.asOf === "number" && Number.isFinite(q.asOf) ? q.asOf : 0;
   const fetchedAt = typeof q.fetchedAt === "number" && Number.isFinite(q.fetchedAt) ? q.fetchedAt : asOf;
-  return { usdPerZkas: q.usdPerZkas, kasPerZkas: kas, asOf, fetchedAt };
+  const fx = parseFx(q.fx);
+  return fx ? { usdPerZkas: q.usdPerZkas, kasPerZkas: kas, asOf, fetchedAt, fx } : { usdPerZkas: q.usdPerZkas, kasPerZkas: kas, asOf, fetchedAt };
 }
 
 export function cachedPrice(): ZkasPrice | null {
@@ -129,7 +160,8 @@ export function priceFromFeed(j: PriceJson | null | undefined, now = Date.now())
   const kas = Number.isFinite(kasExact) ? kasExact : parseFigure(j?.mid?.kas) || parseFigure(j?.last?.kas);
   // A feed without `asOf` (an older desk) is taken as current: the fetch just happened.
   const asOf = feedAsOf(j.asOf, now) ?? now;
-  return sanePrice({ usdPerZkas: usd, kasPerZkas: Number.isFinite(kas) ? kas : 0, asOf, fetchedAt: now });
+  const fx = parseFx(j.fx, now);
+  return sanePrice({ usdPerZkas: usd, kasPerZkas: Number.isFinite(kas) ? kas : 0, asOf, fetchedAt: now, ...(fx ? { fx } : {}) });
 }
 
 /// Whether a figure is recent enough to show.
@@ -163,6 +195,8 @@ async function fetchPrice(): Promise<ZkasPrice | null> {
   // rather than tell mining-pool.zkas.info the user's real IP every 60 seconds —
   // which, polled on a timer, also leaks exactly when the wallet is open.
   if (!clearnetAllowed()) return mem;
+  // Display currency "None": the price is not wanted, so it is not asked for.
+  if (currencyChoice() === "none") return mem;
   try {
     const j = await priceJson();
     if (!j) return mem;
@@ -182,7 +216,8 @@ async function fetchPrice(): Promise<ZkasPrice | null> {
     if (!next) return mem;
     // A moved `asOf` is news too, not only a moved rate: whether the figure may be shown at
     // all depends on it.
-    const changed = !mem || mem.usdPerZkas !== next.usdPerZkas || mem.kasPerZkas !== next.kasPerZkas || mem.asOf !== next.asOf;
+    const changed =
+      !mem || mem.usdPerZkas !== next.usdPerZkas || mem.kasPerZkas !== next.kasPerZkas || mem.asOf !== next.asOf || JSON.stringify(mem.fx ?? null) !== JSON.stringify(next.fx ?? null);
     mem = next;
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(mem));
@@ -217,7 +252,8 @@ function onVisible(): void {
 
 function subscribe(l: () => void): void {
   listeners.add(l);
-  if (listeners.size === 1) {
+  if (currencyChoice() === "none") return; // no poll at all; see useZkasPrice
+  if (listeners.size === 1 || timer === null) {
     timer = setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", onVisible);
   }
@@ -238,8 +274,15 @@ function unsubscribe(l: () => void): void {
 /// The price, refreshed on mount and every 60s. Shared across all mounts so the
 /// balance, history rows and detail sheet all read the same figure.
 export function useZkasPrice(): ZkasPrice | null {
-  const [p, setP] = useState<ZkasPrice | null>(() => cachedPrice());
+  const [p, setP] = useState<ZkasPrice | null>(() => (currencyChoice() === "none" ? null : cachedPrice()));
+  const [choice, setChoice] = useState(currencyChoice);
+  useEffect(() => onCurrencyChoice(() => setChoice(currencyChoice())), []);
   useEffect(() => {
+    // "None": no subscription, so no poll and no request; nothing to show.
+    if (choice === "none") {
+      setP(null);
+      return;
+    }
     let live = true;
     const on = () => { if (live) setP(cachedPrice()); };
     subscribe(on);
@@ -249,20 +292,59 @@ export function useZkasPrice(): ZkasPrice | null {
       live = false;
       unsubscribe(on);
     };
-  }, []);
+  }, [choice]);
   return p;
 }
 
-/// Fiat string for a ZKAS amount, or null when there's no price yet. Adaptive
-/// precision so a sub-cent holding still reads as a real number, not "$0.00".
+/// The displayed value of `zkas` ZKAS in the chosen display currency, or null when nothing may
+/// be shown: "None", no or stale ZKAS price (feed stale or older than an hour), a currency the
+/// fx table has no rate for (never a silent USD figure instead), fx older than 14 days.
+/// `approx`: the fx rate is stale or older than 3 days; the text then starts with "~" and
+/// `rateAsOf` says from when.
+export function fiatValue(
+  zkas: number,
+  price: ZkasPrice | null,
+  now = Date.now(),
+  currency: string | null = displayCurrency(),
+  lang: string = currentLanguage(),
+): { text: string; approx: boolean; rateAsOf: number } | null {
+  if (currency === null || !priceUsable(price, now) || !Number.isFinite(zkas)) return null;
+  const usd = zkas * price.usdPerZkas;
+  let value: number;
+  let approx = false;
+  let rateAsOf = price.asOf;
+  if (currency === "USD") {
+    value = usd;
+  } else {
+    const fx = price.fx;
+    const rate = fx?.rates[currency];
+    if (fx && rate !== undefined) {
+      const age = now - fx.asOf;
+      if (age > FX_HIDE_MS) return null;
+      approx = fx.stale || fx.staleCurrencies.includes(currency) || age > FX_APPROX_MS;
+      value = usd * rate;
+      rateAsOf = fx.asOf;
+    } else if (currency === "KAS" && price.kasPerZkas > 0) {
+      // The feed's own ZKAS/KAS rate, as fresh as the ZKAS price itself.
+      value = zkas * price.kasPerZkas;
+    } else {
+      return null;
+    }
+  }
+  if (!Number.isFinite(value) || value < 0) return null;
+  const text = formatMoney(value, currency, lang, (amount) => i18n.t("displayCurrency.lessThan", { amount }));
+  return { text: approx ? `~${text}` : text, approx, rateAsOf };
+}
+
+/// The display-currency string for a ZKAS amount, or null (see `fiatValue`). Starts with "~"
+/// when the rate is approximate.
 ///
 /// Nothing, too, for a figure older than PRICE_MAX_AGE_MS by the feed's own clock.
 export function fmtFiat(zkas: number, price: ZkasPrice | null, now = Date.now()): string | null {
-  if (!priceUsable(price, now) || !Number.isFinite(zkas)) return null;
-  const v = zkas * price.usdPerZkas;
-  if (v === 0) return "$0.00";
-  if (v > 0 && v < 0.01) return "<$0.01";
-  if (v < 1) return "$" + v.toFixed(3);
-  // Western digits in every language, like the ZKAS amount it sits beside.
-  return "$" + v.toLocaleString(currentLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" } as Intl.NumberFormatOptions);
+  return fiatValue(zkas, price, now)?.text ?? null;
+}
+
+/// "≈ €1.20" for an exact rate, "~€1.20" for an approximate one: never both marks.
+export function withApprox(text: string): string {
+  return text.startsWith("~") ? text : `≈ ${text}`;
 }

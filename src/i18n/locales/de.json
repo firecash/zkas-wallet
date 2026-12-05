@@ -2600,5 +2600,19 @@
       "keys": "PIN eingeben, um deine Schlüssel zu zeigen",
       "other": "PIN eingeben zum Fortfahren"
     }
+  },
+  "displayCurrency": {
+    "title": "Anzeigewährung",
+    "auto": "Auto ({{code}})",
+    "none": "Keine: keine Preise, nichts wird abgerufen",
+    "hint": "Wird neben Beträgen gezeigt. Die Kurse kommen vom ZKas-Preisserver.",
+    "noneNote": "Es werden keine Preise gezeigt, und das Wallet fragt den Preisserver nicht danach. Die privateste Wahl.",
+    "noRate": "Kurse für diese Währung gibt es noch nicht. Bis dahin wird kein Wert gezeigt.",
+    "torNote": "Mit Tor werden keine Preise abgerufen.",
+    "lessThan": "weniger als {{amount}}",
+    "todayValue": "heute {{value}}",
+    "todayTitle": "Heutiger Wert",
+    "historyNote": "Die Werte neben den Beträgen gelten zum heutigen Kurs.",
+    "rateFrom": "Kurs vom {{date}}"
   }
 }

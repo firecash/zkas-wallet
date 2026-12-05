@@ -76,7 +76,9 @@ describe("fmtFiat", () => {
     // A current figure: since the age limit, asOf 0 (1970) is a price too old to show.
     const p = { usdPerZkas: 0.00215, kasPerZkas: 0, asOf: Date.now() };
     expect(fmtFiat(0, p)).toBe("$0.00");
-    expect(fmtFiat(1, p)).toBe("<$0.01");          // a single coin is sub-cent at this rate
+    // Phase 6: "less than one minor unit" of the display currency, worded, replaced the fixed
+    // "<$0.01" (a 0-decimal currency has no cent to be under).
+    expect(fmtFiat(1, p)).toBe("less than $0.01");          // a single coin is sub-cent at this rate
     expect(fmtFiat(100, p)).toBe("$0.215");        // under a dollar keeps three places
     expect(fmtFiat(1_000_000, p)).toContain("2,150");
   });

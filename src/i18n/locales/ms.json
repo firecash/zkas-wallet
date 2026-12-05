@@ -2600,5 +2600,19 @@
       "keys": "Taip PIN untuk menunjukkan kunci anda",
       "other": "Taip PIN untuk meneruskan"
     }
+  },
+  "displayCurrency": {
+    "title": "Mata wang paparan",
+    "auto": "Auto ({{code}})",
+    "none": "Tiada: tiada harga, tiada yang diambil",
+    "hint": "Ditunjukkan di sebelah jumlah. Kadar datang daripada pelayan harga ZKas.",
+    "noneNote": "Tiada harga ditunjukkan, dan dompet tidak memintanya daripada pelayan harga. Pilihan paling peribadi.",
+    "noRate": "Kadar untuk mata wang ini belum tersedia. Tiada nilai ditunjukkan sehingga ia tersedia.",
+    "torNote": "Apabila Tor dihidupkan, harga tidak diambil.",
+    "lessThan": "kurang daripada {{amount}}",
+    "todayValue": "{{value}} hari ini",
+    "todayTitle": "Nilai hari ini",
+    "historyNote": "Nilai di sebelah jumlah adalah pada kadar hari ini.",
+    "rateFrom": "kadar {{date}}"
   }
 }

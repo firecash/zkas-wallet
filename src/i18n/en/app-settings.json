@@ -289,5 +289,19 @@
       "keys": "Type your PIN to show your keys",
       "other": "Type your PIN to continue"
     }
+  },
+  "displayCurrency": {
+    "title": "Display currency",
+    "auto": "Auto ({{code}})",
+    "none": "None: no prices, nothing fetched",
+    "hint": "Shown beside amounts. Rates come from the ZKas price server.",
+    "noneNote": "No prices are shown, and the wallet does not ask the price server for them. The most private choice.",
+    "noRate": "Rates for this currency are not available yet. No value is shown until they are.",
+    "torNote": "With Tor on, prices are not fetched.",
+    "lessThan": "less than {{amount}}",
+    "todayValue": "{{value}} today",
+    "todayTitle": "Today's value",
+    "historyNote": "Values beside amounts are at today's rate.",
+    "rateFrom": "rate from {{date}}"
   }
 }

@@ -33,7 +33,7 @@ import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, signLocal
 import { ReservedCoinsError, reservations } from "./reserve";
 import { consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
-import { useZkasPrice, fmtFiat } from "./price";
+import { useZkasPrice, fmtFiat, fiatValue, withApprox, type ZkasPrice } from "./price";
 import { arrivalAmount, ownActivityExplainsRise, quietUntil } from "./arrivals";
 import { feeReserveSompi } from "./fees";
 import { useMaintenance, mergeInFlight, exclusiveMerge } from "./useMaintenance";
@@ -107,6 +107,7 @@ import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEn
 import { LockWaitNotice, useLockWait } from "./LockWait";
 import { TypedLockGate, typedGateRequired } from "./TypedLockGate";
 import { PinPaymentsSetting } from "./PinPaymentsSetting";
+import { DisplayCurrencySetting } from "./DisplayCurrencySetting";
 import { useConcealWhenAway, useSecureScreen } from "./screenprivacy";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
 import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
@@ -2742,6 +2743,24 @@ function useMinDwell(on: boolean, minMs = 4000) {
 /// nothing (reported live: "I clicked turn history off and nothing happens").
 /// Rendering our own dialog also keeps these prompts styled like the rest of the
 /// wallet instead of an OS alert.
+/// A display-currency figure: "≈ €1.20", or "~€1.20" when the rate is approximate (stale, or
+/// older than three days), which then opens its date on tap. `today`: says it is today's value
+/// (a past payment's sheet).
+function FiatFigure({ zkas, price, today }: { zkas: number; price: ZkasPrice | null; today?: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const v = fiatValue(zkas, price);
+  if (!v) return null;
+  const shown = today ? t("displayCurrency.todayValue", { value: withApprox(v.text) }) : withApprox(v.text);
+  if (!v.approx) return <>{shown}</>;
+  return (
+    <button type="button" className="linkbtn fiat-approx" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      {shown}
+      {open && <span className="fiat-approx-date"> {t("displayCurrency.rateFrom", { date: formatDate(v.rateAsOf, { dateStyle: "medium" }) })}</span>}
+    </button>
+  );
+}
+
 function ConfirmDialog({
   title,
   body,
@@ -3522,7 +3541,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           Receive from y=725 to y=683. A privacy control that makes the page jump
           draws the eye straight to the thing it just hid. */}
       <div className="balance-fiat" aria-hidden={hide || !fmtFiat(shownBal, price) ? true : undefined}>
-        {!hide && fmtFiat(shownBal, price) ? `≈ ${fmtFiat(shownBal, price)}` : "\u00a0"}
+        {!hide && fmtFiat(shownBal, price) ? <FiatFigure zkas={shownBal} price={price} /> : "\u00a0"}
       </div>
       {/* The note count, where it belongs: small, beside the amount it explains, and
           only when there is something to manage. It used to be a quarter of the action
@@ -5350,7 +5369,9 @@ function TxDetail({
           <span className="unit"> ZKAS</span>
         </div>
         {!hide && fmtFiat(row.amountZkas, price) && (
-          <div className="muted small" style={{ marginBottom: 10 }}>≈ {fmtFiat(row.amountZkas, price)}</div>
+          <div className="muted small" style={{ marginBottom: 10 }}>
+            <FiatFigure zkas={row.amountZkas} price={price} today />
+          </div>
         )}
 
         {row.memo && (
@@ -5884,6 +5905,7 @@ function SettingsPane({ status }: { status: Status }) {
       >
         <AppearanceCard />
         <LanguagePicker />
+        <DisplayCurrencySetting />
       </Collapsible>
       {/* The card returns null off Android, but the row around it did not — so on
           web and desktop "Background sync" opened to an empty body. DebugLogsCard
@@ -7694,7 +7716,7 @@ function Send({
         <h2>{t("send.confirmTitle")}</h2>
         <div className="confirm-row">
           <span className="muted">{t("send.amount")}</span>
-          <span className="mono">{t("send.zkasAmount", { amount: formatAmount(amountRead.kind === "ok" ? amountRead.value : amount) })}{fmtFiat(amt, price) ? ` · ${fmtFiat(amt, price)}` : ""}</span>
+          <span className="mono">{t("send.zkasAmount", { amount: formatAmount(amountRead.kind === "ok" ? amountRead.value : amount) })}{fmtFiat(amt, price) ? ` · ${withApprox(fmtFiat(amt, price)!)}` : ""}</span>
         </div>
         <div className="confirm-row">
           <span className="muted">{t("send.networkFee")}</span>
@@ -7830,7 +7852,7 @@ function Send({
     <div className="card">
       <div className="sendhead">
         <h2 style={{ margin: 0 }}>{t("send.title")}</h2>
-        <span className="muted small">{t("send.spendable", { amount: hide ? MASK : formatAmount(Math.max(0, spendable)) })}{!hide && fmtFiat(spendable, price) ? ` · ${fmtFiat(spendable, price)}` : ""}</span>
+        <span className="muted small">{t("send.spendable", { amount: hide ? MASK : formatAmount(Math.max(0, spendable)) })}{!hide && fmtFiat(spendable, price) ? ` · ${withApprox(fmtFiat(spendable, price)!)}` : ""}</span>
       </div>
       {/* The spendable figure includes coins kept for votes (src/reserve.ts): said here, so the
           refusal at Confirm is not a surprise. */}
@@ -7938,7 +7960,7 @@ function Send({
       />
       {amountBad && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
       {amtValid && fmtFiat(amt, price) && (
-        <div className="fieldhint muted" style={{ textAlign: "center", marginTop: 5, fontSize: 13 }}>≈ {fmtFiat(amt, price)}</div>
+        <div className="fieldhint muted" style={{ textAlign: "center", marginTop: 5, fontSize: 13 }}>{withApprox(fmtFiat(amt, price)!)}</div>
       )}
 
       {/* The fee control used to be a bare gear glyph in a 13px zero-padding link
@@ -8612,7 +8634,7 @@ const History = memo(function History({
                   <div className="txrow-main">
                     <span className="txrow-amtcol">
                       <span className="txrow-amt neg">{hide ? MASK : t("history.minusZkas", { amount: formatAmount(tx.amountFc) })}</span>
-                      {!hide && fmtFiat(tx.amountFc, price) ? <span className="txrow-fiat">{fmtFiat(tx.amountFc, price)}</span> : null}
+                      {!hide && fmtFiat(tx.amountFc, price) ? <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(tx.amountFc, price)}</span> : null}
                     </span>
                     <span className={"txrow-badge " + ((tx.confs ?? 0) >= 1 ? "done" : "pending")}>{confBadge(tx)}</span>
                   </div>
@@ -8656,7 +8678,7 @@ const History = memo(function History({
                         : t("history.plusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })}
                     </span>
                     {!hide && fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
-                      <span className="txrow-fiat">{fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
+                      <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
                     ) : null}
                   </span>
                   <span className={"txrow-badge " + (r.kind === "sent" ? "done" : "recv")}>
@@ -8731,6 +8753,9 @@ const History = memo(function History({
           </div>
         </div>
       )}
+      {/* The fiat beside each row is what the amount is worth TODAY, not what it was worth
+          then: said once, above the list. */}
+      {!hide && merged.length > 0 && fmtFiat(1, price) && <p className="muted small history-fiat-note">{t("displayCurrency.historyNote")}</p>}
       {/* ONE list, so ONE empty state. These used to be two guards keyed on the
           individual sources, which contradicted the rendered list the moment the two
           disagreed: the screen announced "nothing matches" directly above rows it

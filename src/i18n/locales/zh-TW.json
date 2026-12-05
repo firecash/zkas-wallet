@@ -2600,5 +2600,19 @@
       "keys": "輸入 PIN 碼以顯示金鑰",
       "other": "輸入 PIN 碼以繼續"
     }
+  },
+  "displayCurrency": {
+    "title": "顯示貨幣",
+    "auto": "自動 ({{code}})",
+    "none": "無：不顯示價格，不取得任何資料",
+    "hint": "顯示在金額旁邊。匯率來自 ZKas 價格伺服器。",
+    "noneNote": "不顯示價格，錢包也不向價格伺服器請求。最私密的選擇。",
+    "noRate": "此貨幣的匯率暫不可用。在可用之前不顯示數值。",
+    "torNote": "開啟 Tor 時不取得價格。",
+    "lessThan": "不到 {{amount}}",
+    "todayValue": "今日 {{value}}",
+    "todayTitle": "今日價值",
+    "historyNote": "金額旁的數值按今日匯率計算。",
+    "rateFrom": "{{date}} 的匯率"
   }
 }

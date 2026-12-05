@@ -2600,5 +2600,19 @@
       "keys": "Andika PIN ili kuonyesha funguo zako",
       "other": "Andika PIN ili kuendelea"
     }
+  },
+  "displayCurrency": {
+    "title": "Sarafu ya kuonyesha",
+    "auto": "Otomatiki ({{code}})",
+    "none": "Hakuna: bila bei, hakuna kinachoombwa",
+    "hint": "Huonyeshwa kando ya kiasi. Viwango vinatoka kwenye seva ya bei ya ZKas.",
+    "noneNote": "Hakuna bei zinazoonyeshwa, na pochi haiziombi kutoka seva ya bei. Chaguo la faragha zaidi.",
+    "noRate": "Viwango vya sarafu hii bado havipatikani. Hakuna thamani itakayoonyeshwa hadi vipatikane.",
+    "torNote": "Tor ikiwashwa, bei haziombwi.",
+    "lessThan": "chini ya {{amount}}",
+    "todayValue": "{{value}} leo",
+    "todayTitle": "Thamani ya leo",
+    "historyNote": "Thamani kando ya kiasi ni kwa kiwango cha leo.",
+    "rateFrom": "kiwango cha {{date}}"
   }
 }

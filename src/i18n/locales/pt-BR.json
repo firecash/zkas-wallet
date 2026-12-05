@@ -2615,5 +2615,19 @@
       "keys": "Digite seu PIN para mostrar suas chaves",
       "other": "Digite seu PIN para continuar"
     }
+  },
+  "displayCurrency": {
+    "title": "Moeda exibida",
+    "auto": "Automático ({{code}})",
+    "none": "Nenhuma: sem preços, nada é buscado",
+    "hint": "Mostrada ao lado dos valores. As cotações vêm do servidor de preços da ZKas.",
+    "noneNote": "Nenhum preço é mostrado e a carteira não os pede ao servidor de preços. A opção mais privada.",
+    "noRate": "Ainda não há cotações para esta moeda. Nenhum valor é mostrado até que haja.",
+    "torNote": "Com o Tor ligado, os preços não são buscados.",
+    "lessThan": "menos de {{amount}}",
+    "todayValue": "{{value}} hoje",
+    "todayTitle": "Valor de hoje",
+    "historyNote": "Os valores ao lado dos montantes usam a cotação de hoje.",
+    "rateFrom": "cotação de {{date}}"
   }
 }

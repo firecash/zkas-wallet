@@ -2615,5 +2615,19 @@
       "keys": "Digita il PIN per mostrare le chiavi",
       "other": "Digita il PIN per continuare"
     }
+  },
+  "displayCurrency": {
+    "title": "Valuta mostrata",
+    "auto": "Auto ({{code}})",
+    "none": "Nessuna: niente prezzi, nessuna richiesta",
+    "hint": "Mostrata accanto agli importi. I tassi arrivano dal server dei prezzi di ZKas.",
+    "noneNote": "Nessun prezzo viene mostrato e il portafoglio non li chiede al server dei prezzi. La scelta più riservata.",
+    "noRate": "I tassi per questa valuta non sono ancora disponibili. Nessun valore viene mostrato finché non lo sono.",
+    "torNote": "Con Tor attivo, i prezzi non vengono richiesti.",
+    "lessThan": "meno di {{amount}}",
+    "todayValue": "{{value}} oggi",
+    "todayTitle": "Valore di oggi",
+    "historyNote": "I valori accanto agli importi sono al tasso di oggi.",
+    "rateFrom": "tasso del {{date}}"
   }
 }

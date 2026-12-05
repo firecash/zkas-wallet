@@ -2600,5 +2600,19 @@
       "keys": "Ketik PIN untuk menampilkan kunci Anda",
       "other": "Ketik PIN untuk melanjutkan"
     }
+  },
+  "displayCurrency": {
+    "title": "Mata uang tampilan",
+    "auto": "Otomatis ({{code}})",
+    "none": "Tidak ada: tanpa harga, tidak ada yang diambil",
+    "hint": "Ditampilkan di samping jumlah. Kurs berasal dari server harga ZKas.",
+    "noneNote": "Harga tidak ditampilkan, dan dompet tidak memintanya dari server harga. Pilihan paling privat.",
+    "noRate": "Kurs untuk mata uang ini belum tersedia. Tidak ada nilai yang ditampilkan sampai tersedia.",
+    "torNote": "Saat Tor aktif, harga tidak diambil.",
+    "lessThan": "kurang dari {{amount}}",
+    "todayValue": "{{value}} hari ini",
+    "todayTitle": "Nilai hari ini",
+    "historyNote": "Nilai di samping jumlah memakai kurs hari ini.",
+    "rateFrom": "kurs {{date}}"
   }
 }

@@ -2600,5 +2600,19 @@
       "keys": "Nhập mã PIN để hiện khóa",
       "other": "Nhập mã PIN để tiếp tục"
     }
+  },
+  "displayCurrency": {
+    "title": "Tiền tệ hiển thị",
+    "auto": "Tự động ({{code}})",
+    "none": "Không: không giá, không lấy gì",
+    "hint": "Hiện cạnh các số tiền. Tỷ giá lấy từ máy chủ giá của ZKas.",
+    "noneNote": "Không hiện giá, và ví không hỏi máy chủ giá. Lựa chọn riêng tư nhất.",
+    "noRate": "Chưa có tỷ giá cho tiền tệ này. Sẽ không hiện giá trị cho đến khi có.",
+    "torNote": "Khi bật Tor, giá không được lấy.",
+    "lessThan": "dưới {{amount}}",
+    "todayValue": "{{value}} hôm nay",
+    "todayTitle": "Giá trị hôm nay",
+    "historyNote": "Giá trị cạnh số tiền theo tỷ giá hôm nay.",
+    "rateFrom": "tỷ giá ngày {{date}}"
   }
 }

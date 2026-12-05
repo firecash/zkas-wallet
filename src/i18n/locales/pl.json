@@ -2630,5 +2630,19 @@
       "keys": "Wpisz PIN, aby pokazać klucze",
       "other": "Wpisz PIN, aby kontynuować"
     }
+  },
+  "displayCurrency": {
+    "title": "Waluta wyświetlania",
+    "auto": "Auto ({{code}})",
+    "none": "Brak: bez cen, nic nie jest pobierane",
+    "hint": "Pokazywana obok kwot. Kursy pochodzą z serwera cen ZKas.",
+    "noneNote": "Ceny nie są pokazywane, a portfel nie pyta o nie serwera cen. Najbardziej prywatny wybór.",
+    "noRate": "Kursy dla tej waluty nie są jeszcze dostępne. Do tego czasu wartość nie jest pokazywana.",
+    "torNote": "Z włączonym Tor ceny nie są pobierane.",
+    "lessThan": "mniej niż {{amount}}",
+    "todayValue": "{{value}} dziś",
+    "todayTitle": "Dzisiejsza wartość",
+    "historyNote": "Wartości obok kwot są według dzisiejszego kursu.",
+    "rateFrom": "kurs z {{date}}"
   }
 }

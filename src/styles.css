@@ -4246,3 +4246,9 @@ button { font-family: inherit; }
    word when both chips took equal halves); the connection chip takes what is left. */
 .walletbar { flex: 0 1 auto; }
 .walletbar-name { overflow-wrap: break-word; }
+
+/* Display currency: an approximate figure ("~€1.20") opens its rate date on tap. The hit area
+   is 44px tall without moving the line it sits in. */
+.fiat-approx { display: inline; min-height: 0; padding: 12px 0; margin: -12px 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.fiat-approx-date { color: var(--muted); }
+.history-fiat-note { margin: 4px 0 8px; }

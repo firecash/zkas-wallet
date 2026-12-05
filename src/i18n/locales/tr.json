@@ -2600,5 +2600,19 @@
       "keys": "Anahtarlarınızı göstermek için PIN'inizi yazın",
       "other": "Devam etmek için PIN'inizi yazın"
     }
+  },
+  "displayCurrency": {
+    "title": "Gösterim para birimi",
+    "auto": "Otomatik ({{code}})",
+    "none": "Yok: fiyat yok, hiçbir şey alınmaz",
+    "hint": "Tutarların yanında gösterilir. Kurlar ZKas fiyat sunucusundan gelir.",
+    "noneNote": "Fiyat gösterilmez ve cüzdan fiyat sunucusundan istemez. En gizli seçenek.",
+    "noRate": "Bu para birimi için kurlar henüz yok. Gelene kadar değer gösterilmez.",
+    "torNote": "Tor açıkken fiyatlar alınmaz.",
+    "lessThan": "{{amount}} altında",
+    "todayValue": "bugün {{value}}",
+    "todayTitle": "Bugünkü değer",
+    "historyNote": "Tutarların yanındaki değerler bugünkü kurdandır.",
+    "rateFrom": "{{date}} kuru"
   }
 }

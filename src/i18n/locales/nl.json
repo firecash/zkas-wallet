@@ -2600,5 +2600,19 @@
       "keys": "Typ je pincode om je sleutels te tonen",
       "other": "Typ je pincode om door te gaan"
     }
+  },
+  "displayCurrency": {
+    "title": "Weergavevaluta",
+    "auto": "Auto ({{code}})",
+    "none": "Geen: geen prijzen, niets opgehaald",
+    "hint": "Getoond naast bedragen. De koersen komen van de prijsserver van ZKas.",
+    "noneNote": "Er worden geen prijzen getoond en de wallet vraagt ze niet op bij de prijsserver. De meest private keuze.",
+    "noRate": "Koersen voor deze valuta zijn er nog niet. Tot dan wordt geen waarde getoond.",
+    "torNote": "Met Tor aan worden geen prijzen opgehaald.",
+    "lessThan": "minder dan {{amount}}",
+    "todayValue": "{{value}} vandaag",
+    "todayTitle": "Waarde van vandaag",
+    "historyNote": "De waarden naast bedragen zijn tegen de koers van vandaag.",
+    "rateFrom": "koers van {{date}}"
   }
 }

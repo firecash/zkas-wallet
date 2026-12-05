@@ -2615,5 +2615,19 @@
       "keys": "Saisissez votre PIN pour afficher vos clés",
       "other": "Saisissez votre PIN pour continuer"
     }
+  },
+  "displayCurrency": {
+    "title": "Devise d'affichage",
+    "auto": "Auto ({{code}})",
+    "none": "Aucune : pas de prix, rien n'est demandé",
+    "hint": "Affichée à côté des montants. Les taux viennent du serveur de prix ZKas.",
+    "noneNote": "Aucun prix n'est affiché et le portefeuille ne les demande pas au serveur de prix. Le choix le plus privé.",
+    "noRate": "Les taux de cette devise ne sont pas encore disponibles. Aucune valeur n'est affichée en attendant.",
+    "torNote": "Avec Tor activé, les prix ne sont pas demandés.",
+    "lessThan": "moins de {{amount}}",
+    "todayValue": "{{value}} aujourd'hui",
+    "todayTitle": "Valeur du jour",
+    "historyNote": "Les valeurs à côté des montants sont au taux du jour.",
+    "rateFrom": "taux du {{date}}"
   }
 }
