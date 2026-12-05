@@ -4968,7 +4968,7 @@ function Onboard({
       <div className="card">
         <h2>{t("onboard.importTitle")}</h2>
         <label>{t("onboard.seedLabel")}</label>
-        <SecretTextarea value={importHex} onChange={(e) => setImportHex(e.target.value)} placeholder={t("onboard.importPlaceholder")} />
+        <SecretTextarea value={importHex} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setImportHex(e.target.value)} placeholder={t("onboard.importPlaceholder")} />
         {phraseHint() && <div className="muted small" style={{ marginTop: -4, marginBottom: 6 }}>{phraseHint()}</div>}
         <label>{t("onboard.createdWhen")}</label>
         <input type="date" value={createdDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setCreatedDate(e.target.value)} />

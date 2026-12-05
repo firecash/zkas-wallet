@@ -62,8 +62,10 @@ describe("an exponent in the amount field is expanded, never concatenated", () =
     expect(sanitizeAmountInput("1.5e2")).toBe("150");
   });
 
-  it("drops what is below the chain's smallest unit rather than inventing digits", () => {
-    expect(sanitizeAmountInput("1e-20")).toBe("0");
+  it("refuses what is below the chain's smallest unit, like the same number typed out", () => {
+    // L3 (fix round 5 Dec): this rounded to "0" through toFixed(8). "0.00000000000000000001"
+    // typed out is refused (more than 8 decimals), so the exponent form is refused too.
+    expect(sanitizeAmountInput("1e-20")).toBe("");
   });
 
   it("refuses what cannot be written as a plain decimal", () => {

@@ -40,7 +40,10 @@ describe("a seed is validated before it is stored", () => {
   });
 
   it("the seed textarea is not autocompleted, corrected or spellchecked", () => {
-    const i = src.indexOf("<textarea value={importHex}");
+    // A SecretTextarea since the fix round (FLAG_SECURE and blur while away); the attributes
+    // are still written out here, at the field, not only as the component's defaults.
+    const i = src.indexOf("<SecretTextarea value={importHex}");
+    expect(i).toBeGreaterThan(0);
     const tag = src.slice(i, src.indexOf(">", i));
     expect(tag).toContain('autoComplete="off"');
     expect(tag).toContain('autoCorrect="off"');
