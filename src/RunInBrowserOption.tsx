@@ -3,6 +3,7 @@
 // Public chain data comes from ZKas's chain files and gateway, which see this browser's IP.
 import { useTranslation } from "react-i18next";
 import { browserEngineAvailable, browserModeChosen } from "./webengine";
+import { safariMayEraseStorage } from "./lib/iosweb";
 
 export function RunInBrowserOption({ busy, onStart }: { busy?: boolean; onStart: () => void | Promise<void> }) {
   const { t } = useTranslation();
@@ -16,6 +17,9 @@ export function RunInBrowserOption({ busy, onStart }: { busy?: boolean; onStart:
       <span>
         <b>{t("runInBrowserOption.title")}</b>
         <small>{t("runInBrowserOption.desc")}</small>
+        {/* Safari on iPhone erases a site's storage after 7 days without a visit: here that is
+            the seed. Said before choosing, not after; the option stays available. */}
+        {safariMayEraseStorage() && <small className="connection-option-warn">{t("runInBrowserOption.safariErase")}</small>}
       </span>
       <span>{on ? t("connectionButton.on") : t("connectionButton.use")}</span>
     </button>

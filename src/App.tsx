@@ -44,6 +44,7 @@ import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivity";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, sanitizeAmountInput, shortAddr, trimTrailingZeros } from "./lib/utils";
 import { readLocal, writeLocal } from "./lib/safestore";
+import { iosStandalone, isIosBrowser, safariMayEraseStorage } from "./lib/iosweb";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
@@ -796,9 +797,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // Guards a single in-flight self-heal restart of the on-device engine, so a
   // failure streak triggers at most one restart at a time (not one per second).
   const engineHealing = useRef(false);
-  // Notification permission is requested only once a wallet actually exists —
-  // a prompt before that is noise users refuse, and a refusal is sticky.
-  const notifAsked = useRef(false);
   /// Last balance seen while the wallet was FULLY synced, so an arrival is a real
   /// arrival and not the scan still finding notes. null until the first final reading.
   // Seeded from storage, NOT null. A baseline that resets on every launch cannot
@@ -1160,8 +1158,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       setPollStalled(false);
       setReachError(null);
       setReachable(true);
-      // Ask for notification permission only once a wallet actually exists —
-      // before that the prompt is noise users refuse, and a refusal is sticky.
       // Warm the on-device signer the moment a wallet is present, not when Send is
       // pressed.
       //
@@ -1200,10 +1196,11 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           }
         })();
       }
-      if (s.has_wallet && !notifAsked.current) {
-        notifAsked.current = true;
-        void ensureNotificationPermission();
-      }
+      // Notification permission is NOT requested here. It used to be, from this poll, once a
+      // wallet existed: a prompt with no tap behind it, which Safari ignores or blocks outright
+      // and every browser counts against the site. Now only from the user's own tap on
+      // Settings -> "Payment alerts" (NotificationSetting). Alerts still fire wherever
+      // permission was granted (`notifyOs`).
       // Have a LOCAL engine build the wallet's spend index now, in the background,
       // rather than on the first payment. The engine only ever armed that build at the
       // end of a caught-up sync pass and behind a memory floor sized for the hosted
@@ -1555,9 +1552,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     // current daemon URL — wallet switches and daemon changes reload the app,
     // so this one boot-time call covers every rotation.
     void bgSyncReconfigure();
-    // Notification permission is NOT requested here: it fires from `refresh` once
-    // a wallet actually exists — a prompt before that is noise users refuse, and
-    // a refusal is sticky.
+    // Notification permission is NOT requested here, nor from `refresh`: only from a tap on
+    // Settings -> "Payment alerts".
     // 1s, not 4s: the daemon now sees a payment in the mempool within a second of it
     // being broadcast, so a slow poll here would be the only thing left making a payment
     // feel sluggish. The call is a cheap read of in-memory state.
@@ -1715,6 +1711,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         <LanguageButton compact />
         <HostedNotice />
         <LanguageNotice />
+        {status?.has_wallet && <SafariEraseNotice />}
         {status && <IosInstallNotice hasWallet={!!status.has_wallet} />}
         <DesktopUpdateNotice />
       </div>
@@ -2168,18 +2165,19 @@ function DesktopUpdateNotice() {
   );
 }
 
-/// Is this page running as an iOS Home Screen web app (its own storage partition)?
-function iosStandalone(): boolean {
-  if (typeof window === "undefined") return false;
-  if ((navigator as Navigator & { standalone?: boolean }).standalone === true) return true;
-  return typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches;
-}
-
-/// iPhone or iPad browser (iPadOS reports itself as a Mac, but with touch).
-function isIosBrowser(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  return /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+/// "Run in this browser" in a Safari tab on iPhone/iPad: Safari may erase this site's storage —
+/// the seed, the wallet list and the scan checkpoint — after 7 days without a visit. Said on the
+/// wallet screen for as long as that holds, in one line: back up the phrase; a Home Screen web
+/// app (exempt) or the app avoids it. Never blocks anything.
+function SafariEraseNotice() {
+  const { t } = useTranslation();
+  if (isDesktop() || isNative() || !browserModeChosen() || !safariMayEraseStorage()) return null;
+  return (
+    <div className="warnbar" role="note">
+      <ShieldAlert className="warnbar-icon" aria-hidden="true" size={17} strokeWidth={2.2} />
+      <div>{t("safariEraseNotice.text")}</div>
+    </div>
+  );
 }
 
 const IOS_INSTALL_NOTICE_KEY = "ios_install_notice_dismissed";
@@ -5834,6 +5832,7 @@ function AppearanceCard() {
         ))}
       </div>
       <SoundSetting />
+      <NotificationSetting />
       <AnimationSetting />
     </div>
   );
@@ -5881,6 +5880,47 @@ function SoundSetting() {
         }}
       />
       <span><b>{t("soundSetting.title")}</b><br /><span className="muted small">{t("soundSetting.detail")}</span></span>
+    </label>
+  );
+}
+
+/// OS alerts when a payment arrives. The browser's permission prompt is asked for here, from the
+/// user's own tap, and nowhere else (it used to fire from the status poll, without one). Shown
+/// where the page can ask: a browser with the Notification API. Once granted or blocked, only
+/// the browser's site settings can change it, and the row says which.
+function NotificationSetting() {
+  const { t } = useTranslation();
+  const [perm, setPerm] = useState<NotificationPermission | null>(() => {
+    try {
+      return typeof Notification === "undefined" || isNative() ? null : Notification.permission;
+    } catch {
+      return null;
+    }
+  });
+  if (perm === null) return null;
+  return (
+    <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: perm === "default" ? "pointer" : undefined, marginTop: 14 }}>
+      <input
+        type="checkbox"
+        checked={perm === "granted"}
+        disabled={perm !== "default"}
+        style={{ marginTop: 3 }}
+        onChange={(e) => {
+          if (!e.target.checked) return;
+          void ensureNotificationPermission().then(() => {
+            try {
+              setPerm(Notification.permission);
+            } catch {
+              /* unchanged */
+            }
+          });
+        }}
+      />
+      <span>
+        <b>{t("notificationSetting.title")}</b>
+        <br />
+        <span className="muted small">{perm === "denied" ? t("notificationSetting.blocked") : t("notificationSetting.detail")}</span>
+      </span>
     </label>
   );
 }

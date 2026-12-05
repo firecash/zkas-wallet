@@ -637,6 +637,9 @@
   "hostedNotice": {
     "browserWallet": "Portafoglio browser. <b><a>Scarica l'app più sicura</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari può cancellare questo portafoglio dopo 7 giorni senza visite. Fai il backup della frase di recupero e usa «Aggiungi alla schermata Home» o l'app per evitarlo."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponibile (hai {{current}}).",
     "download": "Scarica",
@@ -2181,7 +2184,8 @@
   },
   "runInBrowserOption": {
     "title": "Esegui in questo browser",
-    "desc": "Il più privato sul web: le tue chiavi non lasciano mai questo browser e nessun servizio vede il tuo wallet. Scarica i file della catena da ZKas e dalla sua CDN Cloudflare. Vedono il tuo IP, non il tuo wallet."
+    "desc": "Il più privato sul web: le tue chiavi non lasciano mai questo browser e nessun servizio vede il tuo wallet. Scarica i file della catena da ZKas e dalla sua CDN Cloudflare. Vedono il tuo IP, non il tuo wallet.",
+    "safariErase": "Su iPhone, Safari può cancellare questo portafoglio se il sito non viene visitato per 7 giorni. Fai il backup della frase di recupero; «Aggiungi alla schermata Home» o l'app lo evitano."
   },
   "browserEngine": {
     "notInBrowser": "Non disponibile mentre il wallet funziona in questo browser. Usa l’app o il servizio pubblico per questo."
@@ -2434,6 +2438,11 @@
   "soundSetting": {
     "title": "Effetti sonori",
     "detail": "Un breve suono quando un pagamento viene inviato o ricevuto."
+  },
+  "notificationSetting": {
+    "title": "Avvisi di pagamento",
+    "detail": "Una notifica su questo dispositivo quando arriva un pagamento.",
+    "blocked": "Bloccati per questo sito nelle impostazioni del browser."
   },
   "fx": {
     "sent": "Inviato",

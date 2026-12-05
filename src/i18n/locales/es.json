@@ -637,6 +637,9 @@
   "hostedNotice": {
     "browserWallet": "Billetera web. <b><a>Consigue la app más segura</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari puede borrar esta billetera tras 7 días sin visitas. Respalda tu frase de recuperación y usa «Añadir a pantalla de inicio» o la app para evitarlo."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponible (tienes {{current}}).",
     "download": "Descargar",
@@ -2181,7 +2184,8 @@
   },
   "runInBrowserOption": {
     "title": "Ejecutar en este navegador",
-    "desc": "Lo más privado en la web: tus claves nunca salen de este navegador y ningún servicio de billetera ve tu billetera. Descarga archivos de la cadena de ZKas y su CDN de Cloudflare. Ven tu IP, no tu billetera."
+    "desc": "Lo más privado en la web: tus claves nunca salen de este navegador y ningún servicio de billetera ve tu billetera. Descarga archivos de la cadena de ZKas y su CDN de Cloudflare. Ven tu IP, no tu billetera.",
+    "safariErase": "En iPhone, Safari puede borrar esta billetera si pasan 7 días sin visitar el sitio. Respalda tu frase de recuperación; «Añadir a pantalla de inicio» o la app lo evitan."
   },
   "browserEngine": {
     "notInBrowser": "No disponible mientras la billetera funciona en este navegador. Usa la app o el servicio público para esto."
@@ -2434,6 +2438,11 @@
   "soundSetting": {
     "title": "Efectos de sonido",
     "detail": "Un sonido breve al enviar o recibir un pago."
+  },
+  "notificationSetting": {
+    "title": "Alertas de pago",
+    "detail": "Una notificación en este dispositivo cuando llega un pago.",
+    "blocked": "Bloqueadas para este sitio en los ajustes del navegador."
   },
   "fx": {
     "sent": "Enviado",

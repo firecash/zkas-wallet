@@ -673,6 +673,9 @@
   "hostedNotice": {
     "browserWallet": "Tarayıcı cüzdanı. <b><a>Daha güvenli uygulamayı alın</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari, 7 gün ziyaret edilmezse bu cüzdanı silebilir. Kurtarma ifadenizi yedekleyin ve bunu önlemek için \"Ana Ekrana Ekle\" ya da uygulamayı kullanın."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} kullanıma hazır (sürümünüz: {{current}}).",
     "download": "İndir",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "Bu tarayıcıda çalıştır",
-    "desc": "Web’de en gizlisi: anahtarlarınız bu tarayıcıdan hiç çıkmaz ve hiçbir cüzdan hizmeti cüzdanınızı görmez. Zincir dosyalarını ZKas ve Cloudflare CDN’sinden indirir. IP’nizi görürler, cüzdanınızı değil."
+    "desc": "Web’de en gizlisi: anahtarlarınız bu tarayıcıdan hiç çıkmaz ve hiçbir cüzdan hizmeti cüzdanınızı görmez. Zincir dosyalarını ZKas ve Cloudflare CDN’sinden indirir. IP’nizi görürler, cüzdanınızı değil.",
+    "safariErase": "iPhone'da Safari, site 7 gün ziyaret edilmezse bu cüzdanı silebilir. Kurtarma ifadenizi yedekleyin; \"Ana Ekrana Ekle\" veya uygulama bunu önler."
   },
   "browserEngine": {
     "notInBrowser": "Cüzdan bu tarayıcıda çalışırken kullanılamaz. Bunun için uygulamayı veya genel hizmeti kullanın."
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "Ses efektleri",
     "detail": "Bir ödeme gönderildiğinde veya alındığında kısa bir ses."
+  },
+  "notificationSetting": {
+    "title": "Ödeme bildirimleri",
+    "detail": "Bir ödeme geldiğinde bu cihazda bildirim.",
+    "blocked": "Bu site için tarayıcı ayarlarında engellendi."
   },
   "fx": {
     "sent": "Gönderildi",

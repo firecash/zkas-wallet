@@ -637,6 +637,9 @@
   "hostedNotice": {
     "browserWallet": "Carteira no navegador. <b><a>Baixe o app mais seguro</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "O Safari pode apagar esta carteira após 7 dias sem visita. Faça backup da frase de recuperação e use \"Adicionar à Tela de Início\" ou o app para evitar isso."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponível (você tem {{current}}).",
     "download": "Baixar",
@@ -2181,7 +2184,8 @@
   },
   "runInBrowserOption": {
     "title": "Executar neste navegador",
-    "desc": "O mais privado na web: suas chaves nunca saem deste navegador e nenhum serviço vê sua carteira. Baixa arquivos da cadeia do ZKas e da sua CDN Cloudflare. Eles veem seu IP, não sua carteira."
+    "desc": "O mais privado na web: suas chaves nunca saem deste navegador e nenhum serviço vê sua carteira. Baixa arquivos da cadeia do ZKas e da sua CDN Cloudflare. Eles veem seu IP, não sua carteira.",
+    "safariErase": "No iPhone, o Safari pode apagar esta carteira se o site ficar 7 dias sem visita. Faça backup da frase de recuperação; \"Adicionar à Tela de Início\" ou o app evitam isso."
   },
   "browserEngine": {
     "notInBrowser": "Indisponível enquanto a carteira roda neste navegador. Use o app ou o serviço público para isso."
@@ -2434,6 +2438,11 @@
   "soundSetting": {
     "title": "Efeitos sonoros",
     "detail": "Um som curto quando um pagamento é enviado ou recebido."
+  },
+  "notificationSetting": {
+    "title": "Alertas de pagamento",
+    "detail": "Uma notificação neste dispositivo quando um pagamento chegar.",
+    "blocked": "Bloqueados para este site nas configurações do navegador."
   },
   "fx": {
     "sent": "Enviado",

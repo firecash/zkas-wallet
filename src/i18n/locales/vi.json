@@ -633,6 +633,9 @@
   "hostedNotice": {
     "browserWallet": "Ví trình duyệt. <b><a>Tải ứng dụng an toàn hơn</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari có thể xóa ví này sau 7 ngày không truy cập. Hãy sao lưu cụm từ khôi phục và dùng \"Thêm vào MH chính\" hoặc ứng dụng để tránh điều đó."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} có sẵn (bạn có {{current}}).",
     "download": "Tải về",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "Chạy trong trình duyệt này",
-    "desc": "Riêng tư nhất trên web: khóa của bạn không bao giờ rời trình duyệt này và không dịch vụ nào thấy ví của bạn. Tải tệp chuỗi từ ZKas và CDN Cloudflare của nó. Họ thấy IP của bạn, không thấy ví của bạn."
+    "desc": "Riêng tư nhất trên web: khóa của bạn không bao giờ rời trình duyệt này và không dịch vụ nào thấy ví của bạn. Tải tệp chuỗi từ ZKas và CDN Cloudflare của nó. Họ thấy IP của bạn, không thấy ví của bạn.",
+    "safariErase": "Trên iPhone, Safari có thể xóa ví này nếu trang không được truy cập trong 7 ngày. Hãy sao lưu cụm từ khôi phục; \"Thêm vào MH chính\" hoặc ứng dụng sẽ tránh được điều này."
   },
   "browserEngine": {
     "notInBrowser": "Không khả dụng khi ví chạy trong trình duyệt này. Hãy dùng ứng dụng hoặc dịch vụ công cộng cho việc này."
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",
     "detail": "Một âm thanh ngắn khi gửi hoặc nhận thanh toán."
+  },
+  "notificationSetting": {
+    "title": "Thông báo thanh toán",
+    "detail": "Thông báo trên thiết bị này khi có khoản thanh toán đến.",
+    "blocked": "Đã bị chặn cho trang này trong cài đặt trình duyệt."
   },
   "fx": {
     "sent": "Đã gửi",

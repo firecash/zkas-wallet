@@ -673,6 +673,9 @@
   "hostedNotice": {
     "browserWallet": "浏览器钱包。<b><a>下载更安全的 App</a></b>。"
   },
+  "safariEraseNotice": {
+    "text": "7 天未访问，Safari 可能会清除此钱包。请备份助记词，并使用“添加到主屏幕”或 App 来避免。"
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 已可用（当前为 {{current}}）。",
     "download": "下载",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "在此浏览器中运行",
-    "desc": "网页上最私密的方式：你的密钥从不离开此浏览器，任何服务都看不到你的钱包。从 ZKas 及其 Cloudflare CDN 下载链文件。它们能看到你的 IP，看不到你的钱包。"
+    "desc": "网页上最私密的方式：你的密钥从不离开此浏览器，任何服务都看不到你的钱包。从 ZKas 及其 Cloudflare CDN 下载链文件。它们能看到你的 IP，看不到你的钱包。",
+    "safariErase": "在 iPhone 上，若 7 天未访问本站，Safari 可能会清除此钱包。请备份助记词；“添加到主屏幕”或使用 App 可避免。"
   },
   "browserEngine": {
     "notInBrowser": "钱包在此浏览器中运行时不可用。请使用应用或公共服务。"
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "音效",
     "detail": "发送或收到付款时播放一段简短的提示音。"
+  },
+  "notificationSetting": {
+    "title": "收款提醒",
+    "detail": "收到付款时在此设备上通知。",
+    "blocked": "已在浏览器的网站设置中被阻止。"
   },
   "fx": {
     "sent": "已发送",

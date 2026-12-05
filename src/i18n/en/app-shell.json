@@ -43,6 +43,9 @@
   "hostedNotice": {
     "browserWallet": "Browser wallet. <b><a>Get the safer app</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari may erase this wallet after 7 days without a visit. Back up your recovery phrase, and use Add to Home Screen or the app to avoid it."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} is available (you have {{current}}).",
     "download": "Download",

@@ -231,6 +231,11 @@
     "title": "Sound effects",
     "detail": "A short sound when a payment is sent or received."
   },
+  "notificationSetting": {
+    "title": "Payment alerts",
+    "detail": "A notification on this device when a payment arrives.",
+    "blocked": "Blocked for this site in the browser's settings."
+  },
   "fx": {
     "sent": "Sent",
     "received": "Received"

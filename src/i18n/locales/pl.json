@@ -681,6 +681,9 @@
   "hostedNotice": {
     "browserWallet": "Portfel przeglądarkowy. <b><a>Pobierz bezpieczniejszą aplikację</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari może usunąć ten portfel po 7 dniach bez odwiedzin. Zrób kopię zapasową frazy odzyskiwania i użyj „Do ekranu początkowego” lub aplikacji, aby tego uniknąć."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} jest dostępny (masz {{current}}).",
     "download": "Pobierz",
@@ -2196,7 +2199,8 @@
   },
   "runInBrowserOption": {
     "title": "Uruchom w tej przeglądarce",
-    "desc": "Najbardziej prywatnie w sieci: klucze nigdy nie opuszczają tej przeglądarki, a żadna usługa nie widzi portfela. Pobiera pliki łańcucha z ZKas i jego CDN Cloudflare. Widzą Twoje IP, nie Twój portfel."
+    "desc": "Najbardziej prywatnie w sieci: klucze nigdy nie opuszczają tej przeglądarki, a żadna usługa nie widzi portfela. Pobiera pliki łańcucha z ZKas i jego CDN Cloudflare. Widzą Twoje IP, nie Twój portfel.",
+    "safariErase": "Na iPhonie Safari może usunąć ten portfel, jeśli strona nie będzie odwiedzana przez 7 dni. Zrób kopię zapasową frazy odzyskiwania; „Do ekranu początkowego” lub aplikacja temu zapobiegają."
   },
   "browserEngine": {
     "notInBrowser": "Niedostępne, gdy portfel działa w tej przeglądarce. Użyj do tego aplikacji lub usługi publicznej."
@@ -2449,6 +2453,11 @@
   "soundSetting": {
     "title": "Efekty dźwiękowe",
     "detail": "Krótki dźwięk przy wysłaniu lub otrzymaniu płatności."
+  },
+  "notificationSetting": {
+    "title": "Powiadomienia o płatnościach",
+    "detail": "Powiadomienie na tym urządzeniu, gdy nadejdzie płatność.",
+    "blocked": "Zablokowane dla tej strony w ustawieniach przeglądarki."
   },
   "fx": {
     "sent": "Wysłano",

@@ -673,6 +673,9 @@
   "hostedNotice": {
     "browserWallet": "Dompet pelayar. <b><a>Dapatkan aplikasi lebih selamat</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari mungkin memadam dompet ini selepas 7 hari tanpa lawatan. Sandarkan frasa pemulihan anda, dan gunakan \"Tambah ke Skrin Utama\" atau aplikasi untuk mengelakkannya."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} tersedia (anda ada {{current}}).",
     "download": "Muat turun",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "Jalankan dalam pelayar ini",
-    "desc": "Paling peribadi di web: kunci anda tidak pernah meninggalkan pelayar ini dan tiada perkhidmatan melihat dompet anda. Memuat turun fail rantaian dari ZKas dan CDN Cloudflarenya. Mereka melihat IP anda, bukan dompet anda."
+    "desc": "Paling peribadi di web: kunci anda tidak pernah meninggalkan pelayar ini dan tiada perkhidmatan melihat dompet anda. Memuat turun fail rantaian dari ZKas dan CDN Cloudflarenya. Mereka melihat IP anda, bukan dompet anda.",
+    "safariErase": "Di iPhone, Safari mungkin memadam dompet ini jika laman tidak dilawati selama 7 hari. Sandarkan frasa pemulihan anda; \"Tambah ke Skrin Utama\" atau aplikasi mengelakkannya."
   },
   "browserEngine": {
     "notInBrowser": "Tidak tersedia semasa dompet berjalan dalam pelayar ini. Gunakan aplikasi atau perkhidmatan awam untuk ini."
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "Kesan bunyi",
     "detail": "Bunyi pendek apabila bayaran dihantar atau diterima."
+  },
+  "notificationSetting": {
+    "title": "Makluman pembayaran",
+    "detail": "Pemberitahuan pada peranti ini apabila bayaran diterima.",
+    "blocked": "Disekat untuk laman ini dalam tetapan pelayar."
   },
   "fx": {
     "sent": "Dihantar",

@@ -633,6 +633,9 @@
   "hostedNotice": {
     "browserWallet": "Browser-portemonnee. <b><a>Download de veiligere app</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari kan deze portemonnee wissen na 7 dagen zonder bezoek. Maak een back-up van je herstelzin en gebruik 'Zet op beginscherm' of de app om dat te voorkomen."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} is beschikbaar (je hebt {{current}}).",
     "download": "Downloaden",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "In deze browser uitvoeren",
-    "desc": "Het meest privé op het web: je sleutels verlaten deze browser nooit en geen walletdienst ziet je wallet. Downloadt chainbestanden van ZKas en zijn Cloudflare-CDN. Zij zien je IP, niet je wallet."
+    "desc": "Het meest privé op het web: je sleutels verlaten deze browser nooit en geen walletdienst ziet je wallet. Downloadt chainbestanden van ZKas en zijn Cloudflare-CDN. Zij zien je IP, niet je wallet.",
+    "safariErase": "Op iPhone kan Safari deze portemonnee wissen als de site 7 dagen niet bezocht wordt. Maak een back-up van je herstelzin; 'Zet op beginscherm' of de app voorkomt dit."
   },
   "browserEngine": {
     "notInBrowser": "Niet beschikbaar zolang de wallet in deze browser draait. Gebruik hiervoor de app of de openbare dienst."
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "Geluidseffecten",
     "detail": "Een kort geluid wanneer een betaling wordt verzonden of ontvangen."
+  },
+  "notificationSetting": {
+    "title": "Betalingsmeldingen",
+    "detail": "Een melding op dit apparaat wanneer er een betaling binnenkomt.",
+    "blocked": "Geblokkeerd voor deze site in de browserinstellingen."
   },
   "fx": {
     "sent": "Verzonden",

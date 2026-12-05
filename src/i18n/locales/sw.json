@@ -633,6 +633,9 @@
   "hostedNotice": {
     "browserWallet": "Mkoba wa kivinjari. <b><a>Pata programu salama zaidi</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari inaweza kufuta mkoba huu baada ya siku 7 bila kutembelewa. Hifadhi rudufu maneno yako ya kurejesha, na utumie \"Ongeza kwenye Skrini ya Nyumbani\" au programu ili kuepuka hilo."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} inapatikana (una {{current}}).",
     "download": "Pakua",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "Endesha kwenye kivinjari hiki",
-    "desc": "Faragha zaidi kwenye wavuti: funguo zako haziondoki kwenye kivinjari hiki na hakuna huduma inayoona pochi yako. Hupakua faili za mnyororo kutoka ZKas na CDN yake ya Cloudflare. Wanaona IP yako, si pochi yako."
+    "desc": "Faragha zaidi kwenye wavuti: funguo zako haziondoki kwenye kivinjari hiki na hakuna huduma inayoona pochi yako. Hupakua faili za mnyororo kutoka ZKas na CDN yake ya Cloudflare. Wanaona IP yako, si pochi yako.",
+    "safariErase": "Kwenye iPhone, Safari inaweza kufuta mkoba huu ikiwa tovuti haitatembelewa kwa siku 7. Hifadhi rudufu maneno yako ya kurejesha; \"Ongeza kwenye Skrini ya Nyumbani\" au programu huzuia hili."
   },
   "browserEngine": {
     "notInBrowser": "Haipatikani wakati pochi inaendeshwa kwenye kivinjari hiki. Tumia programu au huduma ya umma kwa hili."
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "Madoido ya sauti",
     "detail": "Sauti fupi malipo yanapotumwa au kupokelewa."
+  },
+  "notificationSetting": {
+    "title": "Arifa za malipo",
+    "detail": "Arifa kwenye kifaa hiki malipo yanapowasili.",
+    "blocked": "Imezuiwa kwa tovuti hii katika mipangilio ya kivinjari."
   },
   "fx": {
     "sent": "Imetumwa",

@@ -633,6 +633,9 @@
   "hostedNotice": {
     "browserWallet": "브라우저 지갑입니다. <b><a>더 안전한 앱 받기</a></b>."
   },
+  "safariEraseNotice": {
+    "text": "Safari는 7일 동안 방문하지 않으면 이 지갑을 삭제할 수 있습니다. 복구 구문을 백업하고 '홈 화면에 추가'나 앱을 사용하세요."
+  },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 사용 가능 (현재 {{current}}).",
     "download": "다운로드",
@@ -2166,7 +2169,8 @@
   },
   "runInBrowserOption": {
     "title": "이 브라우저에서 실행",
-    "desc": "웹에서 가장 사적인 방식: 키가 이 브라우저를 떠나지 않으며 어떤 서비스도 지갑을 보지 못합니다. ZKas와 Cloudflare CDN에서 체인 파일을 내려받습니다. IP는 보이지만 지갑은 보이지 않습니다."
+    "desc": "웹에서 가장 사적인 방식: 키가 이 브라우저를 떠나지 않으며 어떤 서비스도 지갑을 보지 못합니다. ZKas와 Cloudflare CDN에서 체인 파일을 내려받습니다. IP는 보이지만 지갑은 보이지 않습니다.",
+    "safariErase": "iPhone의 Safari는 7일 동안 사이트를 방문하지 않으면 이 지갑을 삭제할 수 있습니다. 복구 구문을 백업하세요. '홈 화면에 추가'나 앱을 쓰면 삭제되지 않습니다."
   },
   "browserEngine": {
     "notInBrowser": "지갑이 이 브라우저에서 실행되는 동안에는 사용할 수 없습니다. 앱이나 공개 서비스를 이용하세요."
@@ -2419,6 +2423,11 @@
   "soundSetting": {
     "title": "효과음",
     "detail": "결제를 보내거나 받을 때 짧은 소리가 납니다."
+  },
+  "notificationSetting": {
+    "title": "결제 알림",
+    "detail": "결제가 도착하면 이 기기에 알림을 보냅니다.",
+    "blocked": "브라우저 설정에서 이 사이트의 알림이 차단되었습니다."
   },
   "fx": {
     "sent": "보냄",
