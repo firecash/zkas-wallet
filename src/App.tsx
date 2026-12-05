@@ -7,6 +7,7 @@ import { BridgeUpdateNotice } from "./components/BridgeUpdateNotice";
 import i18n, { formatAmount, formatDate } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice } from "./TopNotice";
+import { groupByDay, relativeDay } from "./historyGroups";
 import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment } from "react";
 import { createPortal } from "react-dom";
@@ -8045,6 +8046,20 @@ function fmtTime(ms: number): string {
   });
 }
 
+/// The time of day alone: History rows sit under a day heading that already names the date.
+function fmtClock(ms: number): string {
+  return formatDate(ms, { hour: "2-digit", minute: "2-digit" });
+}
+
+/// A History day heading: "Today", "Yesterday", or the date (with the year once it is not this one).
+function dayLabel(dayStartMs: number | null): string {
+  if (dayStartMs === null) return i18n.t("history.undated");
+  const rel = relativeDay(dayStartMs);
+  if (rel) return rel === "today" ? i18n.t("history.today") : i18n.t("history.yesterday");
+  const thisYear = new Date(dayStartMs).getFullYear() === new Date().getFullYear();
+  return formatDate(dayStartMs, { weekday: "short", month: "short", day: "numeric", ...(thisYear ? {} : { year: "numeric" }) });
+}
+
 // On-device history of sends made from this device. The daemon keeps no per-wallet
 // history, so this is the record; each row links to the tx on the explorer.
 // A just-broadcast send lands here directly (no separate success screen) with a
@@ -8143,6 +8158,8 @@ const History = memo(function History({
   const [detail, setDetail] = useState<(ChainHistoryRow & { confs?: number }) | null>(null);
   const [q, setQ] = useState("");
   const [kindFilter, setKindFilter] = useState<"all" | "received" | "sent" | "coinbase">("all");
+  // Days whose folded "Votes" row is open.
+  const [openVotes, setOpenVotes] = useState<Set<string>>(() => new Set());
   // Bumped when a label is saved or the address book changes: the only two events
   // after which the per-render lookup tables below need rebuilding.
   const [labelRevision, setLabelRevision] = useState(0);
@@ -8411,51 +8428,7 @@ const History = memo(function History({
       </div>
     );
   }
-  return (
-    <div className="card">
-      <div className="history-heading">
-        <h2>{t("history.title")}</h2>
-      </div>
-      {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} />}
-      {fresh && (
-        <div className="sentbanner appear">
-          <span className="sent-check small">✓</span>
-          <div>
-            <Trans i18nKey="history.sentPrivately" components={{ b: <b /> }} />
-          </div>
-          {/* Explicit arrow, not the bare handler: passing it directly would hand
-              the click event in as the "prefill address" argument. */}
-          {onSendAnother && (
-            <button className="btn ghost small" style={{ flex: "none" }} onClick={() => onSendAnother()}>
-              {t("history.sendAnother")}
-            </button>
-          )}
-        </div>
-      )}
-      {allRows.length > 3 && (
-        <div className="filterbar">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("history.searchPlaceholder")} />
-          {(["all", "received", "sent", "coinbase"] as const).map((k) => {
-            const label = k === "all" ? t("history.filterAll") : k === "coinbase" ? t("history.filterMined") : k === "sent" ? t("history.filterSent") : t("history.filterReceived");
-            return (
-              <button key={k} className={"chip" + (kindFilter === k ? " on" : "")} title={label} onClick={() => setKindFilter(k)}>
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {/* ONE list, so ONE empty state. These used to be two guards keyed on the
-          individual sources, which contradicted the rendered list the moment the two
-          disagreed: the screen announced "nothing matches" directly above rows it
-          was showing. */}
-      {(allRows.length > 0 || txs.length > 0) && merged.length === 0 && (
-        <p className="muted small">{t("history.nothingMatches")}</p>
-      )}
-      <div className="txlist">
-        {/* Device-recorded sends the chain scan has not caught up to yet sit on top;
-            `notYetOnChain` keeps the two sources from showing the same payment twice. */}
-          {shownRows.map((row, ri) => {
+  const renderRow = (row: (typeof shownRows)[number], ri: number) => {
             if (row.t === "device") {
               const tx = row.tx;
               return (
@@ -8467,19 +8440,22 @@ const History = memo(function History({
                   onClick={() => setDetail(localTxToRow(tx))}
                 >
                   <div className="txrow-main">
-                    <span className="txrow-amt neg">{hide ? MASK : <>{t("history.minusZkas", { amount: formatAmount(tx.amountFc) })}{fmtFiat(tx.amountFc, price) ? <span className="fiat-sub small"> · {fmtFiat(tx.amountFc, price)}</span> : null}</>}</span>
+                    <span className="txrow-amtcol">
+                      <span className="txrow-amt neg">{hide ? MASK : t("history.minusZkas", { amount: formatAmount(tx.amountFc) })}</span>
+                      {!hide && fmtFiat(tx.amountFc, price) ? <span className="txrow-fiat">{fmtFiat(tx.amountFc, price)}</span> : null}
+                    </span>
                     <span className={"txrow-badge " + ((tx.confs ?? 0) >= 1 ? "done" : "pending")}>{confBadge(tx)}</span>
                   </div>
                   <div className="txrow-sub">
                     <span className="mono">{t("history.toAddr", { addr: shortAddr(tx.to) })}</span>
-                    <span>{fmtTime(tx.ts)}</span>
+                    <span>{fmtClock(tx.ts)}</span>
                   </div>
                   {lookups.label(tx.txid) && <div className="txrow-label">{lookups.label(tx.txid)}</div>}
                 </button>
               );
             }
             const r = row.row;
-            const when = usableTime(r.timestamp) ? fmtTime(r.timestamp) : t("history.daa", { daa: r.daaScore });
+            const when = usableTime(r.timestamp) ? fmtClock(r.timestamp) : t("history.daa", { daa: r.daaScore });
             return (
               <button
                 // Index included deliberately: one transaction can produce several rows of
@@ -8500,18 +8476,18 @@ const History = memo(function History({
                   />
                 ) : (<>
                 <div className="txrow-main">
-                  <span className={"txrow-amt " + (r.kind === "sent" ? "neg" : "pos")}>
-                    {hide ? MASK : <>
-                    {/* A consolidation moves value to yourself, so what actually LEFT
-                        the wallet is the fee, not the merged total. A normal send shows
-                        the amount sent, unchanged. */}
-                    {r.kind === "sent"
-                      ? t("history.minusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })
-                      : t("history.plusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })}
-                    {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
-                      <span className="fiat-sub small"> · {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
+                  {/* The amount stays on one line and the fiat value sits under it: side by
+                      side they wrapped mid-figure on a 360px phone. A consolidation moves value
+                      to yourself, so what actually LEFT the wallet is the fee. */}
+                  <span className="txrow-amtcol">
+                    <span className={"txrow-amt " + (r.kind === "sent" ? "neg" : "pos")}>
+                      {hide ? MASK : r.kind === "sent"
+                        ? t("history.minusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })
+                        : t("history.plusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })}
+                    </span>
+                    {!hide && fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
+                      <span className="txrow-fiat">{fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
                     ) : null}
-                    </>}
                   </span>
                   <span className={"txrow-badge " + (r.kind === "sent" ? "done" : "recv")}>
                     {r.kind === "coinbase"
@@ -8546,7 +8522,83 @@ const History = memo(function History({
                 {lookups.label(r.txid) && <div className="txrow-label">{lookups.label(r.txid)}</div>}
               </button>
             );
-          })}
+  };
+  return (
+    <div className="card">
+      <div className="history-heading">
+        <h2>{t("history.title")}</h2>
+      </div>
+      {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} />}
+      {fresh && (
+        <div className="sentbanner appear">
+          <span className="sent-check small">✓</span>
+          <div>
+            <Trans i18nKey="history.sentPrivately" components={{ b: <b /> }} />
+          </div>
+          {/* Explicit arrow, not the bare handler: passing it directly would hand
+              the click event in as the "prefill address" argument. */}
+          {onSendAnother && (
+            <button className="btn ghost small" style={{ flex: "none" }} onClick={() => onSendAnother()}>
+              {t("history.sendAnother")}
+            </button>
+          )}
+        </div>
+      )}
+      {allRows.length > 3 && (
+        <div className="filterbar">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("history.searchPlaceholder")} />
+          {/* One row, always: a segmented control, not chips that wrapped raggedly in
+              German and Russian. */}
+          <div className="segmented" role="group" aria-label={t("history.filterAria")}>
+            {(["all", "received", "sent", "coinbase"] as const).map((k) => {
+              const label = k === "all" ? t("history.filterAll") : k === "coinbase" ? t("history.filterMined") : k === "sent" ? t("history.filterSent") : t("history.filterReceived");
+              return (
+                <button key={k} type="button" className={kindFilter === k ? "on" : ""} aria-pressed={kindFilter === k} onClick={() => setKindFilter(k)}>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {/* ONE list, so ONE empty state. These used to be two guards keyed on the
+          individual sources, which contradicted the rendered list the moment the two
+          disagreed: the screen announced "nothing matches" directly above rows it
+          was showing. */}
+      {(allRows.length > 0 || txs.length > 0) && merged.length === 0 && (
+        <p className="muted small">{t("history.nothingMatches")}</p>
+      )}
+      <div className="txlist">
+        {/* Device-recorded sends the chain scan has not caught up to yet sit on top;
+            `notYetOnChain` keeps the two sources from showing the same payment twice. */}
+          {groupByDay(shownRows, (x) => x.ts, (x) => x.t === "chain" && !!x.row.voteAction).map((g) => (
+            <Fragment key={g.key}>
+              <div className="txday" role="heading" aria-level={3}>{dayLabel(g.dayStart)}</div>
+              {g.items.map((it) => {
+                if (it.kind === "row") return renderRow(it.item, it.index);
+                const open = openVotes.has(g.key);
+                const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0) / 1e8;
+                return (
+                  <Fragment key={`votes-${g.key}`}>
+                    <button
+                      type="button"
+                      className="txrow txrow-votes"
+                      aria-expanded={open}
+                      style={{ textAlign: "start", width: "100%", font: "inherit", color: "inherit" }}
+                      onClick={() => setOpenVotes((prev) => { const next = new Set(prev); if (next.has(g.key)) next.delete(g.key); else next.add(g.key); return next; })}
+                    >
+                      <div className="txrow-main">
+                        <span className="txrow-vote"><span className="txrow-vote-head">{t("history.votes")}</span><span className="txrow-votes-n">{it.items.length}</span></span>
+                        <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
+                      </div>
+                      <div className="txrow-sub"><span>{t("history.votesFee", { fee: hide ? MASK : formatAmount(fee) })}</span></div>
+                    </button>
+                    {open && <div className="txvotes">{it.items.map((v) => renderRow(v.item, v.index))}</div>}
+                  </Fragment>
+                );
+              })}
+            </Fragment>
+          ))}
 
       </div>
       {/* The first page asks the daemon for HISTORY_PAGE rows, so "more" is also

@@ -1406,6 +1406,17 @@ select { appearance: none; cursor: pointer; }
 }
 .txrow-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .txrow-amt { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Amount on one line (a figure and its unit, never split), the fiat value under it. */
+.txrow-amtcol { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.txrow-amtcol .txrow-amt { white-space: nowrap; }
+.txrow-fiat { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Day headings in History: Today, Yesterday, then the date. */
+.txday { margin: 12px 2px 2px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.txlist > .txday:first-child { margin-top: 2px; }
+.txrow-votes-n { margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+.txrow-votes-chev { flex: none; color: var(--muted); transition: transform .15s ease; }
+.txrow-votes-chev.open { transform: rotate(180deg); }
+.txvotes { display: flex; flex-direction: column; gap: 6px; padding-inline-start: 10px; border-inline-start: 2px solid var(--border); }
 /* Direction reads at a glance from color: money in is the accent-independent
    "good" green, money out stays neutral ink (never alarm-red — a send is normal). */
 .txrow-amt.pos { color: var(--good); }
@@ -1961,7 +1972,13 @@ select { appearance: none; cursor: pointer; }
   align-items: center;
   margin-bottom: 10px;
 }
-.filterbar input { flex: 1; min-width: 140px; margin: 0; }
+.filterbar input { flex: 1 1 100%; min-width: 0; margin: 0; }
+/* History's kind filter: one row of equal segments. A long label wraps inside its own
+   segment (on a word boundary), never into a ragged second row of chips. */
+.segmented { display: flex; width: 100%; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.segmented button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 13px/1.2 var(--sans); overflow-wrap: break-word; hyphens: auto; cursor: pointer; }
+.segmented button:hover { color: var(--ink); }
+.segmented button.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ember-line); }
 .chip {
   border: 1px solid var(--border);
   background: transparent;
@@ -2759,7 +2776,6 @@ select { appearance: none; cursor: pointer; }
      a long translation moves a chip to a second row instead of breaking a word. */
   .filterbar { display: flex; flex-wrap: wrap; gap: 8px; }
   .filterbar input { flex: 1 1 100%; width: 100%; min-width: 0; }
-  .filterbar .chip { flex: 1 1 auto; width: auto; padding: 8px 10px; font-size: 13px; }
   .desktop-shell .app-wordmark { display: none; }
   .desktop-shell .app-nav-bar { gap: 0; }
   .desktop-shell .app-page-links {
