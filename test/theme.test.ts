@@ -108,3 +108,57 @@ describe("Auto / Light / Dark", () => {
     expect(readFileSync("src/main.tsx", "utf8")).not.toMatch(/removeItem\(\s*["']theme["']\s*\)/);
   });
 });
+
+describe("an install from before the theme choice stays dark", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute("data-theme");
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("an rc32 profile (wallet and lock, no theme) on a light device keeps Dark, stored once", () => {
+    stubOs(true);
+    localStorage.setItem("wallets_v1", "[]");
+    localStorage.setItem("wallet_token", "tokA");
+    localStorage.setItem("app_lock_v2", "{}");
+    applyStoredTheme();
+    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+  });
+
+  it("an rc32 profile with only a plaintext seed counts as existing too", () => {
+    stubOs(true);
+    localStorage.setItem("device_seed_tokA", "11".repeat(32));
+    applyStoredTheme();
+    expect(currentTheme()).toBe("dark");
+  });
+
+  it("choosing Auto afterwards sticks across a reboot", () => {
+    stubOs(true);
+    localStorage.setItem("wallets_v1", "[]");
+    applyStoredTheme();
+    setTheme("system");
+    applyStoredTheme();
+    expect(localStorage.getItem("theme")).toBeNull();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+
+  it("a fresh install follows the device, and still does after a wallet is created", () => {
+    stubOs(true);
+    applyStoredTheme();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    localStorage.setItem("wallets_v1", "[]");
+    localStorage.setItem("wallet_token", "tokA");
+    applyStoredTheme();
+    expect(localStorage.getItem("theme")).toBeNull();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+
+  it("an explicit Light on an existing install is kept", () => {
+    stubOs(false);
+    localStorage.setItem("wallets_v1", "[]");
+    localStorage.setItem("theme", "light");
+    applyStoredTheme();
+    expect(currentTheme()).toBe("light");
+  });
+});

@@ -59,8 +59,43 @@ export function resolveTheme(t: Theme): "dark" | "light" {
   }
 }
 
+/// Installs from before the theme choice (rc32 and older) were dark-only and stored no theme.
+/// Read as Auto, every such user on a light-mode device would wake up to a light wallet they
+/// never chose. So once, on the first boot of a build with the choice: an install that already
+/// holds wallet data and has no stored theme gets Dark written; a fresh install stores nothing
+/// and follows the device. The marker makes it once: a later switch to Auto (which stores no
+/// theme) is not undone on the next boot.
+const SEEN_KEY = "theme_choice_seen";
+/// Keys only an install that has been used holds (a wallet, a lock, a cached status).
+const EXISTING_INSTALL_KEYS = ["wallets_v1", "wallet_token", "device_mnemonic", "app_lock_v2"];
+const EXISTING_INSTALL_PREFIXES = ["device_seed_", "app_lock_v1_", "status_cache_", "watch_fvk_", "local_txs_"];
+
+function looksLikeExistingInstall(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (EXISTING_INSTALL_KEYS.includes(k) || EXISTING_INSTALL_PREFIXES.some((p) => k.startsWith(p))) return true;
+    }
+  } catch {
+    /* storage blocked: nothing installed here to keep */
+  }
+  return false;
+}
+
+export function keepDarkForExistingInstall(): void {
+  try {
+    if (readLocal(SEEN_KEY)) return;
+    if (readLocal(KEY) === null && looksLikeExistingInstall()) writeLocal(KEY, "dark");
+    writeLocal(SEEN_KEY, "1");
+  } catch {
+    /* storage blocked: follow the device */
+  }
+}
+
 export function applyStoredTheme(): void {
   dropLegacyAccent();
+  keepDarkForExistingInstall();
   apply(currentTheme());
   installSystemThemeWatcher();
 }
