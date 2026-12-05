@@ -82,7 +82,8 @@ describe("every explorer response the views ITERATE is shape-checked", () => {
   it("the views still reach in the way that made this necessary", () => {
     // If someone later optional-chains these, the guards stay correct but this test records
     // why they exist.
-    expect(page).toContain("data?.nodes?.nodes.map");
+    // (The node globe that read `data?.nodes?.nodes.map` left the dashboard in phase 5; the
+    // /info/nodes guard stays for any view that maps it again.)
     expect(page).toContain("block.verboseData.transactionIds.map");
   });
 });

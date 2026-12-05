@@ -284,6 +284,11 @@ export interface ShieldedPoolInfo {
   blueScore: string;
 }
 
+/// What one block pays right now, in ZKAS (the reward steps down every ~7.6 days).
+export interface BlockRewardInfo {
+  blockreward: number;
+}
+
 export interface HalvingInfo {
   nextHalvingTimestamp: number;
   nextHalvingDate: string;
@@ -375,6 +380,7 @@ export const explorerApi = {
   transaction: (id: string) => explorerGet<TransactionDetail>(`/transactions/${encodeURIComponent(id)}`),
   shieldedPool: () => explorerGet<ShieldedPoolInfo>("/info/shielded"),
   halving: () => explorerGet<HalvingInfo>("/info/halving"),
+  blockReward: () => explorerGet<BlockRewardInfo>("/info/blockreward"),
   coinSupply: () => explorerGet<CoinSupplyInfo>("/info/coinsupply"),
   pulse: (window = "15m") => explorerGet<PulseInfo>(`/info/pulse?window=${encodeURIComponent(window)}`),
 };

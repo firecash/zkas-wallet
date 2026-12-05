@@ -3781,6 +3781,7 @@ async fn public_explorer_get(path: String) -> Result<serde_json::Value, String> 
         "/info/shielded",
         "/info/halving",
         "/info/coinsupply",
+        "/info/blockreward",
     ];
     let fixed = allowed_info.contains(&clean) || clean == "/blocks/recent";
     let pulse = clean

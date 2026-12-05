@@ -2596,16 +2596,8 @@ select { appearance: none; cursor: pointer; }
 /* Explorer --------------------------------------------------------------- */
 .explorer-page { width: min(1080px, calc(100% - 28px)); }
 .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; }
-.explorer-work-card { overflow: hidden; }
-.explorer-map-card { overflow: hidden; padding-bottom: 0; }
-.explorer-map-card > .card-title-row { padding-bottom: 14px; }
-.explorer-globe-stage { position: relative; height: clamp(330px, 50vw, 510px); margin: 0 -20px; overflow: hidden; border-top: 1px solid var(--border); background: radial-gradient(circle at 50% 48%, #10252a 0, #080d13 48%, #05070b 100%); }
 .network-globe-canvas { position: relative; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .network-globe-canvas:active { cursor: grabbing; }
-.explorer-globe-loading { display: grid; height: 100%; place-items: center; color: #8b959f; font-size: 12px; }
-.explorer-node-tip { position: absolute; inset-inline-end: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; max-width: min(240px, 65%); padding: 8px 10px; border: 1px solid var(--ember-line); border-radius: 9px; background: color-mix(in srgb, var(--surface) 94%, transparent); color: var(--ink); pointer-events: none; }
-.explorer-node-tip b { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.explorer-node-tip span { color: #83a19d; font-size: 12px; }
 .meshtags { position: absolute; z-index: 15; inset: 0; overflow: hidden; pointer-events: none; color: var(--ember-text); font: 12px/1 var(--mono); }
 .meshtag, .meshtag--dim, .meshtag--block { position: absolute; display: inline-block; max-width: 56%; overflow: hidden; color: #5ff2b0; text-overflow: ellipsis; text-shadow: 0 0 8px rgb(var(--ember-rgb) / .45); white-space: nowrap; animation: meshtag-float 2.6s ease-out forwards; }
 .meshtag--dim { color: #76848a; text-shadow: none; animation-name: meshtag-ambient; }
@@ -2617,9 +2609,6 @@ select { appearance: none; cursor: pointer; }
 @keyframes meshtag-float { 0% { opacity: 0; translate: 0 8px; } 12% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; translate: 0 -14px; } }
 @keyframes meshtag-ambient { 0%, 100% { opacity: 0; } 25%, 70% { opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { .meshtag, .meshtag--dim, .meshtag--block { display: none; animation: none; } }
-.explorer-spark { display: block; width: 100%; height: 132px; margin-top: 14px; overflow: visible; }
-.explorer-spark-grid { fill: none; stroke: color-mix(in srgb, var(--border) 70%, transparent); stroke-width: .8; vector-effect: non-scaling-stroke; }
-.explorer-spark-line { fill: none; stroke: var(--ember); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ember) 40%, transparent)); }
 .explorer-columns { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .8fr); gap: 12px; align-items: start; }
 .explorer-columns aside { min-width: 0; }
 .explorer-list { margin-top: 12px; border-top: 1px solid var(--border); }
@@ -2631,6 +2620,18 @@ select { appearance: none; cursor: pointer; }
 .live-dot { color: var(--good); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
 .live-dot::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 15%, transparent); }
 .explorer-note { margin: 13px 0 0; line-height: 1.5; }
+.explorer-metrics { margin-top: 12px; }
+.explorer-metrics .metric strong { font-family: var(--mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+.explorer-metrics .metric small { display: block; margin-top: 4px; color: var(--ember-text); font-size: 12px; }
+.explorer-feed-tabs { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.explorer-feed-tabs button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 14px/1.25 var(--sans); overflow-wrap: anywhere; cursor: pointer; }
+.explorer-feed-tabs button.active { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ember-line); }
+.explorer-feed-empty { margin: 14px 2px; font-size: 14px; }
+.explorer-sealed { color: var(--ember-text); font-weight: 600; }
+.explorer-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
+.explorer-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ember-text); font-weight: 600; text-decoration: none; }
+/* A dashboard that cannot load is not an emergency: the wallet and the money are untouched. */
+.control-notice { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--muted); line-height: 1.5; }
 .explorer-detail-heading { margin-top: 0; }
 .explorer-full-id { max-width: min(760px, 82vw); overflow-wrap: anywhere; font-size: 12px; }
 .privacy-explainer { border-color: color-mix(in srgb, var(--ember) 42%, var(--border)); }

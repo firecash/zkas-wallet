@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { looksLikeAddress } from "../lib/utils";
 import { useNavigate, useParams } from "react-router-dom";
 import { clearnetAllowed, onionBase } from "../lib/privacy";
@@ -8,41 +8,33 @@ import {
   explorerApi,
   type BlockdagInfo,
   type BlockDetail,
+  type BlockRewardInfo,
   type BlockSummary,
-  type CoinSupplyInfo,
   type HalvingInfo,
-  type NetworkInfo,
-  type NodesInfo,
   type PulseInfo,
-  type ShieldedPoolInfo,
   type TransactionDetail,
 } from "../api/explorer";
 
-const NetworkGlobe = lazy(() => import("../components/NetworkGlobe"));
-
 type Dashboard = {
   // Nullable because a panel whose endpoint has never answered has no value to
-  // show — on a cold cache there is nothing to fall back to. The renderers treat
-  // null as "—" rather than crashing the dashboard.
+  // show: on a cold cache there is nothing to fall back to. The renderers treat
+  // null as a dash rather than crashing the dashboard.
   dag: BlockdagInfo | null;
-  network: NetworkInfo | null;
-  shielded: ShieldedPoolInfo | null;
-  halving: HalvingInfo | null;
-  supply: CoinSupplyInfo | null;
   pulse: PulseInfo | null;
+  reward: BlockRewardInfo | null;
+  halving: HalvingInfo | null;
   blocks: BlockSummary[] | null;
-  nodes?: NodesInfo | null;
   savedAt: number;
 };
 
 /// A panel whose endpoint has never answered has no number to show. These render
-/// an em dash instead of a confident, wrong zero — `integer(undefined ?? 0)`
-/// would claim the chain has 0 peers when the truth is that we do not know.
-const DASH = "—";
+/// a dash instead of a confident, wrong zero.
+const DASH = "–";
 const num = (v: number | null | undefined, fmt: (n: number) => string): string =>
-  v == null || !Number.isFinite(v) ? DASH : fmt(v);
+  v == null || !Number.isFinite(v) || v === 0 ? DASH : fmt(v);
 
-const CACHE_KEY = "zkas_explorer_dashboard_v2";
+const CACHE_KEY = "zkas_explorer_dashboard_v3";
+const EXPLORER_SITE = "https://explorer.zkas.info";
 
 /// Resolve to the value, or to null if the call failed. Lets one endpoint fail
 /// without taking the rest of the dashboard with it.
@@ -65,29 +57,23 @@ function short(value: string, width = 10): string {
 
 function integer(value: string | number): string {
   const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? new Intl.NumberFormat().format(parsed) : String(value);
+  return Number.isFinite(parsed) ? new Intl.NumberFormat(i18n.language).format(parsed) : String(value);
 }
 
-function zkasFromSompi(value: string): string {
-  try {
-    const sompi = BigInt(value);
-    const whole = sompi / 100_000_000n;
-    const fraction = (sompi % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "");
-    return `${new Intl.NumberFormat().format(whole)}${fraction ? `.${fraction.slice(0, 2)}` : ""}`;
-  } catch {
-    return "—";
-  }
+function decimal(value: number, digits: number): string {
+  return new Intl.NumberFormat(i18n.language, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
 
+/// The explorer's own formatting: one decimal, scaled to the unit (the network runs in PH/s).
 function hashrate(value: number): string {
-  const units = ["H/s", "KH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s"];
+  const units = ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s"];
   let n = value;
   let i = 0;
   while (Math.abs(n) >= 1_000 && i < units.length - 1) {
     n /= 1_000;
     i += 1;
   }
-  return `${n >= 100 ? n.toFixed(0) : n.toFixed(2)} ${units[i]}`;
+  return `${decimal(n, 1)} ${units[i]}`;
 }
 
 function ago(timestamp: string | number): string {
@@ -100,24 +86,37 @@ function ago(timestamp: string | number): string {
   return i18n.t("explorer.hoursAgo", { n: Math.floor(seconds / 3_600) });
 }
 
-function Sparkline({ values }: { values: number[] }) {
-  const { t } = useTranslation();
-  const path = useMemo(() => {
-    const useful = values.filter(Number.isFinite);
-    if (useful.length < 2) return "";
-    const min = Math.min(...useful);
-    const max = Math.max(...useful);
-    const span = max - min || 1;
-    return useful
-      .map((v, i) => `${i ? "L" : "M"}${(i / (useful.length - 1)) * 300},${58 - ((v - min) / span) * 48}`)
-      .join(" ");
-  }, [values]);
-  return (
-    <svg className="explorer-spark" viewBox="0 0 300 64" role="img" aria-label={t("sparkline.aria")}>
-      <path className="explorer-spark-grid" d="M0 58H300 M0 34H300 M0 10H300" />
-      {path && <path className="explorer-spark-line" d={path} />}
-    </svg>
-  );
+/// "in 4 days", in the reader's language (the API's own `nextHalvingDate` is English).
+function until(unixSeconds: number): string {
+  const secs = unixSeconds - Date.now() / 1000;
+  const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: "auto" });
+  if (secs < 3_600) return rtf.format(Math.max(1, Math.round(secs / 60)), "minute");
+  if (secs < 2 * 86_400) return rtf.format(Math.round(secs / 3_600), "hour");
+  return rtf.format(Math.round(secs / 86_400), "day");
+}
+
+type FeedRow = { id: string; block: string; timestamp: string; rewardSompi: number };
+
+/// The explorer's reading of a block: its first transaction is the block reward (public
+/// amounts), every later one a private payment (nothing to show but that it happened).
+function splitFeed(blocks: BlockSummary[]): { payments: FeedRow[]; rewards: FeedRow[] } {
+  const seen = new Set<string>();
+  const payments: FeedRow[] = [];
+  const rewards: FeedRow[] = [];
+  const ordered = [...blocks].sort((a, b) => Number(b.blueScore) - Number(a.blueScore) || Number(b.timestamp) - Number(a.timestamp));
+  for (const block of ordered) {
+    (block.txs ?? []).forEach((tx, index) => {
+      if (!tx?.txId || seen.has(tx.txId)) return;
+      seen.add(tx.txId);
+      if (index === 0) {
+        const rewardSompi = (tx.outputs ?? []).reduce((sum, o) => sum + (Number(o?.[0]) || 0), 0);
+        if (rewardSompi > 0) rewards.push({ id: tx.txId, block: block.block_hash, timestamp: block.timestamp, rewardSompi });
+      } else {
+        payments.push({ id: tx.txId, block: block.block_hash, timestamp: block.timestamp, rewardSompi: 0 });
+      }
+    });
+  }
+  return { payments, rewards };
 }
 
 function DashboardView() {
@@ -128,93 +127,57 @@ function DashboardView() {
   const fullRefreshInFlight = useRef(false);
   const blocksRefreshInFlight = useRef(false);
   const [error, setError] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
-  const [activeNode, setActiveNode] = useState<string | null>(null);
+  const [feed, setFeed] = useState<"payments" | "rewards">("payments");
 
   const refreshAll = useCallback(async () => {
     if (fullRefreshInFlight.current) return;
     fullRefreshInFlight.current = true;
-    setRefreshing(true);
     try {
-      // Settled, not all-or-nothing. With `Promise.all` a single endpoint hiccuping
-      // threw away the other seven and left the ENTIRE dashboard on its last saved
-      // snapshot — reported live, hours old. Each panel now keeps its own last good
-      // value, so one sulking endpoint costs one panel instead of the screen.
-      const [dag, network, shielded, halving, supply, pulse, blocks, nodes] = await Promise.all([
+      // Settled, not all-or-nothing: one endpoint hiccuping costs one tile, not the screen.
+      const [dag, pulse, reward, halving, blocks] = await Promise.all([
         settled(explorerApi.blockdag()),
-        settled(explorerApi.network()),
-        settled(explorerApi.shieldedPool()),
+        settled(explorerApi.pulse("15m")),
+        settled(explorerApi.blockReward()),
         settled(explorerApi.halving()),
-        settled(explorerApi.coinSupply()),
-        settled(explorerApi.pulse("1h")),
         settled(explorerApi.recentBlocks()),
-        settled(explorerApi.nodes()),
       ]);
       const previous = dataRef.current;
-      // Something has to have arrived, or there is no snapshot to speak of.
-      const anyFresh = [dag, network, shielded, halving, supply, pulse, blocks].some((r) => r !== null);
-      if (!anyFresh) {
-        // Distinguish "your privacy setting forbids this" from "the server is
-        // down". With Tor on and no onion to reach the chain API through, every
-        // endpoint is REFUSED before a request is made — and saying "not
-        // responding" blamed a server that was never contacted, next to a panel
-        // already explaining that the live view is hidden on Tor, and invited a
-        // retry that cannot possibly succeed.
+      if (![dag, pulse, reward, halving, blocks].some((r) => r !== null)) {
+        // "Your privacy setting forbids this" is not "the server is down": with Tor on and
+        // no onion every request is refused before it is made.
         const blocked = !clearnetAllowed() && !onionBase();
-        setError(blocked
-          ? t("dashboardView.unavailableOverTor")
-          : previous ? t("dashboardView.liveUnavailable") : t("dashboardView.notResponding"));
+        setError(blocked ? t("dashboardView.unavailableOverTor") : previous ? t("dashboardView.liveUnavailable") : t("dashboardView.notResponding"));
         return;
       }
-      // `previous!` was a lie on a COLD cache. First visit, no saved snapshot,
-      // one endpoint down: `anyFresh` passes on the seven that answered, then
-      // `previous!.dag` dereferences null, throws, and the catch below blanks the
-      // whole dashboard — the exact all-or-nothing failure the settled() rewrite
-      // above was meant to end, still reachable for anyone whose first ever visit
-      // caught a flaky endpoint. Missing panels are now simply absent, which the
-      // panels already render as a dash.
-      const keep = <T,>(fresh: T | null, before: T | undefined): T | null => fresh ?? before ?? null;
+      const keep = <T,>(fresh: T | null, before: T | null | undefined): T | null => fresh ?? before ?? null;
       const next: Dashboard = {
         dag: keep(dag, previous?.dag),
-        network: keep(network, previous?.network),
-        shielded: keep(shielded, previous?.shielded),
-        halving: keep(halving, previous?.halving),
-        supply: keep(supply, previous?.supply),
         pulse: keep(pulse, previous?.pulse),
+        reward: keep(reward, previous?.reward),
+        halving: keep(halving, previous?.halving),
         blocks: keep(blocks, previous?.blocks),
-        nodes: nodes ?? previous?.nodes ?? null,
-        // Stamped only from data that actually arrived, so `savedAt` means "this is
-        // how fresh the screen is" and the age shown to the user cannot flatter it.
         savedAt: Date.now(),
       };
       dataRef.current = next;
       setData(next);
-      localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
       setError("");
     } catch {
       setError(dataRef.current ? t("dashboardView.liveUnavailable") : t("dashboardView.notResponding"));
     } finally {
       fullRefreshInFlight.current = false;
-      setRefreshing(false);
     }
   }, [t]);
 
   // A snapshot older than a couple of poll intervals is not a live feed, and the
-  // chrome around it must say so. Re-rendered by the poll, so it ages visibly
-  // instead of freezing at whatever it said when the tab was opened.
+  // chrome around it must say so.
   const [nowTick, setNowTick] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNowTick(Date.now()), 5_000);
     return () => window.clearInterval(timer);
   }, []);
-  const snapshotAgeMs = data ? Math.max(0, nowTick - data.savedAt) : 0;
-  const stale = !!data && snapshotAgeMs > 30_000;
+  const stale = !!data && nowTick - data.savedAt > 30_000;
   const ageLabel = ago(Math.floor(data ? data.savedAt / 1000 : 0));
-
-  const globeNodes = useMemo(() => data?.nodes?.nodes.map((node) => ({ id: node.id, lat: node.lat, lon: node.lon, self: node.self, country: node.country })) ?? [], [data?.nodes]);
-  const globeLabels = useMemo(() => data?.nodes?.countries.map((country) => ({ code: country.code, name: country.name, count: country.count, lat: country.lat, lon: country.lon })) ?? [], [data?.nodes]);
-  const globeBlocks = useMemo(() => data?.blocks?.map((block) => ({ hash: block.block_hash, blue: Number(block.blueScore) || 0, txs: block.txCount })) ?? [], [data?.blocks]);
-  const selectedNode = data?.nodes?.nodes.find((node) => node.id === activeNode);
 
   const refreshBlocks = useCallback(async () => {
     if (blocksRefreshInFlight.current) return;
@@ -236,16 +199,10 @@ function DashboardView() {
 
   useEffect(() => {
     void refreshAll();
-    // Skip the tick while nobody is looking. Both Mining and NodeRunner already
-    // pause on `document.hidden`; Explorer never did, and it is the heaviest
-    // poller in the app — measured at 101 requests in 45 seconds to two off-device
-    // hosts with the tab hidden, about 8,000 an hour. On a privacy wallet that is
-    // also a long-lived, distinctive traffic signature from the user's own IP to
-    // zkas infrastructure, produced by a screen they are not even looking at.
-    // Teardown on leaving the route was already correct; this is the hidden case.
-    const blocks = window.setInterval(() => { if (!document.hidden) void refreshBlocks(); }, 2_000);
+    // Skip the tick while nobody is looking: a hidden tab polling zkas hosts is a
+    // long-lived traffic signature from the user's own IP, for a screen nobody sees.
+    const blocks = window.setInterval(() => { if (!document.hidden) void refreshBlocks(); }, 3_000);
     const dashboard = window.setInterval(() => { if (!document.hidden) void refreshAll(); }, 15_000);
-    // Coming back to the tab should be instant, not up to 15s stale.
     const onVisible = () => { if (!document.hidden) void refreshAll(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -255,116 +212,93 @@ function DashboardView() {
     };
   }, [refreshAll, refreshBlocks]);
 
+  const { payments, rewards } = useMemo(() => splitFeed(data?.blocks ?? []), [data?.blocks]);
+  const rows = feed === "payments" ? payments : rewards;
+  const pill = !data ? t("dashboardView.offline") : stale ? t("dashboardView.lastUpdated", { age: ageLabel }) : t("dashboardView.live");
+
   return (
     <>
       <div className="control-heading">
         <div>
-          <span className="eyebrow">{t("dashboardView.eyebrow")}</span>
           <h1>{t("dashboardView.title")}</h1>
           <p>{t("dashboardView.intro")}</p>
         </div>
-        <span className={`status-pill ${data ? "good" : "warm"}`} title={refreshing ? t("dashboardView.updating") : data ? t("dashboardView.live") : t("dashboardView.offline")}>{refreshing ? t("dashboardView.updating") : data ? t("dashboardView.live") : t("dashboardView.offline")}</span>
+        <span className={`status-pill ${data && !stale ? "good" : "warm"}`}>{pill}</span>
       </div>
 
-      {/* An <iframe> is a request from the user's IP, made with no user action
-          at all — so it has to pass the same gate every fetch does. It did not:
-          `lib/privacy.ts` only ever covered fetch, and opening Explore with Tor
-          on sent the real IP to explorer.zkas.info while the UI said Tor was on.
-          The external links below stay: following one is a deliberate act that
-          opens the user's own browser. This loads itself. */}
+      {/* An <iframe> is a request from the user's IP made with no user action, so it
+          passes the same gate every fetch does: with Tor on it is not loaded at all. */}
       {clearnetAllowed() ? (
         <section className="explorer-live-hero" aria-label={t("dashboardView.heroAria")}>
           <iframe
             className="explorer-live-frame"
-            src="https://explorer.zkas.info/live?embed=1"
+            src={`${EXPLORER_SITE}/live?embed=1`}
             title={t("dashboardView.heroTitle")}
             loading="lazy"
             referrerPolicy="no-referrer"
             sandbox="allow-scripts allow-same-origin"
-            // The wallet page can be cross-origin isolated (its browser engine needs threads):
-            // by the server's COEP require-corp, or by the service worker's credentialless.
-            // A credentialless frame may embed this cross-origin page in Chrome/Edge as it is.
-            // Safari and Firefox have no such attribute: there the frame loads only if
-            // explorer.zkas.info/live answers with `Cross-Origin-Embedder-Policy: require-corp`
-            // and `Cross-Origin-Resource-Policy: cross-origin` (it sends neither as of 5 Dec;
-            // its own scripts, fonts and API calls are same-origin, and zkas.info/vote is a
-            // CORS fetch, so those two headers on the page are all it needs).
+            // The wallet page can be cross-origin isolated (its browser engine needs
+            // threads). explorer.zkas.info/live answers with Cross-Origin-Embedder-Policy:
+            // require-corp and Cross-Origin-Resource-Policy: cross-origin (checked 5 Dec),
+            // so it embeds in every browser; `credentialless` stays for Chrome/Edge as a
+            // second way in should those headers ever regress. The page takes no ?lang=
+            // (English only as of 5 Dec), so none is passed.
             {...({ credentialless: "" } as Record<string, string>)}
           />
-          <a className="explorer-live-full" href="https://explorer.zkas.info/live" target="_blank" rel="noreferrer">{t("dashboardView.fullView")}</a>
+          <a className="explorer-live-full" href={`${EXPLORER_SITE}/live`} target="_blank" rel="noreferrer">{t("dashboardView.fullView")}</a>
         </section>
       ) : (
         <section className="control-card" aria-label={t("dashboardView.heroAria")}>
           <p className="muted small" style={{ margin: 0 }}>{t("dashboardView.liveHiddenOnTor")}</p>
         </section>
       )}
-      {error && <div className="control-error">{error}</div>}
+      {error && <div className="control-notice">{error}</div>}
       {!data ? (
-        <div className="control-card empty-state"><span className="spin" /> {t("dashboardView.connecting")}</div>
+        !error && <div className="control-card empty-state"><span className="spin" /> {t("dashboardView.connecting")}</div>
       ) : (
         <>
           <div className="explorer-metrics">
-            <div className="metric"><span title={t("dashboardView.daaScore")}>{t("dashboardView.daaScore")}</span><strong>{data.dag ? integer(data.dag.virtualDaaScore) : DASH}</strong></div>
-            <div className="metric"><span title={t("dashboardView.blockRate")}>{t("dashboardView.blockRate")}</span><strong>{data.pulse ? t("dashboardView.bps", { bps: data.pulse.bps15m.toFixed(2) }) : DASH}</strong></div>
-            <div className="metric"><span title={t("dashboardView.estHashrate")}>{t("dashboardView.estHashrate")}</span><strong>{num(data.dag && data.dag.difficulty * 2, hashrate)}</strong></div>
-            <div className="metric"><span title={t("dashboardView.connectedPeers")}>{t("dashboardView.connectedPeers")}</span><strong>{num(data.network?.connectedPeers, integer)}</strong></div>
+            <div className="metric"><span>{t("dashboardView.tileBlocks")}</span><strong>{num(Number(data.dag?.virtualDaaScore), integer)}</strong></div>
+            <div className="metric"><span>{t("dashboardView.tileBlockTime")}</span><strong>{num(data.pulse?.averageBlockTime15m, (n) => t("dashboardView.seconds", { n: decimal(n, 2) }))}</strong></div>
+            <div className="metric"><span>{t("dashboardView.tileHashrate")}</span><strong>{num(data.dag ? data.dag.difficulty * 2 : null, hashrate)}</strong></div>
+            <div className="metric"><span>{t("dashboardView.tileReward")}</span><strong>{num(data.reward?.blockreward, (n) => t("dashboardView.amountZkas", { amount: decimal(n, 2) }))}</strong><small>{t("dashboardView.rewardNote")}</small></div>
           </div>
 
-          <section className="control-card explorer-map-card">
-            <div className="card-title-row">
-              <div><h2>{t("dashboardView.liveNetwork")}</h2><p>{data.nodes ? t("dashboardView.nodesCountries", { nodes: integer(data.nodes.totals.nodes), countries: integer(data.nodes.totals.countries) }) : t("dashboardView.peerMapUnavailable")}</p></div>
-              <a className="text-button" href="https://explorer.zkas.info/map" target="_blank" rel="noreferrer">{t("dashboardView.fullMap")}</a>
+          <section className="control-card explorer-feed">
+            <div className="explorer-feed-tabs" role="tablist" aria-label={t("dashboardView.activity")}>
+              <button role="tab" aria-selected={feed === "payments"} className={feed === "payments" ? "active" : ""} onClick={() => setFeed("payments")}>{t("dashboardView.payments")}</button>
+              <button role="tab" aria-selected={feed === "rewards"} className={feed === "rewards" ? "active" : ""} onClick={() => setFeed("rewards")}>{t("dashboardView.rewards")}</button>
             </div>
-            <div className="explorer-globe-stage">
-              {data.nodes ? <Suspense fallback={<div className="explorer-globe-loading"><span className="spin" /></div>}><NetworkGlobe nodes={globeNodes} labels={globeLabels} blocks={globeBlocks} activeId={activeNode} onHover={(id) => setActiveNode(id)} onSelect={setActiveNode} onNavigate={(to) => navigate(to.replace("/blocks/", "/explore/block/").replace("/transactions/", "/explore/tx/"))} /></Suspense> : <div className="explorer-globe-loading">{t("dashboardView.mapUnavailable")}</div>}
-              {selectedNode && <div className="explorer-node-tip"><b>{selectedNode.countryName ?? t("dashboardView.unknownLocation")}</b><span>{selectedNode.self ? t("dashboardView.explorerNode") : t("dashboardView.connectedPeer")}</span></div>}
+            <div className="explorer-list" role="tabpanel">
+              {rows.length === 0 && <p className="muted explorer-feed-empty">{feed === "payments" ? t("dashboardView.noPayments") : t("dashboardView.noRewards")}</p>}
+              {rows.slice(0, 10).map((row) => (
+                <button key={row.id} onClick={() => navigate(`/explore/tx/${row.id}`)}>
+                  <span>
+                    <b>{feed === "payments" ? t("dashboardView.paymentRow") : t("dashboardView.rewardRow", { amount: decimal(row.rewardSompi / 1e8, 2) })}</b>
+                    <small className="mono">{short(row.id, 7)}</small>
+                  </span>
+                  <span>
+                    {feed === "payments" ? <b className="explorer-sealed">{t("dashboardView.sealed")}</b> : <b>{t("dashboardView.toMiners")}</b>}
+                    <small>{ago(row.timestamp)}</small>
+                  </span>
+                </button>
+              ))}
             </div>
           </section>
 
-          <div className="control-card explorer-work-card">
-            <div className="card-title-row">
-              <div><h2>{t("dashboardView.networkWork")}</h2><p>{t("dashboardView.trailingHour", { hashrate: num(data.pulse?.workHashrateBins[data.pulse.workHashrateBins.length - 1] || (data.dag ? data.dag.difficulty * 2 : null), hashrate) })}</p></div>
+          <section className="control-card explorer-schedule">
+            <div className="detail-row">
+              <span className="k">{t("dashboardView.nextDrop")}</span>
+              <span className="v">{data.halving?.nextHalvingTimestamp ? t("dashboardView.nextDropValue", { when: until(data.halving.nextHalvingTimestamp), amount: decimal(data.halving.nextHalvingAmount, 2) }) : DASH}</span>
             </div>
-            <Sparkline values={data.pulse?.workHashrateBins ?? []} />
-          </div>
+            <p className="subtle explorer-note">{t("dashboardView.tailNote")}</p>
+          </section>
 
-          <div className="explorer-columns">
-            <section className="control-card">
-              {/* The badge reports what is on screen, not what the page intends. It
-                  said "live" unconditionally, so a snapshot that had not refreshed in
-                  hours — every block stamped "17h ago" — still presented itself as a
-                  live feed. A stale screen is recoverable; a stale screen insisting it
-                  is current is not, because nobody thinks to reload it. */}
-              <div className="card-title-row">
-                <div><h2>{t("dashboardView.latestBlocks")}</h2><p>{stale ? t("dashboardView.lastUpdated", { age: ageLabel }) : t("dashboardView.updatesEvery")}</p></div>
-                <span className={stale ? "status-pill" : "live-dot"}>{stale ? ageLabel : t("dashboardView.liveDot")}</span>
-              </div>
-              <div className="explorer-list">
-                {(data.blocks ?? []).slice(0, 12).map((block) => (
-                  <button key={block.block_hash} onClick={() => navigate(`/explore/block/${block.block_hash}`)}>
-                    <span><b>{t("dashboardView.blueScore", { score: integer(block.blueScore) })}</b><small className="mono">{short(block.block_hash, 7)}</small></span>
-                    <span><b>{t("dashboardView.txCount", { n: block.txCount })}</b><small>{ago(block.timestamp)}</small></span>
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <aside>
-              <section className="control-card">
-                <h2>{t("dashboardView.mandatoryPrivacy")}</h2>
-                <div className="detail-row"><span className="k">{t("dashboardView.shieldedNotes")}</span><span className="v">{num(data.shielded?.noteCount, integer)}</span></div>
-                <div className="detail-row"><span className="k">{t("dashboardView.privateSpends")}</span><span className="v">{num(data.shielded?.nullifierCount, integer)}</span></div>
-                <div className="detail-row"><span className="k">{t("dashboardView.currentAnchor")}</span><span className="v mono">{data.shielded?.anchor ? short(data.shielded.anchor, 7) : t("dashboardView.building")}</span></div>
-              </section>
-              <section className="control-card">
-                <h2>{t("dashboardView.supply")}</h2>
-                <div className="detail-row"><span className="k">{t("dashboardView.inCirculation")}</span><span className="v">{data.supply ? t("dashboardView.amountZkas", { amount: zkasFromSompi(data.supply.circulatingSupply) }) : DASH}</span></div>
-                <div className="detail-row"><span className="k">{t("dashboardView.blockEmission")}</span><span className="v">{data.shielded ? t("dashboardView.amountZkas", { amount: data.shielded.emissionPerBlock }) : DASH}</span></div>
-                <div className="detail-row"><span className="k">{t("dashboardView.nextReduction")}</span><span className="v">{data.halving ? data.halving.nextHalvingDate : DASH}</span></div>
-                <p className="subtle explorer-note">{t("dashboardView.tailNote")}</p>
-              </section>
-            </aside>
-          </div>
+          <nav className="explorer-links" aria-label={t("dashboardView.moreAria")}>
+            <a href={`${EXPLORER_SITE}/analytics`} target="_blank" rel="noreferrer">{t("dashboardView.miners")} ↗</a>
+            <a href={`${EXPLORER_SITE}/map`} target="_blank" rel="noreferrer">{t("dashboardView.nodes")} ↗</a>
+            <a href={EXPLORER_SITE} target="_blank" rel="noreferrer">{t("dashboardView.openExplorer")} ↗</a>
+          </nav>
         </>
       )}
     </>
