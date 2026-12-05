@@ -1,0 +1,154 @@
+{
+  "servicesSite": {
+    "intro": "Get a ZKas wallet, buy or mine ZKAS, find community sites and build on the network.",
+    "cat": {
+      "get": {
+        "label": "Get",
+        "lead": "Buy ZKAS, or earn it with a Kaspa miner."
+      },
+      "store": {
+        "label": "Store",
+        "lead": "Keep ZKAS in a wallet where only you hold the keys."
+      },
+      "use": {
+        "label": "Use",
+        "lead": "Spend ZKAS, or take it as payment."
+      },
+      "websites": {
+        "label": "Websites",
+        "lead": "ZKas sites, and sites the community runs."
+      },
+      "build": {
+        "label": "Build",
+        "lead": "Everything is open source. Build wallets, shops and tools on ZKas."
+      }
+    },
+    "card": {
+      "buy-on-nonkyc": {
+        "title": "Buy on NonKYC",
+        "text": "Trade ZKAS against USDT on an order-book exchange.",
+        "badge": "Exchange",
+        "link0": "Trade ZKAS/USDT",
+        "link1": "Where to trade"
+      },
+      "mine-zkas-with-kaspa": {
+        "title": "Mine ZKAS with Kaspa",
+        "text": "Your Kaspa miner earns ZKAS at the same time, with the same hashrate and no extra power. Point it at one of these:",
+        "badge": "Earn"
+      },
+      "zkas-wallet": {
+        "title": "ZKas Wallet",
+        "text": "Android, Windows, macOS, Linux and the browser. Your keys stay on your device. No account and no email.",
+        "link0": "Get the wallet",
+        "link1": "Open in browser"
+      },
+      "paper-wallet": {
+        "title": "Paper wallet",
+        "text": "Make a wallet offline and print it. Good for savings you rarely touch.",
+        "link0": "Create a paper wallet"
+      },
+      "ai-uncensored": {
+        "title": "AI Uncensored",
+        "text": "An AI chat service you can pay for with ZKAS.",
+        "badge": "Accepts ZKAS",
+        "link0": "Open AI Uncensored"
+      },
+      "accept-zkas": {
+        "title": "Accept ZKAS",
+        "text": "Take private payments in your shop: a BTCPay Server plugin, a WooCommerce plugin, or invoices and webhooks through the ZKas payment gateway.",
+        "link0": "Merchant guide",
+        "link1": "BTCPay Server"
+      },
+      "zkas-info": {
+        "title": "zkas.info",
+        "text": "What ZKas is, the fair-launch proof, the whitepaper and downloads.",
+        "link0": "Open zkas.info",
+        "link1": "Verify a download"
+      },
+      "zkas-explorer": {
+        "title": "ZKas Explorer",
+        "text": "Every block as it lands, private payments, miners and the live network.",
+        "link0": "Open the explorer",
+        "link1": "Watch it live"
+      },
+      "docs": {
+        "title": "Docs",
+        "text": "Guides for the wallet, running a node, mining and integrating ZKAS.",
+        "link0": "Open the docs"
+      },
+      "zkas-io": {
+        "title": "zkas.io",
+        "text": "A community site about ZKAS: private by default, merge-mined with Kaspa.",
+        "badge": "Community",
+        "link0": "Open zkas.io"
+      },
+      "zkas-stream": {
+        "title": "ZKAS Stream",
+        "text": "Who mines ZKAS, each pool’s share and the network’s health, live.",
+        "badge": "Community",
+        "link0": "Open ZKAS Stream"
+      },
+      "zkas-merged-mining": {
+        "title": "ZKAS Merged Mining",
+        "text": "What merged mining adds to your Kaspa earnings, ZKAS hashrate and price since launch, and a profit calculator.",
+        "badge": "Community",
+        "link0": "Open the calculator"
+      },
+      "run-a-node": {
+        "title": "Run a node",
+        "text": "Check every block yourself, help wallets sync, or mine solo against your own node.",
+        "link0": "Node guide",
+        "link1": "Solo mining"
+      },
+      "zkas-sdk": {
+        "title": "ZKAS SDK",
+        "text": "Libraries to create addresses, read balances and send private payments from your own app.",
+        "link0": "SDK code",
+        "link1": "Reference"
+      },
+      "walletd-and-cli": {
+        "title": "walletd and CLI",
+        "text": "Run the wallet as a service for an exchange or a shop, with an HTTP API and per-customer addresses.",
+        "link0": "walletd guide"
+      },
+      "btcpay-server-plugin": {
+        "title": "BTCPay Server plugin",
+        "text": "Add ZKAS next to Bitcoin in BTCPay Server. One private address per invoice, priced from NonKYC, and BTCPay never holds a spending key.",
+        "badge": "Merchants",
+        "link0": "Setup guide",
+        "link1": "Download",
+        "link2": "Code"
+      },
+      "payment-gateway": {
+        "title": "Payment gateway",
+        "text": "Invoices, webhooks and WooCommerce, ready to run next to your own wallet. The BTCPay plugin runs on it too.",
+        "link0": "Gateway code",
+        "link1": "Integration guide"
+      },
+      "source-code": {
+        "title": "Source code",
+        "text": "The node, wallet, explorer and tools. Read it, build it, check that releases match.",
+        "link0": "Browse the code",
+        "link1": "Whitepaper"
+      },
+      "community": {
+        "title": "Community",
+        "text": "Ask questions, share what you build and follow the project.",
+        "badge": "Talk to us",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X"
+      }
+    },
+    "row": {
+      "zkas-pool": "The ZKas mining pool",
+      "k1pool": "Kaspa pool with ZKAS",
+      "rk-stratum": "Bridge for your own miners",
+      "kekpool": "Kaspa pool with ZKAS",
+      "zkas-stream": "Community mining",
+      "earnings-calculator": "zkas-mining.web.app"
+    },
+    "listPrompt": "Run a service for ZKas?",
+    "listLabel": "Get listed"
+  }
+}

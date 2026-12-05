@@ -2638,33 +2638,45 @@ select { appearance: none; cursor: pointer; }
 
 /* Services --------------------------------------------------------------- */
 
-.services-controls { margin-bottom: 18px; }
-.services-filters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.services-filters button { min-width: 0; min-height: 46px; border: 1px solid var(--border); border-radius: 12px; padding: 6px 8px; background: var(--surface); color: var(--muted); font: 600 13px/1.25 var(--sans); overflow-wrap: anywhere; cursor: pointer; }
-.services-filters button:hover { color: var(--ink); border-color: color-mix(in srgb, var(--muted) 55%, var(--border)); }
-.services-filters button span { margin-inline-start: 3px; opacity: .6; }
-.services-filters button.active { border-color: var(--mint); background: var(--ember-soft); color: var(--ink); font-weight: 600; }
-.services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.service-card { position: relative; display: flex; min-width: 0; min-height: 260px; flex-direction: column; overflow: hidden; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: transform .16s ease, border-color .16s ease, background .16s ease; }
-.service-card::after { content: ""; position: absolute; width: 170px; height: 170px; right: -105px; top: -105px; border-radius: 50%; background: var(--ember-soft); filter: blur(6px); }
-.service-card > * { position: relative; z-index: 1; }
-.service-card:hover { transform: translateY(-3px); border-color: var(--ember-line); }
-.service-card h2 { margin: 17px 0 7px; font-size: 18px; }
-.service-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.service-icon { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, var(--ember) 35%, var(--border)); border-radius: 12px; background: var(--ember-soft); color: var(--ember-text); }
-.service-meta { display: flex; min-width: 0; align-items: flex-end; flex-direction: column; gap: 5px; }
-.service-status { color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.service-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: var(--warn); }
-.service-status.live::before { background: var(--good); box-shadow: 0 0 7px color-mix(in srgb, var(--good) 65%, transparent); }
-.service-status.testing::before { background: var(--warn); }
-.service-category { color: var(--muted); font-size: 12px; text-transform: uppercase; }
-.service-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 13px 0; }
-.service-tags span { padding: 5px 7px; border: 1px solid var(--border); border-radius: 7px; color: var(--muted); font: 12px var(--mono); letter-spacing: .035em; text-transform: uppercase; }
-.service-action { display: flex; width: 100%; justify-content: space-between; margin-top: auto; padding: 11px 0 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--ink); font: 650 13px var(--sans); cursor: pointer; }
-.service-action:hover { color: var(--ember-text); }
-.service-secondary { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 10px; }
-.service-secondary a { color: var(--muted); font-size: 12px; text-decoration: none; }
-.service-secondary a:hover { color: var(--ember-text); }
+/* Services: the same layout as services.zkas.info. Five category tabs with counts, a one-line
+   lead, then cards: logo, name, badge, one paragraph, and the site's own buttons or pool rows. */
+.services-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.services-tabs button { display: inline-flex; min-width: 0; min-height: 44px; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font: 600 14px/1.2 var(--sans); overflow-wrap: anywhere; cursor: pointer; }
+.services-tabs button svg { flex: none; }
+.services-tabs button b { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font: 600 12px/1.5 var(--mono); }
+.services-tabs button:hover { color: var(--ink); }
+.services-tabs button.active { background: var(--ember); color: var(--ember-ink); }
+.services-tabs button.active b { background: rgb(0 0 0 / .14); color: var(--ember-ink); }
+.services-lead { margin: 16px 0 12px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.service-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: border-color .16s ease; }
+.service-card.wide { grid-column: span 2; }
+.service-card:hover { border-color: var(--ember-line); }
+.service-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.service-icon { display: grid; width: 42px; height: 42px; flex: none; place-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--ember-text); }
+.service-icon img { width: 26px; height: 26px; border-radius: 6px; }
+.service-name { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
+.service-card h2 { margin: 0; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.service-badge { padding: 2px 8px; border: 1px solid var(--ember-line); border-radius: 999px; background: var(--ember-soft); color: var(--ember-text); font: 600 12px/1.4 var(--sans); }
+.service-badge.amber { border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+.service-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.service-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.service-links .btn { width: auto; min-height: 44px; margin: 0; padding: 9px 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-size: 14px; box-shadow: none; }
+.service-links .btn:hover { border-color: var(--ember-line); background: var(--surface-2); color: var(--ember-text); box-shadow: none; }
+.service-links .btn.primary { border-color: transparent; background: var(--ember); color: var(--ember-ink); }
+.service-links .btn.primary:hover { background: var(--ember-hover); color: var(--ember-ink); }
+.service-links .btn span { opacity: .7; }
+.service-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
+.service-row { display: flex; min-width: 0; min-height: 52px; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.service-row:hover { border-color: var(--ember-line); }
+.service-row img { width: 30px; height: 30px; flex: none; border-radius: 8px; }
+.service-row-dot { width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--ember-soft); }
+.service-row > span:nth-of-type(1), .service-row > span:not(.service-row-dot):not(.service-row-go) { display: flex; min-width: 0; flex-direction: column; }
+.service-row b { font-size: 14px; }
+.service-row small { color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+.service-row-go { margin-inline-start: auto; color: var(--dim); }
+.services-listing { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+.services-listing a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ember-text); font-weight: 600; text-decoration: none; }
 
 /* Payment tools ---------------------------------------------------------- */
 .tool-tabs { margin-bottom: 12px; }
@@ -2804,9 +2816,11 @@ select { appearance: none; cursor: pointer; }
   .explorer-page, .services-page { width: min(100% - 20px, 1080px); }
   .explorer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .explorer-columns, .selfhost-grid { grid-template-columns: 1fr; }
-  .services-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .services-grid { grid-template-columns: 1fr; }
-  .service-card { min-height: 220px; }
+  .services-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .services-tabs button { grid-column: span 2; }
+  .services-tabs button:nth-child(4), .services-tabs button:nth-child(5) { grid-column: span 3; }
+  .services-grid, .service-rows { grid-template-columns: 1fr; }
+  .service-card.wide { grid-column: auto; }
   .wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   .control-page { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .detail-row { align-items: flex-start; }
@@ -2816,6 +2830,7 @@ select { appearance: none; cursor: pointer; }
 
 @media (min-width: 621px) and (max-width: 900px) {
   .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-card.wide { grid-column: 1 / -1; }
 }
 
 @media (max-width: 380px) {
@@ -2831,7 +2846,7 @@ select { appearance: none; cursor: pointer; }
   .tabs button,
   .mode-tabs button,
   .choice-button,
-  .service-action {
+  .services-tabs button {
     border: 1px solid ButtonText;
   }
   .app-page-links > button.active,
@@ -2842,8 +2857,7 @@ select { appearance: none; cursor: pointer; }
     outline-offset: -3px;
   }
   .status-dot,
-  .live-dot::before,
-  .service-status::before {
+  .live-dot::before {
     forced-color-adjust: none;
   }
 }
@@ -3640,12 +3654,10 @@ body.reduced-effects .appear { animation-duration: 0.12s; }
 .sendhead { padding-inline-end: 44px; }
 
 /* Touch targets. The coarse-pointer block already raises .linkbtn and .chip;
-   these three were left at 27-34px, and `.service-action` is a service card's
-   only action. */
+   these were left at 27-34px. */
 @media (pointer: coarse) {
   .balance-eye { width: 44px; height: 44px; }
   .btn.small { min-height: 44px; }
-  .service-action { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* The "service unreachable" card leads with the money, not with the server. */
@@ -4063,7 +4075,6 @@ h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .
 
 /* Text floor: 12px body, 11px labels (the sites' minimum is 12 / 10.5). */
 .small { font-size: 12.5px; }
-.service-status, .service-category, .service-tags span, .service-secondary a,
 .endpoint-title small, .connection-button small, .meshtag--link::after { font-size: 12px; }
 .endpoint-card > button code, .asic-credentials code, .explorer-full-id { font-size: 12px; }
 
@@ -4095,8 +4106,6 @@ input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
 .balance-notes { min-height: 44px; display: inline-flex; align-items: center; padding-block: 8px; }
 .inlinebtn { min-height: 44px; min-width: 44px; }
 .action-sheet-close, .modal-close { min-width: 44px; min-height: 44px; }
-.service-action { min-height: 44px; }
-.service-secondary a { display: inline-flex; align-items: center; min-height: 44px; }
 .explorer-live-full, .explorer-full-link { display: inline-flex; align-items: center; min-height: 44px; }
 .lang-item { min-height: 44px; }
 .setrow-head { min-height: 56px; }
@@ -4172,7 +4181,7 @@ button { font-family: inherit; }
 
 /* Arabic, Persian and Urdu letters join: letter-spacing tears the word apart, and they have
    no capitals. Caps labels go back to plain spacing there (and for CJK, which has no case). */
-[dir="rtl"] :is(.card h2, .eyebrow, .balance-label, .card h3, .txrow-badge, .service-status, .connection-button small),
+[dir="rtl"] :is(.card h2, .eyebrow, .balance-label, .card h3, .txrow-badge, .connection-button small),
 :lang(ja) :is(.card h2, .eyebrow, .balance-label), :lang(zh) :is(.card h2, .eyebrow, .balance-label), :lang(ko) :is(.card h2, .eyebrow, .balance-label) {
   letter-spacing: 0;
 }

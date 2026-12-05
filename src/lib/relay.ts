@@ -8,7 +8,7 @@
 // otherwise the connection attempt fails and the UI points the user at Orbot.
 // Baked so "Connect over Tor" is genuinely one tap, and overridable at build time.
 // The onion mirrors wallet.zkas.info: walletd is at /daemon, the chain API at
-// /chain, services at /services.v1.json, and the web wallet itself at /. So the
+// /chain, services at /services.v2.json, and the web wallet itself at /. So the
 // native app connects to <onion>/daemon and derives the rest from the same origin.
 export const ONION_WALLETD_URL: string =
   (import.meta.env.VITE_ONION_WALLETD_URL as string | undefined)?.trim() ||

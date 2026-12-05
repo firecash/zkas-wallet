@@ -67,7 +67,7 @@ export function isOnionHost(raw: string): boolean {
   }
 }
 
-/** The onion origin that also serves `/chain` and `/services.v1.json` — the
+/** The onion origin that also serves `/chain` and `/services.v2.json` — the
  *  configured walletd base with its `/daemon` suffix removed. `null` when the
  *  wallet is not pointed at an onion.
  *
@@ -101,7 +101,7 @@ export function clearnetAllowed(): boolean {
 
 /** Resolve a public-API path to a URL, or `null` when it must not be fetched.
  *
- *  `path` starts with a slash (`"/chain"`, `"/services.v1.json"`). `fallback` is
+ *  `path` starts with a slash (`"/chain"`, `"/services.v2.json"`). `fallback` is
  *  the clearnet URL to use when nothing is being hidden. Every public endpoint in
  *  the app goes through here, so a new one cannot forget the gate. */
 export function publicEndpoint(path: string, fallback: string): string | null {

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -14,57 +14,47 @@ function mount(path = "/services") {
 }
 
 describe("services directory", () => {
-  it("opens on wallet-use services without an intro or search bar", async () => {
-    const user = userEvent.setup();
+  it("opens on Get, like services.zkas.info, with a heading and one line", () => {
     mount();
-    expect(screen.queryByText("Use the network")).not.toBeInTheDocument();
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Filter services" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Use 1" })).toHaveClass("active");
-    expect(screen.getAllByRole("article")).toHaveLength(1);
-    await user.click(screen.getByRole("button", { name: "All 13" }));
-    expect(screen.getAllByRole("article")).toHaveLength(13);
-  });
-
-  // The landing category is chosen for the user, and the directory it filters is
-  // remotely updatable — so a directory with nothing in that category must show
-  // the whole list, not an empty page the user reads as a broken app.
-  it("never opens on an empty category", () => {
-    localStorage.setItem("zkas_services_directory_v1", JSON.stringify({
-      schema_version: 1,
-      updated_at: "2026-08-10T00:00:00Z",
-      services: [{
-        id: "core-source", name: "Core Source", description: "Source for node, consensus and wallet.",
-        categories: ["build"], status: "Live", tags: ["Rust"], action: "View repository",
-        href: "https://zkas.info/code/rusty", icon: "git",
-      }],
-    }));
-    try {
-      mount();
-      // The guarantee is "never opens on an empty category", so assert THAT and
-      // not a pair of counts. The counts moved when bundled services became a
-      // floor under the remote directory (20a76c2), which is also what makes a
-      // truly empty category impossible — so pinning "Use 0" / "All 1" was
-      // pinning arithmetic that is not a promise to anyone.
-      const active = screen.getAllByRole("button").filter((b) => b.classList.contains("active"));
-      expect(active).toHaveLength(1);
-      expect(active[0].textContent).not.toMatch(/\b0$/);
-      expect(screen.queryByText("No matching services.")).not.toBeInTheDocument();
-      expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
-    } finally {
-      localStorage.removeItem("zkas_services_directory_v1");
+    expect(screen.getByRole("heading", { level: 1, name: "Services" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Get/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Buy ZKAS, or earn it with a Kaspa miner.")).toBeInTheDocument();
+    const cards = screen.getAllByRole("article");
+    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Buy on NonKYC", "Mine ZKAS with Kaspa"]);
+    // The pools are the site's rows, each a link out.
+    for (const pool of ["ZKas Pool", "K1Pool", "KekPool", "ZKAS Stream", "RK-Stratum", "Earnings calculator"]) {
+      expect(screen.getByRole("link", { name: new RegExp(pool) })).toHaveAttribute("target", "_blank");
     }
   });
 
-  it("filters in place and honours a linked category", async () => {
+  it("has the site's five categories and switches in place", async () => {
+    const user = userEvent.setup();
+    mount();
+    expect(screen.getAllByRole("tab").map((t) => t.textContent?.replace(/\d+$/, ""))).toEqual(["Get", "Store", "Use", "Websites", "Build"]);
+    await user.click(screen.getByRole("tab", { name: /Websites/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(6);
+    await user.click(screen.getByRole("tab", { name: /Build/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(7);
+  });
+
+  it("leaves out the card for the wallet the user is already in", () => {
+    mount("/services?filter=store");
+    expect(screen.getByRole("tab", { name: /Store/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("heading", { name: "ZKas Wallet" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Paper wallet" })).toBeInTheDocument();
+  });
+
+  it("ends with the site's Get listed link", () => {
+    mount();
+    expect(screen.getByRole("link", { name: /Get listed/ })).toHaveAttribute("href", "https://discord.gg/jysMS4XNFT");
+  });
+
+  it("never links to the old download folder", async () => {
     const user = userEvent.setup();
     const view = mount();
-    await user.click(screen.getByRole("button", { name: "Earn 2" }));
-    expect(screen.getAllByRole("article")).toHaveLength(2);
-
-    view.unmount();
-    mount("/services?filter=store");
-    expect(screen.getAllByRole("article")).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "Store 4" })).toHaveClass("active");
+    for (const tab of screen.getAllByRole("tab")) {
+      await user.click(tab);
+      for (const a of view.container.querySelectorAll("a")) expect(a.getAttribute("href")).not.toMatch(/downloads\/wallet/);
+    }
   });
 });

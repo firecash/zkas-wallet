@@ -47,25 +47,8 @@
     "blockInfo": "accepted block"
   },
   "services": {
-    "catAll": "All",
-    "catStore": "Store",
-    "catUse": "Use",
-    "catEarn": "Earn",
-    "catVerify": "Verify",
-    "catBuild": "Build",
     "filterAria": "Filter services",
-    "noMatching": "No matching services.",
-    "statusLive": "Live",
-    "statusTesting": "Testing",
-    "statusDeveloperPreview": "Developer preview",
-    "statusAvailable": "Available",
-    "statusPublished": "Published",
-    "statusOpen": "Open",
-    "categoryStore": "store",
-    "categoryUse": "use",
-    "categoryEarn": "earn",
-    "categoryVerify": "verify",
-    "categoryBuild": "build"
+    "title": "Services"
   },
   "batchSend": {
     "title": "Batch send",

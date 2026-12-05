@@ -1522,7 +1522,7 @@ export interface ChainTx {
 /// fails, and every broadcast payment is stuck reading "0-conf" forever because
 /// its confirmation lookup can never succeed. Detecting only Capacitor missed the
 /// desktop app entirely. Both native shells must reach the public host directly.
-/// When on Tor, the onion origin that also serves /chain and /services.v1.json —
+/// When on Tor, the onion origin that also serves /chain and /services.v2.json —
 /// i.e. the walletd base with its `/daemon` suffix removed. `null` off Tor.
 ///
 /// Kept as a re-export so the handful of callers that genuinely want "the onion
