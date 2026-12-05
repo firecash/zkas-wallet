@@ -60,7 +60,13 @@
       "registration": "Đã đăng ký vào danh sách cử tri",
       "transfer": "Đã ủy quyền phiếu bầu",
       "text": "Đã đăng văn bản đề xuất"
-    }
+    },
+    "filterAria": "Hiển thị",
+    "today": "Hôm nay",
+    "undated": "Trước đó",
+    "votes": "Phiếu bầu",
+    "votesFee": "Phí {{fee}} ZKAS",
+    "yesterday": "Hôm qua"
   },
   "send": {
     "scanAria": "Quét mã QR",
@@ -126,7 +132,7 @@
     "splitProgress": "Số dư của bạn trải trên nhiều đồng nhỏ, nên khoản thanh toán này được gửi thành {{parts}} khoản. Đã xác nhận {{sent}} / {{total}} ZKAS. Giữ trang này mở đến khi hoàn tất.",
     "title": "Gửi",
     "spendable": "{{amount}} khả dụng",
-    "recipientLabel": "Địa chỉ riêng tư của người nhận",
+    "recipientLabel": "Địa chỉ riêng tư",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "Đang đọc mạng. Bạn có thể gửi ngay khi đồng bộ xong.",
     "unknownFailure": "Thanh toán bị từ chối và ví không đọc được lý do. Hãy kiểm tra Lịch sử trước khi thử lại: nếu khoản thanh toán có trong đó, nó đã được gửi.",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "Kiểm tra lại",
     "inFlightBack": "Quay lại biểu mẫu",
     "inFlightDone": "Xong",
-    "readyToReceiveOnly": "Ví của bạn đã được cập nhật và sẵn sàng nhận. Bạn có thể gửi khi đã có coin. Ví mới cũng cần khoảng 10 phút sau khi tạo trước khi có thể gửi."
+    "readyToReceiveOnly": "Ví của bạn đã được cập nhật và sẵn sàng nhận. Bạn có thể gửi khi đã có coin. Ví mới cũng cần khoảng 10 phút sau khi tạo trước khi có thể gửi.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (tùy chỉnh)",
+    "feeExactLine": "Chính xác {{fee}} ZKAS.",
+    "feeRangeLine": "Từ {{min}} đến {{max}} ZKAS, tùy vào số đồng xu mà khoản thanh toán gộp lại. Bạn chỉ trả đúng mức cần thiết.",
+    "feeUpToShort": "tối đa {{fee}} ZKAS"
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -639,7 +650,9 @@
     "notesManage_two": "{{count}} đồng · quản lý",
     "notesManage_few": "{{count}} đồng · quản lý",
     "notesManage_many": "{{count}} đồng · quản lý",
-    "notesManage_other": "{{count}} đồng · quản lý"
+    "notesManage_other": "{{count}} đồng · quản lý",
+    "chatSetUp": "Tắt · thiết lập",
+    "chatUnreadAria": "Trò chuyện, {{n}} tin mới"
   },
   "hostedNotice": {
     "browserWallet": "Ví trình duyệt. <b><a>Tải ứng dụng</a></b>."
@@ -965,7 +978,13 @@
     "connectingWhy": "Dịch vụ ví của bạn vẫn đang bắt kịp mạng. Ví mới chờ khối hiện tại, để không quét những năm lịch sử mà nó không thể có.",
     "usePublicInstead": "Dùng dịch vụ ví công cộng",
     "birthdayAhead": "Khối đó đi trước mạng (mới nhất là {{tip}}). Ví khôi phục từ đó sẽ không quét được gì và hiện số dư trống. Hãy kiểm tra lại số.",
-    "accountsNotRestored": "Ví của bạn đã được khôi phục, nhưng không thể thêm các tài khoản liên kết sau: {{accounts}}. Tiền của chúng không mất. Hãy thêm bằng «Thêm tài khoản», theo thứ tự, và chúng sẽ xuất hiện lại."
+    "accountsNotRestored": "Ví của bạn đã được khôi phục, nhưng không thể thêm các tài khoản liên kết sau: {{accounts}}. Tiền của chúng không mất. Hãy thêm bằng «Thêm tài khoản», theo thứ tự, và chúng sẽ xuất hiện lại.",
+    "modeAria": "Nơi ví của bạn chạy",
+    "modeBrowserShares": "Không dịch vụ ví nào thấy ví của bạn. Máy chủ tệp chuỗi của ZKas thấy IP của bạn.",
+    "modeBrowserTitle": "Chạy trong trình duyệt này",
+    "modeServiceShares": "wallet.zkas.info thấy số dư và lịch sử của bạn. Không bao giờ thấy khóa, và không thể chi tiêu.",
+    "modeServiceTitle": "Dịch vụ ví",
+    "welcomeLine": "Tiền riêng tư. Không tài khoản, không email."
   },
   "languagePicker": {
     "label": "Ngôn ngữ",
@@ -974,8 +993,8 @@
     "autoNotice": "Hiển thị bằng {{name}} (ngôn ngữ thiết bị)."
   },
   "status": {
-    "offlineLabel": "Không thể kết nối mạng",
-    "offlineDetail": "Các đồng của bạn an toàn trên mạng. Ví sẽ tự kết nối lại.",
+    "offlineLabel": "Ngoại tuyến",
+    "offlineDetail": "Tiền của bạn an toàn trên mạng. Ví sẽ tự kết nối lại; nếu kéo dài, hãy kiểm tra kết nối internet.",
     "openingLabel": "Đang mở ví của bạn",
     "openingDetail": "Đang tải ví. Thường mất vài giây.",
     "readyToPayLabel": "Sẵn sàng thanh toán · đang bắt kịp",
@@ -1015,7 +1034,8 @@
     },
     "downloadingChain": "Đang tải dữ liệu mạng… {{pct}}%",
     "readyToReceiveLabel": "Sẵn sàng nhận",
-    "readyToReceiveDetail": "Số dư của bạn đã được cập nhật. Bạn có thể nhận coin ngay bây giờ."
+    "readyToReceiveDetail": "Số dư của bạn đã được cập nhật. Bạn có thể nhận coin ngay bây giờ.",
+    "problemLabel": "Không cập nhật"
   },
   "desktopServices": {
     "desktopOnly": "Tính năng này có sẵn trên ứng dụng máy tính."
@@ -1120,7 +1140,8 @@
     "blockInfo": "khối đã chấp nhận"
   },
   "services": {
-    "filterAria": "Lọc dịch vụ"
+    "filterAria": "Lọc dịch vụ",
+    "title": "Dịch vụ"
   },
   "batchSend": {
     "title": "Gửi hàng loạt",
@@ -1179,7 +1200,7 @@
     "nodeStarting": "Đang khởi động",
     "nodeUnavailable": "Không khả dụng",
     "nodeStopped": "Đã dừng",
-    "webTitle": "Đào trực tiếp",
+    "webTitle": "Đào",
     "webGetApp": "Tải ứng dụng máy tính",
     "eyebrow": "Đào trực tiếp",
     "title": "Đào vào ví của bạn",
@@ -1297,7 +1318,9 @@
     "dashboardNote": "Do bridge đào trên máy này phục vụ. Hiện khi đào đang chạy.",
     "modeFixed": "Chế độ đào được đặt khi bạn khởi động. Dừng đào để thay đổi.",
     "stale": "Mất kết nối với dịch vụ đào. Các số dưới đây là lần đọc cuối trước đó. Chúng không còn trực tiếp.",
-    "dashboardHiddenPrivate": "Bảng điều khiển của cầu nối bị ẩn khi chế độ riêng tư bật: trang đó tải phông chữ và script từ internet công cộng, sẽ lộ địa chỉ của bạn từ thiết bị này."
+    "dashboardHiddenPrivate": "Bảng điều khiển của cầu nối bị ẩn khi chế độ riêng tư bật: trang đó tải phông chữ và script từ internet công cộng, sẽ lộ địa chỉ của bạn từ thiết bị này.",
+    "webLine": "Việc đào chạy trong ứng dụng máy tính, nơi giữ cho nút và kết nối thợ đào hoạt động; một tab trình duyệt không làm được.",
+    "webPools": "Đào cùng một pool thay vào đó"
   },
   "endpointField": {
     "hint": "IP và cổng của nút bất kỳ. Không cần nằm trên máy này. VD: 203.0.113.5:16110",
@@ -1525,21 +1548,42 @@
     "hoursAgo": "{{n}} giờ trước"
   },
   "dashboardView": {
-    "liveUnavailable": "Dữ liệu trực tiếp tạm không khả dụng. Hiển thị ảnh chụp đã lưu gần nhất.",
-    "notResponding": "API explorer không phản hồi.",
+    "liveUnavailable": "Số liệu mạng hiện không cập nhật, đây là số liệu nhận được gần nhất. Ví và tiền của bạn không bị ảnh hưởng.",
+    "notResponding": "Số liệu mạng hiện không tải được. Ví và tiền của bạn không bị ảnh hưởng.",
     "title": "Mạng lưới",
-    "intro": "Thông tin mạng công khai. Chi tiết thanh toán vẫn riêng tư.",
+    "intro": "Trực tiếp từ mạng ZKas. Các khoản thanh toán luôn được niêm phong.",
     "live": "Trực tiếp",
     "offline": "Ngoại tuyến",
     "heroAria": "Quỹ riêng tư, trực tiếp",
     "heroTitle": "Quỹ riêng tư · trực tiếp",
     "fullView": "Xem toàn bộ ↗",
     "connecting": "Đang kết nối trình khám phá…",
-    "lastUpdated": "Cập nhật lần cuối {{age}}.",
+    "lastUpdated": "Cập nhật {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Lịch trình kết thúc bằng phát thải đuôi vĩnh viễn; không có nguồn cung cuối cố định.",
     "liveHiddenOnTor": "Chế độ xem mạng trực tiếp bị ẩn khi bật Tor: nó tải từ explorer.zkas.info, nơi có thể thấy địa chỉ thật của bạn. Các số dưới đây đến qua dịch vụ ví của bạn.",
-    "unavailableOverTor": "Không truy cập được trình khám phá qua Tor. Tắt Tor, hoặc đặt địa chỉ onion cho nó, để xem dữ liệu mạng trực tiếp."
+    "unavailableOverTor": "Không truy cập được trình khám phá qua Tor. Tắt Tor, hoặc đặt địa chỉ onion cho nó, để xem dữ liệu mạng trực tiếp.",
+    "activity": "Hoạt động gần đây",
+    "miners": "Thợ đào",
+    "moreAria": "Xem thêm trên trình khám phá",
+    "nextDrop": "Lần giảm phần thưởng tiếp theo",
+    "nextDropValue": "{{when}}, còn {{amount}} ZKAS mỗi khối",
+    "noPayments": "Không có thanh toán riêng tư nào trong vài phút qua.",
+    "noRewards": "Đang chờ khối tiếp theo.",
+    "nodes": "Nút",
+    "openExplorer": "Mở trình khám phá",
+    "paymentRow": "Thanh toán riêng tư",
+    "payments": "Thanh toán riêng tư",
+    "rewardNote": "100% cho thợ đào",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Phần thưởng khối",
+    "sealed": "Số tiền và các bên được niêm phong",
+    "seconds": "{{n}} giây",
+    "tileBlockTime": "Thời gian khối",
+    "tileBlocks": "Số khối đến nay",
+    "tileHashrate": "Tốc độ băm",
+    "tileReward": "Phần thưởng thợ đào",
+    "toMiners": "cho thợ đào"
   },
   "blockView": {
     "title": "Khối",
@@ -1966,8 +2010,8 @@
     "decline": "Không, bỏ đường dẫn"
   },
   "daemonError": {
-    "network": "Mất kết nối mạng trong giây lát. Các đồng của bạn an toàn, và ví sẽ tự thử lại.",
-    "generic": "Dịch vụ ví gặp sự cố khi đọc mạng. Các đồng của bạn an toàn trên mạng.",
+    "network": "Mất kết nối với mạng trong giây lát. Tiền của bạn an toàn và ví vẫn tự thử lại.",
+    "generic": "Dịch vụ ví gặp sự cố khi đọc mạng. Tiền của bạn vẫn an toàn trên mạng. Nó tự thử lại; nếu kéo dài, hãy tải lại ví hoặc đổi dịch vụ ví trong Cài đặt.",
     "details": "Chi tiết kỹ thuật",
     "nodeBusy": "Nút công cộng đã đầy và từ chối ví này. Đồng của bạn vẫn an toàn. Ví sẽ tự thử lại, hoặc bạn có thể chuyển sang nút khác trong Cài đặt → Quyền riêng tư mạng."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "Hủy",
     "backupIntro": "Tệp sao lưu chứa toàn bộ ví của bạn. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước.",
     "viewKeyIntro": "Khóa chỉ xem cho thấy mọi khoản thanh toán ví này gửi hoặc nhận. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Hướng dẫn cho người bán",
+        "link1": "BTCPay Server",
+        "text": "Nhận thanh toán riêng tư tại cửa hàng của bạn: plugin BTCPay Server, plugin WooCommerce, hoặc hóa đơn và webhook qua cổng thanh toán ZKas.",
+        "title": "Nhận ZKAS"
+      },
+      "ai-uncensored": {
+        "badge": "Nhận ZKAS",
+        "link0": "Mở AI Uncensored",
+        "text": "Dịch vụ trò chuyện AI mà bạn có thể trả bằng ZKAS.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Người bán",
+        "link0": "Hướng dẫn cài đặt",
+        "link1": "Tải xuống",
+        "link2": "Mã nguồn",
+        "text": "Thêm ZKAS cạnh Bitcoin trong BTCPay Server. Mỗi hóa đơn một địa chỉ riêng tư, giá lấy từ NonKYC, và BTCPay không bao giờ giữ khóa chi tiêu.",
+        "title": "Plugin BTCPay Server"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Sàn giao dịch",
+        "link0": "Giao dịch ZKAS/USDT",
+        "link1": "Giao dịch ở đâu",
+        "text": "Giao dịch ZKAS lấy USDT trên sàn có sổ lệnh.",
+        "title": "Mua trên NonKYC"
+      },
+      "community": {
+        "badge": "Liên hệ chúng tôi",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Đặt câu hỏi, chia sẻ những gì bạn xây dựng và theo dõi dự án.",
+        "title": "Cộng đồng"
+      },
+      "docs": {
+        "link0": "Mở tài liệu",
+        "text": "Hướng dẫn về ví, chạy nút, đào và tích hợp ZKAS.",
+        "title": "Tài liệu"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Kiếm",
+        "text": "Máy đào Kaspa của bạn kiếm ZKAS cùng lúc, với cùng tốc độ băm và không tốn thêm điện. Trỏ nó tới một trong các pool sau:",
+        "title": "Đào ZKAS cùng Kaspa"
+      },
+      "paper-wallet": {
+        "link0": "Tạo ví giấy",
+        "text": "Tạo ví ngoại tuyến và in ra. Phù hợp cho khoản tiết kiệm bạn hiếm khi động tới.",
+        "title": "Ví giấy"
+      },
+      "payment-gateway": {
+        "link0": "Mã cổng thanh toán",
+        "link1": "Hướng dẫn tích hợp",
+        "text": "Hóa đơn, webhook và WooCommerce, sẵn sàng chạy bên cạnh ví của bạn. Plugin BTCPay cũng chạy trên đó.",
+        "title": "Cổng thanh toán"
+      },
+      "run-a-node": {
+        "link0": "Hướng dẫn chạy nút",
+        "link1": "Đào solo",
+        "text": "Tự kiểm tra mọi khối, giúp các ví đồng bộ, hoặc đào solo với nút của chính bạn.",
+        "title": "Chạy một nút"
+      },
+      "source-code": {
+        "link0": "Xem mã nguồn",
+        "link1": "Sách trắng",
+        "text": "Nút, ví, trình khám phá và công cụ. Đọc, tự build, kiểm tra các bản phát hành có khớp không.",
+        "title": "Mã nguồn"
+      },
+      "walletd-and-cli": {
+        "link0": "Hướng dẫn walletd",
+        "text": "Chạy ví như một dịch vụ cho sàn hoặc cửa hàng, với HTTP API và địa chỉ riêng cho từng khách hàng.",
+        "title": "walletd và CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Mở trình khám phá",
+        "link1": "Xem trực tiếp",
+        "text": "Mọi khối ngay khi xuất hiện, thanh toán riêng tư, thợ đào và mạng trực tiếp.",
+        "title": "Trình khám phá ZKas"
+      },
+      "zkas-info": {
+        "link0": "Mở zkas.info",
+        "link1": "Xác minh bản tải xuống",
+        "text": "ZKas là gì, bằng chứng ra mắt công bằng, sách trắng và các bản tải xuống.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Cộng đồng",
+        "link0": "Mở zkas.io",
+        "text": "Trang cộng đồng về ZKAS: riêng tư mặc định, đào kết hợp với Kaspa.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Cộng đồng",
+        "link0": "Mở máy tính",
+        "text": "Đào kết hợp thêm gì vào thu nhập Kaspa của bạn, tốc độ băm và giá ZKAS từ khi ra mắt, và máy tính lợi nhuận.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "Mã SDK",
+        "link1": "Tham khảo",
+        "text": "Thư viện để tạo địa chỉ, đọc số dư và gửi thanh toán riêng tư từ ứng dụng của bạn.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Cộng đồng",
+        "link0": "Mở ZKAS Stream",
+        "text": "Ai đang đào ZKAS, thị phần của từng pool và tình trạng mạng, trực tiếp.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Tải ví",
+        "link1": "Mở trong trình duyệt",
+        "text": "Android, Windows, macOS, Linux và trình duyệt. Khóa của bạn ở lại trên thiết bị. Không tài khoản, không email.",
+        "title": "Ví ZKas"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Xây dựng",
+        "lead": "Mọi thứ đều mã nguồn mở. Xây dựng ví, cửa hàng và công cụ trên ZKas."
+      },
+      "get": {
+        "label": "Nhận",
+        "lead": "Mua ZKAS, hoặc kiếm bằng máy đào Kaspa."
+      },
+      "store": {
+        "label": "Lưu trữ",
+        "lead": "Giữ ZKAS trong ví mà chỉ bạn giữ khóa."
+      },
+      "use": {
+        "label": "Sử dụng",
+        "lead": "Chi tiêu ZKAS, hoặc nhận làm thanh toán."
+      },
+      "websites": {
+        "label": "Trang web",
+        "lead": "Các trang của ZKas và các trang do cộng đồng vận hành."
+      }
+    },
+    "intro": "Tải ví ZKas, mua hoặc đào ZKAS, tìm các trang cộng đồng và xây dựng trên mạng.",
+    "listLabel": "Đăng ký niêm yết",
+    "listPrompt": "Bạn vận hành dịch vụ cho ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Pool Kaspa có ZKAS",
+      "kekpool": "Pool Kaspa có ZKAS",
+      "rk-stratum": "Cầu nối cho máy đào của riêng bạn",
+      "zkas-pool": "Pool đào ZKas",
+      "zkas-stream": "Đào cộng đồng"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Bỏ qua"
   }
 }

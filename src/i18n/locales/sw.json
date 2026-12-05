@@ -60,7 +60,13 @@
       "registration": "Umesajiliwa kwenye orodha ya wapiga kura",
       "transfer": "Kura zimekabidhiwa",
       "text": "Maandishi ya pendekezo yamechapishwa"
-    }
+    },
+    "filterAria": "Onyesha",
+    "today": "Leo",
+    "undated": "Awali",
+    "votes": "Kura",
+    "votesFee": "Ada {{fee}} ZKAS",
+    "yesterday": "Jana"
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",
@@ -101,7 +107,7 @@
     "splitProgress": "Salio lako limegawanyika katika sarafu nyingi ndogo, kwa hivyo malipo haya yanatumwa kama malipo {{parts}}. {{sent}} kati ya {{total}} ZKAS zimethibitishwa hadi sasa. Acha ukurasa huu wazi hadi yakamilike.",
     "title": "Tuma",
     "spendable": "{{amount}} inaweza kutumika",
-    "recipientLabel": "Anwani ya faragha ya mpokeaji",
+    "recipientLabel": "Anwani ya faragha",
     "addrPlaceholder": "zkas:…",
     "scanAria": "Chunguza QR",
     "scan": "Chunguza",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "Kagua tena",
     "inFlightBack": "Rudi kwenye fomu",
     "inFlightDone": "Imekamilika",
-    "readyToReceiveOnly": "Pochi yako ni ya sasa na iko tayari kupokea. Utaweza kutuma ukishakuwa na sarafu. Pochi mpya pia inahitaji takriban dakika 10 baada ya kuundwa kabla ya kuweza kutuma."
+    "readyToReceiveOnly": "Pochi yako ni ya sasa na iko tayari kupokea. Utaweza kutuma ukishakuwa na sarafu. Pochi mpya pia inahitaji takriban dakika 10 baada ya kuundwa kabla ya kuweza kutuma.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (maalum)",
+    "feeExactLine": "Hasa {{fee}} ZKAS.",
+    "feeRangeLine": "Kati ya {{min}} na {{max}} ZKAS, kulingana na sarafu ngapi malipo yanaunganisha. Unalipa kinachohitajika tu.",
+    "feeUpToShort": "hadi {{fee}} ZKAS"
   },
   "sign": {
     "title": "Saini ujumbe",
@@ -639,7 +650,9 @@
     "notesManage_two": "sarafu {{count}} · dhibiti",
     "notesManage_few": "sarafu {{count}} · dhibiti",
     "notesManage_many": "sarafu {{count}} · dhibiti",
-    "notesManage_other": "sarafu {{count}} · dhibiti"
+    "notesManage_other": "sarafu {{count}} · dhibiti",
+    "chatSetUp": "Imezimwa · weka",
+    "chatUnreadAria": "Soga, mpya {{n}}"
   },
   "hostedNotice": {
     "browserWallet": "Pochi ya kivinjari. <b><a>Pata programu</a></b>."
@@ -905,7 +918,13 @@
     "connectingWhy": "Huduma yako ya pochi bado inapatana na mtandao. Pochi mpya inasubiri bloku ya sasa, ili isichunguze historia ya miaka ambayo haiwezi kuwa nayo.",
     "usePublicInstead": "Tumia huduma ya pochi ya umma badala yake",
     "birthdayAhead": "Bloku hiyo iko mbele ya mtandao (ya karibuni ni {{tip}}). Pochi iliyorejeshwa kutoka hapo haingechunguza chochote na ingeonyesha salio tupu. Angalia namba.",
-    "accountsNotRestored": "Pochi yako ilirejeshwa, lakini akaunti hizi zilizounganishwa hazikuweza kuongezwa: {{accounts}}. Fedha zao hazijapotea. Ziongeze kwa Ongeza akaunti, kwa mpangilio, na zitaonekana tena."
+    "accountsNotRestored": "Pochi yako ilirejeshwa, lakini akaunti hizi zilizounganishwa hazikuweza kuongezwa: {{accounts}}. Fedha zao hazijapotea. Ziongeze kwa Ongeza akaunti, kwa mpangilio, na zitaonekana tena.",
+    "modeAria": "Mahali pochi yako inaendeshwa",
+    "modeBrowserShares": "Hakuna huduma ya pochi inayoona pochi yako. Seva za faili za mnyororo za ZKas zinaona IP yako.",
+    "modeBrowserTitle": "Endesha kwenye kivinjari hiki",
+    "modeServiceShares": "wallet.zkas.info inaona salio na historia yako. Kamwe si funguo zako, na haiwezi kutumia.",
+    "modeServiceTitle": "Huduma ya pochi",
+    "welcomeLine": "Pesa za faragha. Bila akaunti, bila barua pepe."
   },
   "languagePicker": {
     "label": "Lugha",
@@ -982,8 +1001,8 @@
     "startAgain": "Anza upya"
   },
   "status": {
-    "offlineLabel": "Haiwezi kufikia mtandao",
-    "offlineDetail": "Sarafu zako ziko salama kwenye mtandao. Pochi itaunganika tena yenyewe.",
+    "offlineLabel": "Nje ya mtandao",
+    "offlineDetail": "Pesa zako ziko salama kwenye mtandao. Pochi itaunganika tena yenyewe; ikiendelea, kagua muunganisho wako wa intaneti.",
     "openingLabel": "Inafungua pochi lako",
     "openingDetail": "Inapakia mkoba wako. Kawaida huchukua sekunde chache.",
     "readyToPayLabel": "Tayari kulipa · inasawazisha",
@@ -1023,7 +1042,8 @@
     },
     "downloadingChain": "Inapakua data ya mtandao… {{pct}}%",
     "readyToReceiveLabel": "Tayari kupokea",
-    "readyToReceiveDetail": "Salio lako ni la sasa. Unaweza kupokea sarafu sasa."
+    "readyToReceiveDetail": "Salio lako ni la sasa. Unaweza kupokea sarafu sasa.",
+    "problemLabel": "Haisasishwi"
   },
   "desktopServices": {
     "desktopOnly": "Kidhibiti hiki kinapatikana kwenye programu ya kompyuta."
@@ -1162,7 +1182,8 @@
     "blockInfo": "bloki imekubaliwa"
   },
   "services": {
-    "filterAria": "Chuja huduma"
+    "filterAria": "Chuja huduma",
+    "title": "Huduma"
   },
   "batchSend": {
     "title": "Tuma kwa wingi",
@@ -1221,7 +1242,7 @@
     "nodeStarting": "Inaanza",
     "nodeUnavailable": "Haipatikani",
     "nodeStopped": "Imesimamishwa",
-    "webTitle": "Uchimbaji wa moja kwa moja",
+    "webTitle": "Uchimbaji",
     "webGetApp": "Pata programu ya kompyuta",
     "eyebrow": "Uchimbaji wa moja kwa moja",
     "title": "Chimba kwenye pochi yako",
@@ -1339,7 +1360,9 @@
     "dashboardNote": "Inatolewa na daraja la uchimbaji kwenye kompyuta hii. Inaonekana uchimbaji ukiwa unaendesha.",
     "modeFixed": "Hali ya uchimbaji inawekwa unapoanza. Simamisha uchimbaji kuibadilisha.",
     "stale": "Mawasiliano na huduma ya uchimbaji yamekatika. Takwimu zilizo hapa chini ni za mwisho kusomwa kabla ya hapo. Si za moja kwa moja.",
-    "dashboardHiddenPrivate": "Dashibodi ya daraja imefichwa wakati hali ya faragha imewashwa: ukurasa wake hupakia fonti na hati kutoka kwa mtandao wa umma, ambazo zingefichua anwani yako kutoka kwa kifaa hiki."
+    "dashboardHiddenPrivate": "Dashibodi ya daraja imefichwa wakati hali ya faragha imewashwa: ukurasa wake hupakia fonti na hati kutoka kwa mtandao wa umma, ambazo zingefichua anwani yako kutoka kwa kifaa hiki.",
+    "webLine": "Uchimbaji unaendeshwa na programu ya kompyuta, inayoweka nodi na kiungo cha mchimbaji vikiendelea; kichupo cha kivinjari hakiwezi.",
+    "webPools": "Chimba kwenye pool badala yake"
   },
   "endpointField": {
     "hint": "IP na port ya nodi yoyote. Si lazima iwe kwenye kompyuta hii. mf. 203.0.113.5:16110",
@@ -1555,19 +1578,40 @@
   "dashboardView": {
     "fullView": "Mwonekano kamili ↗",
     "connecting": "Inaunganisha kwa mchunguzi…",
-    "lastUpdated": "Imesasishwa mara ya mwisho {{age}}.",
+    "lastUpdated": "Imesasishwa {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Ratiba inaisha kwa utoaji wa mkia wa kudumu; haina ugavi maalum wa mwisho.",
-    "liveUnavailable": "Data ya moja kwa moja haipatikani kwa muda. Inaonyesha picha ya mwisho iliyohifadhiwa.",
-    "notResponding": "API ya mchunguzi haijibu.",
+    "liveUnavailable": "Takwimu za mtandao hazisasishwi sasa, kwa hiyo hizi ndizo za mwisho kupokelewa. Pochi yako na pesa zako haziathiriki.",
+    "notResponding": "Takwimu za mtandao hazipakii sasa. Pochi yako na pesa zako haziathiriki.",
     "title": "Mtandao",
-    "intro": "Taarifa za umma za mtandao. Maelezo ya malipo hubaki ya faragha.",
+    "intro": "Moja kwa moja kutoka mtandao wa ZKas. Malipo yanabaki yamefungwa.",
     "live": "Moja kwa moja",
     "offline": "Nje ya mtandao",
     "heroAria": "Hazina ya faragha, moja kwa moja",
     "heroTitle": "Hazina ya faragha · moja kwa moja",
     "liveHiddenOnTor": "Mwonekano wa mtandao wa moja kwa moja umefichwa Tor ikiwa: hupakia kutoka explorer.zkas.info, ambayo ingeona anwani yako halisi. Takwimu zilizo chini zinakuja kupitia huduma yako ya pochi.",
-    "unavailableOverTor": "Kichunguzi hakifikiki kupitia Tor. Zima Tor, au weka anwani ya onion kwa ajili yake, ili kuona data ya mtandao ya moja kwa moja."
+    "unavailableOverTor": "Kichunguzi hakifikiki kupitia Tor. Zima Tor, au weka anwani ya onion kwa ajili yake, ili kuona data ya mtandao ya moja kwa moja.",
+    "activity": "Shughuli za karibuni",
+    "miners": "Wachimbaji",
+    "moreAria": "Zaidi kwenye kivinjari cha mtandao",
+    "nextDrop": "Kupungua kijacho kwa zawadi",
+    "nextDropValue": "{{when}}, hadi {{amount}} ZKAS kwa bloku",
+    "noPayments": "Hakuna malipo ya faragha katika dakika chache zilizopita.",
+    "noRewards": "Inasubiri bloku inayofuata.",
+    "nodes": "Nodi",
+    "openExplorer": "Fungua kivinjari cha mtandao",
+    "paymentRow": "Malipo ya faragha",
+    "payments": "Malipo ya faragha",
+    "rewardNote": "100% kwa mchimbaji",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Zawadi za bloku",
+    "sealed": "Kiasi na wahusika wamefichwa",
+    "seconds": "{{n}} s",
+    "tileBlockTime": "Muda wa bloku",
+    "tileBlocks": "Bloku hadi sasa",
+    "tileHashrate": "Hashrate",
+    "tileReward": "Zawadi ya mchimbaji",
+    "toMiners": "kwa wachimbaji"
   },
   "blockView": {
     "title": "Bloku",
@@ -1966,8 +2010,8 @@
     "decline": "Hapana, tupa kiungo"
   },
   "daemonError": {
-    "network": "Mawasiliano na mtandao yalikatika kwa muda. Sarafu zako ziko salama, na pochi inaendelea kujaribu yenyewe.",
-    "generic": "Huduma ya pochi ilikumbana na tatizo ilipokuwa ikisoma mtandao. Sarafu zako ziko salama kwenye mtandao.",
+    "network": "Mawasiliano na mtandao yamekatika kwa muda. Pesa zako ziko salama, na pochi inaendelea kujaribu yenyewe.",
+    "generic": "Huduma ya pochi imepata tatizo ikisoma mtandao. Pesa zako ziko salama kwenye mtandao. Inajaribu tena yenyewe; ikiendelea, pakia upya pochi au badilisha huduma ya pochi kwenye Mipangilio.",
     "details": "Maelezo ya kiufundi",
     "nodeBusy": "Nodi ya umma imejaa na imekataa pochi hii. Sarafu zako ziko salama. Inajaribu yenyewe, au unaweza kubadilisha nodi nyingine katika Mipangilio → Usiri wa mtandao."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "Ghairi",
     "backupIntro": "Faili ya nakala rudufu ina pochi yako yote. Kwanza andika PIN au nenosiri la kufuli ya programu.",
     "viewKeyIntro": "Ufunguo wa kutazama tu unaonyesha kila malipo ambayo pochi hii inatuma au kupokea. Kwanza andika PIN au nenosiri la kufuli ya programu."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Mwongozo wa wafanyabiashara",
+        "link1": "BTCPay Server",
+        "text": "Pokea malipo ya faragha dukani kwako: programu-jalizi ya BTCPay Server, programu-jalizi ya WooCommerce, au ankara na webhooks kupitia lango la malipo la ZKas.",
+        "title": "Kubali ZKAS"
+      },
+      "ai-uncensored": {
+        "badge": "Inakubali ZKAS",
+        "link0": "Fungua AI Uncensored",
+        "text": "Huduma ya soga ya AI unayoweza kulipia kwa ZKAS.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Wafanyabiashara",
+        "link0": "Mwongozo wa usanidi",
+        "link1": "Pakua",
+        "link2": "Msimbo",
+        "text": "Ongeza ZKAS kando ya Bitcoin kwenye BTCPay Server. Anwani moja ya faragha kwa kila ankara, bei kutoka NonKYC, na BTCPay haishiki kamwe ufunguo wa kutumia.",
+        "title": "Programu-jalizi ya BTCPay Server"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Soko",
+        "link0": "Fanya biashara ZKAS/USDT",
+        "link1": "Mahali pa kufanya biashara",
+        "text": "Fanya biashara ya ZKAS dhidi ya USDT kwenye soko lenye kitabu cha maagizo.",
+        "title": "Nunua kwenye NonKYC"
+      },
+      "community": {
+        "badge": "Ongea nasi",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Uliza maswali, shiriki unachojenga na fuatilia mradi.",
+        "title": "Jumuiya"
+      },
+      "docs": {
+        "link0": "Fungua nyaraka",
+        "text": "Miongozo ya pochi, kuendesha nodi, uchimbaji na kuunganisha ZKAS.",
+        "title": "Nyaraka"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Pata",
+        "text": "Mchimbaji wako wa Kaspa anapata ZKAS wakati huo huo, kwa hashrate ileile na bila umeme wa ziada. Mwelekeze kwenye mojawapo ya hizi:",
+        "title": "Chimba ZKAS na Kaspa"
+      },
+      "paper-wallet": {
+        "link0": "Unda pochi ya karatasi",
+        "text": "Tengeneza pochi nje ya mtandao na uichapishe. Nzuri kwa akiba usiyoigusa mara kwa mara.",
+        "title": "Pochi ya karatasi"
+      },
+      "payment-gateway": {
+        "link0": "Msimbo wa lango",
+        "link1": "Mwongozo wa kuunganisha",
+        "text": "Ankara, webhooks na WooCommerce, tayari kuendeshwa kando ya pochi yako. Programu-jalizi ya BTCPay inaendeshwa juu yake pia.",
+        "title": "Lango la malipo"
+      },
+      "run-a-node": {
+        "link0": "Mwongozo wa nodi",
+        "link1": "Uchimbaji peke yako",
+        "text": "Kagua kila bloku mwenyewe, saidia pochi kusawazisha, au chimba peke yako kwenye nodi yako.",
+        "title": "Endesha nodi"
+      },
+      "source-code": {
+        "link0": "Tazama msimbo",
+        "link1": "Whitepaper",
+        "text": "Nodi, pochi, kivinjari cha mtandao na zana. Isome, ijenge, hakikisha matoleo yanalingana.",
+        "title": "Msimbo chanzo"
+      },
+      "walletd-and-cli": {
+        "link0": "Mwongozo wa walletd",
+        "text": "Endesha pochi kama huduma kwa soko au duka, yenye HTTP API na anwani kwa kila mteja.",
+        "title": "walletd na CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Fungua kivinjari cha mtandao",
+        "link1": "Tazama moja kwa moja",
+        "text": "Kila bloku inapofika, malipo ya faragha, wachimbaji na mtandao moja kwa moja.",
+        "title": "ZKas Explorer"
+      },
+      "zkas-info": {
+        "link0": "Fungua zkas.info",
+        "link1": "Thibitisha upakuaji",
+        "text": "ZKas ni nini, uthibitisho wa uzinduzi wa haki, whitepaper na upakuaji.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Jumuiya",
+        "link0": "Fungua zkas.io",
+        "text": "Tovuti ya jumuiya kuhusu ZKAS: faragha kwa chaguo-msingi, inachimbwa pamoja na Kaspa.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Jumuiya",
+        "link0": "Fungua kikokotoo",
+        "text": "Kile merged mining inaongeza kwenye mapato yako ya Kaspa, hashrate na bei ya ZKAS tangu uzinduzi, na kikokotoo cha faida.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "Msimbo wa SDK",
+        "link1": "Marejeo",
+        "text": "Maktaba za kuunda anwani, kusoma salio na kutuma malipo ya faragha kutoka programu yako.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Jumuiya",
+        "link0": "Fungua ZKAS Stream",
+        "text": "Nani anachimba ZKAS, sehemu ya kila pool na afya ya mtandao, moja kwa moja.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Pata pochi",
+        "link1": "Fungua kwenye kivinjari",
+        "text": "Android, Windows, macOS, Linux na kivinjari. Funguo zako zinabaki kwenye kifaa chako. Bila akaunti na bila barua pepe.",
+        "title": "Pochi ya ZKas"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Jenga",
+        "lead": "Kila kitu ni chanzo huria. Jenga pochi, maduka na zana juu ya ZKas."
+      },
+      "get": {
+        "label": "Pata",
+        "lead": "Nunua ZKAS, au ipate kwa mchimbaji wa Kaspa."
+      },
+      "store": {
+        "label": "Hifadhi",
+        "lead": "Weka ZKAS kwenye pochi ambayo funguo zake unazo wewe tu."
+      },
+      "use": {
+        "label": "Tumia",
+        "lead": "Tumia ZKAS, au ipokee kama malipo."
+      },
+      "websites": {
+        "label": "Tovuti",
+        "lead": "Tovuti za ZKas, na tovuti zinazoendeshwa na jumuiya."
+      }
+    },
+    "intro": "Pata pochi ya ZKas, nunua au chimba ZKAS, pata tovuti za jumuiya na ujenge kwenye mtandao.",
+    "listLabel": "Orodheshwa",
+    "listPrompt": "Unaendesha huduma ya ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Pool ya Kaspa yenye ZKAS",
+      "kekpool": "Pool ya Kaspa yenye ZKAS",
+      "rk-stratum": "Daraja kwa wachimbaji wako",
+      "zkas-pool": "Pool ya uchimbaji ya ZKas",
+      "zkas-stream": "Uchimbaji wa jumuiya"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Ondoa"
   }
 }

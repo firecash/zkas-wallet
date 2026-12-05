@@ -38,7 +38,7 @@
     "splitProgress": "你的餘額分散在許多小幣中，因此這筆付款將分 {{parts}} 筆發送。目前已確認 {{sent}} / {{total}} ZKAS。請保持此頁面開啟直到完成。",
     "title": "發送",
     "spendable": "可發送 {{amount}}",
-    "recipientLabel": "收款方的隱私地址",
+    "recipientLabel": "隱私地址",
     "addrPlaceholder": "zkas:…",
     "scanAria": "掃描 QR 碼",
     "scan": "掃描",
@@ -91,7 +91,12 @@
     "inFlightCheckAgain": "再次查詢",
     "inFlightBack": "返回表單",
     "inFlightDone": "完成",
-    "readyToReceiveOnly": "您的錢包已是最新，可以收款。有幣之後即可發送。新錢包在建立後還需要大約 10 分鐘才能發送。"
+    "readyToReceiveOnly": "您的錢包已是最新，可以收款。有幣之後即可發送。新錢包在建立後還需要大約 10 分鐘才能發送。",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS（自訂）",
+    "feeExactLine": "正好 {{fee}} ZKAS。",
+    "feeRangeLine": "介於 {{min}} 與 {{max}} ZKAS 之間，取決於這筆付款合併多少枚幣。你只需支付實際所需。",
+    "feeUpToShort": "最多 {{fee}} ZKAS"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -154,7 +159,13 @@
       "registration": "已登記到選民名冊",
       "transfer": "已委託投票權",
       "text": "已發布提案正文"
-    }
+    },
+    "filterAria": "顯示",
+    "today": "今天",
+    "undated": "更早",
+    "votes": "投票",
+    "votesFee": "手續費 {{fee}} ZKAS",
+    "yesterday": "昨天"
   },
   "sign": {
     "title": "簽署訊息",
@@ -639,7 +650,9 @@
     "notesManage_two": "{{count}} 枚幣 · 管理",
     "notesManage_few": "{{count}} 枚幣 · 管理",
     "notesManage_many": "{{count}} 枚幣 · 管理",
-    "notesManage_other": "{{count}} 枚幣 · 管理"
+    "notesManage_other": "{{count}} 枚幣 · 管理",
+    "chatSetUp": "關 · 前往設定",
+    "chatUnreadAria": "聊天，{{n}} 則新訊息"
   },
   "hostedNotice": {
     "browserWallet": "瀏覽器錢包。<b><a>取得應用程式</a></b>。"
@@ -965,7 +978,13 @@
     "connectingWhy": "你的錢包服務仍在與網路同步。新錢包會等待當前區塊，以免掃描不可能存在的多年歷史記錄。",
     "usePublicInstead": "改用公開錢包服務",
     "birthdayAhead": "該區塊超出了網路目前進度（最新為 {{tip}}）。從那裡恢復的錢包什麼都掃描不到，餘額會顯示為空。請核對編號。",
-    "accountsNotRestored": "你的錢包已恢復，但以下連結帳戶無法新增：{{accounts}}。它們的資金沒有遺失。用「新增帳戶」按順序新增，它們就會重新出現。"
+    "accountsNotRestored": "你的錢包已恢復，但以下連結帳戶無法新增：{{accounts}}。它們的資金沒有遺失。用「新增帳戶」按順序新增，它們就會重新出現。",
+    "modeAria": "錢包在哪裡執行",
+    "modeBrowserShares": "沒有錢包服務能看到你的錢包。ZKas 的鏈檔案伺服器會看到你的 IP。",
+    "modeBrowserTitle": "在此瀏覽器中執行",
+    "modeServiceShares": "wallet.zkas.info 能看到你的餘額和歷史記錄。永遠看不到你的金鑰，也無法花費。",
+    "modeServiceTitle": "錢包服務",
+    "welcomeLine": "隱私貨幣。不需帳戶，不需電子郵件。"
   },
   "languagePicker": {
     "label": "語言",
@@ -974,8 +993,8 @@
     "autoNotice": "以 {{name}} 顯示（你的裝置語言）。"
   },
   "status": {
-    "offlineLabel": "無法連接網路",
-    "offlineDetail": "你的幣在網路上很安全。錢包會自動重新連線。",
+    "offlineLabel": "離線",
+    "offlineDetail": "你的資金在網路上是安全的。錢包會自動重新連線；若持續發生，請檢查網路連線。",
     "openingLabel": "正在開啟你的錢包",
     "openingDetail": "載入錢包中，通常只需幾秒。",
     "readyToPayLabel": "可付款 · 仍在同步",
@@ -1015,7 +1034,8 @@
     },
     "downloadingChain": "正在下載網路資料… {{pct}}%",
     "readyToReceiveLabel": "可以收款",
-    "readyToReceiveDetail": "您的餘額已是最新。現在可以接收幣。"
+    "readyToReceiveDetail": "您的餘額已是最新。現在可以接收幣。",
+    "problemLabel": "未更新"
   },
   "desktopServices": {
     "desktopOnly": "此功能僅限桌面版應用程式使用。"
@@ -1147,8 +1167,8 @@
     "nodeStarting": "啟動中",
     "nodeUnavailable": "無法使用",
     "nodeStopped": "已停止",
-    "webTitle": "直接挖礦",
-    "webGetApp": "取得桌面版應用程式",
+    "webTitle": "挖礦",
+    "webGetApp": "取得桌面應用程式",
     "eyebrow": "直接挖礦",
     "title": "挖礦到你的錢包",
     "intro": "應用程式會安裝、連線並保持所有必要服務運行。",
@@ -1265,7 +1285,9 @@
     "zkasOnly": "僅 ZKAS",
     "modeFixed": "挖礦模式在啟動時設定。停止挖礦即可變更。",
     "stale": "與挖礦服務失去連線。以下數據是斷線前最後一次讀取的值。它們並非即時數據。",
-    "dashboardHiddenPrivate": "啟用隱私模式時，橋接器的儀表板會隱藏：其提供的頁面會從公開網路載入字型和腳本，這會從此裝置洩露你的地址。"
+    "dashboardHiddenPrivate": "啟用隱私模式時，橋接器的儀表板會隱藏：其提供的頁面會從公開網路載入字型和腳本，這會從此裝置洩露你的地址。",
+    "webLine": "挖礦在桌面應用程式中執行，由它維持節點與礦機連線；瀏覽器分頁做不到。",
+    "webPools": "改用礦池挖礦"
   },
   "networkGlobe": {
     "blockInfo": "已接受區塊",
@@ -1282,7 +1304,8 @@
     "blockTag": "⬢ {{blue}} · {{txs}} 筆付款"
   },
   "services": {
-    "filterAria": "篩選服務"
+    "filterAria": "篩選服務",
+    "title": "服務"
   },
   "batchSend": {
     "title": "批次發送",
@@ -1559,21 +1582,42 @@
     "hoursAgo": "{{n}} 小時前"
   },
   "dashboardView": {
-    "liveUnavailable": "即時資料暫時無法取得。顯示最後儲存的快照。",
-    "notResponding": "區塊瀏覽器 API 無回應。",
+    "liveUnavailable": "網路資料暫時沒有更新，以下是最後收到的資料。你的錢包和資金不受影響。",
+    "notResponding": "網路資料暫時無法載入。你的錢包和資金不受影響。",
     "title": "網路",
-    "intro": "公開網路資訊。付款明細保持隱私。",
+    "intro": "來自 ZKas 網路的即時資料。付款始終保持密封。",
     "live": "即時",
     "offline": "離線",
     "heroAria": "隱私池，即時",
     "heroTitle": "隱私池 · 即時",
     "fullView": "完整檢視 ↗",
     "connecting": "正在連線至區塊瀏覽器…",
-    "lastUpdated": "上次更新 {{age}}。",
+    "lastUpdated": "{{age}}更新",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "發行計畫以永久尾部發行結束；沒有固定的最終供應量。",
     "liveHiddenOnTor": "即時網路檢視在 Tor 啟用時隱藏：它從 explorer.zkas.info 載入，該網站會看到您的真實位址。以下數據透過您的錢包服務取得。",
-    "unavailableOverTor": "無法透過 Tor 連線至瀏覽器。請關閉 Tor，或為其設定洋蔥位址，以查看即時網路資料。"
+    "unavailableOverTor": "無法透過 Tor 連線至瀏覽器。請關閉 Tor，或為其設定洋蔥位址，以查看即時網路資料。",
+    "activity": "最近動態",
+    "miners": "礦工",
+    "moreAria": "在瀏覽器中查看更多",
+    "nextDrop": "下次獎勵調降",
+    "nextDropValue": "{{when}}，降至每區塊 {{amount}} ZKAS",
+    "noPayments": "最近幾分鐘沒有隱私付款。",
+    "noRewards": "正在等待下一個區塊。",
+    "nodes": "節點",
+    "openExplorer": "開啟區塊瀏覽器",
+    "paymentRow": "隱私付款",
+    "payments": "隱私付款",
+    "rewardNote": "100% 歸礦工",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "區塊獎勵",
+    "sealed": "金額與雙方皆已密封",
+    "seconds": "{{n}} 秒",
+    "tileBlockTime": "出塊時間",
+    "tileBlocks": "已出區塊",
+    "tileHashrate": "算力",
+    "tileReward": "礦工獎勵",
+    "toMiners": "歸礦工"
   },
   "blockView": {
     "title": "區塊",
@@ -1966,8 +2010,8 @@
     "decline": "不，捨棄連結"
   },
   "daemonError": {
-    "network": "暫時與網路失去聯繫。你的幣很安全，錢包會自動持續重試。",
-    "generic": "錢包服務在讀取網路資料時遇到問題。你的幣在網路上很安全。",
+    "network": "與網路的連線短暫中斷。你的資金是安全的，錢包會自動重試。",
+    "generic": "錢包服務讀取網路時發生問題。你的資金在網路上是安全的。它會自動重試；若持續發生，請重新載入錢包，或在設定中更換錢包服務。",
     "details": "技術細節",
     "nodeBusy": "公共節點已滿載，拒絕了此錢包。您的幣是安全的。它會自動重試，或者您可以在「設定」→「網路隱私」中切換到其他節點。"
   },
@@ -2368,5 +2412,160 @@
     "cancel": "取消",
     "backupIntro": "備份檔案包含你的整個錢包。請先輸入應用程式鎖的 PIN 碼或密碼。",
     "viewKeyIntro": "僅查看金鑰會顯示此錢包傳送或收到的每一筆付款。請先輸入應用程式鎖的 PIN 碼或密碼。"
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "商家指南",
+        "link1": "BTCPay Server",
+        "text": "在你的商店收取隱私付款：BTCPay Server 外掛、WooCommerce 外掛，或透過 ZKas 支付閘道使用發票和 webhook。",
+        "title": "接受 ZKAS"
+      },
+      "ai-uncensored": {
+        "badge": "接受 ZKAS",
+        "link0": "開啟 AI Uncensored",
+        "text": "可用 ZKAS 付費的 AI 聊天服務。",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "商家",
+        "link0": "設定指南",
+        "link1": "下載",
+        "link2": "程式碼",
+        "text": "在 BTCPay Server 中把 ZKAS 加到 Bitcoin 旁邊。每張發票一個隱私地址，價格取自 NonKYC，BTCPay 從不持有花費金鑰。",
+        "title": "BTCPay Server 外掛"
+      },
+      "buy-on-nonkyc": {
+        "badge": "交易所",
+        "link0": "交易 ZKAS/USDT",
+        "link1": "在哪裡交易",
+        "text": "在訂單簿交易所以 USDT 交易 ZKAS。",
+        "title": "在 NonKYC 購買"
+      },
+      "community": {
+        "badge": "聯絡我們",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "提問、分享你的作品，並追蹤專案動態。",
+        "title": "社群"
+      },
+      "docs": {
+        "link0": "開啟文件",
+        "text": "錢包、執行節點、挖礦與整合 ZKAS 的指南。",
+        "title": "文件"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "賺取",
+        "text": "你的 Kaspa 礦機同時賺取 ZKAS，算力相同，不耗額外電力。把它指向以下任一礦池：",
+        "title": "用 Kaspa 挖 ZKAS"
+      },
+      "paper-wallet": {
+        "link0": "建立紙錢包",
+        "text": "離線產生錢包並列印出來。適合很少動用的儲蓄。",
+        "title": "紙錢包"
+      },
+      "payment-gateway": {
+        "link0": "閘道程式碼",
+        "link1": "整合指南",
+        "text": "發票、webhook 和 WooCommerce，可在你自己的錢包旁直接執行。BTCPay 外掛也執行在它之上。",
+        "title": "支付閘道"
+      },
+      "run-a-node": {
+        "link0": "節點指南",
+        "link1": "單獨挖礦",
+        "text": "親自驗證每個區塊，協助錢包同步，或用自己的節點單獨挖礦。",
+        "title": "執行節點"
+      },
+      "source-code": {
+        "link0": "瀏覽程式碼",
+        "link1": "白皮書",
+        "text": "節點、錢包、瀏覽器和工具。閱讀、建置，並核對發行版本是否一致。",
+        "title": "原始碼"
+      },
+      "walletd-and-cli": {
+        "link0": "walletd 指南",
+        "text": "把錢包作為交易所或商店的服務執行，提供 HTTP API 和每位客戶各自的地址。",
+        "title": "walletd 與 CLI"
+      },
+      "zkas-explorer": {
+        "link0": "開啟區塊瀏覽器",
+        "link1": "即時觀看",
+        "text": "每個新區塊、隱私付款、礦工與即時網路。",
+        "title": "ZKas 區塊瀏覽器"
+      },
+      "zkas-info": {
+        "link0": "開啟 zkas.info",
+        "link1": "驗證下載",
+        "text": "ZKas 是什麼、公平啟動證明、白皮書和下載。",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "社群",
+        "link0": "開啟 zkas.io",
+        "text": "關於 ZKAS 的社群網站：預設隱私，與 Kaspa 合併挖礦。",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "社群",
+        "link0": "開啟計算器",
+        "text": "合併挖礦能為你的 Kaspa 收益增加多少、ZKAS 上線以來的算力和價格，以及收益計算器。",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "SDK 程式碼",
+        "link1": "參考文件",
+        "text": "用於在你自己的應用程式中建立地址、讀取餘額和發送隱私付款的程式庫。",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "社群",
+        "link0": "開啟 ZKAS Stream",
+        "text": "誰在挖 ZKAS、各礦池佔比與網路健康狀況，即時更新。",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "取得錢包",
+        "link1": "在瀏覽器中開啟",
+        "text": "Android、Windows、macOS、Linux 和瀏覽器。金鑰保存在你的裝置上。不需帳戶，不需電子郵件。",
+        "title": "ZKas 錢包"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "開發",
+        "lead": "一切開源。在 ZKas 上打造錢包、商店和工具。"
+      },
+      "get": {
+        "label": "取得",
+        "lead": "購買 ZKAS，或用 Kaspa 礦機賺取。"
+      },
+      "store": {
+        "label": "儲存",
+        "lead": "把 ZKAS 存在只有你持有金鑰的錢包裡。"
+      },
+      "use": {
+        "label": "使用",
+        "lead": "花費 ZKAS，或用它收款。"
+      },
+      "websites": {
+        "label": "網站",
+        "lead": "ZKas 網站，以及社群經營的網站。"
+      }
+    },
+    "intro": "取得 ZKas 錢包，購買或挖取 ZKAS，找到社群網站，並在網路上進行開發。",
+    "listLabel": "申請收錄",
+    "listPrompt": "在為 ZKas 經營服務？",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "支援 ZKAS 的 Kaspa 礦池",
+      "kekpool": "支援 ZKAS 的 Kaspa 礦池",
+      "rk-stratum": "為你自己的礦機提供橋接",
+      "zkas-pool": "ZKas 礦池",
+      "zkas-stream": "社群挖礦"
+    }
+  },
+  "topNotice": {
+    "dismiss": "關閉"
   }
 }

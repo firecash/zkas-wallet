@@ -60,7 +60,13 @@
       "registration": "유권자 명부에 등록됨",
       "transfer": "투표권 위임됨",
       "text": "제안 본문 게시됨"
-    }
+    },
+    "filterAria": "표시",
+    "today": "오늘",
+    "undated": "이전",
+    "votes": "투표",
+    "votesFee": "수수료 {{fee}} ZKAS",
+    "yesterday": "어제"
   },
   "send": {
     "scanAria": "QR 스캔",
@@ -126,7 +132,7 @@
     "splitProgress": "잔액이 여러 작은 코인에 나뉘어 있어 이 결제는 {{parts}}건의 결제로 나뉘어 전송됩니다. 지금까지 {{total}} ZKAS 중 {{sent}} ZKAS 확인됨. 완료될 때까지 이 페이지를 열어 두세요.",
     "title": "보내기",
     "spendable": "{{amount}} 사용 가능",
-    "recipientLabel": "수신자 비공개 주소",
+    "recipientLabel": "비공개 주소",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "아직 네트워크를 읽는 중입니다. 따라잡는 즉시 보낼 수 있습니다.",
     "unknownFailure": "결제가 거부되었으며 지갑이 그 이유를 읽을 수 없습니다. 다시 시도하기 전에 거래 내역을 확인하세요. 거기에 결제가 있다면 이미 전송된 것입니다.",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "다시 확인",
     "inFlightBack": "양식으로 돌아가기",
     "inFlightDone": "완료",
-    "readyToReceiveOnly": "지갑이 최신 상태이며 받을 준비가 되었습니다. 코인이 있으면 보낼 수 있습니다. 새 지갑은 만든 뒤 보내기까지 약 10분이 더 필요합니다."
+    "readyToReceiveOnly": "지갑이 최신 상태이며 받을 준비가 되었습니다. 코인이 있으면 보낼 수 있습니다. 새 지갑은 만든 뒤 보내기까지 약 10분이 더 필요합니다.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (사용자 지정)",
+    "feeExactLine": "정확히 {{fee}} ZKAS.",
+    "feeRangeLine": "{{min}}~{{max}} ZKAS 사이로, 결제가 합치는 코인 수에 따라 다릅니다. 필요한 만큼만 냅니다.",
+    "feeUpToShort": "최대 {{fee}} ZKAS"
   },
   "sign": {
     "title": "메시지 서명",
@@ -639,7 +650,9 @@
     "notesManage_two": "코인 {{count}}개 · 관리",
     "notesManage_few": "코인 {{count}}개 · 관리",
     "notesManage_many": "코인 {{count}}개 · 관리",
-    "notesManage_other": "코인 {{count}}개 · 관리"
+    "notesManage_other": "코인 {{count}}개 · 관리",
+    "chatSetUp": "꺼짐 · 설정하기",
+    "chatUnreadAria": "채팅, 새 메시지 {{n}}개"
   },
   "hostedNotice": {
     "browserWallet": "브라우저 지갑입니다. <b><a>앱 받기</a></b>."
@@ -973,7 +986,13 @@
     "connectingWhy": "지갑 서비스가 아직 네트워크를 따라잡는 중입니다. 새 지갑은 현재 블록을 기다리므로, 있을 수 없는 수년치 기록을 스캔하지 않습니다.",
     "usePublicInstead": "공용 지갑 서비스 사용",
     "birthdayAhead": "그 블록은 네트워크보다 앞서 있습니다(최신은 {{tip}}). 거기서 복원한 지갑은 아무것도 스캔하지 않고 잔액이 비어 보입니다. 번호를 확인하세요.",
-    "accountsNotRestored": "지갑은 복원되었지만 다음 연결된 계정을 추가할 수 없었습니다: {{accounts}}. 해당 자금은 사라지지 않았습니다. 「계정 추가」로 순서대로 추가하면 다시 나타납니다."
+    "accountsNotRestored": "지갑은 복원되었지만 다음 연결된 계정을 추가할 수 없었습니다: {{accounts}}. 해당 자금은 사라지지 않았습니다. 「계정 추가」로 순서대로 추가하면 다시 나타납니다.",
+    "modeAria": "지갑이 실행되는 곳",
+    "modeBrowserShares": "어떤 지갑 서비스도 지갑을 보지 못합니다. ZKas 체인 파일 서버는 IP를 봅니다.",
+    "modeBrowserTitle": "이 브라우저에서 실행",
+    "modeServiceShares": "wallet.zkas.info는 잔액과 내역을 봅니다. 키는 절대 보지 못하고 지출할 수도 없습니다.",
+    "modeServiceTitle": "지갑 서비스",
+    "welcomeLine": "비공개 돈. 계정도 이메일도 필요 없습니다."
   },
   "languagePicker": {
     "label": "언어",
@@ -982,8 +1001,8 @@
     "autoNotice": "{{name}}(으)로 표시(기기 언어)."
   },
   "status": {
-    "offlineLabel": "네트워크에 연결할 수 없음",
-    "offlineDetail": "코인은 네트워크에 안전하게 있습니다. 지갑이 자동으로 다시 연결됩니다.",
+    "offlineLabel": "오프라인",
+    "offlineDetail": "돈은 네트워크에 안전하게 있습니다. 지갑이 자동으로 다시 연결됩니다. 계속되면 인터넷 연결을 확인하세요.",
     "openingLabel": "지갑 여는 중",
     "openingDetail": "지갑을 불러오는 중입니다. 보통 몇 초 걸립니다.",
     "readyToPayLabel": "결제 가능 · 동기화 중",
@@ -1023,7 +1042,8 @@
     },
     "downloadingChain": "네트워크 데이터 다운로드 중… {{pct}}%",
     "readyToReceiveLabel": "받을 준비 완료",
-    "readyToReceiveDetail": "잔액이 최신 상태입니다. 지금 코인을 받을 수 있습니다."
+    "readyToReceiveDetail": "잔액이 최신 상태입니다. 지금 코인을 받을 수 있습니다.",
+    "problemLabel": "업데이트 안 됨"
   },
   "desktopServices": {
     "desktopOnly": "이 기능은 데스크톱 앱에서 사용 가능합니다."
@@ -1162,7 +1182,8 @@
     "blockInfo": "승인된 블록"
   },
   "services": {
-    "filterAria": "서비스 필터"
+    "filterAria": "서비스 필터",
+    "title": "서비스"
   },
   "batchSend": {
     "title": "일괄 보내기",
@@ -1252,7 +1273,7 @@
     "nodeStarting": "시작 중",
     "nodeUnavailable": "사용 불가",
     "nodeStopped": "중지됨",
-    "webTitle": "직접 채굴",
+    "webTitle": "채굴",
     "webGetApp": "데스크톱 앱 받기",
     "eyebrow": "직접 채굴",
     "title": "내 지갑으로 채굴",
@@ -1330,7 +1351,9 @@
     "dashboardNote": "이 컴퓨터의 채굴 브리지가 제공합니다. 채굴 실행 시 나타납니다.",
     "modeFixed": "시작 시 채굴 모드가 설정됩니다. 변경하려면 채굴을 중지하세요.",
     "stale": "채굴 서비스와 연결이 끊겼습니다. 아래 수치는 그 전에 마지막으로 측정한 값입니다. 실시간이 아닙니다.",
-    "dashboardHiddenPrivate": "개인 정보 보호 모드가 켜져 있으면 브리지의 대시보드가 숨겨집니다. 제공하는 페이지는 공용 인터넷에서 글꼴과 스크립트를 로드하므로 이 기기에서 주소가 노출됩니다."
+    "dashboardHiddenPrivate": "개인 정보 보호 모드가 켜져 있으면 브리지의 대시보드가 숨겨집니다. 제공하는 페이지는 공용 인터넷에서 글꼴과 스크립트를 로드하므로 이 기기에서 주소가 노출됩니다.",
+    "webLine": "채굴은 노드와 채굴기 연결을 계속 유지하는 데스크톱 앱에서 실행됩니다. 브라우저 탭으로는 할 수 없습니다.",
+    "webPools": "대신 풀에서 채굴하기"
   },
   "walletTools": {
     "eyebrow": "지갑 도구",
@@ -1559,21 +1582,42 @@
     "hoursAgo": "{{n}}시간 전"
   },
   "dashboardView": {
-    "liveUnavailable": "실시간 데이터를 일시적으로 사용할 수 없습니다. 마지막 저장된 스냅샷을 표시합니다.",
-    "notResponding": "탐색기 API가 응답하지 않습니다.",
+    "liveUnavailable": "지금은 네트워크 수치가 업데이트되지 않아 마지막으로 받은 수치를 보여 줍니다. 지갑과 돈에는 영향이 없습니다.",
+    "notResponding": "지금은 네트워크 수치를 불러올 수 없습니다. 지갑과 돈에는 영향이 없습니다.",
     "title": "네트워크",
-    "intro": "공개 네트워크 정보. 결제 세부 정보는 비공개로 유지됩니다.",
+    "intro": "ZKas 네트워크 실시간. 결제는 봉인된 채로 유지됩니다.",
     "live": "실시간",
     "offline": "오프라인",
     "heroAria": "비공개 풀, 실시간",
     "heroTitle": "비공개 풀 · 실시간",
     "fullView": "전체 보기 ↗",
     "connecting": "탐색기 연결 중…",
-    "lastUpdated": "마지막 업데이트 {{age}}.",
+    "lastUpdated": "{{age}} 업데이트",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "일정은 영구적인 테일 발행으로 종료되며, 고정된 최종 공급량은 없습니다.",
     "liveHiddenOnTor": "Tor가 켜져 있으면 실시간 네트워크 보기가 숨겨집니다. explorer.zkas.info에서 불러오는데, 이 사이트가 사용자의 실제 주소를 알게 됩니다. 아래 수치는 지갑 서비스를 통해 전달됩니다.",
-    "unavailableOverTor": "Tor로는 탐색기에 접속할 수 없습니다. 실시간 네트워크 데이터를 보려면 Tor를 끄거나 탐색기용 onion 주소를 설정하세요."
+    "unavailableOverTor": "Tor로는 탐색기에 접속할 수 없습니다. 실시간 네트워크 데이터를 보려면 Tor를 끄거나 탐색기용 onion 주소를 설정하세요.",
+    "activity": "최근 활동",
+    "miners": "채굴자",
+    "moreAria": "탐색기에서 더 보기",
+    "nextDrop": "다음 보상 감소",
+    "nextDropValue": "{{when}}, 블록당 {{amount}} ZKAS로",
+    "noPayments": "최근 몇 분 동안 비공개 결제가 없습니다.",
+    "noRewards": "다음 블록을 기다리는 중입니다.",
+    "nodes": "노드",
+    "openExplorer": "탐색기 열기",
+    "paymentRow": "비공개 결제",
+    "payments": "비공개 결제",
+    "rewardNote": "100% 채굴자에게",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "블록 보상",
+    "sealed": "금액과 당사자 봉인됨",
+    "seconds": "{{n}}초",
+    "tileBlockTime": "블록 시간",
+    "tileBlocks": "지금까지의 블록",
+    "tileHashrate": "해시레이트",
+    "tileReward": "채굴자 보상",
+    "toMiners": "채굴자에게"
   },
   "blockView": {
     "title": "블록",
@@ -1966,8 +2010,8 @@
     "decline": "아니요, 링크 삭제"
   },
   "daemonError": {
-    "network": "잠시 네트워크와 연결이 끊어졌습니다. 코인은 안전하며, 지갑이 자동으로 재시도합니다.",
-    "generic": "지갑 서비스가 네트워크를 읽는 중 문제가 발생했습니다. 코인은 네트워크에 안전하게 있습니다.",
+    "network": "잠시 네트워크와 연결이 끊겼습니다. 돈은 안전하며, 지갑이 자동으로 계속 다시 시도합니다.",
+    "generic": "지갑 서비스가 네트워크를 읽는 중 문제가 생겼습니다. 돈은 네트워크에 안전하게 있습니다. 자동으로 다시 시도합니다. 계속되면 지갑을 새로 고치거나 설정에서 지갑 서비스를 바꾸세요.",
     "details": "기술 세부 정보",
     "nodeBusy": "공용 노드가 용량 초과로 이 지갑을 거절했습니다. 코인은 안전합니다. 자동 재시도하거나 설정 → 네트워크 개인정보에서 다른 노드로 전환할 수 있습니다."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "취소",
     "backupIntro": "백업 파일에는 지갑 전체가 들어 있습니다. 먼저 앱 잠금 PIN 또는 비밀번호를 입력하세요.",
     "viewKeyIntro": "보기 전용 키로는 이 지갑이 보내고 받는 모든 결제를 볼 수 있습니다. 먼저 앱 잠금 PIN 또는 비밀번호를 입력하세요."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "판매자 가이드",
+        "link1": "BTCPay Server",
+        "text": "가게에서 비공개 결제를 받으세요. BTCPay Server 플러그인, WooCommerce 플러그인, 또는 ZKas 결제 게이트웨이의 청구서와 웹훅.",
+        "title": "ZKAS 받기"
+      },
+      "ai-uncensored": {
+        "badge": "ZKAS 결제 가능",
+        "link0": "AI Uncensored 열기",
+        "text": "ZKAS로 결제할 수 있는 AI 채팅 서비스.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "판매자",
+        "link0": "설정 가이드",
+        "link1": "다운로드",
+        "link2": "코드",
+        "text": "BTCPay Server에서 Bitcoin 옆에 ZKAS를 추가하세요. 청구서마다 비공개 주소 하나, 가격은 NonKYC 기준이며, BTCPay는 지출 키를 절대 보관하지 않습니다.",
+        "title": "BTCPay Server 플러그인"
+      },
+      "buy-on-nonkyc": {
+        "badge": "거래소",
+        "link0": "ZKAS/USDT 거래",
+        "link1": "거래할 곳",
+        "text": "오더북 거래소에서 ZKAS를 USDT와 거래하세요.",
+        "title": "NonKYC에서 구매"
+      },
+      "community": {
+        "badge": "이야기해요",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "질문하고, 만든 것을 공유하고, 프로젝트를 팔로우하세요.",
+        "title": "커뮤니티"
+      },
+      "docs": {
+        "link0": "문서 열기",
+        "text": "지갑, 노드 운영, 채굴, ZKAS 연동 가이드.",
+        "title": "문서"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "벌기",
+        "text": "Kaspa 채굴기가 같은 해시레이트로, 추가 전력 없이 동시에 ZKAS를 법니다. 다음 중 하나로 연결하세요:",
+        "title": "Kaspa로 ZKAS 채굴"
+      },
+      "paper-wallet": {
+        "link0": "종이 지갑 만들기",
+        "text": "오프라인으로 지갑을 만들어 인쇄하세요. 거의 손대지 않는 저축에 좋습니다.",
+        "title": "종이 지갑"
+      },
+      "payment-gateway": {
+        "link0": "게이트웨이 코드",
+        "link1": "연동 가이드",
+        "text": "청구서, 웹훅, WooCommerce를 내 지갑 옆에서 바로 실행할 수 있습니다. BTCPay 플러그인도 이 위에서 동작합니다.",
+        "title": "결제 게이트웨이"
+      },
+      "run-a-node": {
+        "link0": "노드 가이드",
+        "link1": "솔로 채굴",
+        "text": "모든 블록을 직접 확인하고, 지갑 동기화를 돕거나, 내 노드로 솔로 채굴하세요.",
+        "title": "노드 운영"
+      },
+      "source-code": {
+        "link0": "코드 보기",
+        "link1": "백서",
+        "text": "노드, 지갑, 탐색기, 도구. 읽고, 빌드하고, 릴리스가 일치하는지 확인하세요.",
+        "title": "소스 코드"
+      },
+      "walletd-and-cli": {
+        "link0": "walletd 가이드",
+        "text": "거래소나 가게를 위해 지갑을 서비스로 실행하세요. HTTP API와 고객별 주소를 제공합니다.",
+        "title": "walletd와 CLI"
+      },
+      "zkas-explorer": {
+        "link0": "탐색기 열기",
+        "link1": "실시간으로 보기",
+        "text": "도착하는 모든 블록, 비공개 결제, 채굴자, 실시간 네트워크.",
+        "title": "ZKas 탐색기"
+      },
+      "zkas-info": {
+        "link0": "zkas.info 열기",
+        "link1": "다운로드 확인",
+        "text": "ZKas란 무엇인지, 공정 출시 증명, 백서와 다운로드.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "커뮤니티",
+        "link0": "zkas.io 열기",
+        "text": "ZKAS에 관한 커뮤니티 사이트: 기본적으로 비공개, Kaspa와 병합 채굴.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "커뮤니티",
+        "link0": "계산기 열기",
+        "text": "병합 채굴이 Kaspa 수익에 더하는 것, 출시 이후 ZKAS 해시레이트와 가격, 그리고 수익 계산기.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "SDK 코드",
+        "link1": "레퍼런스",
+        "text": "내 앱에서 주소를 만들고, 잔액을 읽고, 비공개 결제를 보내는 라이브러리.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "커뮤니티",
+        "link0": "ZKAS Stream 열기",
+        "text": "누가 ZKAS를 채굴하는지, 풀별 점유율과 네트워크 상태를 실시간으로.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "지갑 받기",
+        "link1": "브라우저에서 열기",
+        "text": "Android, Windows, macOS, Linux, 브라우저. 키는 기기에 남습니다. 계정도 이메일도 없습니다.",
+        "title": "ZKas 지갑"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "개발",
+        "lead": "모든 것이 오픈 소스입니다. ZKas 위에 지갑, 가게, 도구를 만드세요."
+      },
+      "get": {
+        "label": "얻기",
+        "lead": "ZKAS를 사거나, Kaspa 채굴기로 버세요."
+      },
+      "store": {
+        "label": "보관",
+        "lead": "키를 나만 가진 지갑에 ZKAS를 보관하세요."
+      },
+      "use": {
+        "label": "사용",
+        "lead": "ZKAS를 쓰거나, 결제로 받으세요."
+      },
+      "websites": {
+        "label": "웹사이트",
+        "lead": "ZKas 사이트와 커뮤니티가 운영하는 사이트."
+      }
+    },
+    "intro": "ZKas 지갑을 받고, ZKAS를 사거나 채굴하고, 커뮤니티 사이트를 찾고, 네트워크 위에서 개발하세요.",
+    "listLabel": "등록 신청",
+    "listPrompt": "ZKas용 서비스를 운영하시나요?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "ZKAS를 지원하는 Kaspa 풀",
+      "kekpool": "ZKAS를 지원하는 Kaspa 풀",
+      "rk-stratum": "내 채굴기용 브리지",
+      "zkas-pool": "ZKas 채굴 풀",
+      "zkas-stream": "커뮤니티 채굴"
+    }
+  },
+  "topNotice": {
+    "dismiss": "닫기"
   }
 }

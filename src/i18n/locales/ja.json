@@ -166,7 +166,13 @@
       "registration": "有権者名簿に登録しました",
       "transfer": "票を委任しました",
       "text": "提案本文を公開しました"
-    }
+    },
+    "filterAria": "表示",
+    "today": "今日",
+    "undated": "それ以前",
+    "votes": "投票",
+    "votesFee": "手数料 {{fee}} ZKAS",
+    "yesterday": "昨日"
   },
   "vaultSetting": {
     "title": "セキュリティとバックアップ",
@@ -520,7 +526,9 @@
     "notesManage_two": "コイン {{count}} 枚 · 管理",
     "notesManage_few": "コイン {{count}} 枚 · 管理",
     "notesManage_many": "コイン {{count}} 枚 · 管理",
-    "notesManage_other": "コイン {{count}} 枚 · 管理"
+    "notesManage_other": "コイン {{count}} 枚 · 管理",
+    "chatSetUp": "オフ · 設定する",
+    "chatUnreadAria": "チャット、新着 {{n}} 件"
   },
   "hostedNotice": {
     "browserWallet": "ブラウザウォレットです。<b><a>アプリを入手</a></b>。"
@@ -823,7 +831,13 @@
     "connectingWhy": "ウォレットサービスはまだネットワークに追いついている途中です。新しいウォレットは現在のブロックを待つので、存在し得ない何年分もの履歴をスキャンしません。",
     "usePublicInstead": "代わりに公開ウォレットサービスを使用",
     "birthdayAhead": "そのブロックはネットワークより先です（最新は{{tip}}）。そこから復元したウォレットは何もスキャンせず、残高が空のまま表示されます。番号を確認してください。",
-    "accountsNotRestored": "ウォレットは復元されましたが、次の連結アカウントを追加できませんでした：{{accounts}}。資金は失われていません。「アカウントを追加」で順番に追加すれば再び表示されます。"
+    "accountsNotRestored": "ウォレットは復元されましたが、次の連結アカウントを追加できませんでした：{{accounts}}。資金は失われていません。「アカウントを追加」で順番に追加すれば再び表示されます。",
+    "modeAria": "ウォレットを動かす場所",
+    "modeBrowserShares": "ウォレットサービスはあなたのウォレットを見ません。ZKas のチェーンファイルサーバーには IP が見えます。",
+    "modeBrowserTitle": "このブラウザで実行",
+    "modeServiceShares": "wallet.zkas.info には残高と履歴が見えます。鍵は決して見えず、送金もできません。",
+    "modeServiceTitle": "ウォレットサービス",
+    "welcomeLine": "プライベートなお金。アカウントもメールも不要。"
   },
   "addAccountWallet": {
     "noPhrase": "このウォレットにはリカバリーフレーズがないため、アカウントを派生できません。「別のウォレットを追加」を使ってください。独自のリカバリーフレーズが作られるので、バックアップが必要です。",
@@ -863,8 +877,8 @@
     "autoNotice": "{{name}}で表示中（端末の言語）"
   },
   "status": {
-    "offlineLabel": "ネットワークに接続できません",
-    "offlineDetail": "コインはネットワーク上で安全です。ウォレットは自動的に再接続します。",
+    "offlineLabel": "オフライン",
+    "offlineDetail": "お金はネットワーク上で安全です。ウォレットは自動で再接続します。続く場合はインターネット接続を確認してください。",
     "openingLabel": "ウォレットを開いています",
     "openingDetail": "ウォレットを読み込み中。通常は数秒かかります。",
     "readyToPayLabel": "支払い可能 · 追跡中",
@@ -904,7 +918,8 @@
     },
     "downloadingChain": "ネットワークデータをダウンロード中… {{pct}}%",
     "readyToReceiveLabel": "受け取りの準備ができました",
-    "readyToReceiveDetail": "残高は最新です。今すぐコインを受け取れます。"
+    "readyToReceiveDetail": "残高は最新です。今すぐコインを受け取れます。",
+    "problemLabel": "更新されていません"
   },
   "desktopServices": {
     "desktopOnly": "この操作はデスクトップアプリでのみ利用可能です。"
@@ -1043,7 +1058,8 @@
     "blockInfo": "承認済みブロック"
   },
   "services": {
-    "filterAria": "サービスを絞り込む"
+    "filterAria": "サービスを絞り込む",
+    "title": "サービス"
   },
   "batchSend": {
     "title": "一括送信",
@@ -1102,7 +1118,7 @@
     "nodeStarting": "起動中",
     "nodeUnavailable": "利用不可",
     "nodeStopped": "停止中",
-    "webTitle": "直接マイニング",
+    "webTitle": "マイニング",
     "webGetApp": "デスクトップアプリを入手",
     "eyebrow": "直接マイニング",
     "title": "ウォレットへ直接マイニング",
@@ -1220,7 +1236,9 @@
     "dashboardNote": "このPCのマイニングブリッジが提供。マイニング実行中に表示されます。",
     "dashboardHiddenPrivate": "プライバシーモードがオンの間、ブリッジのダッシュボードは非表示になります。提供されるページは公開インターネットからフォントやスクリプトを読み込むため、この端末からアドレスが漏洩します。",
     "modeFixed": "マイニングモードは起動時に設定されます。変更するにはマイニングを停止してください。",
-    "stale": "マイニングサービスとの接続が切れました。以下の数値は切断前に取得した最後のデータです。リアルタイムではありません。"
+    "stale": "マイニングサービスとの接続が切れました。以下の数値は切断前に取得した最後のデータです。リアルタイムではありません。",
+    "webLine": "マイニングはデスクトップアプリで動き、ノードとマイナーの接続を保ちます。ブラウザのタブではできません。",
+    "webPools": "代わりにプールでマイニング"
   },
   "endpointField": {
     "hint": "任意のノードのIPとポート。このPCでなくても構いません。例: 203.0.113.5:16110",
@@ -1440,21 +1458,42 @@
     "hoursAgo": "{{n}}時間前"
   },
   "dashboardView": {
-    "liveUnavailable": "ライブデータが一時的に利用できません。最後に保存されたスナップショットを表示しています。",
-    "notResponding": "Explorer APIが応答していません。",
+    "liveUnavailable": "ネットワークの数値が今は更新されていないため、最後に受け取った数値を表示しています。ウォレットとお金には影響ありません。",
+    "notResponding": "ネットワークの数値を今は読み込めません。ウォレットとお金には影響ありません。",
     "title": "ネットワーク",
-    "intro": "公開ネットワークの情報。支払いの詳細は非公開のままです。",
+    "intro": "ZKas ネットワークからライブで。支払いは封印されたままです。",
     "live": "ライブ",
     "offline": "オフライン",
     "heroAria": "プライベートプール、ライブ",
     "heroTitle": "プライベートプール · ライブ",
     "fullView": "全画面表示 ↗",
     "connecting": "エクスプローラに接続中…",
-    "lastUpdated": "最終更新 {{age}}前",
+    "lastUpdated": "{{age}}に更新",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "スケジュールは恒久的なテールエミッションで終了し、固定の終了供給量はありません。",
     "liveHiddenOnTor": "Tor使用中はライブネットワーク表示が非表示になります。explorer.zkas.infoから読み込むと、あなたの実際のアドレスが漏れるためです。以下の数値はウォレットサービス経由で取得しています。",
-    "unavailableOverTor": "Tor経由ではエクスプローラーにアクセスできません。ライブのネットワークデータを見るには、Torをオフにするか、オニオンアドレスを設定してください。"
+    "unavailableOverTor": "Tor経由ではエクスプローラーにアクセスできません。ライブのネットワークデータを見るには、Torをオフにするか、オニオンアドレスを設定してください。",
+    "activity": "最近のアクティビティ",
+    "miners": "マイナー",
+    "moreAria": "エクスプローラーで詳しく",
+    "nextDrop": "次の報酬減少",
+    "nextDropValue": "{{when}}、1ブロック {{amount}} ZKAS に",
+    "noPayments": "ここ数分間、プライベート支払いはありません。",
+    "noRewards": "次のブロックを待っています。",
+    "nodes": "ノード",
+    "openExplorer": "エクスプローラーを開く",
+    "paymentRow": "プライベート支払い",
+    "payments": "プライベート支払い",
+    "rewardNote": "100% マイナーへ",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "ブロック報酬",
+    "sealed": "金額と当事者は封印",
+    "seconds": "{{n}} 秒",
+    "tileBlockTime": "ブロック時間",
+    "tileBlocks": "これまでのブロック",
+    "tileHashrate": "ハッシュレート",
+    "tileReward": "マイナー報酬",
+    "toMiners": "マイナーへ"
   },
   "blockView": {
     "title": "ブロック",
@@ -1754,7 +1793,7 @@
     "splitProgress": "残高が多数の少額コインに分散しているため、この支払いは{{parts}}件に分けて送信されます。現在{{total}} ZKAS中{{sent}} ZKASが確認済みです。完了するまでこのページを開いたままにしてください。",
     "title": "送信",
     "spendable": "{{amount}} 送金可能",
-    "recipientLabel": "受取人のプライベートアドレス",
+    "recipientLabel": "プライベートアドレス",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "ネットワークを読み込み中です。追いつき次第送信できます。",
     "unknownFailure": "支払いが拒否され、理由を読み取れませんでした。再試行前に履歴をご確認ください。履歴に載っていれば、支払いは送信済みです。",
@@ -1782,7 +1821,12 @@
     "inFlightCheckAgain": "もう一度確認",
     "inFlightBack": "フォームに戻る",
     "inFlightDone": "完了",
-    "readyToReceiveOnly": "ウォレットは最新で、受け取りの準備ができています。コインがあれば送金できます。新しいウォレットは、作成してから送金できるようになるまで約10分かかります。"
+    "readyToReceiveOnly": "ウォレットは最新で、受け取りの準備ができています。コインがあれば送金できます。新しいウォレットは、作成してから送金できるようになるまで約10分かかります。",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS（カスタム）",
+    "feeExactLine": "ちょうど {{fee}} ZKAS。",
+    "feeRangeLine": "{{min}}〜{{max}} ZKAS。支払いでまとめるコインの数によって変わります。必要な分だけ支払います。",
+    "feeUpToShort": "最大 {{fee}} ZKAS"
   },
   "sign": {
     "title": "メッセージに署名",
@@ -1966,8 +2010,8 @@
     "decline": "いいえ、リンクを破棄"
   },
   "daemonError": {
-    "network": "ネットワークとの接続が一時的に切れました。コインは安全で、ウォレットが自動で再試行を続けます。",
-    "generic": "ウォレットサービスがネットワークの読み取り中に問題に遭遇しました。コインはネットワーク上で安全です。",
+    "network": "一時的にネットワークとの接続が切れました。お金は安全で、ウォレットは自動で再試行を続けます。",
+    "generic": "ウォレットサービスでネットワークの読み取り中に問題が起きました。お金はネットワーク上で安全です。自動で再試行します。続く場合は、ウォレットを再読み込みするか、設定でウォレットサービスを切り替えてください。",
     "details": "技術詳細",
     "nodeBusy": "公開ノードが満員で、このウォレットは接続できませんでした。コインは安全です。自動で再試行するか、設定→ネットワークプライバシーで他のノードに切り替えられます。"
   },
@@ -2368,5 +2412,160 @@
     "cancel": "キャンセル",
     "backupIntro": "バックアップファイルにはウォレット全体が含まれます。先にアプリロックのPINまたはパスワードを入力してください。",
     "viewKeyIntro": "閲覧専用キーでは、このウォレットが送受信するすべての支払いが見えます。先にアプリロックのPINまたはパスフレーズを入力してください。"
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "加盟店ガイド",
+        "link1": "BTCPay Server",
+        "text": "お店でプライベートな支払いを受け取れます。BTCPay Server プラグイン、WooCommerce プラグイン、または ZKas 決済ゲートウェイの請求書と Webhook。",
+        "title": "ZKAS を受け付ける"
+      },
+      "ai-uncensored": {
+        "badge": "ZKAS 対応",
+        "link0": "AI Uncensored を開く",
+        "text": "ZKAS で支払える AI チャットサービス。",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "加盟店向け",
+        "link0": "設定ガイド",
+        "link1": "ダウンロード",
+        "link2": "コード",
+        "text": "BTCPay Server で Bitcoin の隣に ZKAS を追加。請求書ごとにプライベートアドレス、価格は NonKYC から。BTCPay は支出用の鍵を一切持ちません。",
+        "title": "BTCPay Server プラグイン"
+      },
+      "buy-on-nonkyc": {
+        "badge": "取引所",
+        "link0": "ZKAS/USDT を取引",
+        "link1": "取引できる場所",
+        "text": "オーダーブック型の取引所で ZKAS を USDT と取引。",
+        "title": "NonKYC で購入"
+      },
+      "community": {
+        "badge": "話しかけてください",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "質問したり、作ったものを共有したり、プロジェクトをフォローしたり。",
+        "title": "コミュニティ"
+      },
+      "docs": {
+        "link0": "ドキュメントを開く",
+        "text": "ウォレット、ノードの運用、マイニング、ZKAS の組み込みのガイド。",
+        "title": "ドキュメント"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "稼ぐ",
+        "text": "Kaspa のマイナーが同時に ZKAS も稼ぎます。同じハッシュレートで、追加の電力は不要。次のいずれかに向けてください:",
+        "title": "Kaspa で ZKAS をマイニング"
+      },
+      "paper-wallet": {
+        "link0": "ペーパーウォレットを作成",
+        "text": "オフラインでウォレットを作って印刷。めったに触れない貯蓄に向いています。",
+        "title": "ペーパーウォレット"
+      },
+      "payment-gateway": {
+        "link0": "ゲートウェイのコード",
+        "link1": "統合ガイド",
+        "text": "請求書、Webhook、WooCommerce。自分のウォレットの隣ですぐ動かせます。BTCPay プラグインもこの上で動きます。",
+        "title": "決済ゲートウェイ"
+      },
+      "run-a-node": {
+        "link0": "ノードガイド",
+        "link1": "ソロマイニング",
+        "text": "すべてのブロックを自分で確認し、ウォレットの同期を助け、または自分のノードでソロマイニング。",
+        "title": "ノードを動かす"
+      },
+      "source-code": {
+        "link0": "コードを見る",
+        "link1": "ホワイトペーパー",
+        "text": "ノード、ウォレット、エクスプローラー、ツール。読んで、ビルドして、リリースが一致するか確認できます。",
+        "title": "ソースコード"
+      },
+      "walletd-and-cli": {
+        "link0": "walletd ガイド",
+        "text": "取引所やお店のためにウォレットをサービスとして動かせます。HTTP API と顧客ごとのアドレス付き。",
+        "title": "walletd と CLI"
+      },
+      "zkas-explorer": {
+        "link0": "エクスプローラーを開く",
+        "link1": "ライブで見る",
+        "text": "届いたばかりのブロック、プライベート支払い、マイナー、ライブのネットワーク。",
+        "title": "ZKas エクスプローラー"
+      },
+      "zkas-info": {
+        "link0": "zkas.info を開く",
+        "link1": "ダウンロードを検証",
+        "text": "ZKas とは何か、フェアローンチの証明、ホワイトペーパー、ダウンロード。",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "コミュニティ",
+        "link0": "zkas.io を開く",
+        "text": "ZKAS のコミュニティサイト。標準でプライベート、Kaspa とマージマイニング。",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "コミュニティ",
+        "link0": "計算機を開く",
+        "text": "マージマイニングが Kaspa の収益に加えるもの、ローンチ以来の ZKAS のハッシュレートと価格、そして利益計算機。",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "SDK のコード",
+        "link1": "リファレンス",
+        "text": "自分のアプリからアドレス作成、残高の読み取り、プライベート支払いの送信ができるライブラリ。",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "コミュニティ",
+        "link0": "ZKAS Stream を開く",
+        "text": "誰が ZKAS をマイニングしているか、各プールのシェア、ネットワークの健全性をライブで。",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "ウォレットを入手",
+        "link1": "ブラウザで開く",
+        "text": "Android、Windows、macOS、Linux、ブラウザ。鍵はあなたの端末に残ります。アカウントもメールも不要。",
+        "title": "ZKas ウォレット"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "開発",
+        "lead": "すべてオープンソース。ZKas でウォレット、ショップ、ツールを作れます。"
+      },
+      "get": {
+        "label": "入手",
+        "lead": "ZKAS を買うか、Kaspa のマイナーで稼ぐ。"
+      },
+      "store": {
+        "label": "保管",
+        "lead": "鍵をあなただけが持つウォレットに ZKAS を保管。"
+      },
+      "use": {
+        "label": "使う",
+        "lead": "ZKAS を使うか、支払いとして受け取る。"
+      },
+      "websites": {
+        "label": "サイト",
+        "lead": "ZKas のサイトと、コミュニティが運営するサイト。"
+      }
+    },
+    "intro": "ZKas ウォレットを入手し、ZKAS を買うかマイニングし、コミュニティサイトを見つけ、ネットワーク上で開発しましょう。",
+    "listLabel": "掲載を申し込む",
+    "listPrompt": "ZKas 向けのサービスを運営していますか?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "ZKAS 対応の Kaspa プール",
+      "kekpool": "ZKAS 対応の Kaspa プール",
+      "rk-stratum": "自分のマイナー用ブリッジ",
+      "zkas-pool": "ZKas のマイニングプール",
+      "zkas-stream": "コミュニティマイニング"
+    }
+  },
+  "topNotice": {
+    "dismiss": "閉じる"
   }
 }

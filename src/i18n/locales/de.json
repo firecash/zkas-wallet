@@ -60,7 +60,13 @@
       "registration": "Im Wählerverzeichnis registriert",
       "transfer": "Stimmen übertragen",
       "text": "Vorschlagstext veröffentlicht"
-    }
+    },
+    "filterAria": "Anzeigen",
+    "today": "Heute",
+    "undated": "Früher",
+    "votes": "Abstimmungen",
+    "votesFee": "Gebühren {{fee}} ZKAS",
+    "yesterday": "Gestern"
   },
   "send": {
     "scanAria": "QR scannen",
@@ -126,7 +132,7 @@
     "splitProgress": "Dein Guthaben ist auf viele kleine Münzen verteilt, daher geht diese Zahlung als {{parts}} Zahlungen hinaus. Bisher sind {{sent}} von {{total}} ZKAS bestätigt. Lass diese Seite offen, bis alles fertig ist.",
     "title": "Senden",
     "spendable": "{{amount}} verfügbar",
-    "recipientLabel": "Private Adresse des Empfängers",
+    "recipientLabel": "Private Adresse",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "Das Netzwerk wird noch gelesen. Du kannst senden, sobald es aufgeholt hat.",
     "unknownFailure": "Die Zahlung wurde abgelehnt, und das Wallet konnte den Grund nicht lesen. Prüfe den Verlauf, bevor du es erneut versuchst: Steht die Zahlung dort, ist sie raus.",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "Erneut prüfen",
     "inFlightBack": "Zurück zum Formular",
     "inFlightDone": "Fertig",
-    "readyToReceiveOnly": "Deine Wallet ist aktuell und bereit zum Empfangen. Senden kannst du, sobald du Münzen hast. Eine neue Wallet braucht außerdem etwa 10 Minuten nach dem Erstellen, bevor sie senden kann."
+    "readyToReceiveOnly": "Deine Wallet ist aktuell und bereit zum Empfangen. Senden kannst du, sobald du Münzen hast. Eine neue Wallet braucht außerdem etwa 10 Minuten nach dem Erstellen, bevor sie senden kann.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (eigene)",
+    "feeExactLine": "Genau {{fee}} ZKAS.",
+    "feeRangeLine": "Zwischen {{min}} und {{max}} ZKAS, je nachdem, wie viele Münzen die Zahlung zusammenführt. Du zahlst nur, was nötig ist.",
+    "feeUpToShort": "bis {{fee}} ZKAS"
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -599,7 +610,9 @@
     "notesManage_two": "{{count}} Münzen · verwalten",
     "notesManage_few": "{{count}} Münzen · verwalten",
     "notesManage_many": "{{count}} Münzen · verwalten",
-    "notesManage_other": "{{count}} Münzen · verwalten"
+    "notesManage_other": "{{count}} Münzen · verwalten",
+    "chatSetUp": "Aus · einrichten",
+    "chatUnreadAria": "Chat, {{n}} neu"
   },
   "hostedNotice": {
     "browserWallet": "Browser-Wallet. <b><a>Hol dir die App</a></b>."
@@ -692,8 +705,8 @@
     "rescan": "↻ Erneut scannen"
   },
   "status": {
-    "offlineLabel": "Netzwerk nicht erreichbar",
-    "offlineDetail": "Deine Münzen sind sicher im Netzwerk. Das Wallet verbindet sich von selbst neu.",
+    "offlineLabel": "Offline",
+    "offlineDetail": "Dein Geld ist sicher im Netzwerk. Das Wallet verbindet sich von selbst neu; hält das an, prüfe deine Internetverbindung.",
     "openingLabel": "Wallet wird geöffnet",
     "openingDetail": "Lade dein Wallet. Das dauert meist ein paar Sekunden.",
     "readyToPayLabel": "Bereit zum Bezahlen · noch am Aufholen",
@@ -733,7 +746,8 @@
     },
     "downloadingChain": "Lade Netzwerkdaten… {{pct}}%",
     "readyToReceiveLabel": "Bereit zum Empfangen",
-    "readyToReceiveDetail": "Dein Guthaben ist aktuell. Du kannst jetzt Münzen empfangen."
+    "readyToReceiveDetail": "Dein Guthaben ist aktuell. Du kannst jetzt Münzen empfangen.",
+    "problemLabel": "Wird nicht aktualisiert"
   },
   "desktopServices": {
     "desktopOnly": "Diese Steuerung gibt es nur in der Desktop-App."
@@ -1003,7 +1017,7 @@
     "nodeStarting": "Start",
     "nodeUnavailable": "Nicht verfügbar",
     "nodeStopped": "Gestoppt",
-    "webTitle": "Direktes Mining",
+    "webTitle": "Mining",
     "webGetApp": "Desktop-App holen",
     "eyebrow": "Direktes Mining",
     "title": "Direkt in Wallet minen",
@@ -1121,10 +1135,13 @@
     "dashboardNote": "Wird von der Mining-Bridge auf diesem Computer bereitgestellt. Erscheint, sobald Mining läuft.",
     "modeFixed": "Der Mining-Modus wird beim Start festgelegt. Stoppe Mining, um ihn zu ändern.",
     "stale": "Kontakt zum Mining-Dienst verloren. Die Zahlen unten sind die letzten Werte davor. Sie sind nicht live.",
-    "dashboardHiddenPrivate": "Das Dashboard der Bridge ist ausgeblendet, während ein Privatsphäre-Modus aktiv ist: Die Seite lädt Schriftarten und Skripte aus dem öffentlichen Internet, was deine Adresse von diesem Gerät preisgeben würde."
+    "dashboardHiddenPrivate": "Das Dashboard der Bridge ist ausgeblendet, während ein Privatsphäre-Modus aktiv ist: Die Seite lädt Schriftarten und Skripte aus dem öffentlichen Internet, was deine Adresse von diesem Gerät preisgeben würde.",
+    "webLine": "Mining läuft in der Desktop-App, die Node und Miner-Verbindung am Laufen hält; ein Browser-Tab kann das nicht.",
+    "webPools": "Stattdessen mit einem Pool minen"
   },
   "services": {
-    "filterAria": "Dienste filtern"
+    "filterAria": "Dienste filtern",
+    "title": "Dienste"
   },
   "batchSend": {
     "title": "Stapelversand",
@@ -1361,19 +1378,40 @@
   "dashboardView": {
     "fullView": "Gesamtansicht ↗",
     "connecting": "Verbinde mit Explorer…",
-    "lastUpdated": "Zuletzt aktualisiert {{age}}.",
+    "lastUpdated": "Aktualisiert {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Der Zeitplan endet mit einer permanenten Tail-Emission; es gibt kein festes End-Supply.",
-    "liveUnavailable": "Live-Daten vorübergehend nicht verfügbar. Zeige letzten gespeicherten Snapshot.",
-    "notResponding": "Explorer-API antwortet nicht.",
+    "liveUnavailable": "Die Netzwerkzahlen werden gerade nicht aktualisiert, das sind die zuletzt empfangenen. Dein Wallet und dein Geld sind nicht betroffen.",
+    "notResponding": "Die Netzwerkzahlen laden gerade nicht. Dein Wallet und dein Geld sind nicht betroffen.",
     "title": "Netzwerk",
-    "intro": "Öffentliche Netzwerkdaten. Zahlungsdetails bleiben privat.",
+    "intro": "Live aus dem ZKas-Netzwerk. Zahlungen bleiben versiegelt.",
     "live": "Live",
     "offline": "Offline",
     "heroAria": "Privater Pool, live",
     "heroTitle": "Privater Pool · live",
     "liveHiddenOnTor": "Die Live-Ansicht ist bei Tor ausgeblendet: Sie lädt von explorer.zkas.info, was deine echte Adresse sehen würde. Die Zahlen unten kommen über deinen Wallet-Dienst.",
-    "unavailableOverTor": "Der Explorer ist über Tor nicht erreichbar. Schalte Tor aus oder lege eine Onion-Adresse dafür fest, um Live-Netzwerkdaten zu sehen."
+    "unavailableOverTor": "Der Explorer ist über Tor nicht erreichbar. Schalte Tor aus oder lege eine Onion-Adresse dafür fest, um Live-Netzwerkdaten zu sehen.",
+    "activity": "Letzte Aktivität",
+    "miners": "Miner",
+    "moreAria": "Mehr im Explorer",
+    "nextDrop": "Nächste Belohnungssenkung",
+    "nextDropValue": "{{when}}, auf {{amount}} ZKAS pro Block",
+    "noPayments": "Keine privaten Zahlungen in den letzten Minuten.",
+    "noRewards": "Warte auf den nächsten Block.",
+    "nodes": "Nodes",
+    "openExplorer": "Explorer öffnen",
+    "paymentRow": "Private Zahlung",
+    "payments": "Private Zahlungen",
+    "rewardNote": "100 % an den Miner",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Blockbelohnungen",
+    "sealed": "Betrag und Beteiligte versiegelt",
+    "seconds": "{{n}} s",
+    "tileBlockTime": "Blockzeit",
+    "tileBlocks": "Blöcke bisher",
+    "tileHashrate": "Hashrate",
+    "tileReward": "Miner-Belohnung",
+    "toMiners": "an Miner"
   },
   "blockView": {
     "title": "Block",
@@ -1757,7 +1795,13 @@
     "connectingWhy": "Dein Wallet-Dienst holt noch zum Netzwerk auf. Ein neues Wallet wartet auf den aktuellen Block, damit es keine Jahre an Verlauf scannt, die es nicht haben kann.",
     "usePublicInstead": "Stattdessen den öffentlichen Wallet-Dienst nutzen",
     "birthdayAhead": "Dieser Block liegt vor dem Netzwerk (der neueste ist {{tip}}). Ein von dort wiederhergestelltes Wallet würde nichts scannen und ein leeres Guthaben zeigen. Prüfe die Nummer.",
-    "accountsNotRestored": "Dein Wallet wurde wiederhergestellt, aber diese verknüpften Konten konnten nicht hinzugefügt werden: {{accounts}}. Ihr Guthaben ist nicht verloren. Füge sie mit „Konto hinzufügen“ der Reihe nach hinzu, dann erscheinen sie wieder."
+    "accountsNotRestored": "Dein Wallet wurde wiederhergestellt, aber diese verknüpften Konten konnten nicht hinzugefügt werden: {{accounts}}. Ihr Guthaben ist nicht verloren. Füge sie mit „Konto hinzufügen“ der Reihe nach hinzu, dann erscheinen sie wieder.",
+    "modeAria": "Wo dein Wallet läuft",
+    "modeBrowserShares": "Kein Wallet-Dienst sieht dein Wallet. Die Chain-Datei-Server von ZKas sehen deine IP.",
+    "modeBrowserTitle": "In diesem Browser ausführen",
+    "modeServiceShares": "wallet.zkas.info sieht dein Guthaben und deinen Verlauf. Nie deine Schlüssel, und es kann nichts ausgeben.",
+    "modeServiceTitle": "Wallet-Dienst",
+    "welcomeLine": "Privates Geld. Kein Konto, keine E-Mail."
   },
   "syncDestination": {
     "tor": "Tor",
@@ -1966,8 +2010,8 @@
     "decline": "Nein, Link verwerfen"
   },
   "daemonError": {
-    "network": "Kurz den Kontakt zum Netzwerk verloren. Deine Münzen sind sicher, und das Wallet versucht es selbst weiter.",
-    "generic": "Der Wallet-Dienst hatte beim Lesen des Netzwerks ein Problem. Deine Münzen sind sicher im Netzwerk.",
+    "network": "Kurz keine Verbindung zum Netzwerk. Dein Geld ist sicher, und das Wallet versucht es selbst weiter.",
+    "generic": "Der Wallet-Dienst hatte beim Lesen des Netzwerks ein Problem. Dein Geld ist sicher im Netzwerk. Er versucht es selbst erneut; hält das an, lade das Wallet neu oder wechsle den Wallet-Dienst in den Einstellungen.",
     "details": "Technische Details",
     "nodeBusy": "Der öffentliche Node ist ausgelastet und hat dieses Wallet abgewiesen. Deine Coins sind sicher. Es versucht es selbstständig erneut, oder du kannst in den Einstellungen → Netzwerk-Privatsphäre zum anderen Node wechseln."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "Abbrechen",
     "backupIntro": "Eine Backup-Datei enthält deine ganze Wallet. Gib zuerst die PIN oder das Passwort deiner App-Sperre ein.",
     "viewKeyIntro": "Der Ansichtsschlüssel zeigt jede Zahlung, die dieses Wallet sendet oder empfängt. Gib zuerst die PIN oder Passphrase deiner App-Sperre ein."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Händler-Anleitung",
+        "link1": "BTCPay Server",
+        "text": "Nimm private Zahlungen in deinem Shop an: ein BTCPay-Server-Plugin, ein WooCommerce-Plugin oder Rechnungen und Webhooks über das ZKas-Zahlungsgateway.",
+        "title": "ZKAS annehmen"
+      },
+      "ai-uncensored": {
+        "badge": "Nimmt ZKAS",
+        "link0": "AI Uncensored öffnen",
+        "text": "Ein KI-Chatdienst, den du mit ZKAS bezahlen kannst.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Händler",
+        "link0": "Einrichtung",
+        "link1": "Download",
+        "link2": "Code",
+        "text": "ZKAS neben Bitcoin in BTCPay Server. Eine private Adresse pro Rechnung, Preis von NonKYC, und BTCPay hält nie einen Ausgabeschlüssel.",
+        "title": "BTCPay-Server-Plugin"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Börse",
+        "link0": "ZKAS/USDT handeln",
+        "link1": "Wo handeln",
+        "text": "Handle ZKAS gegen USDT an einer Orderbuch-Börse.",
+        "title": "Bei NonKYC kaufen"
+      },
+      "community": {
+        "badge": "Sprich mit uns",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Stell Fragen, zeig, was du baust, und folge dem Projekt.",
+        "title": "Community"
+      },
+      "docs": {
+        "link0": "Doku öffnen",
+        "text": "Anleitungen zum Wallet, zum Betrieb einer Node, zum Mining und zur Integration von ZKAS.",
+        "title": "Doku"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Verdienen",
+        "text": "Dein Kaspa-Miner verdient gleichzeitig ZKAS, mit derselben Hashrate und ohne zusätzlichen Strom. Richte ihn auf einen dieser:",
+        "title": "ZKAS mit Kaspa minen"
+      },
+      "paper-wallet": {
+        "link0": "Paper-Wallet erstellen",
+        "text": "Erstelle ein Wallet offline und drucke es aus. Gut für Ersparnisse, die du selten anfasst.",
+        "title": "Paper-Wallet"
+      },
+      "payment-gateway": {
+        "link0": "Gateway-Code",
+        "link1": "Integrationsanleitung",
+        "text": "Rechnungen, Webhooks und WooCommerce, bereit zum Betrieb neben deinem eigenen Wallet. Auch das BTCPay-Plugin läuft darauf.",
+        "title": "Zahlungsgateway"
+      },
+      "run-a-node": {
+        "link0": "Node-Anleitung",
+        "link1": "Solo-Mining",
+        "text": "Prüfe jeden Block selbst, hilf Wallets beim Synchronisieren oder mine solo an deiner eigenen Node.",
+        "title": "Eine Node betreiben"
+      },
+      "source-code": {
+        "link0": "Code ansehen",
+        "link1": "Whitepaper",
+        "text": "Node, Wallet, Explorer und Tools. Lies ihn, baue ihn, prüfe, ob die Releases passen.",
+        "title": "Quellcode"
+      },
+      "walletd-and-cli": {
+        "link0": "walletd-Anleitung",
+        "text": "Betreibe das Wallet als Dienst für eine Börse oder einen Shop, mit HTTP-API und Adressen pro Kunde.",
+        "title": "walletd und CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Explorer öffnen",
+        "link1": "Live ansehen",
+        "text": "Jeder Block, sobald er ankommt, private Zahlungen, Miner und das Netzwerk live.",
+        "title": "ZKas Explorer"
+      },
+      "zkas-info": {
+        "link0": "zkas.info öffnen",
+        "link1": "Download prüfen",
+        "text": "Was ZKas ist, der Fair-Launch-Nachweis, das Whitepaper und Downloads.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Community",
+        "link0": "zkas.io öffnen",
+        "text": "Eine Community-Seite über ZKAS: standardmäßig privat, mit Kaspa merge-gemined.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Community",
+        "link0": "Rechner öffnen",
+        "text": "Was Merged Mining zu deinen Kaspa-Erträgen beiträgt, ZKAS-Hashrate und Preis seit dem Start, und ein Gewinnrechner.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "SDK-Code",
+        "link1": "Referenz",
+        "text": "Bibliotheken, um aus deiner eigenen App Adressen zu erstellen, Guthaben zu lesen und private Zahlungen zu senden.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Community",
+        "link0": "ZKAS Stream öffnen",
+        "text": "Wer ZKAS mint, der Anteil jedes Pools und der Zustand des Netzwerks, live.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Wallet holen",
+        "link1": "Im Browser öffnen",
+        "text": "Android, Windows, macOS, Linux und der Browser. Deine Schlüssel bleiben auf deinem Gerät. Kein Konto, keine E-Mail.",
+        "title": "ZKas Wallet"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Entwickeln",
+        "lead": "Alles ist Open Source. Baue Wallets, Shops und Tools auf ZKas."
+      },
+      "get": {
+        "label": "Bekommen",
+        "lead": "Kaufe ZKAS oder verdiene es mit einem Kaspa-Miner."
+      },
+      "store": {
+        "label": "Aufbewahren",
+        "lead": "Bewahre ZKAS in einem Wallet auf, dessen Schlüssel nur du hast."
+      },
+      "use": {
+        "label": "Nutzen",
+        "lead": "Gib ZKAS aus oder nimm es als Zahlung an."
+      },
+      "websites": {
+        "label": "Websites",
+        "lead": "ZKas-Seiten und Seiten aus der Community."
+      }
+    },
+    "intro": "Hol dir ein ZKas-Wallet, kaufe oder mine ZKAS, finde Community-Seiten und baue auf dem Netzwerk.",
+    "listLabel": "Eintragen lassen",
+    "listPrompt": "Du betreibst einen Dienst für ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Kaspa-Pool mit ZKAS",
+      "kekpool": "Kaspa-Pool mit ZKAS",
+      "rk-stratum": "Bridge für eigene Miner",
+      "zkas-pool": "Der ZKas-Mining-Pool",
+      "zkas-stream": "Community-Mining"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Ausblenden"
   }
 }

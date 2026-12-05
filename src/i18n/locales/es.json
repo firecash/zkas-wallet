@@ -61,7 +61,13 @@
       "registration": "Registrado en un padrón de votantes",
       "transfer": "Votos delegados",
       "text": "Texto de la propuesta publicado"
-    }
+    },
+    "filterAria": "Mostrar",
+    "today": "Hoy",
+    "undated": "Antes",
+    "votes": "Votos",
+    "votesFee": "Comisiones {{fee}} ZKAS",
+    "yesterday": "Ayer"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -127,7 +133,7 @@
     "splitProgress": "Tu saldo está repartido en muchas monedas pequeñas, así que este pago sale como {{parts}} pagos. {{sent}} de {{total}} ZKAS confirmados hasta ahora. Mantén esta página abierta hasta que termine.",
     "title": "Enviar",
     "spendable": "{{amount}} disponible",
-    "recipientLabel": "Dirección privada del destinatario",
+    "recipientLabel": "Dirección privada",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "Aún leyendo la red. Podrás enviar en cuanto se ponga al día.",
     "unknownFailure": "El pago fue rechazado y la billetera no pudo saber por qué. Revisa el historial antes de intentar de nuevo: si el pago aparece ahí, ya salió.",
@@ -155,7 +161,12 @@
     "inFlightCheckAgain": "Comprobar de nuevo",
     "inFlightBack": "Volver al formulario",
     "inFlightDone": "Listo",
-    "readyToReceiveOnly": "Tu monedero está al día y listo para recibir. Podrás enviar cuando tengas monedas. Además, un monedero nuevo necesita unos 10 minutos desde que se crea antes de poder enviar."
+    "readyToReceiveOnly": "Tu monedero está al día y listo para recibir. Podrás enviar cuando tengas monedas. Además, un monedero nuevo necesita unos 10 minutos desde que se crea antes de poder enviar.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (personalizada)",
+    "feeExactLine": "Exactamente {{fee}} ZKAS.",
+    "feeRangeLine": "Entre {{min}} y {{max}} ZKAS, según cuántas monedas combine el pago. Solo pagas lo necesario.",
+    "feeUpToShort": "hasta {{fee}} ZKAS"
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -643,7 +654,9 @@
     "notesManage_two": "{{count}} monedas · administrar",
     "notesManage_few": "{{count}} monedas · administrar",
     "notesManage_many": "{{count}} monedas · administrar",
-    "notesManage_other": "{{count}} monedas · administrar"
+    "notesManage_other": "{{count}} monedas · administrar",
+    "chatSetUp": "Inactivo · configurar",
+    "chatUnreadAria": "Chat, {{n}} nuevos"
   },
   "hostedNotice": {
     "browserWallet": "Billetera web. <b><a>Consigue la app</a></b>."
@@ -912,7 +925,13 @@
     "connectingWhy": "Tu servicio de billetera aún se está poniendo al día con la red. Una billetera nueva espera al bloque actual para no escanear años de historial que no puede tener.",
     "usePublicInstead": "Usar el servicio de billetera público",
     "birthdayAhead": "Ese bloque está por delante de la red (el último es {{tip}}). Una billetera restaurada desde ahí no escanearía nada y mostraría el saldo vacío. Revisa el número.",
-    "accountsNotRestored": "Tu billetera se restauró, pero estas cuentas vinculadas no se pudieron añadir: {{accounts}}. Sus fondos no están perdidos. Añádelas con «Añadir cuenta», en orden, y volverán a aparecer."
+    "accountsNotRestored": "Tu billetera se restauró, pero estas cuentas vinculadas no se pudieron añadir: {{accounts}}. Sus fondos no están perdidos. Añádelas con «Añadir cuenta», en orden, y volverán a aparecer.",
+    "modeAria": "Dónde funciona tu billetera",
+    "modeBrowserShares": "Ningún servicio de billetera ve tu billetera. Los servidores de archivos de cadena de ZKas ven tu IP.",
+    "modeBrowserTitle": "Ejecutar en este navegador",
+    "modeServiceShares": "wallet.zkas.info ve tu saldo y tu historial. Nunca tus claves, y no puede gastar.",
+    "modeServiceTitle": "Servicio de billetera",
+    "welcomeLine": "Dinero privado. Sin cuenta, sin email."
   },
   "languagePicker": {
     "label": "Idioma",
@@ -989,8 +1008,8 @@
     "startAgain": "Empezar de nuevo"
   },
   "status": {
-    "offlineLabel": "Sin conexión a la red",
-    "offlineDetail": "Tus monedas están seguras en la red. La billetera se reconectará sola.",
+    "offlineLabel": "Sin conexión",
+    "offlineDetail": "Tu dinero está seguro en la red. La billetera se reconecta sola; si continúa, revisa tu conexión a internet.",
     "openingLabel": "Abriendo tu billetera",
     "openingDetail": "Cargando tu billetera. Normalmente toma unos segundos.",
     "readyToPayLabel": "Listo para pagar · aún sincronizando",
@@ -1033,7 +1052,8 @@
     "aboutHours_many": "alrededor de {{count}} horas",
     "behindDetail_many": "Ya puedes enviar: todo lo que necesita un pago ya está a la vista. La billetera aún lee los {{n}} bloques más nuevos, así que lo que llegó en ellos aún no se cuenta.",
     "readyToReceiveLabel": "Listo para recibir",
-    "readyToReceiveDetail": "Tu saldo está al día. Ya puedes recibir monedas."
+    "readyToReceiveDetail": "Tu saldo está al día. Ya puedes recibir monedas.",
+    "problemLabel": "Sin actualizar"
   },
   "desktopServices": {
     "desktopOnly": "Este control está disponible en la app de escritorio."
@@ -1138,7 +1158,8 @@
     "txInfo_many": "{{count}} acciones orchard · prueba halo2 verificada · retransmitidas"
   },
   "services": {
-    "filterAria": "Filtrar servicios"
+    "filterAria": "Filtrar servicios",
+    "title": "Servicios"
   },
   "batchSend": {
     "title": "Envío por lote",
@@ -1234,7 +1255,7 @@
     "nodeStarting": "Iniciando",
     "nodeUnavailable": "No disponible",
     "nodeStopped": "Detenido",
-    "webTitle": "Minería directa",
+    "webTitle": "Minería",
     "webGetApp": "Obtener la app de escritorio",
     "eyebrow": "Minería directa",
     "title": "Minar a tu billetera",
@@ -1352,7 +1373,9 @@
     "dashboardNote": "Servido por el puente minero en este equipo. Aparece cuando la minería está activa.",
     "modeFixed": "El modo de minería se fija al iniciar. Detén la minería para cambiarlo.",
     "stale": "Se perdió contacto con el servicio de minería. Las cifras de abajo son las últimas lecturas tomadas antes de eso. No están en vivo.",
-    "dashboardHiddenPrivate": "El panel del puente está oculto mientras un modo de privacidad esté activo: la página que sirve carga fuentes y scripts de internet público, lo que revelaría tu dirección desde este dispositivo."
+    "dashboardHiddenPrivate": "El panel del puente está oculto mientras un modo de privacidad esté activo: la página que sirve carga fuentes y scripts de internet público, lo que revelaría tu dirección desde este dispositivo.",
+    "webLine": "La minería funciona en la app de escritorio, que mantiene activos el nodo y la conexión del minero; una pestaña del navegador no puede.",
+    "webPools": "Minar con un pool"
   },
   "endpointField": {
     "hint": "IP y puerto de cualquier nodo. No tiene que estar en este equipo. Ej. 203.0.113.5:16110",
@@ -1573,21 +1596,42 @@
     "hoursAgo": "hace {{n}}h"
   },
   "dashboardView": {
-    "liveUnavailable": "Datos en vivo no disponibles. Mostrando la última instantánea guardada.",
-    "notResponding": "La API del explorador no responde.",
+    "liveUnavailable": "Las cifras de la red no se están actualizando ahora, así que son las últimas recibidas. Tu billetera y tu dinero no se ven afectados.",
+    "notResponding": "Las cifras de la red no cargan ahora. Tu billetera y tu dinero no se ven afectados.",
     "title": "Red",
-    "intro": "Datos públicos de la red. Los detalles de pago son privados.",
+    "intro": "En vivo desde la red ZKas. Los pagos siguen sellados.",
     "live": "En vivo",
     "offline": "Sin conexión",
     "heroAria": "Pool privado, en vivo",
     "heroTitle": "Pool privado · en vivo",
     "fullView": "Vista completa ↗",
     "connecting": "Conectando al explorador…",
-    "lastUpdated": "Última actualización {{age}}.",
+    "lastUpdated": "Actualizado {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "El cronograma termina en una emisión residual permanente; no tiene un suministro terminal fijo.",
     "liveHiddenOnTor": "La vista en vivo está oculta con Tor activo: carga desde explorer.zkas.info, que vería tu dirección real. Las cifras vienen de tu servicio de billetera.",
-    "unavailableOverTor": "El explorador no es accesible por Tor. Apaga Tor o ponle una dirección onion para ver datos en vivo de la red."
+    "unavailableOverTor": "El explorador no es accesible por Tor. Apaga Tor o ponle una dirección onion para ver datos en vivo de la red.",
+    "activity": "Actividad reciente",
+    "miners": "Mineros",
+    "moreAria": "Más en el explorador",
+    "nextDrop": "Próxima bajada de recompensa",
+    "nextDropValue": "{{when}}, a {{amount}} ZKAS por bloque",
+    "noPayments": "No hubo pagos privados en los últimos minutos.",
+    "noRewards": "Esperando el próximo bloque.",
+    "nodes": "Nodos",
+    "openExplorer": "Abrir el explorador",
+    "paymentRow": "Pago privado",
+    "payments": "Pagos privados",
+    "rewardNote": "100 % para el minero",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Recompensas de bloque",
+    "sealed": "Importe y partes sellados",
+    "seconds": "{{n}} s",
+    "tileBlockTime": "Tiempo de bloque",
+    "tileBlocks": "Bloques hasta ahora",
+    "tileHashrate": "Hashrate",
+    "tileReward": "Recompensa del minero",
+    "toMiners": "a los mineros"
   },
   "blockView": {
     "title": "Bloque",
@@ -1981,8 +2025,8 @@
     "decline": "No, descartar enlace"
   },
   "daemonError": {
-    "network": "Se perdió contacto con la red por un momento. Tus monedas están seguras y la billetera sigue reintentando sola.",
-    "generic": "El servicio de billetera tuvo un problema al leer la red. Tus monedas están seguras en la red.",
+    "network": "Se perdió el contacto con la red un momento. Tu dinero está seguro y la billetera sigue reintentando sola.",
+    "generic": "El servicio de billetera tuvo un problema al leer la red. Tu dinero está seguro en la red. Lo reintenta solo; si continúa, recarga la billetera o cambia el servicio de billetera en Configuración.",
     "details": "Detalles técnicos",
     "nodeBusy": "El nodo público está al máximo y rechazó esta billetera. Tus monedas están seguras. Reintenta solo, o cambia al otro nodo en Configuración → Privacidad de red."
   },
@@ -2383,5 +2427,160 @@
     "cancel": "Cancelar",
     "backupIntro": "Un archivo de copia contiene toda tu billetera. Primero escribe el PIN o la contraseña del bloqueo de la app.",
     "viewKeyIntro": "La clave de solo lectura muestra cada pago que esta billetera envía o recibe. Primero escribe el PIN o la contraseña del bloqueo de la app."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Guía para comercios",
+        "link1": "BTCPay Server",
+        "text": "Recibe pagos privados en tu tienda: un plugin de BTCPay Server, un plugin de WooCommerce, o facturas y webhooks con la pasarela de pago de ZKas.",
+        "title": "Aceptar ZKAS"
+      },
+      "ai-uncensored": {
+        "badge": "Acepta ZKAS",
+        "link0": "Abrir AI Uncensored",
+        "text": "Un servicio de chat con IA que puedes pagar con ZKAS.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Comercios",
+        "link0": "Guía de instalación",
+        "link1": "Descargar",
+        "link2": "Código",
+        "text": "Añade ZKAS junto a Bitcoin en BTCPay Server. Una dirección privada por factura, precio de NonKYC, y BTCPay nunca guarda una clave de gasto.",
+        "title": "Plugin de BTCPay Server"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Exchange",
+        "link0": "Operar ZKAS/USDT",
+        "link1": "Dónde operar",
+        "text": "Opera ZKAS contra USDT en un exchange con libro de órdenes.",
+        "title": "Comprar en NonKYC"
+      },
+      "community": {
+        "badge": "Habla con nosotros",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Haz preguntas, comparte lo que construyes y sigue el proyecto.",
+        "title": "Comunidad"
+      },
+      "docs": {
+        "link0": "Abrir la documentación",
+        "text": "Guías de la billetera, cómo ejecutar un nodo, minar e integrar ZKAS.",
+        "title": "Documentación"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Ganar",
+        "text": "Tu minero de Kaspa gana ZKAS al mismo tiempo, con el mismo hashrate y sin energía extra. Apúntalo a uno de estos:",
+        "title": "Minar ZKAS con Kaspa"
+      },
+      "paper-wallet": {
+        "link0": "Crear una billetera de papel",
+        "text": "Crea una billetera sin conexión e imprímela. Ideal para ahorros que casi no tocas.",
+        "title": "Billetera de papel"
+      },
+      "payment-gateway": {
+        "link0": "Código de la pasarela",
+        "link1": "Guía de integración",
+        "text": "Facturas, webhooks y WooCommerce, listos para funcionar junto a tu propia billetera. El plugin de BTCPay también funciona sobre ella.",
+        "title": "Pasarela de pago"
+      },
+      "run-a-node": {
+        "link0": "Guía del nodo",
+        "link1": "Minería en solitario",
+        "text": "Verifica cada bloque tú mismo, ayuda a sincronizar billeteras o mina en solitario con tu propio nodo.",
+        "title": "Ejecutar un nodo"
+      },
+      "source-code": {
+        "link0": "Ver el código",
+        "link1": "Whitepaper",
+        "text": "El nodo, la billetera, el explorador y las herramientas. Léelo, compílalo, comprueba que las versiones coinciden.",
+        "title": "Código fuente"
+      },
+      "walletd-and-cli": {
+        "link0": "Guía de walletd",
+        "text": "Ejecuta la billetera como servicio para un exchange o una tienda, con API HTTP y direcciones por cliente.",
+        "title": "walletd y CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Abrir el explorador",
+        "link1": "Verlo en vivo",
+        "text": "Cada bloque al llegar, pagos privados, mineros y la red en vivo.",
+        "title": "Explorador ZKas"
+      },
+      "zkas-info": {
+        "link0": "Abrir zkas.info",
+        "link1": "Verificar una descarga",
+        "text": "Qué es ZKas, la prueba de lanzamiento justo, el whitepaper y las descargas.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Comunidad",
+        "link0": "Abrir zkas.io",
+        "text": "Un sitio de la comunidad sobre ZKAS: privado por defecto, minado en conjunto con Kaspa.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Comunidad",
+        "link0": "Abrir la calculadora",
+        "text": "Lo que la minería fusionada suma a tus ganancias de Kaspa, el hashrate y el precio de ZKAS desde el lanzamiento, y una calculadora de beneficios.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "Código del SDK",
+        "link1": "Referencia",
+        "text": "Bibliotecas para crear direcciones, leer saldos y enviar pagos privados desde tu propia app.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Comunidad",
+        "link0": "Abrir ZKAS Stream",
+        "text": "Quién mina ZKAS, la cuota de cada pool y la salud de la red, en vivo.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Obtener la billetera",
+        "link1": "Abrir en el navegador",
+        "text": "Android, Windows, macOS, Linux y el navegador. Tus claves se quedan en tu dispositivo. Sin cuenta y sin email.",
+        "title": "Billetera ZKas"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Construir",
+        "lead": "Todo es código abierto. Crea billeteras, tiendas y herramientas sobre ZKas."
+      },
+      "get": {
+        "label": "Obtener",
+        "lead": "Compra ZKAS o gánalo con un minero de Kaspa."
+      },
+      "store": {
+        "label": "Guardar",
+        "lead": "Guarda ZKAS en una billetera donde solo tú tienes las claves."
+      },
+      "use": {
+        "label": "Usar",
+        "lead": "Gasta ZKAS o acéptalo como pago."
+      },
+      "websites": {
+        "label": "Sitios web",
+        "lead": "Sitios de ZKas y sitios que gestiona la comunidad."
+      }
+    },
+    "intro": "Consigue una billetera ZKas, compra o mina ZKAS, encuentra sitios de la comunidad y construye sobre la red.",
+    "listLabel": "Aparecer aquí",
+    "listPrompt": "¿Ofreces un servicio para ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Pool de Kaspa con ZKAS",
+      "kekpool": "Pool de Kaspa con ZKAS",
+      "rk-stratum": "Puente para tus propios mineros",
+      "zkas-pool": "El pool de minería de ZKas",
+      "zkas-stream": "Minería comunitaria"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Cerrar"
   }
 }

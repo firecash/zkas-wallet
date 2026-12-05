@@ -60,7 +60,13 @@
       "registration": "Terdaftar di daftar pemilih",
       "transfer": "Suara didelegasikan",
       "text": "Teks proposal diterbitkan"
-    }
+    },
+    "filterAria": "Tampilkan",
+    "today": "Hari ini",
+    "undated": "Sebelumnya",
+    "votes": "Suara",
+    "votesFee": "Biaya {{fee}} ZKAS",
+    "yesterday": "Kemarin"
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",
@@ -101,7 +107,7 @@
     "splitProgress": "Saldo Anda tersebar di banyak koin kecil, jadi pembayaran ini dikirim sebagai {{parts}} pembayaran. {{sent}} dari {{total}} ZKAS terkonfirmasi sejauh ini. Biarkan halaman ini terbuka sampai selesai.",
     "title": "Kirim",
     "spendable": "{{amount}} tersedia",
-    "recipientLabel": "Alamat privat penerima",
+    "recipientLabel": "Alamat privat",
     "addrPlaceholder": "zkas:…",
     "scanAria": "Pindai QR",
     "scan": "Pindai",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "Periksa lagi",
     "inFlightBack": "Kembali ke formulir",
     "inFlightDone": "Selesai",
-    "readyToReceiveOnly": "Dompet Anda sudah terbaru dan siap menerima. Anda bisa mengirim setelah punya koin. Dompet baru juga perlu sekitar 10 menit setelah dibuat sebelum bisa mengirim."
+    "readyToReceiveOnly": "Dompet Anda sudah terbaru dan siap menerima. Anda bisa mengirim setelah punya koin. Dompet baru juga perlu sekitar 10 menit setelah dibuat sebelum bisa mengirim.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (kustom)",
+    "feeExactLine": "Tepat {{fee}} ZKAS.",
+    "feeRangeLine": "Antara {{min}} dan {{max}} ZKAS, tergantung berapa koin yang digabung pembayaran. Anda hanya membayar yang diperlukan.",
+    "feeUpToShort": "hingga {{fee}} ZKAS"
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -639,7 +650,9 @@
     "notesManage_two": "{{count}} koin · kelola",
     "notesManage_few": "{{count}} koin · kelola",
     "notesManage_many": "{{count}} koin · kelola",
-    "notesManage_other": "{{count}} koin · kelola"
+    "notesManage_other": "{{count}} koin · kelola",
+    "chatSetUp": "Mati · siapkan",
+    "chatUnreadAria": "Obrolan, {{n}} baru"
   },
   "hostedNotice": {
     "browserWallet": "Dompet browser. <b><a>Dapatkan aplikasinya</a></b>."
@@ -965,7 +978,13 @@
     "connectingWhy": "Layanan dompet Anda masih menyusul jaringan. Dompet baru menunggu blok terkini, agar tidak memindai riwayat bertahun-tahun yang tidak mungkin dimilikinya.",
     "usePublicInstead": "Gunakan layanan dompet publik saja",
     "birthdayAhead": "Blok itu berada di depan jaringan (yang terbaru adalah {{tip}}). Dompet yang dipulihkan dari sana tidak akan memindai apa pun dan menampilkan saldo kosong. Periksa nomornya.",
-    "accountsNotRestored": "Dompet Anda berhasil dipulihkan, tetapi akun tertaut ini tidak dapat ditambahkan: {{accounts}}. Dananya tidak hilang. Tambahkan dengan «Tambah akun», berurutan, dan akun itu akan muncul kembali."
+    "accountsNotRestored": "Dompet Anda berhasil dipulihkan, tetapi akun tertaut ini tidak dapat ditambahkan: {{accounts}}. Dananya tidak hilang. Tambahkan dengan «Tambah akun», berurutan, dan akun itu akan muncul kembali.",
+    "modeAria": "Tempat dompet Anda berjalan",
+    "modeBrowserShares": "Tidak ada layanan dompet yang melihat dompet Anda. Server file rantai ZKas melihat IP Anda.",
+    "modeBrowserTitle": "Jalankan di browser ini",
+    "modeServiceShares": "wallet.zkas.info melihat saldo dan riwayat Anda. Tidak pernah kunci Anda, dan tidak bisa membelanjakan.",
+    "modeServiceTitle": "Layanan dompet",
+    "welcomeLine": "Uang privat. Tanpa akun, tanpa email."
   },
   "languagePicker": {
     "label": "Bahasa",
@@ -982,8 +1001,8 @@
     "browser": "Dompet Anda berjalan <b>di browser ini</b>. Tidak ada layanan dompet yang melihat kunci, saldo, atau riwayat Anda; data jaringan publik berasal dari zkas.info."
   },
   "status": {
-    "offlineLabel": "Tidak dapat menjangkau jaringan",
-    "offlineDetail": "Koin Anda aman di jaringan. Dompet akan terhubung kembali sendiri.",
+    "offlineLabel": "Offline",
+    "offlineDetail": "Uang Anda aman di jaringan. Dompet terhubung kembali sendiri; jika berlanjut, periksa koneksi internet Anda.",
     "openingLabel": "Membuka dompet Anda",
     "openingDetail": "Memuat dompet. Biasanya beberapa detik.",
     "readyToPayLabel": "Siap bayar · masih mengejar",
@@ -1023,7 +1042,8 @@
     },
     "downloadingChain": "Mengunduh data jaringan… {{pct}}%",
     "readyToReceiveLabel": "Siap menerima",
-    "readyToReceiveDetail": "Saldo Anda sudah terbaru. Anda bisa menerima koin sekarang."
+    "readyToReceiveDetail": "Saldo Anda sudah terbaru. Anda bisa menerima koin sekarang.",
+    "problemLabel": "Tidak diperbarui"
   },
   "desktopServices": {
     "desktopOnly": "Kontrol ini tersedia di aplikasi desktop."
@@ -1162,7 +1182,8 @@
     "sending": "mengirim…"
   },
   "services": {
-    "filterAria": "Filter layanan"
+    "filterAria": "Filter layanan",
+    "title": "Layanan"
   },
   "batchSend": {
     "title": "Kirim massal",
@@ -1252,7 +1273,7 @@
     "nodeStarting": "Memulai",
     "nodeUnavailable": "Tidak tersedia",
     "nodeStopped": "Berhenti",
-    "webTitle": "Penambangan langsung",
+    "webTitle": "Penambangan",
     "webGetApp": "Dapatkan aplikasi desktop",
     "eyebrow": "Penambangan langsung",
     "title": "Tambang ke dompet Anda",
@@ -1330,7 +1351,9 @@
     "dashboardNote": "Disajikan oleh bridge penambangan di komputer ini. Muncul saat penambangan berjalan.",
     "modeFixed": "Mode penambangan diatur saat mulai. Hentikan untuk mengubahnya.",
     "stale": "Kontak dengan layanan penambangan terputus. Angka di bawah adalah bacaan terakhir sebelum itu. Ini bukan data langsung.",
-    "dashboardHiddenPrivate": "Dasbor jembatan disembunyikan saat mode privasi aktif: halaman yang disajikannya memuat font dan skrip dari internet publik, yang akan mengungkap alamat Anda dari perangkat ini."
+    "dashboardHiddenPrivate": "Dasbor jembatan disembunyikan saat mode privasi aktif: halaman yang disajikannya memuat font dan skrip dari internet publik, yang akan mengungkap alamat Anda dari perangkat ini.",
+    "webLine": "Penambangan berjalan di aplikasi desktop, yang menjaga node dan koneksi penambang tetap aktif; tab browser tidak bisa.",
+    "webPools": "Tambang lewat pool saja"
   },
   "walletTools": {
     "eyebrow": "Alat dompet",
@@ -1555,19 +1578,40 @@
   "dashboardView": {
     "fullView": "Tampilan penuh ↗",
     "connecting": "Menyambung ke penjelajah…",
-    "lastUpdated": "Terakhir diperbarui {{age}}.",
+    "lastUpdated": "Diperbarui {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Jadwal berakhir dengan emisi ekor permanen; tanpa pasokan terminal tetap.",
-    "liveUnavailable": "Data langsung sementara tidak tersedia. Menampilkan cuplikan terakhir yang disimpan.",
-    "notResponding": "API penjelajah tidak merespons.",
+    "liveUnavailable": "Angka jaringan sedang tidak diperbarui, jadi ini angka terakhir yang diterima. Dompet dan uang Anda tidak terpengaruh.",
+    "notResponding": "Angka jaringan sedang tidak termuat. Dompet dan uang Anda tidak terpengaruh.",
     "title": "Jaringan",
-    "intro": "Fakta jaringan publik. Detail pembayaran tetap privat.",
+    "intro": "Langsung dari jaringan ZKas. Pembayaran tetap tersegel.",
     "live": "Langsung",
     "offline": "Offline",
     "heroAria": "Pool privat, langsung",
     "heroTitle": "Pool privat · langsung",
     "liveHiddenOnTor": "Tampilan jaringan langsung disembunyikan saat Tor menyala: dimuat dari explorer.zkas.info, yang akan melihat alamat asli Anda. Angka di bawah berasal dari layanan dompet Anda.",
-    "unavailableOverTor": "Penjelajah tidak dapat dijangkau lewat Tor. Matikan Tor, atau atur alamat onion untuknya, untuk melihat data jaringan langsung."
+    "unavailableOverTor": "Penjelajah tidak dapat dijangkau lewat Tor. Matikan Tor, atau atur alamat onion untuknya, untuk melihat data jaringan langsung.",
+    "activity": "Aktivitas terbaru",
+    "miners": "Penambang",
+    "moreAria": "Selengkapnya di penjelajah",
+    "nextDrop": "Penurunan hadiah berikutnya",
+    "nextDropValue": "{{when}}, menjadi {{amount}} ZKAS per blok",
+    "noPayments": "Tidak ada pembayaran privat dalam beberapa menit terakhir.",
+    "noRewards": "Menunggu blok berikutnya.",
+    "nodes": "Node",
+    "openExplorer": "Buka penjelajah",
+    "paymentRow": "Pembayaran privat",
+    "payments": "Pembayaran privat",
+    "rewardNote": "100% untuk penambang",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Hadiah blok",
+    "sealed": "Jumlah dan pihak tersegel",
+    "seconds": "{{n}} dtk",
+    "tileBlockTime": "Waktu blok",
+    "tileBlocks": "Blok sejauh ini",
+    "tileHashrate": "Hashrate",
+    "tileReward": "Hadiah penambang",
+    "toMiners": "untuk penambang"
   },
   "blockView": {
     "title": "Blok",
@@ -1966,8 +2010,8 @@
     "decline": "Tidak, buang tautan"
   },
   "daemonError": {
-    "network": "Kontak dengan jaringan terputus sejenak. Koin Anda aman, dan dompet terus mencoba sendiri.",
-    "generic": "Layanan dompet mengalami masalah saat membaca jaringan. Koin Anda aman di jaringan.",
+    "network": "Sempat kehilangan kontak dengan jaringan. Uang Anda aman, dan dompet terus mencoba lagi sendiri.",
+    "generic": "Layanan dompet mengalami masalah saat membaca jaringan. Uang Anda aman di jaringan. Layanan mencoba lagi sendiri; jika berlanjut, muat ulang dompet atau ganti layanan dompet di Pengaturan.",
     "details": "Detail teknis",
     "nodeBusy": "Node publik penuh dan menolak dompet ini. Koin Anda aman. Akan mencoba ulang sendiri, atau ganti node lain di Pengaturan → Privasi jaringan."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "Batal",
     "backupIntro": "File cadangan berisi seluruh dompet Anda. Ketik dulu PIN atau kata sandi kunci aplikasi.",
     "viewKeyIntro": "Kunci lihat menampilkan setiap pembayaran yang dibuat atau diterima dompet ini. Ketik dulu PIN atau kata sandi kunci aplikasi Anda."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Panduan pedagang",
+        "link1": "BTCPay Server",
+        "text": "Terima pembayaran privat di toko Anda: plugin BTCPay Server, plugin WooCommerce, atau faktur dan webhook lewat gateway pembayaran ZKas.",
+        "title": "Terima ZKAS"
+      },
+      "ai-uncensored": {
+        "badge": "Menerima ZKAS",
+        "link0": "Buka AI Uncensored",
+        "text": "Layanan obrolan AI yang bisa Anda bayar dengan ZKAS.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Pedagang",
+        "link0": "Panduan penyiapan",
+        "link1": "Unduh",
+        "link2": "Kode",
+        "text": "Tambahkan ZKAS di samping Bitcoin di BTCPay Server. Satu alamat privat per faktur, harga dari NonKYC, dan BTCPay tidak pernah memegang kunci belanja.",
+        "title": "Plugin BTCPay Server"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Bursa",
+        "link0": "Perdagangkan ZKAS/USDT",
+        "link1": "Tempat berdagang",
+        "text": "Perdagangkan ZKAS dengan USDT di bursa order-book.",
+        "title": "Beli di NonKYC"
+      },
+      "community": {
+        "badge": "Hubungi kami",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Ajukan pertanyaan, bagikan yang Anda buat, dan ikuti proyek ini.",
+        "title": "Komunitas"
+      },
+      "docs": {
+        "link0": "Buka dokumentasi",
+        "text": "Panduan untuk dompet, menjalankan node, menambang, dan mengintegrasikan ZKAS.",
+        "title": "Dokumentasi"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Hasilkan",
+        "text": "Penambang Kaspa Anda menghasilkan ZKAS sekaligus, dengan hashrate yang sama dan tanpa daya tambahan. Arahkan ke salah satu ini:",
+        "title": "Tambang ZKAS dengan Kaspa"
+      },
+      "paper-wallet": {
+        "link0": "Buat dompet kertas",
+        "text": "Buat dompet secara offline lalu cetak. Cocok untuk tabungan yang jarang Anda sentuh.",
+        "title": "Dompet kertas"
+      },
+      "payment-gateway": {
+        "link0": "Kode gateway",
+        "link1": "Panduan integrasi",
+        "text": "Faktur, webhook, dan WooCommerce, siap dijalankan di samping dompet Anda sendiri. Plugin BTCPay juga berjalan di atasnya.",
+        "title": "Gateway pembayaran"
+      },
+      "run-a-node": {
+        "link0": "Panduan node",
+        "link1": "Penambangan solo",
+        "text": "Periksa sendiri setiap blok, bantu dompet sinkron, atau tambang solo dengan node Anda sendiri.",
+        "title": "Jalankan node"
+      },
+      "source-code": {
+        "link0": "Telusuri kode",
+        "link1": "Whitepaper",
+        "text": "Node, dompet, penjelajah, dan alat. Baca, bangun, dan periksa bahwa rilis cocok.",
+        "title": "Kode sumber"
+      },
+      "walletd-and-cli": {
+        "link0": "Panduan walletd",
+        "text": "Jalankan dompet sebagai layanan untuk bursa atau toko, dengan HTTP API dan alamat per pelanggan.",
+        "title": "walletd dan CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Buka penjelajah",
+        "link1": "Tonton langsung",
+        "text": "Setiap blok saat tiba, pembayaran privat, penambang, dan jaringan secara langsung.",
+        "title": "Penjelajah ZKas"
+      },
+      "zkas-info": {
+        "link0": "Buka zkas.info",
+        "link1": "Verifikasi unduhan",
+        "text": "Apa itu ZKas, bukti peluncuran adil, whitepaper, dan unduhan.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Komunitas",
+        "link0": "Buka zkas.io",
+        "text": "Situs komunitas tentang ZKAS: privat secara bawaan, ditambang bersama Kaspa.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Komunitas",
+        "link0": "Buka kalkulator",
+        "text": "Tambahan merged mining untuk penghasilan Kaspa Anda, hashrate dan harga ZKAS sejak peluncuran, dan kalkulator keuntungan.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "Kode SDK",
+        "link1": "Referensi",
+        "text": "Pustaka untuk membuat alamat, membaca saldo, dan mengirim pembayaran privat dari aplikasi Anda sendiri.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Komunitas",
+        "link0": "Buka ZKAS Stream",
+        "text": "Siapa yang menambang ZKAS, porsi tiap pool, dan kesehatan jaringan, secara langsung.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Dapatkan dompet",
+        "link1": "Buka di browser",
+        "text": "Android, Windows, macOS, Linux, dan browser. Kunci Anda tetap di perangkat Anda. Tanpa akun, tanpa email.",
+        "title": "Dompet ZKas"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Bangun",
+        "lead": "Semuanya sumber terbuka. Bangun dompet, toko, dan alat di ZKas."
+      },
+      "get": {
+        "label": "Dapatkan",
+        "lead": "Beli ZKAS, atau hasilkan dengan penambang Kaspa."
+      },
+      "store": {
+        "label": "Simpan",
+        "lead": "Simpan ZKAS di dompet yang kuncinya hanya Anda pegang."
+      },
+      "use": {
+        "label": "Pakai",
+        "lead": "Belanjakan ZKAS, atau terima sebagai pembayaran."
+      },
+      "websites": {
+        "label": "Situs web",
+        "lead": "Situs ZKas, dan situs yang dijalankan komunitas."
+      }
+    },
+    "intro": "Dapatkan dompet ZKas, beli atau tambang ZKAS, temukan situs komunitas, dan bangun di jaringan.",
+    "listLabel": "Daftarkan",
+    "listPrompt": "Menjalankan layanan untuk ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Pool Kaspa dengan ZKAS",
+      "kekpool": "Pool Kaspa dengan ZKAS",
+      "rk-stratum": "Jembatan untuk penambang Anda sendiri",
+      "zkas-pool": "Pool penambangan ZKas",
+      "zkas-stream": "Penambangan komunitas"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Tutup"
   }
 }

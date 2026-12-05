@@ -63,7 +63,7 @@
     "splitProgress": "Twoje saldo jest rozłożone na wiele małych monet, więc ta płatność wychodzi jako {{parts}} płatności. Do tej pory potwierdzono {{sent}} z {{total}} ZKAS. Nie zamykaj tej strony do końca.",
     "title": "Wyślij",
     "spendable": "{{amount}} do wydania",
-    "recipientLabel": "Prywatny adres odbiorcy",
+    "recipientLabel": "Prywatny adres",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "Portfel wciąż czyta sieć. Wyślesz, gdy tylko nadrobi.",
     "unknownFailure": "Płatność została odrzucona, a portfel nie odczytał przyczyny. Sprawdź historię przed ponowną próbą: jeśli płatność tam jest, została wysłana.",
@@ -91,7 +91,12 @@
     "inFlightCheckAgain": "Sprawdź ponownie",
     "inFlightBack": "Wróć do formularza",
     "inFlightDone": "Gotowe",
-    "readyToReceiveOnly": "Twój portfel jest aktualny i gotowy do odbioru. Wysyłać możesz, gdy będziesz mieć monety. Nowy portfel potrzebuje też około 10 minut od utworzenia, zanim będzie mógł wysyłać."
+    "readyToReceiveOnly": "Twój portfel jest aktualny i gotowy do odbioru. Wysyłać możesz, gdy będziesz mieć monety. Nowy portfel potrzebuje też około 10 minut od utworzenia, zanim będzie mógł wysyłać.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (własna)",
+    "feeExactLine": "Dokładnie {{fee}} ZKAS.",
+    "feeRangeLine": "Od {{min}} do {{max}} ZKAS, zależnie od tego, ile monet łączy płatność. Płacisz tylko tyle, ile potrzeba.",
+    "feeUpToShort": "do {{fee}} ZKAS"
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -167,7 +172,13 @@
       "registration": "Zarejestrowano na liście wyborców",
       "transfer": "Przekazano głosy",
       "text": "Opublikowano treść propozycji"
-    }
+    },
+    "filterAria": "Pokaż",
+    "today": "Dzisiaj",
+    "undated": "Wcześniej",
+    "votes": "Głosy",
+    "votesFee": "Opłaty {{fee}} ZKAS",
+    "yesterday": "Wczoraj"
   },
   "vaultSetting": {
     "title": "Bezpieczeństwo i kopia",
@@ -687,7 +698,9 @@
     "notesManage_two": "{{count}} monety · zarządzaj",
     "notesManage_few": "{{count}} monety · zarządzaj",
     "notesManage_many": "{{count}} monet · zarządzaj",
-    "notesManage_other": "{{count}} monety · zarządzaj"
+    "notesManage_other": "{{count}} monety · zarządzaj",
+    "chatSetUp": "Wył. · skonfiguruj",
+    "chatUnreadAria": "Czat, nowe: {{n}}"
   },
   "hostedNotice": {
     "browserWallet": "Portfel w przeglądarce. <b><a>Pobierz aplikację</a></b>."
@@ -949,7 +962,13 @@
     "connectingWhy": "Twoja usługa portfela wciąż nadrabia stan sieci. Nowy portfel czeka na bieżący blok, aby nie skanować lat historii, których nie może mieć.",
     "usePublicInstead": "Użyj publicznej usługi portfela",
     "birthdayAhead": "Ten blok wyprzedza sieć (najnowszy to {{tip}}). Portfel przywrócony od tego miejsca nic by nie przeskanował i pokazałby puste saldo. Sprawdź numer.",
-    "accountsNotRestored": "Portfel został przywrócony, ale tych powiązanych kont nie udało się dodać: {{accounts}}. Ich środki nie przepadły. Dodaj je po kolei przez Dodaj konto, a pojawią się ponownie."
+    "accountsNotRestored": "Portfel został przywrócony, ale tych powiązanych kont nie udało się dodać: {{accounts}}. Ich środki nie przepadły. Dodaj je po kolei przez Dodaj konto, a pojawią się ponownie.",
+    "modeAria": "Gdzie działa Twój portfel",
+    "modeBrowserShares": "Żadna usługa portfela nie widzi Twojego portfela. Serwery plików łańcucha ZKas widzą Twój IP.",
+    "modeBrowserTitle": "Uruchom w tej przeglądarce",
+    "modeServiceShares": "wallet.zkas.info widzi Twoje saldo i historię. Nigdy kluczy i nie może wydawać.",
+    "modeServiceTitle": "Usługa portfela",
+    "welcomeLine": "Prywatne pieniądze. Bez konta, bez e-maila."
   },
   "consolidateDialog": {
     "errEnterSeed": "Wpisz 64-znakowy kod odzyskiwania tego portfela, aby podpisać na tym urządzeniu.",
@@ -1041,8 +1060,8 @@
     "behindDetail_other": "Możesz już wysyłać: wszystko, czego potrzebuje płatność, jest widoczne. Portfel wciąż czyta najnowszych {{n}} bloków, więc to, co w nich dotarło, nie jest jeszcze policzone.",
     "behindDetailBare": "Możesz już wysyłać: wszystko, czego potrzebuje płatność, jest widoczne. Portfel wciąż czyta najnowsze bloki, więc to, co w nich dotarło, nie jest jeszcze policzone.",
     "etaLeft": "pozostało {{duration}}",
-    "offlineLabel": "Brak połączenia z siecią",
-    "offlineDetail": "Twoje monety są bezpieczne w sieci. Portfel połączy się ponownie sam.",
+    "offlineLabel": "Offline",
+    "offlineDetail": "Twoje pieniądze są bezpieczne w sieci. Portfel połączy się ponownie sam; jeśli to potrwa, sprawdź połączenie z internetem.",
     "openingLabel": "Otwieranie portfela",
     "openingDetail": "Ładowanie portfela. To zwykle trwa kilka sekund.",
     "readyToPayLabel": "Gotowy do płatności · synchronizacja",
@@ -1077,7 +1096,8 @@
     "behindDetail_few": "Możesz już wysyłać: wszystko, czego potrzebuje płatność, jest widoczne. Portfel wciąż czyta najnowsze {{n}} bloki, więc to, co w nich dotarło, nie jest jeszcze policzone.",
     "behindDetail_many": "Możesz już wysyłać: wszystko, czego potrzebuje płatność, jest widoczne. Portfel wciąż czyta najnowszych {{n}} bloków, więc to, co w nich dotarło, nie jest jeszcze policzone.",
     "readyToReceiveLabel": "Gotowy do odbioru",
-    "readyToReceiveDetail": "Twoje saldo jest aktualne. Możesz już odbierać monety."
+    "readyToReceiveDetail": "Twoje saldo jest aktualne. Możesz już odbierać monety.",
+    "problemLabel": "Nie aktualizuje się"
   },
   "desktopServices": {
     "desktopOnly": "Ta opcja jest dostępna w aplikacji desktopowej."
@@ -1186,7 +1206,8 @@
     "txInfo_many": "{{count}} akcji orchard · dowód halo2 zweryfikowany · przekazano"
   },
   "services": {
-    "filterAria": "Filtruj usługi"
+    "filterAria": "Filtruj usługi",
+    "title": "Usługi"
   },
   "batchSend": {
     "title": "Wysyłka grupowa",
@@ -1247,7 +1268,7 @@
     "nodeStarting": "Uruchamianie",
     "nodeUnavailable": "Niedostępny",
     "nodeStopped": "Zatrzymany",
-    "webTitle": "Kopanie bezpośrednie",
+    "webTitle": "Kopanie",
     "webGetApp": "Pobierz aplikację desktopową",
     "eyebrow": "Kopanie bezpośrednie",
     "title": "Kop do swojego portfela",
@@ -1365,7 +1386,9 @@
     "dashboardNote": "Udostępniany przez most wydobywczy na tym komputerze. Pojawi się po uruchomieniu wydobywania.",
     "modeFixed": "Tryb kopania jest ustawiany przy starcie. Zatrzymaj kopanie, by go zmienić.",
     "stale": "Utracono kontakt z usługą kopania. Wartości poniżej to ostatnie odczyty sprzed tej chwili. Nie są na żywo.",
-    "dashboardHiddenPrivate": "Panel mostu jest ukryty, gdy włączony jest tryb prywatności: strona ładuje czcionki i skrypty z publicznego internetu, co ujawniłoby twój adres z tego urządzenia."
+    "dashboardHiddenPrivate": "Panel mostu jest ukryty, gdy włączony jest tryb prywatności: strona ładuje czcionki i skrypty z publicznego internetu, co ujawniłoby twój adres z tego urządzenia.",
+    "webLine": "Kopanie działa w aplikacji desktopowej, która utrzymuje węzeł i połączenie z koparką; karta przeglądarki tego nie potrafi.",
+    "webPools": "Kop w puli zamiast tego"
   },
   "endpointField": {
     "hint": "IP i port dowolnego węzła. Nie musi działać na tym komputerze. np. 203.0.113.5:16110",
@@ -1587,21 +1610,42 @@
     "hoursAgo": "{{n}}g temu"
   },
   "dashboardView": {
-    "liveUnavailable": "Dane na żywo chwilowo niedostępne. Wyświetlam ostatnią zapisaną migawkę.",
-    "notResponding": "API eksploratora nie odpowiada.",
+    "liveUnavailable": "Dane sieci nie aktualizują się teraz, więc to ostatnie otrzymane. Nie ma to wpływu na Twój portfel ani pieniądze.",
+    "notResponding": "Dane sieci teraz się nie ładują. Nie ma to wpływu na Twój portfel ani pieniądze.",
     "title": "Sieć",
-    "intro": "Publiczne fakty o sieci. Szczegóły płatności pozostają prywatne.",
+    "intro": "Na żywo z sieci ZKas. Płatności pozostają zapieczętowane.",
     "live": "Na żywo",
     "offline": "Offline",
     "heroAria": "Prywatna pula, na żywo",
     "heroTitle": "Prywatna pula · na żywo",
     "fullView": "Pełny widok ↗",
     "connecting": "Łączenie z eksploratorem…",
-    "lastUpdated": "Ostatnia aktualizacja {{age}}.",
+    "lastUpdated": "Zaktualizowano {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Harmonogram kończy się stałą emisją ogonową; nie ma ustalonego ostatecznego limitu podaży.",
     "liveHiddenOnTor": "Widok sieci na żywo jest ukryty, gdy Tor jest włączony: ładuje się z explorer.zkas.info, co ujawniłoby Twój prawdziwy adres. Poniższe dane pochodzą z usługi portfela.",
-    "unavailableOverTor": "Eksplorator jest nieosiągalny przez Tor. Wyłącz Tor lub ustaw dla niego adres onion, aby zobaczyć dane sieci na żywo."
+    "unavailableOverTor": "Eksplorator jest nieosiągalny przez Tor. Wyłącz Tor lub ustaw dla niego adres onion, aby zobaczyć dane sieci na żywo.",
+    "activity": "Ostatnia aktywność",
+    "miners": "Górnicy",
+    "moreAria": "Więcej w eksploratorze",
+    "nextDrop": "Następne obniżenie nagrody",
+    "nextDropValue": "{{when}}, do {{amount}} ZKAS za blok",
+    "noPayments": "Brak prywatnych płatności w ostatnich minutach.",
+    "noRewards": "Czekam na następny blok.",
+    "nodes": "Węzły",
+    "openExplorer": "Otwórz eksplorator",
+    "paymentRow": "Prywatna płatność",
+    "payments": "Prywatne płatności",
+    "rewardNote": "100% dla górnika",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Nagrody za bloki",
+    "sealed": "Kwota i strony zapieczętowane",
+    "seconds": "{{n}} s",
+    "tileBlockTime": "Czas bloku",
+    "tileBlocks": "Bloków do tej pory",
+    "tileHashrate": "Hashrate",
+    "tileReward": "Nagroda górnika",
+    "toMiners": "dla górników"
   },
   "blockView": {
     "title": "Blok",
@@ -1996,8 +2040,8 @@
     "decline": "Nie, odrzuć link"
   },
   "daemonError": {
-    "network": "Chwilowa utrata kontaktu z siecią. Twoje monety są bezpieczne, a portfel sam ponawia próby.",
-    "generic": "Usługa portfela napotkała problem podczas odczytu sieci. Twoje monety są bezpieczne w sieci.",
+    "network": "Na chwilę utracono kontakt z siecią. Twoje pieniądze są bezpieczne, a portfel sam ponawia próby.",
+    "generic": "Usługa portfela napotkała problem podczas odczytu sieci. Twoje pieniądze są bezpieczne w sieci. Ponawia próbę sama; jeśli to potrwa, odśwież portfel lub zmień usługę portfela w Ustawieniach.",
     "details": "Szczegóły techniczne",
     "nodeBusy": "Publiczny węzeł jest przeciążony i odrzucił ten portfel. Twoje monety są bezpieczne. Portfel ponawia próbę automatycznie lub możesz przełączyć się na inny węzeł w Ustawienia → Prywatność sieci."
   },
@@ -2398,5 +2442,160 @@
     "cancel": "Anuluj",
     "backupIntro": "Plik kopii zawiera cały portfel. Najpierw wpisz PIN lub hasło blokady aplikacji.",
     "viewKeyIntro": "Klucz podglądu pokazuje każdą płatność wysłaną lub odebraną przez ten portfel. Najpierw wpisz PIN lub hasło blokady aplikacji."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Przewodnik dla sprzedawców",
+        "link1": "BTCPay Server",
+        "text": "Przyjmuj prywatne płatności w sklepie: wtyczka BTCPay Server, wtyczka WooCommerce albo faktury i webhooki przez bramkę płatności ZKas.",
+        "title": "Przyjmuj ZKAS"
+      },
+      "ai-uncensored": {
+        "badge": "Przyjmuje ZKAS",
+        "link0": "Otwórz AI Uncensored",
+        "text": "Czat AI, za który zapłacisz w ZKAS.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Sprzedawcy",
+        "link0": "Instrukcja konfiguracji",
+        "link1": "Pobierz",
+        "link2": "Kod",
+        "text": "Dodaj ZKAS obok Bitcoina w BTCPay Server. Jeden prywatny adres na fakturę, cena z NonKYC, a BTCPay nigdy nie trzyma klucza wydawania.",
+        "title": "Wtyczka BTCPay Server"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Giełda",
+        "link0": "Handluj ZKAS/USDT",
+        "link1": "Gdzie handlować",
+        "text": "Handluj ZKAS za USDT na giełdzie z arkuszem zleceń.",
+        "title": "Kup na NonKYC"
+      },
+      "community": {
+        "badge": "Porozmawiaj z nami",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Zadawaj pytania, pokazuj, co budujesz, i śledź projekt.",
+        "title": "Społeczność"
+      },
+      "docs": {
+        "link0": "Otwórz dokumentację",
+        "text": "Przewodniki o portfelu, uruchamianiu węzła, kopaniu i integracji ZKAS.",
+        "title": "Dokumentacja"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Zarabiaj",
+        "text": "Twoja koparka Kaspa zarabia jednocześnie ZKAS, z tym samym hashrate i bez dodatkowego prądu. Skieruj ją do jednej z tych:",
+        "title": "Kop ZKAS z Kaspą"
+      },
+      "paper-wallet": {
+        "link0": "Utwórz portfel papierowy",
+        "text": "Utwórz portfel offline i wydrukuj go. Dobry na oszczędności, których rzadko dotykasz.",
+        "title": "Portfel papierowy"
+      },
+      "payment-gateway": {
+        "link0": "Kod bramki",
+        "link1": "Przewodnik integracji",
+        "text": "Faktury, webhooki i WooCommerce, gotowe do uruchomienia obok Twojego portfela. Wtyczka BTCPay też na niej działa.",
+        "title": "Bramka płatności"
+      },
+      "run-a-node": {
+        "link0": "Przewodnik węzła",
+        "link1": "Kopanie solo",
+        "text": "Sprawdzaj każdy blok sam, pomagaj portfelom w synchronizacji albo kop solo na własnym węźle.",
+        "title": "Uruchom węzeł"
+      },
+      "source-code": {
+        "link0": "Przeglądaj kod",
+        "link1": "Whitepaper",
+        "text": "Węzeł, portfel, eksplorator i narzędzia. Czytaj, buduj, sprawdzaj, czy wydania się zgadzają.",
+        "title": "Kod źródłowy"
+      },
+      "walletd-and-cli": {
+        "link0": "Przewodnik walletd",
+        "text": "Uruchom portfel jako usługę dla giełdy lub sklepu, z HTTP API i adresami dla każdego klienta.",
+        "title": "walletd i CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Otwórz eksplorator",
+        "link1": "Oglądaj na żywo",
+        "text": "Każdy blok, gdy tylko się pojawi, prywatne płatności, górnicy i sieć na żywo.",
+        "title": "Eksplorator ZKas"
+      },
+      "zkas-info": {
+        "link0": "Otwórz zkas.info",
+        "link1": "Zweryfikuj pobrany plik",
+        "text": "Czym jest ZKas, dowód uczciwego startu, whitepaper i pliki do pobrania.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Społeczność",
+        "link0": "Otwórz zkas.io",
+        "text": "Strona społeczności o ZKAS: domyślnie prywatny, kopany razem z Kaspą.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Społeczność",
+        "link0": "Otwórz kalkulator",
+        "text": "Co merged mining dodaje do zarobków z Kaspy, hashrate i cena ZKAS od startu oraz kalkulator zysku.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "Kod SDK",
+        "link1": "Dokumentacja API",
+        "text": "Biblioteki do tworzenia adresów, odczytu sald i wysyłania prywatnych płatności z Twojej aplikacji.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Społeczność",
+        "link0": "Otwórz ZKAS Stream",
+        "text": "Kto kopie ZKAS, udział każdej puli i kondycja sieci, na żywo.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Pobierz portfel",
+        "link1": "Otwórz w przeglądarce",
+        "text": "Android, Windows, macOS, Linux i przeglądarka. Klucze zostają na Twoim urządzeniu. Bez konta i bez e-maila.",
+        "title": "Portfel ZKas"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Twórz",
+        "lead": "Wszystko jest open source. Twórz portfele, sklepy i narzędzia na ZKas."
+      },
+      "get": {
+        "label": "Zdobądź",
+        "lead": "Kup ZKAS albo zarób je koparką Kaspa."
+      },
+      "store": {
+        "label": "Przechowuj",
+        "lead": "Trzymaj ZKAS w portfelu, do którego klucze masz tylko Ty."
+      },
+      "use": {
+        "label": "Używaj",
+        "lead": "Wydawaj ZKAS albo przyjmuj je jako zapłatę."
+      },
+      "websites": {
+        "label": "Strony",
+        "lead": "Strony ZKas i strony prowadzone przez społeczność."
+      }
+    },
+    "intro": "Zdobądź portfel ZKas, kup lub kop ZKAS, znajdź strony społeczności i twórz w sieci.",
+    "listLabel": "Dodaj swoją usługę",
+    "listPrompt": "Prowadzisz usługę dla ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Pula Kaspa z ZKAS",
+      "kekpool": "Pula Kaspa z ZKAS",
+      "rk-stratum": "Most dla własnych koparek",
+      "zkas-pool": "Pula wydobywcza ZKas",
+      "zkas-stream": "Kopanie społecznościowe"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Zamknij"
   }
 }

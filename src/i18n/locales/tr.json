@@ -60,7 +60,13 @@
       "registration": "Seçmen listesine kaydolundu",
       "transfer": "Oylar devredildi",
       "text": "Teklif metni yayımlandı"
-    }
+    },
+    "filterAria": "Göster",
+    "today": "Bugün",
+    "undated": "Daha önce",
+    "votes": "Oylar",
+    "votesFee": "Ücretler {{fee}} ZKAS",
+    "yesterday": "Dün"
   },
   "send": {
     "scanAria": "QR Tara",
@@ -126,7 +132,7 @@
     "splitProgress": "Bakiyeniz çok sayıda küçük coin'e yayılmış, bu yüzden bu ödeme {{parts}} ödeme olarak gidiyor. Şu ana kadar {{sent}} / {{total}} ZKAS onaylandı. Bitene kadar bu sayfayı açık tutun.",
     "title": "Gönder",
     "spendable": "{{amount}} harcanabilir",
-    "recipientLabel": "Alıcının özel adresi",
+    "recipientLabel": "Özel adres",
     "addrPlaceholder": "zkas:…",
     "waitingForSync": "Ağ hâlâ okunuyor. Yetiştiği an gönderebilirsiniz.",
     "unknownFailure": "Ödeme reddedildi ve cüzdan nedenini okuyamadı. Tekrar denemeden önce Geçmiş'i kontrol edin: ödeme orada listeleniyorsa gönderilmiştir.",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "Tekrar kontrol et",
     "inFlightBack": "Forma dön",
     "inFlightDone": "Tamam",
-    "readyToReceiveOnly": "Cüzdanınız güncel ve almaya hazır. Coininiz olduğunda gönderebilirsiniz. Yeni bir cüzdanın gönderebilmesi için oluşturulduktan sonra ayrıca yaklaşık 10 dakika geçmesi gerekir."
+    "readyToReceiveOnly": "Cüzdanınız güncel ve almaya hazır. Coininiz olduğunda gönderebilirsiniz. Yeni bir cüzdanın gönderebilmesi için oluşturulduktan sonra ayrıca yaklaşık 10 dakika geçmesi gerekir.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (özel)",
+    "feeExactLine": "Tam olarak {{fee}} ZKAS.",
+    "feeRangeLine": "Ödemenin kaç coin birleştirdiğine bağlı olarak {{min}} ile {{max}} ZKAS arası. Yalnızca gerekeni ödersiniz.",
+    "feeUpToShort": "en fazla {{fee}} ZKAS"
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -679,7 +690,9 @@
     "notesManage_two": "{{count}} coin · yönet",
     "notesManage_few": "{{count}} coin · yönet",
     "notesManage_many": "{{count}} coin · yönet",
-    "notesManage_other": "{{count}} coin · yönet"
+    "notesManage_other": "{{count}} coin · yönet",
+    "chatSetUp": "Kapalı · kur",
+    "chatUnreadAria": "Sohbet, {{n}} yeni"
   },
   "hostedNotice": {
     "browserWallet": "Tarayıcı cüzdanı. <b><a>Uygulamayı edinin</a></b>."
@@ -939,7 +952,13 @@
     "connectingWhy": "Cüzdan hizmetiniz hâlâ ağa yetişiyor. Yeni bir cüzdan mevcut bloğu bekler, böylece sahip olamayacağı yılların geçmişini taramaz.",
     "usePublicInstead": "Bunun yerine genel cüzdan hizmetini kullan",
     "birthdayAhead": "O blok ağın ilerisinde (en son blok {{tip}}). Oradan geri yüklenen bir cüzdan hiçbir şey taramaz ve boş bakiye gösterir. Numarayı kontrol edin.",
-    "accountsNotRestored": "Cüzdanınız geri yüklendi, ancak şu bağlı hesaplar eklenemedi: {{accounts}}. Bu hesapların fonları kaybolmadı. «Hesap ekle» ile sırayla ekleyin, yeniden görünecekler."
+    "accountsNotRestored": "Cüzdanınız geri yüklendi, ancak şu bağlı hesaplar eklenemedi: {{accounts}}. Bu hesapların fonları kaybolmadı. «Hesap ekle» ile sırayla ekleyin, yeniden görünecekler.",
+    "modeAria": "Cüzdanınızın çalıştığı yer",
+    "modeBrowserShares": "Hiçbir cüzdan hizmeti cüzdanınızı görmez. ZKas'ın zincir dosyası sunucuları IP adresinizi görür.",
+    "modeBrowserTitle": "Bu tarayıcıda çalıştır",
+    "modeServiceShares": "wallet.zkas.info bakiyenizi ve geçmişinizi görür. Anahtarlarınızı asla görmez ve harcama yapamaz.",
+    "modeServiceTitle": "Cüzdan hizmeti",
+    "welcomeLine": "Özel para. Hesap yok, e-posta yok."
   },
   "languagePicker": {
     "label": "Dil",
@@ -948,8 +967,8 @@
     "autoNotice": "{{name}} ile gösteriliyor (cihaz diliniz)."
   },
   "status": {
-    "offlineLabel": "Ağa ulaşılamıyor",
-    "offlineDetail": "Coin'leriniz ağda güvende. Cüzdan kendiliğinden yeniden bağlanacak.",
+    "offlineLabel": "Çevrimdışı",
+    "offlineDetail": "Paranız ağda güvende. Cüzdan kendiliğinden yeniden bağlanır; sürerse internet bağlantınızı kontrol edin.",
     "openingLabel": "Cüzdanınız açılıyor",
     "openingDetail": "Cüzdanınız yükleniyor. Bu genelde birkaç saniye sürer.",
     "readyToPayLabel": "Ödemeye hazır · hâlâ güncelleniyor",
@@ -989,7 +1008,8 @@
     },
     "downloadingChain": "Ağ verisi indiriliyor… %{{pct}}",
     "readyToReceiveLabel": "Almaya hazır",
-    "readyToReceiveDetail": "Bakiyeniz güncel. Artık coin alabilirsiniz."
+    "readyToReceiveDetail": "Bakiyeniz güncel. Artık coin alabilirsiniz.",
+    "problemLabel": "Güncellenmiyor"
   },
   "desktopServices": {
     "desktopOnly": "Bu kontrol yalnızca masaüstü uygulamasında kullanılabilir."
@@ -1094,7 +1114,8 @@
     "blockInfo": "kabul edilen blok"
   },
   "services": {
-    "filterAria": "Servisleri filtrele"
+    "filterAria": "Servisleri filtrele",
+    "title": "Hizmetler"
   },
   "batchSend": {
     "title": "Toplu gönderim",
@@ -1184,8 +1205,8 @@
     "nodeStarting": "Başlatılıyor",
     "nodeUnavailable": "Kullanım dışı",
     "nodeStopped": "Durduruldu",
-    "webTitle": "Doğrudan madencilik",
-    "webGetApp": "Masaüstü uygulamasını al",
+    "webTitle": "Madencilik",
+    "webGetApp": "Masaüstü uygulamasını edinin",
     "eyebrow": "Doğrudan madencilik",
     "title": "Cüzdanınıza kazın",
     "intro": "Uygulama, gerekli tüm hizmetleri kurar, bağlar ve çalışır durumda tutar.",
@@ -1262,7 +1283,9 @@
     "zkasOnly": "Yalnızca ZKAS",
     "modeFixed": "Madencilik modu başlatırken ayarlanır. Değiştirmek için madenciliği durdurun.",
     "stale": "Madencilik hizmetiyle bağlantı kesildi. Aşağıdaki değerler, bundan önceki son okumalardır. Canlı değildir.",
-    "dashboardHiddenPrivate": "Köprünün panosu, gizlilik modu açıkken gizlenir: sunduğu sayfa, genel internetten yazı tipleri ve betikler yükler ve bu, adresinizi bu cihazdan ifşa eder."
+    "dashboardHiddenPrivate": "Köprünün panosu, gizlilik modu açıkken gizlenir: sunduğu sayfa, genel internetten yazı tipleri ve betikler yükler ve bu, adresinizi bu cihazdan ifşa eder.",
+    "webLine": "Madencilik, düğümü ve madenci bağlantısını çalışır tutan masaüstü uygulamasında yapılır; bir tarayıcı sekmesi bunu yapamaz.",
+    "webPools": "Bunun yerine bir havuzla kazın"
   },
   "walletTools": {
     "eyebrow": "Cüzdan araçları",
@@ -1525,21 +1548,42 @@
     "hoursAgo": "{{n}}sa önce"
   },
   "dashboardView": {
-    "liveUnavailable": "Canlı veri geçici olarak kullanılamıyor. Son kaydedilen anlık görüntü gösteriliyor.",
-    "notResponding": "Kaşif API yanıt vermiyor.",
+    "liveUnavailable": "Ağ verileri şu anda güncellenmiyor, bunlar alınan son veriler. Cüzdanınız ve paranız etkilenmez.",
+    "notResponding": "Ağ verileri şu anda yüklenmiyor. Cüzdanınız ve paranız etkilenmez.",
     "title": "Ağ",
-    "intro": "Herkese açık ağ bilgileri. Ödeme ayrıntıları gizli kalır.",
+    "intro": "ZKas ağından canlı. Ödemeler mühürlü kalır.",
     "live": "Canlı",
     "offline": "Çevrimdışı",
     "heroAria": "Özel havuz, canlı",
     "heroTitle": "Özel havuz · canlı",
     "fullView": "Tam görünüm ↗",
     "connecting": "Kaşife bağlanıyor…",
-    "lastUpdated": "Son güncelleme {{age}}.",
+    "lastUpdated": "{{age}} güncellendi",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Program kalıcı bir kuyruk emisyonuyla biter; sabit bir terminal arzı yoktur.",
     "liveHiddenOnTor": "Tor açıkken canlı ağ görünümü gizlenir: explorer.zkas.info üzerinden yüklenir ve gerçek adresinizi görebilir. Aşağıdaki değerler cüzdan hizmetinizden gelir.",
-    "unavailableOverTor": "Gezgine Tor üzerinden erişilemiyor. Canlı ağ verilerini görmek için Tor'u kapatın veya gezgin için bir onion adresi ayarlayın."
+    "unavailableOverTor": "Gezgine Tor üzerinden erişilemiyor. Canlı ağ verilerini görmek için Tor'u kapatın veya gezgin için bir onion adresi ayarlayın.",
+    "activity": "Son hareketler",
+    "miners": "Madenciler",
+    "moreAria": "Gezginde daha fazlası",
+    "nextDrop": "Sonraki ödül düşüşü",
+    "nextDropValue": "{{when}}, blok başına {{amount}} ZKAS",
+    "noPayments": "Son birkaç dakikada özel ödeme yok.",
+    "noRewards": "Sonraki blok bekleniyor.",
+    "nodes": "Düğümler",
+    "openExplorer": "Gezgini aç",
+    "paymentRow": "Özel ödeme",
+    "payments": "Özel ödemeler",
+    "rewardNote": "%100 madenciye",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Blok ödülleri",
+    "sealed": "Tutar ve taraflar mühürlü",
+    "seconds": "{{n}} sn",
+    "tileBlockTime": "Blok süresi",
+    "tileBlocks": "Şimdiye kadarki bloklar",
+    "tileHashrate": "Hash gücü",
+    "tileReward": "Madenci ödülü",
+    "toMiners": "madencilere"
   },
   "blockView": {
     "title": "Blok",
@@ -1966,8 +2010,8 @@
     "decline": "Hayır, bağlantıyı at"
   },
   "daemonError": {
-    "network": "Ağ ile bağlantı bir anlığına kesildi. Coin'leriniz güvende ve cüzdan kendi kendine yeniden denemeye devam ediyor.",
-    "generic": "Cüzdan hizmeti ağı okurken bir sorunla karşılaştı. Coin'leriniz ağda güvende.",
+    "network": "Ağ ile bağlantı bir anlığına kesildi. Paranız güvende ve cüzdan kendiliğinden yeniden denemeye devam ediyor.",
+    "generic": "Cüzdan hizmeti ağı okurken bir sorunla karşılaştı. Paranız ağda güvende. Kendiliğinden yeniden dener; sürerse cüzdanı yeniden yükleyin veya Ayarlar'dan cüzdan hizmetini değiştirin.",
     "details": "Teknik ayrıntılar",
     "nodeBusy": "Genel düğüm kapasiteye ulaştı ve bu cüzdanı reddetti. Paralarınız güvende. Kendiliğinden yeniden dener veya Ayarlar → Ağ gizliliği'nden diğer düğüme geçebilirsiniz."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "İptal",
     "backupIntro": "Yedek dosyası tüm cüzdanınızı içerir. Önce uygulama kilidi PIN'inizi veya parolanızı girin.",
     "viewKeyIntro": "Görüntüleme anahtarı bu cüzdanın gönderdiği veya aldığı her ödemeyi gösterir. Önce uygulama kilidi PIN'inizi veya parolanızı girin."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Satıcı rehberi",
+        "link1": "BTCPay Server",
+        "text": "Mağazanızda özel ödemeler alın: bir BTCPay Server eklentisi, bir WooCommerce eklentisi veya ZKas ödeme ağ geçidi üzerinden faturalar ve webhook'lar.",
+        "title": "ZKAS kabul edin"
+      },
+      "ai-uncensored": {
+        "badge": "ZKAS kabul eder",
+        "link0": "AI Uncensored'ı aç",
+        "text": "ZKAS ile ödeme yapabileceğiniz bir yapay zekâ sohbet hizmeti.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Satıcılar",
+        "link0": "Kurulum rehberi",
+        "link1": "İndir",
+        "link2": "Kod",
+        "text": "BTCPay Server'da Bitcoin'in yanına ZKAS ekleyin. Fatura başına bir özel adres, fiyat NonKYC'den ve BTCPay asla harcama anahtarı tutmaz.",
+        "title": "BTCPay Server eklentisi"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Borsa",
+        "link0": "ZKAS/USDT al-sat",
+        "link1": "Nerede alınır satılır",
+        "text": "ZKAS'ı emir defterli bir borsada USDT karşılığında alıp satın.",
+        "title": "NonKYC'de satın al"
+      },
+      "community": {
+        "badge": "Bize yazın",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Soru sorun, yaptıklarınızı paylaşın ve projeyi takip edin.",
+        "title": "Topluluk"
+      },
+      "docs": {
+        "link0": "Belgeleri aç",
+        "text": "Cüzdan, düğüm çalıştırma, madencilik ve ZKAS entegrasyonu için rehberler.",
+        "title": "Belgeler"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Kazan",
+        "text": "Kaspa madenciniz aynı anda, aynı hash gücüyle ve ek güç harcamadan ZKAS kazanır. Bunlardan birine yönlendirin:",
+        "title": "Kaspa ile ZKAS kazın"
+      },
+      "paper-wallet": {
+        "link0": "Kâğıt cüzdan oluştur",
+        "text": "Çevrimdışı bir cüzdan oluşturup yazdırın. Nadiren dokunduğunuz birikimler için uygun.",
+        "title": "Kâğıt cüzdan"
+      },
+      "payment-gateway": {
+        "link0": "Ağ geçidi kodu",
+        "link1": "Entegrasyon rehberi",
+        "text": "Faturalar, webhook'lar ve WooCommerce, kendi cüzdanınızın yanında çalışmaya hazır. BTCPay eklentisi de bunun üzerinde çalışır.",
+        "title": "Ödeme ağ geçidi"
+      },
+      "run-a-node": {
+        "link0": "Düğüm rehberi",
+        "link1": "Solo madencilik",
+        "text": "Her bloğu kendiniz doğrulayın, cüzdanların eşitlenmesine yardım edin veya kendi düğümünüzle solo kazın.",
+        "title": "Düğüm çalıştırın"
+      },
+      "source-code": {
+        "link0": "Koda göz atın",
+        "link1": "Teknik makale",
+        "text": "Düğüm, cüzdan, gezgin ve araçlar. Okuyun, derleyin, sürümlerin eşleştiğini kontrol edin.",
+        "title": "Kaynak kodu"
+      },
+      "walletd-and-cli": {
+        "link0": "walletd rehberi",
+        "text": "Cüzdanı bir borsa veya mağaza için HTTP API ve müşteri başına adreslerle bir hizmet olarak çalıştırın.",
+        "title": "walletd ve CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Gezgini aç",
+        "link1": "Canlı izle",
+        "text": "Gelen her blok, özel ödemeler, madenciler ve canlı ağ.",
+        "title": "ZKas Gezgini"
+      },
+      "zkas-info": {
+        "link0": "zkas.info'yu aç",
+        "link1": "Bir indirmeyi doğrula",
+        "text": "ZKas nedir, adil başlangıç kanıtı, teknik makale ve indirmeler.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Topluluk",
+        "link0": "zkas.io'yu aç",
+        "text": "ZKAS hakkında bir topluluk sitesi: varsayılan olarak özel, Kaspa ile birleşik kazılır.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Topluluk",
+        "link0": "Hesaplayıcıyı aç",
+        "text": "Birleşik madenciliğin Kaspa kazancınıza kattıkları, başlangıçtan bu yana ZKAS hash gücü ve fiyatı ve bir kâr hesaplayıcı.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "SDK kodu",
+        "link1": "Referans",
+        "text": "Kendi uygulamanızdan adres oluşturmak, bakiye okumak ve özel ödeme göndermek için kütüphaneler.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Topluluk",
+        "link0": "ZKAS Stream'i aç",
+        "text": "ZKAS'ı kim kazıyor, her havuzun payı ve ağın sağlığı, canlı.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Cüzdanı edinin",
+        "link1": "Tarayıcıda aç",
+        "text": "Android, Windows, macOS, Linux ve tarayıcı. Anahtarlarınız cihazınızda kalır. Hesap yok, e-posta yok.",
+        "title": "ZKas Cüzdan"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Geliştir",
+        "lead": "Her şey açık kaynak. ZKas üzerinde cüzdanlar, mağazalar ve araçlar geliştirin."
+      },
+      "get": {
+        "label": "Edin",
+        "lead": "ZKAS satın alın veya bir Kaspa madencisiyle kazanın."
+      },
+      "store": {
+        "label": "Sakla",
+        "lead": "ZKAS'ı anahtarları yalnızca sizde olan bir cüzdanda tutun."
+      },
+      "use": {
+        "label": "Kullan",
+        "lead": "ZKAS harcayın veya ödeme olarak kabul edin."
+      },
+      "websites": {
+        "label": "Web siteleri",
+        "lead": "ZKas siteleri ve topluluğun işlettiği siteler."
+      }
+    },
+    "intro": "Bir ZKas cüzdanı edinin, ZKAS satın alın veya kazın, topluluk sitelerini bulun ve ağ üzerinde geliştirin.",
+    "listLabel": "Listelenin",
+    "listPrompt": "ZKas için bir hizmet mi işletiyorsunuz?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "ZKAS destekli Kaspa havuzu",
+      "kekpool": "ZKAS destekli Kaspa havuzu",
+      "rk-stratum": "Kendi madencileriniz için köprü",
+      "zkas-pool": "ZKas madencilik havuzu",
+      "zkas-stream": "Topluluk madenciliği"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Kapat"
   }
 }

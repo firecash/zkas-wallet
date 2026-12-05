@@ -60,7 +60,13 @@
       "registration": "Ingeschreven op een kiezerslijst",
       "transfer": "Stemmen gedelegeerd",
       "text": "Voorsteltekst gepubliceerd"
-    }
+    },
+    "filterAria": "Toon",
+    "today": "Vandaag",
+    "undated": "Eerder",
+    "votes": "Stemmen",
+    "votesFee": "Kosten {{fee}} ZKAS",
+    "yesterday": "Gisteren"
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",
@@ -101,7 +107,7 @@
     "splitProgress": "Je saldo is verspreid over veel kleine munten, dus deze betaling gaat uit als {{parts}} betalingen. {{sent}} van {{total}} ZKAS is tot nu toe bevestigd. Houd deze pagina open tot het klaar is.",
     "title": "Verzenden",
     "spendable": "{{amount}} besteedbaar",
-    "recipientLabel": "Privéadres van ontvanger",
+    "recipientLabel": "Privéadres",
     "addrPlaceholder": "zkas:…",
     "scanAria": "QR scannen",
     "scan": "Scannen",
@@ -154,7 +160,12 @@
     "inFlightCheckAgain": "Opnieuw controleren",
     "inFlightBack": "Terug naar het formulier",
     "inFlightDone": "Klaar",
-    "readyToReceiveOnly": "Je wallet is bijgewerkt en klaar om te ontvangen. Je kunt versturen zodra je munten hebt. Een nieuwe wallet heeft na het aanmaken ook nog ongeveer 10 minuten nodig voordat hij kan versturen."
+    "readyToReceiveOnly": "Je wallet is bijgewerkt en klaar om te ontvangen. Je kunt versturen zodra je munten hebt. Een nieuwe wallet heeft na het aanmaken ook nog ongeveer 10 minuten nodig voordat hij kan versturen.",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeCustomShort": "{{fee}} ZKAS (eigen)",
+    "feeExactLine": "Precies {{fee}} ZKAS.",
+    "feeRangeLine": "Tussen {{min}} en {{max}} ZKAS, afhankelijk van hoeveel munten de betaling samenvoegt. Je betaalt alleen wat nodig is.",
+    "feeUpToShort": "tot {{fee}} ZKAS"
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -639,7 +650,9 @@
     "notesManage_two": "{{count}} munten · beheren",
     "notesManage_few": "{{count}} munten · beheren",
     "notesManage_many": "{{count}} munten · beheren",
-    "notesManage_other": "{{count}} munten · beheren"
+    "notesManage_other": "{{count}} munten · beheren",
+    "chatSetUp": "Uit · instellen",
+    "chatUnreadAria": "Chat, {{n}} nieuw"
   },
   "hostedNotice": {
     "browserWallet": "Browserwallet. <b><a>Download de app</a></b>."
@@ -973,7 +986,13 @@
     "connectingWhy": "Je walletservice is nog bezig het netwerk bij te werken. Een nieuwe wallet wacht op het huidige blok, zodat hij geen jaren geschiedenis scant die hij niet kan hebben.",
     "usePublicInstead": "Gebruik de openbare walletservice",
     "birthdayAhead": "Dat blok ligt voor op het netwerk (het nieuwste is {{tip}}). Een wallet die vanaf daar wordt hersteld scant niets en toont een leeg saldo. Controleer het nummer.",
-    "accountsNotRestored": "Je wallet is hersteld, maar deze gekoppelde accounts konden niet worden toegevoegd: {{accounts}}. Hun geld is niet verloren. Voeg ze op volgorde toe met Account toevoegen, dan verschijnen ze weer."
+    "accountsNotRestored": "Je wallet is hersteld, maar deze gekoppelde accounts konden niet worden toegevoegd: {{accounts}}. Hun geld is niet verloren. Voeg ze op volgorde toe met Account toevoegen, dan verschijnen ze weer.",
+    "modeAria": "Waar je wallet draait",
+    "modeBrowserShares": "Geen walletservice ziet je wallet. De servers met ketenbestanden van ZKas zien je IP.",
+    "modeBrowserTitle": "In deze browser uitvoeren",
+    "modeServiceShares": "wallet.zkas.info ziet je saldo en geschiedenis. Nooit je sleutels, en hij kan niets uitgeven.",
+    "modeServiceTitle": "Walletservice",
+    "welcomeLine": "Privégeld. Geen account, geen e-mail."
   },
   "languagePicker": {
     "label": "Taal",
@@ -1027,8 +1046,8 @@
     "behindDetail_other": "Je kunt nu verzenden: alles wat een betaling nodig heeft is al in beeld. De wallet leest nog de nieuwste {{n}} blokken, dus wat daarin binnenkwam telt nog niet mee.",
     "behindDetailBare": "Je kunt nu verzenden: alles wat een betaling nodig heeft is al in beeld. De wallet leest nog de nieuwste blokken, dus wat daarin binnenkwam telt nog niet mee.",
     "etaLeft": "nog {{duration}}",
-    "offlineLabel": "Kan netwerk niet bereiken",
-    "offlineDetail": "Je munten zijn veilig op het netwerk. De wallet maakt zelf opnieuw verbinding.",
+    "offlineLabel": "Offline",
+    "offlineDetail": "Je geld is veilig op het netwerk. De wallet maakt zelf opnieuw verbinding; duurt het lang, controleer dan je internetverbinding.",
     "openingLabel": "Wallet openen",
     "openingDetail": "Je portemonnee wordt geladen. Dit duurt meestal een paar seconden.",
     "readyToPayLabel": "Klaar om te betalen · nog aan het bijwerken",
@@ -1057,7 +1076,8 @@
     },
     "downloadingChain": "Netwerkgegevens downloaden… {{pct}}%",
     "readyToReceiveLabel": "Klaar om te ontvangen",
-    "readyToReceiveDetail": "Je saldo is bijgewerkt. Je kunt nu munten ontvangen."
+    "readyToReceiveDetail": "Je saldo is bijgewerkt. Je kunt nu munten ontvangen.",
+    "problemLabel": "Wordt niet bijgewerkt"
   },
   "desktopServices": {
     "desktopOnly": "Dit onderdeel is beschikbaar in de desktop-app."
@@ -1162,7 +1182,8 @@
     "blockInfo": "geaccepteerd blok"
   },
   "services": {
-    "filterAria": "Services filteren"
+    "filterAria": "Services filteren",
+    "title": "Diensten"
   },
   "batchSend": {
     "title": "Batch verzenden",
@@ -1252,7 +1273,7 @@
     "nodeStarting": "Starten",
     "nodeUnavailable": "Niet beschikbaar",
     "nodeStopped": "Gestopt",
-    "webTitle": "Direct minen",
+    "webTitle": "Minen",
     "webGetApp": "Download de desktop-app",
     "eyebrow": "Direct minen",
     "title": "Mine naar je wallet",
@@ -1330,7 +1351,9 @@
     "dashboardNote": "Geserveerd door de mining-bridge op deze computer. Verschijnt zodra mining draait.",
     "modeFixed": "De miningsmodus wordt ingesteld bij het starten. Stop met minen om hem te wijzigen.",
     "stale": "Contact met de miningservice verloren. De cijfers hieronder zijn de laatste metingen van daarvoor. Ze zijn niet live.",
-    "dashboardHiddenPrivate": "Het dashboard van de bridge is verborgen terwijl een privacymodus aan staat: de pagina laadt lettertypen en scripts van het openbare internet, wat je adres van dit apparaat zou onthullen."
+    "dashboardHiddenPrivate": "Het dashboard van de bridge is verborgen terwijl een privacymodus aan staat: de pagina laadt lettertypen en scripts van het openbare internet, wat je adres van dit apparaat zou onthullen.",
+    "webLine": "Minen gebeurt in de desktop-app, die de node en de verbinding met de miner draaiende houdt; een browsertabblad kan dat niet.",
+    "webPools": "Mine liever met een pool"
   },
   "walletTools": {
     "eyebrow": "Wallet-hulpmiddelen",
@@ -1555,19 +1578,40 @@
   "dashboardView": {
     "fullView": "Volledig beeld ↗",
     "connecting": "Verbinden met verkenner…",
-    "lastUpdated": "Laatst bijgewerkt {{age}}.",
+    "lastUpdated": "Bijgewerkt {{age}}",
     "amountZkas": "{{amount}} ZKAS",
     "tailNote": "Het schema eindigt in een permanente staartemissie; er is geen vaste eindvoorraad.",
-    "liveUnavailable": "Live-data is tijdelijk niet beschikbaar. Laatste opgeslagen momentopname wordt getoond.",
-    "notResponding": "De verkenner-API reageert niet.",
+    "liveUnavailable": "De netwerkcijfers worden nu niet bijgewerkt, dit zijn de laatst ontvangen. Je wallet en je geld merken hier niets van.",
+    "notResponding": "De netwerkcijfers laden nu niet. Je wallet en je geld merken hier niets van.",
     "title": "Netwerk",
-    "intro": "Openbare netwerkfeiten. Betalingsdetails blijven privé.",
+    "intro": "Live van het ZKas-netwerk. Betalingen blijven verzegeld.",
     "live": "Live",
     "offline": "Offline",
     "heroAria": "Privépool, live",
     "heroTitle": "Privépool · live",
     "liveHiddenOnTor": "Het live netwerkoverzicht is verborgen terwijl Tor aanstaat: het laadt van explorer.zkas.info, wat je echte adres zou zien. De cijfers hieronder komen via je walletservice.",
-    "unavailableOverTor": "De verkenner is niet bereikbaar via Tor. Zet Tor uit, of stel er een onionadres voor in, om live netwerkgegevens te zien."
+    "unavailableOverTor": "De verkenner is niet bereikbaar via Tor. Zet Tor uit, of stel er een onionadres voor in, om live netwerkgegevens te zien.",
+    "activity": "Recente activiteit",
+    "miners": "Miners",
+    "moreAria": "Meer in de explorer",
+    "nextDrop": "Volgende verlaging van de beloning",
+    "nextDropValue": "{{when}}, naar {{amount}} ZKAS per blok",
+    "noPayments": "Geen privébetalingen in de laatste paar minuten.",
+    "noRewards": "Wachten op het volgende blok.",
+    "nodes": "Nodes",
+    "openExplorer": "Open de explorer",
+    "paymentRow": "Privébetaling",
+    "payments": "Privébetalingen",
+    "rewardNote": "100% naar de miner",
+    "rewardRow": "{{amount}} ZKAS",
+    "rewards": "Blokbeloningen",
+    "sealed": "Bedrag en partijen verzegeld",
+    "seconds": "{{n}} s",
+    "tileBlockTime": "Bloktijd",
+    "tileBlocks": "Blokken tot nu toe",
+    "tileHashrate": "Hashrate",
+    "tileReward": "Beloning miner",
+    "toMiners": "naar miners"
   },
   "blockView": {
     "title": "Blok",
@@ -1966,8 +2010,8 @@
     "decline": "Nee, link weggooien"
   },
   "daemonError": {
-    "network": "Even geen contact met het netwerk. Je munten zijn veilig, en de wallet blijft het zelf opnieuw proberen.",
-    "generic": "De walletservice had een probleem bij het lezen van het netwerk. Je munten zijn veilig op het netwerk.",
+    "network": "Even geen contact met het netwerk. Je geld is veilig en de wallet blijft het zelf opnieuw proberen.",
+    "generic": "De walletservice liep tegen een probleem aan bij het lezen van het netwerk. Je geld is veilig op het netwerk. Hij probeert het zelf opnieuw; duurt het lang, herlaad dan de wallet of kies een andere walletservice in Instellingen.",
     "details": "Technische details",
     "nodeBusy": "De openbare node zit vol en heeft deze wallet geweigerd. Je munten zijn veilig. Het probeert het zelf opnieuw, of je kunt in Instellingen → Netwerkprivacy naar de andere node overschakelen."
   },
@@ -2368,5 +2412,160 @@
     "cancel": "Annuleren",
     "backupIntro": "Een back-upbestand bevat je hele wallet. Typ eerst de pincode of het wachtwoord van je app-vergrendeling.",
     "viewKeyIntro": "De kijksleutel toont elke betaling die deze wallet doet of ontvangt. Typ eerst de pincode of het wachtwoord van je appvergrendeling."
+  },
+  "servicesSite": {
+    "card": {
+      "accept-zkas": {
+        "link0": "Gids voor winkeliers",
+        "link1": "BTCPay Server",
+        "text": "Ontvang privébetalingen in je winkel: een BTCPay Server-plug-in, een WooCommerce-plug-in, of facturen en webhooks via de ZKas-betaalgateway.",
+        "title": "ZKAS accepteren"
+      },
+      "ai-uncensored": {
+        "badge": "Accepteert ZKAS",
+        "link0": "Open AI Uncensored",
+        "text": "Een AI-chatdienst die je met ZKAS kunt betalen.",
+        "title": "AI Uncensored"
+      },
+      "btcpay-server-plugin": {
+        "badge": "Winkeliers",
+        "link0": "Installatiegids",
+        "link1": "Downloaden",
+        "link2": "Code",
+        "text": "Zet ZKAS naast Bitcoin in BTCPay Server. Eén privéadres per factuur, geprijsd via NonKYC, en BTCPay heeft nooit een bestedingssleutel.",
+        "title": "BTCPay Server-plug-in"
+      },
+      "buy-on-nonkyc": {
+        "badge": "Exchange",
+        "link0": "ZKAS/USDT verhandelen",
+        "link1": "Waar te verhandelen",
+        "text": "Verhandel ZKAS tegen USDT op een exchange met orderboek.",
+        "title": "Kopen op NonKYC"
+      },
+      "community": {
+        "badge": "Praat met ons",
+        "link0": "Discord",
+        "link1": "Telegram",
+        "link2": "X",
+        "text": "Stel vragen, deel wat je bouwt en volg het project.",
+        "title": "Community"
+      },
+      "docs": {
+        "link0": "Open de docs",
+        "text": "Gidsen voor de wallet, een node draaien, minen en ZKAS integreren.",
+        "title": "Docs"
+      },
+      "mine-zkas-with-kaspa": {
+        "badge": "Verdienen",
+        "text": "Je Kaspa-miner verdient tegelijk ZKAS, met dezelfde hashrate en zonder extra stroom. Richt hem op een van deze:",
+        "title": "ZKAS minen met Kaspa"
+      },
+      "paper-wallet": {
+        "link0": "Maak een papieren wallet",
+        "text": "Maak offline een wallet en print hem. Goed voor spaargeld dat je zelden aanraakt.",
+        "title": "Papieren wallet"
+      },
+      "payment-gateway": {
+        "link0": "Gateway-code",
+        "link1": "Integratiegids",
+        "text": "Facturen, webhooks en WooCommerce, klaar om naast je eigen wallet te draaien. De BTCPay-plug-in draait er ook op.",
+        "title": "Betaalgateway"
+      },
+      "run-a-node": {
+        "link0": "Node-gids",
+        "link1": "Solo minen",
+        "text": "Controleer zelf elk blok, help wallets synchroniseren, of mine solo op je eigen node.",
+        "title": "Een node draaien"
+      },
+      "source-code": {
+        "link0": "Bekijk de code",
+        "link1": "Whitepaper",
+        "text": "De node, wallet, explorer en tools. Lees het, bouw het, controleer dat releases kloppen.",
+        "title": "Broncode"
+      },
+      "walletd-and-cli": {
+        "link0": "walletd-gids",
+        "text": "Draai de wallet als dienst voor een exchange of winkel, met een HTTP API en adressen per klant.",
+        "title": "walletd en CLI"
+      },
+      "zkas-explorer": {
+        "link0": "Open de explorer",
+        "link1": "Live bekijken",
+        "text": "Elk blok zodra het binnenkomt, privébetalingen, miners en het live netwerk.",
+        "title": "ZKas Explorer"
+      },
+      "zkas-info": {
+        "link0": "Open zkas.info",
+        "link1": "Een download controleren",
+        "text": "Wat ZKas is, het bewijs van de eerlijke lancering, de whitepaper en downloads.",
+        "title": "zkas.info"
+      },
+      "zkas-io": {
+        "badge": "Community",
+        "link0": "Open zkas.io",
+        "text": "Een communitysite over ZKAS: standaard privé, samen met Kaspa gemined.",
+        "title": "zkas.io"
+      },
+      "zkas-merged-mining": {
+        "badge": "Community",
+        "link0": "Open de calculator",
+        "text": "Wat merged mining toevoegt aan je Kaspa-opbrengst, ZKAS-hashrate en prijs sinds de lancering, en een winstcalculator.",
+        "title": "ZKAS Merged Mining"
+      },
+      "zkas-sdk": {
+        "link0": "SDK-code",
+        "link1": "Referentie",
+        "text": "Bibliotheken om adressen te maken, saldi te lezen en privébetalingen te versturen vanuit je eigen app.",
+        "title": "ZKAS SDK"
+      },
+      "zkas-stream": {
+        "badge": "Community",
+        "link0": "Open ZKAS Stream",
+        "text": "Wie ZKAS mint, het aandeel van elke pool en de gezondheid van het netwerk, live.",
+        "title": "ZKAS Stream"
+      },
+      "zkas-wallet": {
+        "link0": "Download de wallet",
+        "link1": "Openen in de browser",
+        "text": "Android, Windows, macOS, Linux en de browser. Je sleutels blijven op je apparaat. Geen account en geen e-mail.",
+        "title": "ZKas Wallet"
+      }
+    },
+    "cat": {
+      "build": {
+        "label": "Bouwen",
+        "lead": "Alles is open source. Bouw wallets, winkels en tools op ZKas."
+      },
+      "get": {
+        "label": "Krijgen",
+        "lead": "Koop ZKAS, of verdien het met een Kaspa-miner."
+      },
+      "store": {
+        "label": "Bewaren",
+        "lead": "Bewaar ZKAS in een wallet waarvan alleen jij de sleutels hebt."
+      },
+      "use": {
+        "label": "Gebruiken",
+        "lead": "Geef ZKAS uit, of neem het aan als betaling."
+      },
+      "websites": {
+        "label": "Websites",
+        "lead": "Sites van ZKas, en sites die de community draait."
+      }
+    },
+    "intro": "Haal een ZKas-wallet, koop of mine ZKAS, vind communitysites en bouw op het netwerk.",
+    "listLabel": "Laat je vermelden",
+    "listPrompt": "Draai je een dienst voor ZKas?",
+    "row": {
+      "earnings-calculator": "zkas-mining.web.app",
+      "k1pool": "Kaspa-pool met ZKAS",
+      "kekpool": "Kaspa-pool met ZKAS",
+      "rk-stratum": "Bridge voor je eigen miners",
+      "zkas-pool": "De ZKas-miningpool",
+      "zkas-stream": "Community-mining"
+    }
+  },
+  "topNotice": {
+    "dismiss": "Sluiten"
   }
 }
