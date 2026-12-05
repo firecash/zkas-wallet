@@ -29,7 +29,7 @@ import {
 } from "./localtx";
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, signLocal, verifyLocal, type Network } from "./signer";
 import { ReservedCoinsError, reservations } from "./reserve";
-import { consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
+import { consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
 import { useZkasPrice, fmtFiat } from "./price";
 import { arrivalAmount, ownActivityExplainsRise, quietUntil } from "./arrivals";
@@ -42,7 +42,8 @@ import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./h
 import { foldVoteRows, pollByPrefix, voteOf } from "./voteActivity";
 import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
-import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, sanitizeAmountInput, shortAddr, trimTrailingZeros } from "./lib/utils";
+import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
+import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendMarker } from "./lib/sendjob";
 import { readLocal, writeLocal } from "./lib/safestore";
 import { iosStandalone, isIosBrowser, safariMayEraseStorage } from "./lib/iosweb";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
@@ -1424,7 +1425,11 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         // working, so a staleness note there would be noise about nothing.
         if (!busy && !starting && failedPolls.current >= 3) setPollStalled(true);
         const tokenRejected = (error as Error)?.name === "WalletdUnauthorizedError";
-        if (failedPolls.current >= flipAt || tokenRejected) {
+        // Never while a payment is being sent. This flip unmounts the Send sheet, and with it
+        // everything the screen knew about the payment still going out; a hosted daemon busy
+        // broadcasting a slow multi-part send can miss polls for longer than `flipAt`. The flag
+        // is the send's own (lib/sendjob), not engineBusy, which only the phone engine reads here.
+        if ((failedPolls.current >= flipAt || tokenRejected) && !sendInProgress()) {
           setReachError((error as Error)?.message || String(error));
           setReachAuth(tokenRejected);
           setReachable(false);
@@ -1519,6 +1524,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     },
     [refresh],
   );
+  // A payment that finishes while the Send screen is gone (the app was locked mid-send) is
+  // recorded here when this wallet view comes back, rather than lost with that screen.
+  useEffect(() => attachSentRecorder(onSent), [onSent]);
   // Stable identity: History is memoised (it re-rendered on every 1 s status
   // tick during a scan), and an inline arrow here would defeat that.
   const onSendAnother = useCallback((prefill?: string) => {
@@ -6319,8 +6327,12 @@ function RescanButton({ label, hint, daaScore }: { label: string; hint: string; 
 /// amount and note are a REQUEST — the payer can still change them. Rendered as a
 /// panel inside Receive's segmented toggle (no self-managed open state).
 function RequestAmount({ address }: { address: string }) {
-  const { t } = useTranslation();
-  const [amount, setAmount] = useState("");
+  const { t, i18n } = useTranslation();
+  // What was typed, kept as typed; the request carries the VALUE read from the whole text
+  // (a plain ASCII decimal), and nothing at all while that text is malformed or ambiguous.
+  const [typed, setTyped] = useState("");
+  const read = parseAmountText(typed, decimalMarkFor(i18n.language));
+  const amount = read.kind === "ok" ? read.value : "";
   const [memo, setMemo] = useState("");
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
@@ -6348,7 +6360,8 @@ function RequestAmount({ address }: { address: string }) {
   return (
     <div className="request-amount">
       <label>{t("requestAmount.amountLabel")}</label>
-      <input value={amount} onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))} placeholder="0.00" inputMode="decimal" autoFocus />
+      <input value={typed} onChange={(e) => setTyped(typedAmount(e.target.value))} placeholder="0.00" inputMode="decimal" autoFocus />
+      {read.kind === "invalid" && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
       <label>{t("requestAmount.memoLabel")}</label>
       {/* Capped by BYTES, not characters: the field is 512 bytes of UTF-8, and 400
           characters only fits inside that in ASCII. See clampUtf8Bytes. */}
@@ -6851,6 +6864,55 @@ const WALLET_CHANGED = "wallet-changed-mid-send";
 /** How long the send form must stay valid and unchanged before browser mode proves it ahead. */
 const EARLY_PROVE_PAUSE_MS = 800;
 
+/// A payment this device started and never heard the end of (the page reloaded, the app was
+/// killed, or the broadcast went unanswered). Asks walletd what became of it by its request id
+/// instead of offering the form, which would build it again. A resend of the same payment
+/// carries the same id anyway (noncustodial.ts keeps it), so walletd would answer "already sent";
+/// this screen is so nobody has to rely on that to find out.
+function SendStillGoing({ marker, error, onDone }: { marker: SendMarker; error?: string; onDone: (sent: boolean) => void }) {
+  const { t } = useTranslation();
+  type View = "checking" | "in_progress" | "sent" | "none" | "unknown";
+  const [view, setView] = useState<View>(marker.rid ? "checking" : "unknown");
+  const check = useCallback(() => {
+    if (!marker.rid) {
+      setView("unknown");
+      return;
+    }
+    setView("checking");
+    api.requestStatus(marker.rid).then(
+      (r) => setView(r.state === "sent" ? "sent" : "in_progress"),
+      (e) => setView((e as { httpStatus?: number })?.httpStatus === 404 ? "none" : "unknown"),
+    );
+  }, [marker.rid]);
+  useEffect(() => {
+    check();
+  }, [check]);
+  return (
+    <div className="card">
+      <h2>{view === "sent" ? t("send.inFlightSentTitle") : t("send.inFlightTitle")}</h2>
+      <p className="muted small">{t("send.inFlightBody", { amount: trimFc(marker.amountFc.toFixed(8)), to: shortAddr(marker.to) })}</p>
+      {error && view !== "sent" && <div className="msg err">{error}</div>}
+      <div className={"msg small " + (view === "sent" ? "ok" : "warn")}>
+        {view === "checking" && t("send.inFlightChecking")}
+        {view === "in_progress" && t("send.inFlightPending")}
+        {view === "sent" && t("send.inFlightSent")}
+        {view === "none" && t("send.inFlightNotSent")}
+        {view === "unknown" && t("send.inFlightUnknown")}
+      </div>
+      <div className="row send-confirm-actions">
+        {view !== "sent" && (
+          <button className="btn ghost" disabled={view === "checking"} onClick={check}>
+            {t("send.inFlightCheckAgain")}
+          </button>
+        )}
+        <button className="btn" disabled={view === "checking" || view === "in_progress"} onClick={() => onDone(view === "sent")}>
+          {view === "sent" ? t("send.inFlightDone") : t("send.inFlightBack")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Send({
   status,
   onSent,
@@ -6867,10 +6929,12 @@ function Send({
   // an amount the daemon will reject (two balances on one screen).
   outflow: number;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const price = useZkasPrice();
   const hide = useHideBalances();
+  // The decimal mark of the UI language, used only to refuse an ambiguous "1,000" / "1.000".
+  const decMark = decimalMarkFor(i18n.language);
   const initialRequest = prefillTo ? parsePaymentUri(prefillTo) : null;
   // A draft kept across a reload. A phone reclaims a backgrounded tab freely,
   // and it is likeliest to do so exactly when the user has switched to another
@@ -6878,7 +6942,7 @@ function Send({
   // and a lost paste. An explicit payment request in the URL still wins.
   const restoredDraft = useRef(initialRequest ? null : loadSendDraft(activeToken() ?? ""));
   const [to, setTo] = useState(initialRequest?.address ?? restoredDraft.current?.to ?? "");
-  const [amount, setAmount] = useState(initialRequest?.amount ?? restoredDraft.current?.amount ?? "");
+  const [amount, setAmount] = useState(initialRequest?.amount !== undefined ? amountForField(initialRequest.amount, decMark) : restoredDraft.current?.amount ?? "");
   // Private note to the recipient, sealed inside their encrypted note. Supported
   // by the daemon since day one; the UI simply never offered it.
   const [memo, setMemo] = useState(clampUtf8Bytes(initialRequest?.memo ?? restoredDraft.current?.memo ?? "", MEMO_MAX_BYTES));
@@ -6907,9 +6971,16 @@ function Send({
   /// `busy` alone cannot do this: it is state, and the button only becomes
   /// disabled on the next render.
   const sendInFlight = useRef(false);
-  /// Set synchronously the moment a send starts, so a second tap landing
-  /// before React re-renders the disabled button cannot broadcast the payment
-  /// a second time. `busy` alone could not do this: it is state.
+  /// The payment in flight, kept OUTSIDE this component (lib/sendjob). The lock screen and the
+  /// "unreachable" screen tear this screen down while a payment keeps running; the screen that
+  /// comes back must show that payment, not an editable form that would send it again.
+  const job = useSendJob();
+  /// This instance started the job it sees (its own state handles the outcome).
+  const ranHere = useRef(false);
+  /// A payment a reload or a killed app left without an answer: its persisted marker.
+  const [marker, setMarker] = useState<SendMarker | null>(() => (sendInProgress() ? null : freshSendMarker(activeToken() ?? "")));
+  // Finished payments are recorded through whichever recorder is mounted; this screen is one.
+  useEffect(() => attachSentRecorder(onSent), [onSent]);
   const [stage, setStage] = useState<SendStage | null>(null);
   // Chunk progress for a payment that spans several transactions (see SendProgress).
   const [sendProgress, setSendProgress] = useState<SendProgress | null>(null);
@@ -6925,9 +6996,29 @@ function Send({
   // Persist what is typed, so a tab the phone reclaims does not discard it.
   // Three short strings, written only when they change.
   useEffect(() => {
-    if (confirming || busy) return; // mid-send: the draft is about to be cleared
+    if (confirming || busy || sendInProgress()) return; // mid-send: the draft is about to be cleared
     saveSendDraft(activeToken() ?? "", { to, amount, memo });
-  }, [to, amount, memo, confirming, busy]);
+  }, [to, amount, memo, confirming, busy, job]);
+  // A payment that ran while this screen was away (or mounted after it began) has finished.
+  // Its starter's state died with the old screen, so this one takes over: the form as the
+  // payment left it (cleared on success; the REMAINDER after a partial send), its error, and
+  // the persisted marker if the outcome is unknown.
+  useEffect(() => {
+    if (!job?.settled) return;
+    if (ranHere.current) {
+      ranHere.current = false;
+      acknowledgeSendJob();
+      return;
+    }
+    const d = loadSendDraft(activeToken() ?? "");
+    setTo(d?.to ?? "");
+    setAmount(d?.amount ?? "");
+    setMemo(clampUtf8Bytes(d?.memo ?? "", MEMO_MAX_BYTES));
+    setConfirming(false);
+    setError(job.error ?? "");
+    setMarker(freshSendMarker(activeToken() ?? ""));
+    acknowledgeSendJob();
+  }, [job]);
   const [fragmented, setFragmented] = useState(false);
   // The payment needs coins a vote depends on (src/reserve.ts). Nothing was sent; the Confirm
   // screen says so and the button then spends them with the user's consent.
@@ -6991,12 +7082,12 @@ function Send({
     // previous amount and memo: Bob's address, Alice's 10 ZKAS, and Alice's
     // invoice number sealed into Bob's encrypted note. A malformed amount, which
     // parsePaymentUri drops, did the same silently.
-    setAmount(amt ?? "");
+    setAmount(amt !== undefined ? amountForField(amt, decMark) : "");
     // Capped like typing is: a link can carry more than the 512 bytes a note holds, and the
     // payment then failed only at the end, with "memo too long".
     setMemo(clampUtf8Bytes(m ?? "", MEMO_MAX_BYTES));
     if (label && address && !findContact(address)) setSuggestedName(label);
-  }, []);
+  }, [decMark]);
 
   const onScan = useCallback(
     (text: string) => {
@@ -7014,14 +7105,26 @@ function Send({
   // rejected with a raw insufficient-funds error.
   const spendable = spendableFc(status) - outflow;
   const maturing = maturingFc(status);
-  const amt = parseAmount(amount);
-  const addrOk = looksLikeAddress(to);
+  // The field holds what was typed; the value is read from the whole text, strictly
+  // (parseAmountText): an ambiguous or malformed amount is refused, never guessed at.
+  const amountRead = parseAmountText(amount, decMark);
+  const amt = amountRead.kind === "ok" ? Number(amountRead.value) : NaN;
+  const amountBad = amountRead.kind === "invalid";
+  // A well-formed address of THIS wallet's network. A zkastest:/zkasdev: address on a mainnet
+  // wallet is well-formed and was paid; the key it names is nobody's mainnet wallet.
+  const addrShaped = looksLikeAddress(to);
+  const addrOk = recipientOk(to, status?.network);
+  const addrNet = addrShaped && !addrOk ? addressNetwork(to) : null;
   const amtValid = !Number.isNaN(amt) && amt > 0;
   // Fee actually reserved for validation/Max: the worst automatic case, or the
   // user's custom fee when it's higher (a custom fee below the network minimum
   // gets raised server-side, so we still reserve the worst case then).
-  const feeCustom = parseAmount(customFee);
+  const feeRead = parseAmountText(customFee, decMark);
+  const feeCustom = feeRead.kind === "ok" ? Number(feeRead.value) : NaN;
   const feeCustomSet = !Number.isNaN(feeCustom) && feeCustom > 0;
+  // A custom fee that does not read cleanly must stop the send. Treated as "no custom fee" it
+  // would quietly pay the automatic one the user had just tried to change.
+  const feeBad = feeRead.kind === "invalid" || feeRead.kind === "incomplete";
   // What to hold back so the daemon can actually pay the relay minimum.
   //
   // This was the flat FEE_MAX_FC (0.045), which is the fee for SIX spent notes.
@@ -7072,14 +7175,14 @@ function Send({
   // The same predicate every other spend control uses. Reading `synced` here let the
   // button stay enabled in the one state where the daemon refuses the payment.
   const canProceed =
-    addrOk && amtValid && !overspend && walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network });
+    addrOk && amtValid && !feeBad && !overspend && walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network });
 
   const setMax = () => {
     const max = Math.max(0, spendable - feeReserve);
     // trimTrailingZeros, not String(Number(…)): that switches to exponential below 1e-6, so
     // on a wallet holding barely more than the fee this button wrote "1e-7" into the amount
     // field — and the field's own sanitiser turned that into "17" on the next keystroke.
-    setAmount(max > 0 ? trimTrailingZeros(max.toFixed(8)) : "0");
+    setAmount(max > 0 ? amountForField(trimTrailingZeros(max.toFixed(8)), decMark) : "0");
   };
 
   // In browser mode, start even earlier: once the form has been valid and unchanged for a
@@ -7168,6 +7271,18 @@ function Send({
     setBusy(true);
     setEngineBusy(true); // on-device engine is now busy proving/broadcasting — keep the status poll from crying "unreachable"
     setError("");
+    // The payment's facts go OUTSIDE this component first (see lib/sendjob): if the lock screen
+    // or anything else unmounts this screen now, the one that comes back shows this payment.
+    ranHere.current = true;
+    beginSendJob({ token: activeToken() ?? "", to: to.trim(), amountFc: amt });
+    /// Unknown when the broadcast may have happened without an answer: the marker stays so the
+    /// next visit asks walletd. Every other ending is definite.
+    let jobDefinite = true;
+    let jobError: string | undefined;
+    const stageBoth = (s: SendStage, p?: SendProgress) => {
+      onStage(s, p);
+      updateSendJob(s, p);
+    };
     // WHICH WALLET THIS PAYMENT IS FROM. Captured before anything is signed,
     // and checked again at every step below.
     //
@@ -7231,7 +7346,7 @@ function Send({
       // than let the refusal land as an error on the form.
       const merge = mergeInFlight();
       if (merge) {
-        onStage("warming", { part: 1, parts: 1, sentFc: 0, totalFc: amt, note: t("send.finishingMerge") });
+        stageBoth("warming", { part: 1, parts: 1, sentFc: 0, totalFc: amt, note: t("send.finishingMerge") });
         await merge;
       }
       // `performance.now()`, not `Date.now()`: this is a DURATION, and the wall clock moves
@@ -7257,7 +7372,7 @@ function Send({
       if (!stillSameWallet()) throw new Error(WALLET_CHANGED);
       // "Run in this browser": the payment is proven in the page and submitted through the chain
       // gateway; no wallet service takes part. Same result shape, so everything below is shared.
-      if (browserModeChosen()) onStage("proving");
+      if (browserModeChosen()) stageBoth("proving");
       const r: { txid: string; fee_sompi?: number; parts?: { txid: string; amount_sompi: number; fee_sompi: number }[] } = browserModeChosen()
         ? await browserSend(seed.trim(), to.trim(), amt, memo, spendReserved)
         : await sendNonCustodial(
@@ -7266,7 +7381,7 @@ function Send({
             to.trim(),
             amt,
             feeSompi,
-            onStage,
+            stageBoth,
             memo,
             allowMultipleTransactions,
             early,
@@ -7305,7 +7420,9 @@ function Send({
       const parts = r.parts?.length
         ? r.parts
         : [{ txid: r.txid, amount_sompi: Math.round(amt * 1e8), fee_sompi: Math.round(paidFeeFc * 1e8) }];
-      onSent(buildRows(parts, toAddr));
+      // Through the job store, not the prop: if this screen was torn down mid-payment, the
+      // prop belongs to an App that no longer exists and the record would be lost.
+      deliverSent(buildRows(parts, toAddr));
     } catch (e) {
       // A PartialSendError means ≥1 chunk was ALREADY broadcast — real money in
       // flight. Record those rows (History + optimistic balance) BEFORE showing
@@ -7316,17 +7433,17 @@ function Send({
         // Refused before a signature or broadcast: the payment needs coins a vote depends on.
         // Stay on the confirmation; the button now says what sending will cost.
         setReservedHit(true);
-        setError(t("send.reservedCoins"));
+        setError((jobError = t("send.reservedCoins")));
         setConfirming(true);
       } else if (e instanceof FragmentedWalletError) {
         // Atomic default: prepare refused before a signature or broadcast. Keep
         // the confirmation visible and let the user choose consolidation or an
         // explicitly non-atomic multi-transaction payment.
         setFragmented(true);
-        setError(t("send.fragmentedNothingSent", { message: e.message }));
+        setError((jobError = t("send.fragmentedNothingSent", { message: e.message })));
         setConfirming(true);
       } else if (e instanceof PartialSendError && e.parts.length > 0) {
-        onSent(buildRows(e.parts, to.trim()), { stay: true });
+        deliverSent(buildRows(e.parts, to.trim()), { stay: true });
         // Leave the REMAINDER in the amount field, not the original total. The
         // success path clears the form; this path cleared nothing, so after a
         // 100 ZKAS payment broadcast 60 and then failed, the form still read
@@ -7334,22 +7451,28 @@ function Send({
         // send paid 160 against a 100 invoice. The figure is already in hand.
         const sentFc = e.parts.reduce((n, part) => n + part.amount_sompi, 0) / 1e8;
         const remaining = Math.max(0, Number((amt - sentFc).toFixed(8)));
-        setAmount(remaining > 0 ? trimFc(remaining.toFixed(8)) : "");
-        setError(t("send.partialRecorded", {
+        const remainingField = remaining > 0 ? amountForField(trimFc(remaining.toFixed(8)), decMark) : "";
+        setAmount(remainingField);
+        // And in the saved draft, which is what a screen remounted after a lock restores: it
+        // still held the ORIGINAL total, so the 100-ZKAS-paid-160 mistake above came back.
+        saveSendDraft(payingFrom ?? "", { to: to.trim(), amount: remainingField, memo });
+        setError((jobError = t("send.partialRecorded", {
           message: failureText(e),
           sent: trimFc(sentFc.toFixed(8)),
           remaining: trimFc(remaining.toFixed(8)),
-        }));
+        })));
         setConfirming(false);
       } else {
-        setError(
+        if (e instanceof SubmitUnknownError) jobDefinite = false;
+        setError((jobError =
         (e as Error)?.message === WALLET_CHANGED
           ? t("send.walletChanged")
-          : failureText(e),
+          : failureText(e)),
       );
         setConfirming(false);
       }
     } finally {
+      endSendJob(jobDefinite, jobError);
       sendInFlight.current = false;
       setBusy(false);
       setEngineBusy(false);
@@ -7357,6 +7480,39 @@ function Send({
       setSendProgress(null);
     }
   };
+
+  // A payment started by a screen that is gone (the app was locked mid-send, or the sheet was
+  // closed and reopened): show it, live, instead of a form that could send it a second time.
+  if (job && !job.settled && !ranHere.current) {
+    return (
+      <div className="card">
+        <h2>{t("send.inFlightTitle")}</h2>
+        <p className="muted small">{t("send.inFlightBody", { amount: trimFc(job.amountFc.toFixed(8)), to: shortAddr(job.to) })}</p>
+        <SendScene stage={job.stage ?? undefined} estimateMs={sendEstimateMs} progress={job.progress} />
+      </div>
+    );
+  }
+  // A payment a reload or a killed app left without a known outcome: ask walletd what became of
+  // it before offering the form (which would resend it, under the same request id).
+  if (marker && !busy) {
+    return (
+      <SendStillGoing
+        marker={marker}
+        error={error}
+        onDone={(sent) => {
+          clearSendMarker();
+          setMarker(null);
+          setError("");
+          if (sent) {
+            clearSendDraft();
+            setTo("");
+            setAmount("");
+            setMemo("");
+          }
+        }}
+      />
+    );
+  }
 
   // Confirmation step — show exactly what will happen before the proof is built.
   // (No separate success screen: a completed send jumps straight to History,
@@ -7367,7 +7523,7 @@ function Send({
         <h2>{t("send.confirmTitle")}</h2>
         <div className="confirm-row">
           <span className="muted">{t("send.amount")}</span>
-          <span className="mono">{t("send.zkasAmount", { amount: trimFc(amount) })}{fmtFiat(amt, price) ? ` · ${fmtFiat(amt, price)}` : ""}</span>
+          <span className="mono">{t("send.zkasAmount", { amount: trimFc(amountRead.kind === "ok" ? amountRead.value : amount) })}{fmtFiat(amt, price) ? ` · ${fmtFiat(amt, price)}` : ""}</span>
         </div>
         <div className="confirm-row">
           <span className="muted">{t("send.networkFee")}</span>
@@ -7552,7 +7708,8 @@ function Send({
           {t("send.paste")}
         </button>
       </div>
-      {to && !addrOk && <div className="fieldhint bad">{t("send.badAddress")}</div>}
+      {to && !addrShaped && <div className="fieldhint bad">{t("send.badAddress")}</div>}
+      {addrNet && <div className="fieldhint bad">{t("send.wrongNetworkAddress", { network: addrNet, wallet: walletNetworkName(status?.network) })}</div>}
       {contact && (
         <div className="fieldhint" style={{ color: "var(--good)" }}>
           <Trans i18nKey="send.payingContact" values={{ name: contact.name }} components={{ b: <b /> }} />
@@ -7603,11 +7760,12 @@ function Send({
       <input
         className="send-amount"
         value={amount}
-        onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))}
+        onChange={(e) => setAmount(typedAmount(e.target.value))}
         placeholder="0.00"
         inputMode="decimal"
-        style={overspend ? { borderColor: "var(--bad)" } : undefined}
+        style={overspend || amountBad ? { borderColor: "var(--bad)" } : undefined}
       />
+      {amountBad && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
       {amtValid && fmtFiat(amt, price) && (
         <div className="fieldhint muted" style={{ textAlign: "center", marginTop: 5, fontSize: 13 }}>≈ {fmtFiat(amt, price)}</div>
       )}
@@ -7636,11 +7794,12 @@ function Send({
         <div id="fee-config">
           <input
             value={customFee}
-            onChange={(e) => setCustomFee(sanitizeAmountInput(e.target.value))}
+            onChange={(e) => setCustomFee(typedAmount(e.target.value))}
             placeholder={t("send.feePlaceholder", { min: Number(feeFloorFc.toFixed(8)), max: Number(feeReserve.toFixed(8)) })}
             inputMode="decimal"
             autoFocus
           />
+          {feeRead.kind === "invalid" && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
           <div className="fieldhint muted">
             {t("send.feeHint")}
           </div>

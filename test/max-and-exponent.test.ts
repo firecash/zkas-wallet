@@ -80,9 +80,11 @@ describe("an exponent in the amount field is expanded, never concatenated", () =
     expect(sanitizeAmountInput("1,5")).toBe("1.5");
     expect(sanitizeAmountInput("1.000,50")).toBe("1000.50");
     expect(sanitizeAmountInput("1.234.567")).toBe("1234567");
-    expect(sanitizeAmountInput("0.123456789")).toBe("0.12345678");
+    // Spec change with the strict parser: more than 8 decimals is refused, not cut.
+    expect(sanitizeAmountInput("0.123456789")).toBe("");
     expect(sanitizeAmountInput("١٢٣")).toBe("123");
     expect(sanitizeAmountInput("e")).toBe("");
-    expect(sanitizeAmountInput("1e")).toBe("1");
+    // Was "1" (the stray "e" dropped). Malformed text is refused, never reread.
+    expect(sanitizeAmountInput("1e")).toBe("");
   });
 });

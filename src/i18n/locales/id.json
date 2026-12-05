@@ -143,7 +143,20 @@
     "sendDropVotes": "Tetap kirim dan lepaskan suara tersebut",
     "keptForVotes": "Sebagian koin Anda disimpan untuk suara Anda. Pembayaran yang membutuhkannya akan bertanya dulu.",
     "memoRoom": "{{used}} / {{max}} byte terpakai",
-    "memoFull": "Catatan penuh ({{max}} byte)"
+    "memoFull": "Catatan penuh ({{max}} byte)",
+    "checkAmount": "Periksa jumlahnya",
+    "wrongNetworkAddress": "Ini alamat {{network}}. Dompet ini ada di {{wallet}}.",
+    "inFlightTitle": "Sebuah pembayaran masih dikirim",
+    "inFlightSentTitle": "Pembayaran terkirim",
+    "inFlightBody": "{{amount}} ZKAS ke {{to}}",
+    "inFlightChecking": "Memeriksa statusnya…",
+    "inFlightPending": "Layanan dompet masih mengirimnya. Periksa lagi sebentar lagi.",
+    "inFlightSent": "Layanan dompet sudah mengirim pembayaran ini. Akan muncul di Riwayat.",
+    "inFlightNotSent": "Layanan dompet tidak punya catatan bahwa pembayaran ini terkirim. Jika Anda mengirimnya lagi, ia memakai permintaan yang sama, jadi tidak bisa terbayar dua kali.",
+    "inFlightUnknown": "Statusnya tidak bisa diperiksa sekarang. Lihat Riwayat sebelum mengirimnya lagi.",
+    "inFlightCheckAgain": "Periksa lagi",
+    "inFlightBack": "Kembali ke formulir",
+    "inFlightDone": "Selesai"
   },
   "sign": {
     "title": "Tanda tangani pesan",

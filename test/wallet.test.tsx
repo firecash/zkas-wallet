@@ -196,11 +196,20 @@ describe("the wallet a user actually touches", () => {
     // ordinary European amount). The old expectation here, 1.23, came from
     // "first dot wins", which got that case wrong. test/amount-separators.test.ts
     // pins every convention; this only checks the field stays sane.
+    // The field now keeps what was typed and the value is read from the whole text. "1.2.3"
+    // has a group of one digit, so it is neither 123 nor 1.23: it is refused, with a hint,
+    // instead of silently becoming some number (it used to show "123").
     await user.type(amount, "1.2.3");
-    expect(amount).toHaveValue("123");
+    expect(amount).toHaveValue("1.2.3");
+    expect(screen.getByText("Check the amount")).toBeInTheDocument();
     await user.clear(amount);
+    // More than a sompi: refused rather than clamped, so the figure paid is the figure shown.
     await user.type(amount, "0.123456789");
-    expect(amount).toHaveValue("0.12345678"); // clamped to a sompi
+    expect(amount).toHaveValue("0.123456789");
+    expect(screen.getByText("Check the amount")).toBeInTheDocument();
+    await user.clear(amount);
+    await user.type(amount, "0.12345678");
+    expect(screen.queryByText("Check the amount")).not.toBeInTheDocument();
   });
 
   it("warns when paying yourself", async () => {

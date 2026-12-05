@@ -24,6 +24,7 @@
 import { seal, unseal, type Sealed } from "./backup";
 import { readLocal } from "./lib/safestore";
 import { elapsedSince } from "./lib/elapsed";
+import { sendInProgress } from "./lib/sendjob";
 
 const LOCK_KEY = "app_lock_v2";
 /** Legacy per-wallet records, migrated on unlock. */
@@ -688,6 +689,14 @@ export function installAutoLock(onLocked: () => void): void {
   });
   setInterval(() => {
     if (document.hidden || !isLockEnabled() || !isUnlocked()) return;
+    // Not while a payment is being sent. Watching the progress is not "interaction", so a
+    // minute-long multi-part send hit the idle lock in the middle; the lock tears the whole
+    // tree down, and the Send screen came back knowing nothing of the payment still going out.
+    // Idle time starts counting again when it ends. Time in the BACKGROUND still locks.
+    if (sendInProgress()) {
+      touch();
+      return;
+    }
     if (shouldAutoLock(lockAfterSetting(), null, elapsedSince(lastActive))) fire();
   }, 1000);
 }

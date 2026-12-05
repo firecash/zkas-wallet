@@ -1,5 +1,5 @@
 import { VerifyPayment } from "../PaymentProof";
-import { looksLikeAddress, networkOf, sanitizeAmountInput } from "../lib/utils";
+import { addressNetwork, decimalMarkFor, looksLikeAddress, networkOf, sanitizeAmountInput, typedAmount, walletNetworkName } from "../lib/utils";
 import { consolidateNonCustodial, sendNonCustodial } from "../noncustodial";
 import { exclusiveMerge } from "../useMaintenance";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,10 +11,10 @@ import { resolveDeviceSeed } from "../lib/deviceseed";
 
 type ToolTab = "batch" | "maintenance" | "verify";
 
-// The fee field goes through the app's one money sanitiser. This file had its own, which
+// The fee field goes through the app's one money parser. This file had its own, which
 // deleted every non-[0-9.] character: a comma-decimal "0,03" became "003", a 3 ZKAS fee, and
-// a fee the user chose also raises the signing ceiling.
-const cleanAmount = sanitizeAmountInput;
+// a fee the user chose also raises the signing ceiling. The field keeps what was typed; the
+// value is read from the whole text (see parseAmountText).
 
 function parseSompi(value: string): bigint | null {
   const match = value.trim().match(/^(\d+)(?:\.(\d{1,8}))?$/);
@@ -30,7 +30,7 @@ function formatSompi(value: bigint): string {
 }
 
 function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [rows, setRows] = useState("");
   const [fee, setFee] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,8 +52,9 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
   // transcription error is exactly what happens here. Mining carried the same regex under a
   // comment claiming "the app already owns the real test and uses it in WalletTools" — it did
   // not: this was the instance that comment vouched for.
-  const invalid = parsed.find((row) => !looksLikeAddress(row.to) || row.amount_sompi == null);
-  const feeSompi = fee ? parseSompi(fee) : undefined;
+  // And of this wallet's NETWORK: a zkastest: line in a mainnet batch was well-formed and paid.
+  const invalid = parsed.find((row) => !looksLikeAddress(row.to) || addressNetwork(row.to) !== walletNetworkName(status?.network) || row.amount_sompi == null);
+  const feeSompi = fee ? parseSompi(sanitizeAmountInput(fee, decimalMarkFor(i18n.language))) : undefined;
   const total = parsed.reduce((sum, row) => sum + (row.amount_sompi ?? 0n), 0n);
   const send = async () => {
     setBusy(true);
@@ -102,7 +103,7 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
       <div className="batch-summary"><span>{t("batchSend.recipients", { n: parsed.length })}</span><strong>{t("batchSend.totalZkas", { amount: formatSompi(total) })}</strong></div>
       {invalid && <div className="control-error">{invalid.ambiguous ? t("batchSend.decimalComma", { line: invalid.line }) : t("batchSend.invalidLine", { line: invalid.line })}</div>}
       {fee && feeSompi == null && <div className="control-error">{t("batchSend.feeError")}</div>}
-      <details className="advanced-details"><summary>{t("batchSend.advancedFee")}</summary><label className="field-label">{t("batchSend.feePerTx")}<input className="control-input short-field" inputMode="decimal" value={fee} onChange={(event) => setFee(cleanAmount(event.target.value))} placeholder={t("batchSend.automatic")} /></label><p className="subtle">{t("batchSend.feeNote")}</p></details>
+      <details className="advanced-details"><summary>{t("batchSend.advancedFee")}</summary><label className="field-label">{t("batchSend.feePerTx")}<input className="control-input short-field" inputMode="decimal" value={fee} onChange={(event) => setFee(typedAmount(event.target.value))} placeholder={t("batchSend.automatic")} /></label><p className="subtle">{t("batchSend.feeNote")}</p></details>
       {error && <div className="control-error">{error}</div>}
       {result && <div className="msg ok">{result}</div>}
       <button className="btn" disabled={busy || !status?.synced || !parsed.length || !!invalid || (fee ? feeSompi == null : false) || total <= 0n} onClick={() => void send()}>{busy ? t("batchSend.building") : t("batchSend.reviewSend", { n: parsed.length || "" })}</button>

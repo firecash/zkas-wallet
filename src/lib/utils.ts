@@ -49,6 +49,36 @@ export function looksLikeAddress(a: string): boolean {
   return /^(zkas|firecash)(test|sim|dev)?:[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{60,80}$/.test(s);
 }
 
+export type AddressNetwork = "mainnet" | "testnet" | "devnet" | "simnet";
+
+/// The network an address is for, from its prefix (zkas: mainnet, zkastest: testnet, zkasdev:
+/// devnet, zkassim: simnet; the legacy firecash prefixes likewise), or null when it is not one.
+///
+/// `looksLikeAddress` accepts all four families, and nothing compared the family with the
+/// wallet's: a zkastest: address pasted into a mainnet wallet passed every check here and was
+/// paid. The on-chain payment is to a key, not a prefix, so the money went to whoever holds
+/// that key on mainnet, which is usually nobody's wallet that is watching.
+export function addressNetwork(a: string): AddressNetwork | null {
+  const m = /^(?:zkas|firecash)(test|sim|dev)?:/.exec(a.trim());
+  if (!m) return null;
+  return m[1] === "test" ? "testnet" : m[1] === "dev" ? "devnet" : m[1] === "sim" ? "simnet" : "mainnet";
+}
+
+/// The wallet's network as walletd reports it ("mainnet", "testnet-10", …), reduced to the
+/// address families above. Absent means mainnet, the chain everything actually runs on.
+export function walletNetworkName(network: string | null | undefined): AddressNetwork {
+  const n = (network ?? "mainnet").toLowerCase();
+  if (n.startsWith("testnet")) return "testnet";
+  if (n.startsWith("devnet")) return "devnet";
+  if (n.startsWith("simnet")) return "simnet";
+  return "mainnet";
+}
+
+/// A recipient this wallet can pay: a well-formed address of the wallet's own network.
+export function recipientOk(a: string, network: string | null | undefined): boolean {
+  return looksLikeAddress(a) && addressNetwork(a) === walletNetworkName(network);
+}
+
 // A scanned QR may be a bare address ("zkas:pxvt…") or a payment URI carrying
 // an amount ("zkas:pxvt…?amount=1.5"). Split off the address and, if present,
 // a numeric amount the caller can prefill.
@@ -112,58 +142,127 @@ export function trimTrailingZeros(fixed: string): string {
   return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
-export function sanitizeAmountInput(raw: string): string {
-  // Separators first, and this is not cosmetic. Stripping every non-[0-9.] turned
-  // "1,5" into "15" — a TEN-TIMES overpayment, typed by anyone who writes decimals
-  // with a comma, which is most of Europe and Latin America and the majority of
-  // the 24 languages this wallet ships in. Nothing on screen ever said 1.5.
-  //
-  // Both marks can appear together ("1.000,50", "1,000.50"), so the LAST one is
-  // the decimal separator and anything earlier is grouping. Arabic-Indic and
-  // Persian digits, and the Arabic decimal mark, map to their ASCII forms —
-  // otherwise an Arabic or Farsi keyboard produces an empty field.
-  // An EXPONENT first, before anything strips characters.
-  //
-  // `1e-7` reached here and came back as "17" — the digits concatenated with the `e` and
-  // the `-` thrown away. That is a value 170 million times larger than what was written,
-  // and it is the same mistake this function exists to prevent: the note below is about
-  // "1,5" becoming "15", a ten-times overpayment. An exponent is worse by seven orders of
-  // magnitude.
-  //
-  // It is expanded rather than rejected, because someone who writes 1e-7 means 1e-7. Eight
-  // decimals is the whole precision of the chain, so toFixed(8) loses nothing; anything at
-  // or above 1e21 is refused outright, since toFixed itself returns exponential notation up
-  // there and no balance can reach it.
-  const exp = raw.trim();
-  if (/^[+-]?(\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(exp)) {
-    const n = Number(exp);
-    if (!Number.isFinite(n) || n < 0 || Math.abs(n) >= 1e21) return "";
-    return trimTrailingZeros(n.toFixed(8));
-  }
-
-  const digits = raw
+/// What the amount FIELD shows: exactly what was typed, with Arabic-Indic and Persian digits and
+/// the Arabic decimal/thousands marks mapped to their ASCII forms (an Arabic or Farsi keyboard
+/// would otherwise produce a field nothing can read). Nothing is removed or reordered.
+///
+/// The field used to hold `sanitizeAmountInput(previous + keystroke)` — the sanitiser applied
+/// to its OWN earlier output, one keystroke at a time. Each step was right for the string it
+/// saw and the sequence was wrong: typing "1,000.50" went "1," -> "1." -> "1.0" -> "1.00" ->
+/// "1.000" -> "1.000." (two dots: grouping, so "1000") -> ... -> 100050, a hundred times the
+/// amount on screen moments earlier. "12..5" became 125 and "1.5." became 15. So the field now
+/// keeps the text and the VALUE is read from the whole string, once, by `parseAmountText`.
+export function typedAmount(raw: string): string {
+  return raw
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
     .replace(/[\u066b\u066c]/g, (m) => (m === "\u066b" ? "." : ","));
-  // Which mark is the DECIMAL one:
-  //  - both present ("1.000,50", "1,000.50") -> the last one; the other groups.
-  //  - one kind, repeated ("1.234.567")      -> grouping, there is no decimal.
-  //    Treating the last as the decimal here gave 1234.567 for 1.234.567 — a
-  //    thousand-fold error on a perfectly ordinary European amount.
-  //  - one kind, once ("1,5" / "0.5")        -> the decimal.
-  const dots = (digits.match(/\./g) ?? []).length;
-  const commas = (digits.match(/,/g) ?? []).length;
+}
+
+export type AmountText =
+  | { kind: "empty" }
+  /// A plain ASCII decimal: digits, at most one ".", at most 8 places.
+  | { kind: "ok"; value: string }
+  /// Half-typed but heading somewhere valid ("1." / "1,"): not an amount yet, nothing to warn about.
+  | { kind: "incomplete" }
+  /// Malformed or ambiguous: the user must fix it. Never guessed at.
+  | { kind: "invalid" };
+
+/// The decimal mark the given UI language writes ("," for de/fr/ru/…, "." for en/zh/ja/…), or
+/// undefined when the platform cannot say. Used ONLY to refuse an ambiguous "1,000" / "1.000":
+/// a single mark followed by exactly three digits is a thousands separator to one reader and a
+/// decimal point to another, and the two readings differ a thousand-fold.
+export function decimalMarkFor(lang?: string): "." | "," | undefined {
+  try {
+    const mark = new Intl.NumberFormat(lang).formatToParts(1.5).find((p) => p.type === "decimal")?.value;
+    if (mark === ",") return ",";
+    if (mark === "." || mark === "\u066b") return ".";
+  } catch {
+    /* an unknown tag: no locale rule, the plain reading applies */
+  }
+  return undefined;
+}
+
+const GROUP_SPACES = /[ \u00a0\u202f\u2009'\u2019]/;
+
+/// Read an amount from the WHOLE text of a money field, strictly.
+///
+/// - One decimal separator. With both "." and "," present, the LAST mark is the decimal and the
+///   other kind is grouping ("1.000,50", "1,000.50"). One kind repeated is grouping only
+///   ("1.234.567"). One kind once is the decimal ("1,5", "0.5") — unless it is followed by
+///   exactly three digits after a 1-3 digit whole part that does not start with 0 AND it is
+///   not `localeDecimal`: "1,000" for an English reader, "1.000" for a German one. That is
+///   ambiguous and refused.
+/// - Grouping (".", ",", or a space/apostrophe) is accepted only if it is ONE kind throughout,
+///   the first group has 1-3 digits and every later group exactly 3.
+/// - Two separators in a row, a separator at the start of a grouped number, a stray character,
+///   more than 8 decimals (a sompi is 1e-8; more would be silently cut) -> invalid.
+/// - A trailing decimal mark ("1.") -> incomplete: no value, no warning.
+/// - Exponents keep their expansion rule: "1e-7" is 0.0000001, negative or >= 1e21 refused.
+export function parseAmountText(raw: string, localeDecimal?: "." | ","): AmountText {
+  const s = typedAmount(raw).trim();
+  if (s === "") return { kind: "empty" };
+  // An EXPONENT first. `1e-7` once reached the old sanitiser and came back as "17" — the digits
+  // concatenated, the exponent thrown away: 170 million times what was written. It is expanded,
+  // because someone who writes 1e-7 means 1e-7. Eight decimals is the chain's whole precision,
+  // so toFixed(8) loses nothing; at or above 1e21 toFixed itself turns exponential and no
+  // balance reaches it, so it is refused.
+  if (/^[+-]?(\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(s)) {
+    const n = Number(s);
+    if (!Number.isFinite(n) || n < 0 || Math.abs(n) >= 1e21) return { kind: "invalid" };
+    return { kind: "ok", value: trimTrailingZeros(n.toFixed(8)) };
+  }
+  if (!/^[0-9., \u00a0\u202f\u2009'\u2019]+$/.test(s)) return { kind: "invalid" };
+  // Two marks in a row ("12..5", "1,.5") are a slip, not a number.
+  if (/[^0-9][^0-9]/.test(s)) return { kind: "invalid" };
+  const marks: { c: string; i: number }[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c < "0" || c > "9") marks.push({ c: GROUP_SPACES.test(c) ? " " : c, i });
+  }
+  const pointLike = marks.filter((m) => m.c === "." || m.c === ",");
+  const kinds = new Set(pointLike.map((m) => m.c));
   let decimalAt = -1;
-  if (dots > 0 && commas > 0) decimalAt = Math.max(digits.lastIndexOf("."), digits.lastIndexOf(","));
-  else if (dots === 1) decimalAt = digits.lastIndexOf(".");
-  else if (commas === 1) decimalAt = digits.lastIndexOf(",");
-  let v =
-    decimalAt === -1
-      ? digits.replace(/[^0-9]/g, "")
-      : digits.slice(0, decimalAt).replace(/[^0-9]/g, "") + "." + digits.slice(decimalAt + 1).replace(/[^0-9]/g, "");
-  const dot = v.indexOf(".");
-  if (dot !== -1) v = v.slice(0, dot + 1 + 8);
-  return v;
+  if (kinds.size === 2) decimalAt = pointLike[pointLike.length - 1].i;
+  else if (pointLike.length === 1) decimalAt = pointLike[0].i;
+  // else: none, or one kind repeated — all grouping.
+  if (decimalAt === s.length - 1) {
+    // "1." / "1,000." — heading for a decimal: incomplete if one more digit would make it a
+    // valid amount ("1,000." is unambiguous once the "." is there, though "1,000" alone is not).
+    return parseAmountText(s + "0", localeDecimal).kind === "ok" ? { kind: "incomplete" } : { kind: "invalid" };
+  }
+  const whole = decimalAt === -1 ? s : s.slice(0, decimalAt);
+  const frac = decimalAt === -1 ? "" : s.slice(decimalAt + 1);
+  if (!/^\d*$/.test(frac) || frac.length > 8) return { kind: "invalid" };
+  const groupMarks = new Set([...whole].filter((c) => c < "0" || c > "9").map((c) => (GROUP_SPACES.test(c) ? " " : c)));
+  if (groupMarks.size > 1) return { kind: "invalid" };
+  let digits = whole;
+  if (groupMarks.size === 1) {
+    const g = [...groupMarks][0];
+    if (decimalAt !== -1 && g === s[decimalAt]) return { kind: "invalid" };
+    const groups = whole.split(/[^0-9]/);
+    if (!/^\d{1,3}$/.test(groups[0]) || groups.slice(1).some((x) => !/^\d{3}$/.test(x))) return { kind: "invalid" };
+    digits = groups.join("");
+  } else if (decimalAt !== -1 && kinds.size === 1 && frac.length === 3 && /^[1-9]\d{0,2}$/.test(whole) && localeDecimal !== undefined && localeDecimal !== s[decimalAt]) {
+    // "1,000" to someone whose decimal mark is "." (or "1.000" with ","): a thousand, or one?
+    return { kind: "invalid" };
+  }
+  if (digits === "" && frac === "") return { kind: "invalid" };
+  return { kind: "ok", value: frac ? `${digits}.${frac}` : digits };
+}
+
+/// A plain ASCII amount ("1.234", from Max, a payment link or a QR) written the way the field
+/// will read it back. For a reader whose decimal mark is "," the "." becomes ",": "1.234" is
+/// otherwise a thousands-grouped 1234 to them, and the field refuses it as ambiguous.
+export function amountForField(ascii: string, localeDecimal?: "." | ","): string {
+  return localeDecimal === "," ? ascii.replace(".", ",") : ascii;
+}
+
+/// The VALUE of a money field as a plain ASCII decimal, or "" when it is empty, half-typed or
+/// not a clean amount (see `parseAmountText`). Never a reinterpretation of what was typed.
+export function sanitizeAmountInput(raw: string, localeDecimal?: "." | ","): string {
+  const r = parseAmountText(raw, localeDecimal);
+  return r.kind === "ok" ? r.value : "";
 }
 
 // "12.34500000" or "12.345" -> 12.345 (number); NaN if not a clean amount.

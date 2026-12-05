@@ -1280,6 +1280,16 @@ export const api = {
       { session, sigs },
       60_000,
     ).then(saneSubmit),
+  /// What became of a payment sent under request id `id` (walletd `GET /api/wallet/requests/{id}`):
+  /// `in_progress`, or `sent` with its transactions. A 404 (thrown, `httpStatus` 404) means
+  /// walletd holds no record of it going out.
+  requestStatus: (id: string) =>
+    req<{ request_id: string; state: "in_progress" | "sent"; amount_sompi_exact?: string; fee_sompi_exact?: string; tx_count?: number; transactions?: { txid: string; state: string; depth?: number }[] }>(
+      "GET",
+      `/api/wallet/requests/${encodeURIComponent(id)}`,
+      undefined,
+      15_000,
+    ),
   sign: (message: string) =>
     req<{ address: string; message: string; signature: string; note: string }>("POST", "/api/wallet/sign", { message }, 15_000),
   // Coin-holder voting (walletd `vote` module). The daemon proves ballots; it never posts one

@@ -1900,7 +1900,20 @@
     "sendDropVotes": "それでも送信して投票を取り下げる",
     "keptForVotes": "一部のコインは投票のために確保されています。それらが必要な支払いは事前に確認します。",
     "memoRoom": "{{used}} / {{max}} バイト使用",
-    "memoFull": "メモがいっぱいです（{{max}} バイト）"
+    "memoFull": "メモがいっぱいです（{{max}} バイト）",
+    "checkAmount": "金額を確認してください",
+    "wrongNetworkAddress": "これは {{network}} のアドレスです。このウォレットは {{wallet}} にあります。",
+    "inFlightTitle": "支払いはまだ送信中です",
+    "inFlightSentTitle": "支払いを送信しました",
+    "inFlightBody": "{{amount}} ZKAS を {{to}} へ",
+    "inFlightChecking": "状態を確認しています…",
+    "inFlightPending": "ウォレットサービスがまだ送信中です。少ししてからもう一度確認してください。",
+    "inFlightSent": "ウォレットサービスはこの支払いを送信しました。履歴に表示されます。",
+    "inFlightNotSent": "ウォレットサービスにはこの支払いが送信された記録がありません。もう一度送ると同じリクエストで送られるため、二重に支払われることはありません。",
+    "inFlightUnknown": "今は状態を確認できませんでした。もう一度送る前に履歴を確認してください。",
+    "inFlightCheckAgain": "もう一度確認",
+    "inFlightBack": "フォームに戻る",
+    "inFlightDone": "完了"
   },
   "sign": {
     "title": "メッセージに署名",

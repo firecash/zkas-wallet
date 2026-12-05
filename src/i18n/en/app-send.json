@@ -80,7 +80,20 @@
     "sendDropVotes": "Send anyway and drop those votes",
     "keptForVotes": "Some of your coins are kept for your votes. A payment that needs them asks first.",
     "memoRoom": "{{used}} / {{max}} bytes used",
-    "memoFull": "The note is full ({{max}} bytes)"
+    "memoFull": "The note is full ({{max}} bytes)",
+    "checkAmount": "Check the amount",
+    "wrongNetworkAddress": "This is a {{network}} address. This wallet is on {{wallet}}.",
+    "inFlightTitle": "A payment is still being sent",
+    "inFlightSentTitle": "Payment sent",
+    "inFlightBody": "{{amount}} ZKAS to {{to}}",
+    "inFlightChecking": "Checking its status…",
+    "inFlightPending": "The wallet service is still sending it. Check again in a moment.",
+    "inFlightSent": "The wallet service sent this payment. It will show in History.",
+    "inFlightNotSent": "The wallet service has no record of this payment going out. If you send it again, it goes under the same request, so it cannot be paid twice.",
+    "inFlightUnknown": "Its status could not be checked right now. Look in History before sending it again.",
+    "inFlightCheckAgain": "Check again",
+    "inFlightBack": "Back to the form",
+    "inFlightDone": "Done"
   },
   "sign": {
     "title": "Sign message",

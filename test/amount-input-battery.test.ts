@@ -47,14 +47,19 @@ describe("sanitizeAmountInput, by convention", () => {
   });
 
   it("never keeps more than the chain's eight decimals", () => {
-    expect(sanitizeAmountInput("1.123456789012")).toBe("1.12345678");
+    // Was clamped to "1.12345678". Now that the field shows what was typed, cutting the ninth
+    // digit off would pay something other than the figure on screen without saying so: more
+    // than eight decimals is refused ("Check the amount") instead. Deliberate spec change.
+    expect(sanitizeAmountInput("1.123456789012")).toBe("");
+    expect(sanitizeAmountInput("1.12345678")).toBe("1.12345678");
   });
 
   it("a negative sign is never silently dropped into a positive amount", () => {
     // The minus is not a digit, so it is stripped — the result must not be a LARGER
     // positive number than anything the user could have meant.
     const out = sanitizeAmountInput("-5");
-    expect(out === "" || out === "5").toBe(true);
+    expect(out).toBe(""); // refused outright now; "5" is no longer an allowed reading
+
   });
 
   it("parseAmount refuses anything that is not a clean amount", () => {

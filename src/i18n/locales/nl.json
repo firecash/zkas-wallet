@@ -143,7 +143,20 @@
     "sendDropVotes": "Toch verzenden en die stemmen opgeven",
     "keptForVotes": "Sommige van je munten worden bewaard voor je stemmen. Een betaling die ze nodig heeft, vraagt het eerst.",
     "memoRoom": "{{used}} / {{max}} bytes gebruikt",
-    "memoFull": "De notitie is vol ({{max}} bytes)"
+    "memoFull": "De notitie is vol ({{max}} bytes)",
+    "checkAmount": "Controleer het bedrag",
+    "wrongNetworkAddress": "Dit is een {{network}}-adres. Deze wallet zit op {{wallet}}.",
+    "inFlightTitle": "Er wordt nog een betaling verstuurd",
+    "inFlightSentTitle": "Betaling verstuurd",
+    "inFlightBody": "{{amount}} ZKAS naar {{to}}",
+    "inFlightChecking": "Status wordt gecontroleerd…",
+    "inFlightPending": "De walletdienst is hem nog aan het versturen. Controleer zo nog eens.",
+    "inFlightSent": "De walletdienst heeft deze betaling verstuurd. Hij verschijnt in de geschiedenis.",
+    "inFlightNotSent": "De walletdienst heeft geen gegevens dat deze betaling is verstuurd. Als je hem opnieuw verstuurt, gaat hij onder hetzelfde verzoek, dus hij kan niet twee keer betaald worden.",
+    "inFlightUnknown": "De status kan nu niet worden gecontroleerd. Kijk in de geschiedenis voordat je hem opnieuw verstuurt.",
+    "inFlightCheckAgain": "Opnieuw controleren",
+    "inFlightBack": "Terug naar het formulier",
+    "inFlightDone": "Klaar"
   },
   "sign": {
     "title": "Bericht ondertekenen",

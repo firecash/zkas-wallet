@@ -143,7 +143,20 @@
     "sendDropVotes": "Yine de gönder ve bu oylardan vazgeç",
     "keptForVotes": "Coinlerinizin bir kısmı oylarınız için tutuluyor. Onlara ihtiyaç duyan bir ödeme önce sorar.",
     "memoRoom": "{{used}} / {{max}} bayt kullanıldı",
-    "memoFull": "Not dolu ({{max}} bayt)"
+    "memoFull": "Not dolu ({{max}} bayt)",
+    "checkAmount": "Tutarı kontrol edin",
+    "wrongNetworkAddress": "Bu bir {{network}} adresi. Bu cüzdan {{wallet}} ağında.",
+    "inFlightTitle": "Bir ödeme hâlâ gönderiliyor",
+    "inFlightSentTitle": "Ödeme gönderildi",
+    "inFlightBody": "{{amount}} ZKAS, alıcı {{to}}",
+    "inFlightChecking": "Durumu kontrol ediliyor…",
+    "inFlightPending": "Cüzdan hizmeti hâlâ gönderiyor. Birazdan tekrar kontrol edin.",
+    "inFlightSent": "Cüzdan hizmeti bu ödemeyi gönderdi. Geçmiş'te görünecek.",
+    "inFlightNotSent": "Cüzdan hizmetinde bu ödemenin gittiğine dair kayıt yok. Tekrar gönderirseniz aynı istekle gider, bu yüzden iki kez ödenemez.",
+    "inFlightUnknown": "Durum şu anda kontrol edilemedi. Tekrar göndermeden önce Geçmiş'e bakın.",
+    "inFlightCheckAgain": "Tekrar kontrol et",
+    "inFlightBack": "Forma dön",
+    "inFlightDone": "Tamam"
   },
   "sign": {
     "title": "Mesaj imzala",

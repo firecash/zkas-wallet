@@ -144,7 +144,20 @@
     "sendDropVotes": "Enviar mesmo assim e abrir mão desses votos",
     "keptForVotes": "Algumas das suas moedas estão guardadas para seus votos. Um pagamento que precise delas perguntará antes.",
     "memoRoom": "{{used}} / {{max}} bytes usados",
-    "memoFull": "A nota está cheia ({{max}} bytes)"
+    "memoFull": "A nota está cheia ({{max}} bytes)",
+    "checkAmount": "Confira o valor",
+    "wrongNetworkAddress": "Este é um endereço de {{network}}. Esta carteira está na {{wallet}}.",
+    "inFlightTitle": "Um pagamento ainda está sendo enviado",
+    "inFlightSentTitle": "Pagamento enviado",
+    "inFlightBody": "{{amount}} ZKAS para {{to}}",
+    "inFlightChecking": "Verificando o status…",
+    "inFlightPending": "O serviço da carteira ainda está enviando. Verifique de novo em instantes.",
+    "inFlightSent": "O serviço da carteira enviou este pagamento. Ele vai aparecer no histórico.",
+    "inFlightNotSent": "O serviço da carteira não tem registro de que este pagamento saiu. Se você enviar de novo, ele vai com a mesma solicitação, então não pode ser pago duas vezes.",
+    "inFlightUnknown": "Não foi possível verificar o status agora. Olhe o histórico antes de enviar de novo.",
+    "inFlightCheckAgain": "Verificar de novo",
+    "inFlightBack": "Voltar ao formulário",
+    "inFlightDone": "Concluído"
   },
   "sign": {
     "title": "Assinar mensagem",

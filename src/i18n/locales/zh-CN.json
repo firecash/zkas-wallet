@@ -80,7 +80,20 @@
     "sendDropVotes": "仍然发送并放弃这些投票",
     "keptForVotes": "您的部分币正为投票而保留。需要动用它们的付款会先询问您。",
     "memoRoom": "已用 {{used}} / {{max}} 字节",
-    "memoFull": "备注已满（{{max}} 字节）"
+    "memoFull": "备注已满（{{max}} 字节）",
+    "checkAmount": "请检查金额",
+    "wrongNetworkAddress": "这是 {{network}} 地址。此钱包在 {{wallet}} 上。",
+    "inFlightTitle": "有一笔付款仍在发送中",
+    "inFlightSentTitle": "付款已发送",
+    "inFlightBody": "{{amount}} ZKAS 发往 {{to}}",
+    "inFlightChecking": "正在查询状态…",
+    "inFlightPending": "钱包服务仍在发送。请稍后再查看。",
+    "inFlightSent": "钱包服务已发送这笔付款。它会显示在历史记录中。",
+    "inFlightNotSent": "钱包服务没有这笔付款已发出的记录。如果再次发送，它会使用同一个请求，因此不会被付两次。",
+    "inFlightUnknown": "暂时无法查询状态。再次发送前请先查看历史记录。",
+    "inFlightCheckAgain": "再次查询",
+    "inFlightBack": "返回表单",
+    "inFlightDone": "完成"
   },
   "sign": {
     "title": "签名消息",

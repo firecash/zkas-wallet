@@ -24,15 +24,20 @@ describe("amount input cannot silently change the number", () => {
     expect(sanitizeAmountInput("۱۲۳")).toBe("123");
   });
 
-  it("still clamps to 8 decimals and still refuses junk", () => {
-    expect(sanitizeAmountInput("1.123456789012")).toBe("1.12345678");
+  it("refuses more than 8 decimals and junk", () => {
+    // Was "clamps to 8 decimals" ("1.12345678"). With the typed text kept in the field, a
+    // silent cut pays a figure that is not the one shown, so it is refused instead (spec
+    // change for the strict parser; see test/amount-strict.test.ts).
+    expect(sanitizeAmountInput("1.123456789012")).toBe("");
     expect(sanitizeAmountInput("abc")).toBe("");
   });
 
   it("never turns a negative or an exponent into a larger positive number", () => {
     // "-5" previously became "5" with the Review button ENABLED, and "1e9" became "19".
     expect(parseAmount(sanitizeAmountInput("-5"))).not.toBe(15);
-    expect(sanitizeAmountInput("-5")).toBe("5");
+    // Was "5": the minus was stripped. The strict parser refuses a sign instead of reading
+    // the amount some other way than it was written (spec change, not a weakened test).
+    expect(sanitizeAmountInput("-5")).toBe("");
 
     // This line used to read `toBe("19")`, with the comment "documented: still
     // digit-joining" — recording the digit-joining as accepted rather than fixing it. It

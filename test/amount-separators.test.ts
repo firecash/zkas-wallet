@@ -12,9 +12,10 @@ describe("amount separators", () => {
     ["1.234.567", "1234567"],       // one mark repeated: grouping, no decimal
     ["1,234,567", "1234567"],
     ["1 234,56", "1234.56"],        // space grouping
-    ["0.123456789", "0.12345678"],  // clamped to a sompi
+    ["0.123456789", ""],            // more than a sompi: refused, no longer silently cut
     ["12", "12"],
-    ["1.", "1."],                   // mid-typing must survive
+    ["1.", ""],                     // half-typed: no value yet. The FIELD keeps "1." now (it is
+                                    // no longer rewritten per keystroke; see amount-strict.test)
     ["١٢٫٥", "12.5"], // Arabic-Indic digits and decimal mark
   ];
   for (const [input, want] of cases) {

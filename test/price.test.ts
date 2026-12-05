@@ -73,7 +73,8 @@ describe("fmtFiat", () => {
   });
 
   it("formats the ranges the wallet actually shows", () => {
-    const p = { usdPerZkas: 0.00215, kasPerZkas: 0, asOf: 0 };
+    // A current figure: since the age limit, asOf 0 (1970) is a price too old to show.
+    const p = { usdPerZkas: 0.00215, kasPerZkas: 0, asOf: Date.now() };
     expect(fmtFiat(0, p)).toBe("$0.00");
     expect(fmtFiat(1, p)).toBe("<$0.01");          // a single coin is sub-cent at this rate
     expect(fmtFiat(100, p)).toBe("$0.215");        // under a dollar keeps three places

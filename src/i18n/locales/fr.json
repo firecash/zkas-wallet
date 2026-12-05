@@ -144,7 +144,20 @@
     "sendDropVotes": "Envoyer quand même et abandonner ces votes",
     "keptForVotes": "Certaines de vos pièces sont gardées pour vos votes. Un paiement qui en a besoin demandera d'abord.",
     "memoRoom": "{{used}} / {{max}} octets utilisés",
-    "memoFull": "La note est pleine ({{max}} octets)"
+    "memoFull": "La note est pleine ({{max}} octets)",
+    "checkAmount": "Vérifiez le montant",
+    "wrongNetworkAddress": "C'est une adresse {{network}}. Ce portefeuille est sur {{wallet}}.",
+    "inFlightTitle": "Un paiement est encore en cours d'envoi",
+    "inFlightSentTitle": "Paiement envoyé",
+    "inFlightBody": "{{amount}} ZKAS à {{to}}",
+    "inFlightChecking": "Vérification de son état…",
+    "inFlightPending": "Le service du portefeuille l'envoie encore. Vérifiez à nouveau dans un instant.",
+    "inFlightSent": "Le service du portefeuille a envoyé ce paiement. Il apparaîtra dans l'historique.",
+    "inFlightNotSent": "Le service du portefeuille n'a aucune trace de l'envoi de ce paiement. Si vous le renvoyez, il part sous la même demande et ne peut pas être payé deux fois.",
+    "inFlightUnknown": "Impossible de vérifier son état pour le moment. Regardez l'historique avant de le renvoyer.",
+    "inFlightCheckAgain": "Vérifier à nouveau",
+    "inFlightBack": "Retour au formulaire",
+    "inFlightDone": "Terminé"
   },
   "sign": {
     "title": "Signer un message",

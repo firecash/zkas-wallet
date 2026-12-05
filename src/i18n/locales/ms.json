@@ -160,7 +160,20 @@
     "sendDropVotes": "Hantar juga dan lepaskan undi tersebut",
     "keptForVotes": "Sebahagian syiling anda disimpan untuk undi anda. Pembayaran yang memerlukannya akan bertanya dahulu.",
     "memoRoom": "{{used}} / {{max}} bait digunakan",
-    "memoFull": "Nota penuh ({{max}} bait)"
+    "memoFull": "Nota penuh ({{max}} bait)",
+    "checkAmount": "Semak jumlahnya",
+    "wrongNetworkAddress": "Ini alamat {{network}}. Dompet ini berada di {{wallet}}.",
+    "inFlightTitle": "Satu pembayaran masih dihantar",
+    "inFlightSentTitle": "Pembayaran dihantar",
+    "inFlightBody": "{{amount}} ZKAS kepada {{to}}",
+    "inFlightChecking": "Menyemak statusnya…",
+    "inFlightPending": "Perkhidmatan dompet masih menghantarnya. Semak semula sebentar lagi.",
+    "inFlightSent": "Perkhidmatan dompet telah menghantar pembayaran ini. Ia akan muncul dalam Sejarah.",
+    "inFlightNotSent": "Perkhidmatan dompet tiada rekod bahawa pembayaran ini telah keluar. Jika anda menghantarnya semula, ia menggunakan permintaan yang sama, jadi ia tidak boleh dibayar dua kali.",
+    "inFlightUnknown": "Statusnya tidak dapat disemak sekarang. Lihat Sejarah sebelum menghantarnya semula.",
+    "inFlightCheckAgain": "Semak semula",
+    "inFlightBack": "Kembali ke borang",
+    "inFlightDone": "Selesai"
   },
   "sign": {
     "title": "Tandatangan mesej",

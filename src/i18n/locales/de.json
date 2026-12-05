@@ -143,7 +143,20 @@
     "sendDropVotes": "Trotzdem senden und diese Stimmen aufgeben",
     "keptForVotes": "Einige deiner Münzen werden für deine Stimmen zurückgehalten. Eine Zahlung, die sie braucht, fragt vorher.",
     "memoRoom": "{{used}} / {{max}} Bytes belegt",
-    "memoFull": "Die Notiz ist voll ({{max}} Bytes)"
+    "memoFull": "Die Notiz ist voll ({{max}} Bytes)",
+    "checkAmount": "Betrag prüfen",
+    "wrongNetworkAddress": "Das ist eine {{network}}-Adresse. Diese Wallet ist im {{wallet}}.",
+    "inFlightTitle": "Eine Zahlung wird noch gesendet",
+    "inFlightSentTitle": "Zahlung gesendet",
+    "inFlightBody": "{{amount}} ZKAS an {{to}}",
+    "inFlightChecking": "Status wird geprüft…",
+    "inFlightPending": "Der Wallet-Dienst sendet sie noch. Prüfe gleich noch einmal.",
+    "inFlightSent": "Der Wallet-Dienst hat diese Zahlung gesendet. Sie erscheint im Verlauf.",
+    "inFlightNotSent": "Der Wallet-Dienst hat keinen Eintrag, dass diese Zahlung rausging. Sendest du sie erneut, läuft sie unter derselben Anfrage und kann nicht doppelt bezahlt werden.",
+    "inFlightUnknown": "Der Status lässt sich gerade nicht prüfen. Sieh im Verlauf nach, bevor du sie erneut sendest.",
+    "inFlightCheckAgain": "Erneut prüfen",
+    "inFlightBack": "Zurück zum Formular",
+    "inFlightDone": "Fertig"
   },
   "sign": {
     "title": "Nachricht signieren",

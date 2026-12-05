@@ -22,6 +22,7 @@ import { error as diagError, event as diagEvent, span as diagSpan } from "./diag
 import { api, type PrepareResp } from "./api";
 import { elapsedSince } from "./lib/elapsed";
 import { readLocal, writeLocal } from "./lib/safestore";
+import { noteSendRequestId } from "./lib/sendjob";
 import { fvkHex, verifyAndSignPayment, type Network } from "./signer";
 import { feeReserveSompi, minRelayFeeForSpends } from "./fees";
 import i18n from "./i18n";
@@ -565,9 +566,22 @@ export async function sendNonCustodial(
   // other coins instead of being told "already sent" (e2e 5 Nov: ids cbca93d2… then 01fd9bc1…),
   // so a payment whose answer was lost was paid twice — on the normal Confirm path.
   const { rid, retry } = adopted && ahead ? { rid: ahead.rid, retry: ahead.retry } : requestIdFor(intent);
+  // Kept against this payment BEFORE anything is asked of walletd, not only after an unknown
+  // submit. The Send screen can be torn down mid-payment (the app lock replaces the whole tree;
+  // a reload or a killed app loses everything in memory) while this promise carries on, and the
+  // screen that comes back restored the draft with no knowledge of it: one more Confirm drew a
+  // FRESH id and walletd built a second payment from other coins. Persisted here, any resend of
+  // the same payment reuses this id and is answered "already sent". Forgotten only once the
+  // outcome is definite (see the end of this function and the catch below).
+  rememberUnknownSubmit(intent, rid);
+  noteSendRequestId(rid);
+  /// Whether anything of this payment may be on the network with an unknown fate: a submit
+  /// without an answer, a chunk already broadcast, or walletd claiming it was sent already.
+  let fateUnknown = false;
   // An unknown submit outcome: keep the id against this payment, and against the remainder the
   // app then offers (see rememberUnknownSubmit). `owed` is this transaction's amount.
   const noteUnknown = (chunk: number) => {
+    fateUnknown = true;
     rememberUnknownSubmit(intent, rid);
     if (chunk > 0) rememberUnknownSubmit(prepareKey(to, owed, fee, memo, allowMultipleTransactions), chunkRid(rid, chunk));
   };
@@ -635,6 +649,7 @@ export async function sendNonCustodial(
           if ((e as { reserved?: boolean })?.reserved) throw new ReservedCoinsError(i18n.t("send.reservedCoins"));
           const done = alreadySentOf(e);
           if (!done) throw e;
+          fateUnknown = true;
           const paid = BigInt(done.amount_sompi_exact ?? Math.round(done.amount_sompi));
           const paidFee = BigInt(done.fee_sompi_exact ?? Math.round(done.fee_sompi));
           if (!retry || paid <= 0n || paid > owed || paidFee < 0n) throw new Error(i18n.t("noncustodial.amountChanged"));
@@ -779,6 +794,11 @@ export async function sendNonCustodial(
     }
   } catch (e) {
     diagError("send", "error", e, { kind: "noncustodial", stage, parts_sent: sentParts.length });
+    // A DEFINITE failure — refused before anything of it could have gone out — releases the id,
+    // so a later payment of the same figure to the same address is a new payment. Not when the
+    // id predates this attempt (`retry`: an earlier attempt's fate is still unknown), and not
+    // when this attempt itself may have reached the network.
+    if (!retry && !fateUnknown && sentParts.length === 0 && !(e instanceof SubmitUnknownError)) forgetUnknownSubmit(intent);
     // A failure after ≥1 broadcast is NOT a plain failure: those chunks are real
     // money in flight. Hand the caller the parts so it can record them (History +
     // optimistic balance) before showing the error — otherwise the balance keeps

@@ -80,7 +80,20 @@
     "sendDropVotes": "Wyślij mimo to i zrezygnuj z tych głosów",
     "keptForVotes": "Część twoich monet jest zachowana dla twoich głosów. Płatność, która ich wymaga, najpierw zapyta.",
     "memoRoom": "Użyto {{used}} / {{max}} bajtów",
-    "memoFull": "Notatka jest pełna ({{max}} bajtów)"
+    "memoFull": "Notatka jest pełna ({{max}} bajtów)",
+    "checkAmount": "Sprawdź kwotę",
+    "wrongNetworkAddress": "To jest adres sieci {{network}}. Ten portfel działa w sieci {{wallet}}.",
+    "inFlightTitle": "Płatność jest nadal wysyłana",
+    "inFlightSentTitle": "Płatność wysłana",
+    "inFlightBody": "{{amount}} ZKAS do {{to}}",
+    "inFlightChecking": "Sprawdzanie stanu…",
+    "inFlightPending": "Usługa portfela nadal ją wysyła. Sprawdź ponownie za chwilę.",
+    "inFlightSent": "Usługa portfela wysłała tę płatność. Pojawi się w historii.",
+    "inFlightNotSent": "Usługa portfela nie ma zapisu, że ta płatność wyszła. Jeśli wyślesz ją ponownie, pójdzie w ramach tego samego żądania, więc nie zostanie opłacona dwa razy.",
+    "inFlightUnknown": "Nie udało się teraz sprawdzić stanu. Zajrzyj do historii, zanim wyślesz ją ponownie.",
+    "inFlightCheckAgain": "Sprawdź ponownie",
+    "inFlightBack": "Wróć do formularza",
+    "inFlightDone": "Gotowe"
   },
   "sign": {
     "title": "Podpisz wiadomość",

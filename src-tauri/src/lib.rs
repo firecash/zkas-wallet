@@ -1323,6 +1323,18 @@ fn allowed_wallet_api_path(path: &str) -> bool {
             // comment above records for the previous four.
             | "/api/checkpoint"
     )
+        // What became of a payment sent under a request id (the Send screen asks after a
+        // reload or a lost answer). The id is the path's last segment, so it is checked
+        // here rather than listed: letters, digits, '-' and '.', starting with a letter or
+        // digit, so it cannot step out of the route.
+        || path.strip_prefix("/api/wallet/requests/").is_some_and(request_id_ok)
+}
+
+fn request_id_ok(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 128
+        && id.as_bytes()[0].is_ascii_alphanumeric()
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
 }
 
 #[cfg(test)]
@@ -1337,6 +1349,15 @@ mod api_path_tests {
         assert!(allowed_wallet_api_path(bare("/api/wallet/history")));
         assert!(!allowed_wallet_api_path(bare("/api/wallet/history/../reveal?x=1")));
         assert!(!allowed_wallet_api_path(bare("/api/admin?limit=50")));
+    }
+    #[test]
+    fn a_request_status_takes_only_a_plain_id() {
+        assert!(allowed_wallet_api_path("/api/wallet/requests/3f2a9c1e-7b4d-4e8a-9f00-1c2d3e4f5a6b"));
+        assert!(allowed_wallet_api_path("/api/wallet/requests/3f2a9c1e.1"));
+        assert!(!allowed_wallet_api_path("/api/wallet/requests/"));
+        assert!(!allowed_wallet_api_path("/api/wallet/requests/.."));
+        assert!(!allowed_wallet_api_path("/api/wallet/requests/a/../../reveal"));
+        assert!(!allowed_wallet_api_path("/api/wallet/requests/a%2F.."));
     }
 }
 

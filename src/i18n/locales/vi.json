@@ -143,7 +143,20 @@
     "sendDropVotes": "Vẫn gửi và bỏ các phiếu đó",
     "keptForVotes": "Một số coin của bạn đang được giữ cho phiếu bầu. Khoản thanh toán cần đến chúng sẽ hỏi trước.",
     "memoRoom": "Đã dùng {{used}} / {{max}} byte",
-    "memoFull": "Ghi chú đã đầy ({{max}} byte)"
+    "memoFull": "Ghi chú đã đầy ({{max}} byte)",
+    "checkAmount": "Kiểm tra số tiền",
+    "wrongNetworkAddress": "Đây là địa chỉ {{network}}. Ví này đang ở {{wallet}}.",
+    "inFlightTitle": "Một khoản thanh toán vẫn đang được gửi",
+    "inFlightSentTitle": "Đã gửi thanh toán",
+    "inFlightBody": "{{amount}} ZKAS tới {{to}}",
+    "inFlightChecking": "Đang kiểm tra trạng thái…",
+    "inFlightPending": "Dịch vụ ví vẫn đang gửi. Hãy kiểm tra lại sau giây lát.",
+    "inFlightSent": "Dịch vụ ví đã gửi khoản thanh toán này. Nó sẽ hiện trong Lịch sử.",
+    "inFlightNotSent": "Dịch vụ ví không có ghi nhận khoản thanh toán này đã được gửi đi. Nếu bạn gửi lại, nó dùng cùng một yêu cầu, nên không thể bị trả hai lần.",
+    "inFlightUnknown": "Hiện không kiểm tra được trạng thái. Hãy xem Lịch sử trước khi gửi lại.",
+    "inFlightCheckAgain": "Kiểm tra lại",
+    "inFlightBack": "Quay lại biểu mẫu",
+    "inFlightDone": "Xong"
   },
   "sign": {
     "title": "Ký tin nhắn",

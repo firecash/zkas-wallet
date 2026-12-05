@@ -143,7 +143,20 @@
     "sendDropVotes": "Tuma hata hivyo na uache kura hizo",
     "keptForVotes": "Baadhi ya sarafu zako zimehifadhiwa kwa ajili ya kura zako. Malipo yanayozihitaji yatauliza kwanza.",
     "memoRoom": "Baiti {{used}} / {{max}} zimetumika",
-    "memoFull": "Ujumbe umejaa (baiti {{max}})"
+    "memoFull": "Ujumbe umejaa (baiti {{max}})",
+    "checkAmount": "Kagua kiasi",
+    "wrongNetworkAddress": "Hii ni anwani ya {{network}}. Pochi hii iko kwenye {{wallet}}.",
+    "inFlightTitle": "Malipo bado yanatumwa",
+    "inFlightSentTitle": "Malipo yametumwa",
+    "inFlightBody": "{{amount}} ZKAS kwa {{to}}",
+    "inFlightChecking": "Inakagua hali yake…",
+    "inFlightPending": "Huduma ya pochi bado inayatuma. Kagua tena baada ya muda mfupi.",
+    "inFlightSent": "Huduma ya pochi imetuma malipo haya. Yataonekana kwenye Historia.",
+    "inFlightNotSent": "Huduma ya pochi haina rekodi kwamba malipo haya yalitoka. Ukiyatuma tena, yanaenda kwa ombi lile lile, kwa hivyo hayawezi kulipwa mara mbili.",
+    "inFlightUnknown": "Hali yake haikuweza kukaguliwa sasa. Angalia Historia kabla ya kuyatuma tena.",
+    "inFlightCheckAgain": "Kagua tena",
+    "inFlightBack": "Rudi kwenye fomu",
+    "inFlightDone": "Imekamilika"
   },
   "sign": {
     "title": "Saini ujumbe",
