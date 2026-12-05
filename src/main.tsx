@@ -11,7 +11,12 @@ import { PinPromptHost } from "./PinPrompt";
 
 // "Require PIN for payments and keys": the view keys a fingerprint session works from are
 // derived here, with the signer, whenever a typed PIN opens the seeds (see applock.ts).
-installPinPolicy(async (seed) => ({ fvk: await fvkHex(seed), address: await addressFromSeed(seed, "mainnet") }));
+// The address in the WALLET'S network (its last status), not always mainnet: a testnet wallet's
+// view-only session showed a mainnet address for it, and Receive handed that out.
+installPinPolicy(async (seed, token) => ({
+  fvk: await fvkHex(seed),
+  address: await addressFromSeed(seed, cachedNetworkOf(token) === "testnet" ? "testnet" : "mainnet"),
+}));
 
 // "Run in this browser": how the in-page engine finds the active wallet — the same seed the send
 // screen resolves, its address derived here (once per seed: this runs on every status poll), and
@@ -96,7 +101,7 @@ import { takePendingViewKey, type PendingWatch } from "./lib/watchadopt";
 import { ConfirmWatch } from "./ConfirmWatch";
 import { BootLoader } from "./components/BootLoader";
 import { listWallets } from "./wallets";
-import { isNative, loadStatusCache, prefetchStatus, setBase } from "./api";
+import { cachedNetworkOf, isNative, loadStatusCache, prefetchStatus, setBase } from "./api";
 import { embeddedChainFilesUrl, embeddedChosen, ensureEmbedded, setEmbeddedFastSync } from "./embedded";
 import { bgSyncReconfigure } from "./bgsync";
 import { internalRouteFromLink, queuePaymentLink } from "./paymentlinks";

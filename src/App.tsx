@@ -7475,6 +7475,9 @@ function Send({
       recordAllowanceSpend(allowance);
       reviewLease.current.allowanceSompi = null;
     }
+    // Under the allowance the seed is opened here, for this payment only, and never enters the
+    // session (pinpolicy.ts `spendSeed`); every other path resolves it as before.
+    const allowanceSeed = reviewLease.current?.spendSeed ?? null;
     /// Unknown when the broadcast may have happened without an answer: the marker stays so the
     /// next visit asks walletd. Every other ending is definite.
     let jobDefinite = true;
@@ -7503,7 +7506,8 @@ function Send({
       // Only a wallet restored on a NEW device has to be unlocked once.
       let seed: string;
       try {
-        seed = await resolveDeviceSeed(status?.address ?? undefined);
+        const leased = allowanceSeed ? await allowanceSeed() : null;
+        seed = leased ?? (await resolveDeviceSeed(status?.address ?? undefined));
         if (!stillSameWallet()) throw new Error(WALLET_CHANGED);
       } catch (e) {
         if ((e as Error).message === SEED_REQUIRED) {

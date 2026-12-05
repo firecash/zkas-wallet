@@ -822,8 +822,8 @@ let viewSession: { key: CryptoKey; views: Record<string, WalletView> } | null = 
 
 /** Derives a wallet's viewing key and address from its seed or phrase (the signer; installed by
  *  pinpolicy.ts so this module stays free of the WebAssembly signer). */
-let viewDeriver: ((seed: string) => Promise<WalletView>) | null = null;
-export function setViewDeriver(fn: ((seed: string) => Promise<WalletView>) | null): void {
+let viewDeriver: ((seed: string, token: string) => Promise<WalletView>) | null = null;
+export function setViewDeriver(fn: ((seed: string, token: string) => Promise<WalletView>) | null): void {
   viewDeriver = fn;
 }
 
@@ -918,7 +918,7 @@ async function addViewEntries(seeds: Record<string, string>): Promise<void> {
   for (const [token, seed] of Object.entries(seeds)) {
     let view: WalletView;
     try {
-      view = await viewDeriver(seed);
+      view = await viewDeriver(seed, token);
     } catch {
       continue; // not derivable now; the next typed unlock tries again
     }
@@ -1095,8 +1095,26 @@ export function dropSeeds(): boolean {
   return true;
 }
 
-/** Open the small-payment copy of the seeds (allowance on, view session open). The caller has
- *  checked the allowance; the seeds are dropped again by the policy after the payment. */
+/** One wallet's seed from the small-payment copy (allowance on, view session open), handed to
+ *  the caller ONLY: nothing here keeps it, so `resolveDeviceSeed` and every other reader of the
+ *  session still find no seed (a view-only session). The allowance's payment holds it in its own
+ *  scope while it signs, and nothing else ever sees it. Null when the copy holds no seed for
+ *  `token` (a wallet added since), or the allowance is off. */
+export async function openSpendSeed(token?: string): Promise<string | null> {
+  const v = viewRecord();
+  if (!v?.spend || !viewSession || !allowanceOn(v.policy)) return null;
+  const plain = await unsealWithRecordKey(v.spend, viewSession.key);
+  if (!plain) return null;
+  try {
+    const j = JSON.parse(plain) as { wallets?: Record<string, string> };
+    return j.wallets?.[token ?? activeToken()] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Open the small-payment copy of ALL the seeds into the session. Kept for tests and tools; the
+ *  payment path uses `openSpendSeed`, which shares nothing. */
 export async function openSpendCopy(): Promise<boolean> {
   const v = viewRecord();
   if (!v?.spend || !viewSession || !allowanceOn(v.policy)) return false;

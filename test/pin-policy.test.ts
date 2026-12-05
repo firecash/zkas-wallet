@@ -303,14 +303,23 @@ describe("Require PIN for payments and keys", () => {
     expect(await m.bio.unlockWithBiometric()).toBe(true);
     expect(m.applock.seedsHeld()).toBe(false);
     const asked = typingPrompter(m);
-    // Small: no prompt, and the seed is there for exactly this payment.
-    let seed = "";
-    await m.policy.withProtected("send", async () => {
-      seed = await m.deviceseed.resolveDeviceSeed();
+    // Small: no prompt, and the seed is there for exactly this payment, handed to the payment
+    // alone (L8, fix round 5 Dec): it never enters the session, so while the Confirm screen is
+    // open no other caller of resolveDeviceSeed (another screen, another wallet) can read it.
+    let seed: string | null = "";
+    let lease: import("../src/pinpolicy").Lease | null = null;
+    await m.policy.withProtected("send", async (l) => {
+      lease = l;
+      expect(m.applock.seedsHeld()).toBe(false);
+      expect(m.applock.allUnlockedSeeds()).toBeNull();
+      await expect(m.deviceseed.resolveDeviceSeed()).rejects.toThrow("PIN_REQUIRED");
+      seed = await l.spendSeed!();
     }, { amountSompi: ZKAS });
     expect(seed).toBe(SEED);
     expect(asked).toEqual([]);
     expect(m.applock.seedsHeld()).toBe(false);
+    // Released: the lease opens nothing any more.
+    expect(await lease!.spendSeed!()).toBeNull();
     expect(m.policy.spentInWindow()).toBe(ZKAS);
     // Not for other actions, whatever their size.
     await m.policy.withProtected("sign", async () => undefined);

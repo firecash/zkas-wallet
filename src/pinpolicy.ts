@@ -19,15 +19,15 @@
 import {
   dropSeeds,
   onTypedUnlock,
-  openSpendCopy,
+  openSpendSeed,
   seedsHeld,
   setViewDeriver,
-  unlockedDeviceSeed,
   viewPolicy,
   viewPolicyOn,
   type ViewPolicy,
 } from "./applock";
 import { onSendJobChange, sendInProgress } from "./lib/sendjob";
+import { readLocal } from "./lib/safestore";
 
 export type ProtectedAction = "send" | "batch" | "consolidate" | "sign" | "vote" | "reveal" | "backup" | "viewKey" | "wallet" | "settings";
 
@@ -52,9 +52,14 @@ export interface Lease {
   /** Set when this action skipped the PIN under the allowance: the ZKAS (sompi) to log when
    *  the payment is actually attempted (`recordAllowanceSpend`). */
   allowanceSompi: bigint | null;
+  /** Allowance leases only: the paying wallet's seed from the allowance copy, for the payment
+   *  itself, at the moment it signs. The seed is opened per call and handed only to the caller:
+   *  it never enters the session, so no other screen or `resolveDeviceSeed` caller can use it
+   *  while the Confirm screen is open. Null after release. */
+  spendSeed: (() => Promise<string | null>) | null;
 }
 
-const NOOP: Lease = { release: () => undefined, allowanceSompi: null };
+const NOOP: Lease = { release: () => undefined, allowanceSompi: null, spendSeed: null };
 
 let graceUntil = 0;
 let ticketUntil = 0;
@@ -102,11 +107,12 @@ export function endTypedUse(): void {
   settle();
 }
 
-function take(allowanceSompi: bigint | null): Lease {
+function take(allowanceSompi: bigint | null, allowanceToken?: string): Lease {
   leases++;
   let done = false;
   return {
     allowanceSompi,
+    spendSeed: allowanceToken === undefined ? null : async () => (done ? null : openSpendSeed(allowanceToken)),
     release: () => {
       if (done) return;
       done = true;
@@ -114,6 +120,10 @@ function take(allowanceSompi: bigint | null): Lease {
       settle();
     },
   };
+}
+
+function activeWalletToken(): string {
+  return readLocal("wallet_token") || "default";
 }
 
 // ---- the shared prompt ----------------------------------------------------------------------
@@ -157,10 +167,12 @@ export async function protect(action: ProtectedAction, opts: { amountSompi?: big
     return take(null);
   }
   if (action === "send" && opts.amountSompi !== undefined && allowanceCovers(opts.amountSompi, now)) {
-    if (seedsHeld() || (await openSpendCopy())) {
-      if (unlockedDeviceSeed()) return take(opts.amountSompi);
-      settle(); // the copy does not hold this wallet (added since): ask for the PIN instead
-    }
+    // The allowance opens NO seed into the session (it used to load every wallet's seed for as
+    // long as the Confirm screen stayed open, readable by any other caller). It only checks that
+    // the copy holds this wallet's seed; the payment opens it itself when it signs (`spendSeed`).
+    const token = activeWalletToken();
+    if (seedsHeld() || (await openSpendSeed(token)) !== null) return take(opts.amountSompi, token);
+    // The copy does not hold this wallet (added since): ask for the PIN instead.
   }
   if (!(await askPin(action))) throw new PinCancelled();
   if (!seedsHeld()) throw new PinCancelled();
@@ -169,11 +181,11 @@ export async function protect(action: ProtectedAction, opts: { amountSompi?: big
 }
 
 /** Run `fn` as one protected action. */
-export async function withProtected<T>(action: ProtectedAction, fn: () => Promise<T>, opts: { amountSompi?: bigint } = {}): Promise<T> {
+export async function withProtected<T>(action: ProtectedAction, fn: (lease: Lease) => Promise<T>, opts: { amountSompi?: bigint } = {}): Promise<T> {
   const lease = await protect(action, opts);
   try {
     if (lease.allowanceSompi !== null) recordAllowanceSpend(lease.allowanceSompi);
-    return await fn();
+    return await fn(lease);
   } finally {
     lease.release();
   }

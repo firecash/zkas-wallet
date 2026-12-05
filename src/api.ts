@@ -544,8 +544,19 @@ export interface Status {
 // (balance, address, QR) instead of assembling it piece by piece as the first
 // network round-trips land. The 1s poll corrects any staleness within a second.
 // Keyed by wallet token so switching wallets never shows another wallet's data.
-function statusCacheKey(): string {
-  return `status_cache_${readLocal("wallet_token") || "default"}`;
+function statusCacheKey(token?: string): string {
+  return `status_cache_${token ?? (readLocal("wallet_token") || "default")}`;
+}
+
+/** The network a wallet's last known status named ("mainnet" when none is cached). */
+export function cachedNetworkOf(token?: string): string {
+  try {
+    const raw = localStorage.getItem(statusCacheKey(token));
+    const n = raw ? (JSON.parse(raw) as { network?: unknown }).network : null;
+    return typeof n === "string" && n ? n : "mainnet";
+  } catch {
+    return "mainnet";
+  }
 }
 export function loadStatusCache(): Status | null {
   try {
