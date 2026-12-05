@@ -233,7 +233,7 @@ export function Diagnostics() {
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <tr>
-      <td className="muted" style={{ padding: "2px 10px 2px 0", verticalAlign: "top", whiteSpace: "nowrap" }}>{k}</td>
+      <td className="muted" style={{ padding: "2px 10px 2px 0", verticalAlign: "top" }}>{k}</td>
       <td style={{ padding: "2px 0", wordBreak: "break-all" }}>{v}</td>
     </tr>
   );

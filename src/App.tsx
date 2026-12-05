@@ -3828,7 +3828,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           {friendlyDaemonError(status.error)}
           <details className="setup-advanced" style={{ marginTop: 6 }}>
             <summary>{t("daemonError.details")}</summary>
-            <code style={{ fontSize: 11, overflowWrap: "anywhere" }}>{status.error}</code>
+            <code style={{ fontSize: 12, overflowWrap: "anywhere" }}>{status.error}</code>
           </details>
         </div>
       )}
@@ -8995,7 +8995,7 @@ function DebugLogsCard({ status }: { status: Status | null }) {
           <tbody>
             {rows.map(([k, v]) => (
               <tr key={k}>
-                <td className="muted" style={{ padding: "2px 10px 2px 0", verticalAlign: "top", whiteSpace: "nowrap" }}>{k}</td>
+                <td className="muted" style={{ padding: "2px 10px 2px 0", verticalAlign: "top" }}>{k}</td>
                 <td style={{ padding: "2px 0", wordBreak: "break-all" }}>{v}</td>
               </tr>
             ))}

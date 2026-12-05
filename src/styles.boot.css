@@ -24,9 +24,9 @@
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(62% 46% at 16% 10%, rgba(25, 227, 125, 0.11), transparent 70%),
-    radial-gradient(58% 42% at 86% 90%, rgba(75, 255, 157, 0.08), transparent 70%),
-    var(--bg, #050806);
+    radial-gradient(62% 46% at 16% 10%, rgb(var(--ember-rgb) / 0.11), transparent 70%),
+    radial-gradient(58% 42% at 86% 90%, rgb(var(--ember-rgb) / 0.08), transparent 70%),
+    var(--bg);
   /* No fade-in. This screen exists because something is already slow; easing it
      in only delays the moment the user sees the brand. */
 }
@@ -50,7 +50,7 @@
   position: absolute;
   inset: -30%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(25, 227, 125, 0.3), rgba(25, 227, 125, 0) 68%);
+  background: radial-gradient(circle, rgb(var(--ember-rgb) / 0.3), rgb(var(--ember-rgb) / 0) 68%);
   animation: bl-halo 2.8s ease-in-out infinite;
 }
 
@@ -78,14 +78,14 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #6c6e7e;
+  color: var(--dim);
 }
 
 .bl-bar {
   width: 132px;
   height: 2px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   overflow: hidden;
 }
 
@@ -94,7 +94,7 @@
   width: 40%;
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(90deg, rgba(25, 227, 125, 0), #19e37d, rgba(25, 227, 125, 0));
+  background: linear-gradient(90deg, rgb(var(--ember-rgb) / 0), var(--ember), rgb(var(--ember-rgb) / 0));
   animation: bl-slide 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 

@@ -61,7 +61,7 @@
 }
 .chat-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* The word only when there is room for it; the chevron always. */
-.chat-back-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 92px; }
+.chat-back-label { max-width: 92px; overflow-wrap: anywhere; line-height: 1.2; }
 @media (max-width: 400px) { .chat-back-label { display: none; } }
 .chat-back:active { background: rgb(var(--ember-rgb) / 0.1); }
 
@@ -83,7 +83,7 @@
 }
 .chat-icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chat-icon-btn:hover { color: var(--ink); background: rgb(255 255 255 / 0.06); }
-.chat-me .chat-avatar { width: 30px; height: 30px; font-size: 10px; }
+.chat-me .chat-avatar { width: 30px; height: 30px; font-size: 12px; }
 
 /* ------------------------------------------------- the room strip as tabs
    Telegram's chat folders: text tabs with an underline, not a row of pills.
@@ -133,7 +133,7 @@
   border-radius: 999px;
   background: var(--ember);
   color: var(--ember-ink);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
 }
@@ -228,7 +228,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--surface-2) 92%, transparent);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
 }
@@ -237,7 +237,7 @@
   padding: 4px 0;
   background: rgb(var(--ember-rgb) / 0.08);
   color: var(--ember);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   justify-content: center;
   gap: 0;
@@ -263,7 +263,7 @@
 .chat-msg.first { margin-top: 9px; }
 .chat-msg:active { background: none; }
 .chat-msg.mine { justify-content: flex-end; margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
-.chat-msg .chat-avatar { width: 28px; height: 28px; font-size: 10px; margin-bottom: 1px; }
+.chat-msg .chat-avatar { width: 28px; height: 28px; font-size: 12px; margin-bottom: 1px; }
 .chat-avatar.spacer { width: 28px; height: 0; min-height: 0; background: none !important; }
 
 .chat-bubble {
@@ -345,7 +345,7 @@
   align-items: center;
   gap: 3px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
@@ -668,7 +668,7 @@
 .chat-profile-name { min-width: 0; }
 .chat-profile-name b { display: block; font-size: 17px; overflow-wrap: anywhere; }
 .chat-profile-about { font-size: 14px; color: var(--muted); }
-.chat-sheet-addr { overflow-wrap: anywhere; word-break: break-all; font-size: 11.5px; line-height: 1.5; }
+.chat-sheet-addr { overflow-wrap: anywhere; word-break: break-all; font-size: 12px; line-height: 1.5; }
 
 /* ------------------------------------------------- private conversation list */
 .chat-dmlist { padding-inline: max(6px, calc((100% - var(--chat-col)) / 2)); }
@@ -692,7 +692,7 @@
 .chat-dm-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .chat-dm-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; unicode-bidi: isolate; }
 .chat-dm-top .chat-fp { flex: 0 0 auto; }
-.chat-dm-top time { margin-inline-start: auto; flex: 0 0 auto; color: var(--muted); font-size: 11.5px; }
+.chat-dm-top time { margin-inline-start: auto; flex: 0 0 auto; color: var(--muted); font-size: 12px; }
 .chat-dm-last {
   color: var(--muted);
   font-size: 13px;

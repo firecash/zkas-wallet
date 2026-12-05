@@ -1,0 +1,10 @@
+Clash Display and General Sans
+
+Designed by the Indian Type Foundry and distributed by Fontshare (https://www.fontshare.com).
+Used under the ITF Free Font License (FFL): free for personal and commercial use, including
+embedding in websites and apps. The fonts may not be sold or redistributed as standalone font
+files. The license text is published by Fontshare with each family.
+
+These are the same self-hosted woff2 files zkas.info serves from /fonts/ (copied unchanged), on
+the same terms. They cover Latin script only; Cyrillic falls back to the Inter subset
+(OFL-Inter.txt) and other scripts to the system face.
