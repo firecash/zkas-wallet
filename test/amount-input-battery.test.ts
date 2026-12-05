@@ -33,8 +33,9 @@ describe("sanitizeAmountInput, by convention", () => {
     expect(sanitizeAmountInput("1e-7")).toBe("0.0000001");
     expect(sanitizeAmountInput("1.5e3")).toBe("1500");
     expect(sanitizeAmountInput("1E5")).toBe("100000");
-    // Below chain precision rounds to zero rather than inventing digits.
-    expect(sanitizeAmountInput("1e-9")).toBe("0");
+    // Below chain precision is refused, like "0.000000001" typed out (L3, fix round 5 Dec;
+    // it used to round to zero).
+    expect(sanitizeAmountInput("1e-9")).toBe("");
     // Negative and absurd are refused outright.
     expect(sanitizeAmountInput("-1e3")).toBe("");
     expect(sanitizeAmountInput("1e21")).toBe("");

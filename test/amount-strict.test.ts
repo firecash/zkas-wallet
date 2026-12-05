@@ -101,9 +101,15 @@ describe("ambiguous or malformed text is refused, never reinterpreted", () => {
   it("three digits after the reader's OWN decimal mark are decimals", () => {
     expect(parseAmountText("12.345", ".")).toEqual({ kind: "ok", value: "12.345" });
     expect(parseAmountText("1,234", ",")).toEqual({ kind: "ok", value: "1.234" });
-    // A whole part of 0 or of four digits cannot be a thousands group, so no ambiguity.
+    // A whole part of 0 cannot be a thousands group, so no ambiguity.
     expect(parseAmountText("0,125", ".")).toEqual({ kind: "ok", value: "0.125" });
-    expect(parseAmountText("1234,567", ".")).toEqual({ kind: "ok", value: "1234.567" });
+    // L3/L4 (fix round 5 Dec): four digits then the OTHER mark and three digits is a grouping
+    // mark in the wrong place to this reader, not a decimal. Read as 1234.567 it could pay a
+    // thousand times what "1,234,567" meant; it is refused and the field says "Check the amount".
+    expect(parseAmountText("1234,567", ".").kind).toBe("invalid");
+    expect(parseAmountText("1234.567", ",").kind).toBe("invalid");
+    // The reader's own mark is still a decimal.
+    expect(parseAmountText("1234.567", ".")).toEqual({ kind: "ok", value: "1234.567" });
     // A leading separator with three digits is a fraction.
     expect(parseAmountText(",000", ".")).toEqual({ kind: "ok", value: ".000" });
   });
@@ -114,6 +120,21 @@ describe("paste", () => {
     expect(parseAmountText(typedAmount("  1.000,50 "), ",")).toEqual({ kind: "ok", value: "1000.50" });
     expect(parseAmountText(typedAmount("1,234,567.00"), ".")).toEqual({ kind: "ok", value: "1234567.00" });
     expect(parseAmountText(typedAmount("1e-7"), ".")).toEqual({ kind: "ok", value: "0.0000001" });
+  });
+  it("an exponent obeys the 8-decimal refusal exactly like the plain number (no float rounding)", () => {
+    expect(parseAmountText("9.999999999e0", ".").kind).toBe("invalid");
+    expect(parseAmountText("9.999999999", ".").kind).toBe("invalid");
+    expect(parseAmountText("1e-9", ".").kind).toBe("invalid");
+    expect(parseAmountText("1e-8", ".")).toEqual({ kind: "ok", value: "0.00000001" });
+    expect(parseAmountText("1.23456789e2", ".")).toEqual({ kind: "ok", value: "123.456789" });
+    expect(parseAmountText("123456789e-8", ".")).toEqual({ kind: "ok", value: "1.23456789" });
+    expect(parseAmountText("1.2e1", ".")).toEqual({ kind: "ok", value: "12" });
+    expect(parseAmountText("0.5e0", ".")).toEqual({ kind: "ok", value: "0.5" });
+    expect(parseAmountText(".5e1", ".")).toEqual({ kind: "ok", value: "5" });
+    expect(parseAmountText("2E+3", ".")).toEqual({ kind: "ok", value: "2000" });
+    expect(parseAmountText("1e20", ".")).toEqual({ kind: "ok", value: "100000000000000000000" });
+    expect(parseAmountText("1e21", ".").kind).toBe("invalid");
+    expect(parseAmountText("-1e3", ".").kind).toBe("invalid");
   });
   it("refuses a pasted amount it would have to guess at", () => {
     for (const s of ["1.234,5,6", "$5", "5 ZKAS", "1,5.5,5"]) expect(parseAmountText(typedAmount(s), ".").kind, s).toBe("invalid");

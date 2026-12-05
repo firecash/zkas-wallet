@@ -199,6 +199,35 @@ const GROUP_SPACES = /[ \u00a0\u202f\u2009'\u2019]/;
 ///   more than 8 decimals (a sompi is 1e-8; more would be silently cut) -> invalid.
 /// - A trailing decimal mark ("1.") -> incomplete: no value, no warning.
 /// - Exponents keep their expansion rule: "1e-7" is 0.0000001, negative or >= 1e21 refused.
+/** An exponent amount ("1.5e3", "1e-8") as an exact decimal, refused past 8 decimals, below
+ *  zero, or at 1e21 and above. */
+function expandExponent(s: string): AmountText {
+  const m = s.match(/^([+-]?)(\d*)\.?(\d*)[eE]([+-]?\d+)$/);
+  if (!m) return { kind: "invalid" };
+  const [, sign, intPart, fracPart, expText] = m;
+  const exp = Number(expText);
+  const digits = (intPart + fracPart).replace(/^0+(?=\d)/, "");
+  const allZero = /^0*$/.test(digits);
+  if (sign === "-" && !allZero) return { kind: "invalid" };
+  if (allZero) return { kind: "ok", value: "0" };
+  if (!Number.isFinite(exp) || Math.abs(exp) > 64) return { kind: "invalid" };
+  // The decimal point sits after intPart's digits; the exponent moves it.
+  const all = intPart + fracPart;
+  let point = intPart.length + exp;
+  let body = all;
+  if (point < 0) {
+    body = "0".repeat(-point) + body;
+    point = 0;
+  } else if (point > body.length) {
+    body = body + "0".repeat(point - body.length);
+  }
+  const whole = body.slice(0, point).replace(/^0+(?=\d)/, "") || "0";
+  const frac = body.slice(point).replace(/0+$/, "");
+  if (frac.length > 8) return { kind: "invalid" };
+  if (whole.length > 21) return { kind: "invalid" }; // 1e21 and above, as before
+  return { kind: "ok", value: frac ? `${whole}.${frac}` : whole };
+}
+
 export function parseAmountText(raw: string, localeDecimal?: "." | ","): AmountText {
   const s = typedAmount(raw).trim();
   if (s === "") return { kind: "empty" };
@@ -207,11 +236,10 @@ export function parseAmountText(raw: string, localeDecimal?: "." | ","): AmountT
   // because someone who writes 1e-7 means 1e-7. Eight decimals is the chain's whole precision,
   // so toFixed(8) loses nothing; at or above 1e21 toFixed itself turns exponential and no
   // balance reaches it, so it is refused.
-  if (/^[+-]?(\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(s)) {
-    const n = Number(s);
-    if (!Number.isFinite(n) || n < 0 || Math.abs(n) >= 1e21) return { kind: "invalid" };
-    return { kind: "ok", value: trimTrailingZeros(n.toFixed(8)) };
-  }
+  // Expanded EXACTLY, in decimal digits, not through a float: toFixed(8) rounded, so
+  // "9.999999999e0" became 10 and "1e-9" became 0 instead of being refused like the plain
+  // "9.999999999" and "0.000000001" are (more than the chain's 8 decimals).
+  if (/^[+-]?(\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(s)) return expandExponent(s);
   if (!/^[0-9., \u00a0\u202f\u2009'\u2019]+$/.test(s)) return { kind: "invalid" };
   // Two marks in a row ("12..5", "1,.5") are a slip, not a number.
   if (/[^0-9][^0-9]/.test(s)) return { kind: "invalid" };
@@ -243,8 +271,11 @@ export function parseAmountText(raw: string, localeDecimal?: "." | ","): AmountT
     const groups = whole.split(/[^0-9]/);
     if (!/^\d{1,3}$/.test(groups[0]) || groups.slice(1).some((x) => !/^\d{3}$/.test(x))) return { kind: "invalid" };
     digits = groups.join("");
-  } else if (decimalAt !== -1 && kinds.size === 1 && frac.length === 3 && /^[1-9]\d{0,2}$/.test(whole) && localeDecimal !== undefined && localeDecimal !== s[decimalAt]) {
+  } else if (decimalAt !== -1 && kinds.size === 1 && frac.length === 3 && /^[1-9]\d*$/.test(whole) && localeDecimal !== undefined && localeDecimal !== s[decimalAt]) {
     // "1,000" to someone whose decimal mark is "." (or "1.000" with ","): a thousand, or one?
+    // And "1234,567" to the same reader: a grouping mark in the wrong place, not a decimal
+    // comma, so it is refused rather than read as 1234.567. A whole part of 0 ("0,125") or none
+    // cannot be a group: that stays a decimal.
     return { kind: "invalid" };
   }
   if (digits === "" && frac === "") return { kind: "invalid" };
