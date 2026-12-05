@@ -374,6 +374,18 @@ describe("Require PIN for payments and keys", () => {
     expect(bioKey.unlock).not.toHaveBeenCalled();
   });
 
+  it("turning the app lock off with the policy on gives every key back in the clear (no key loss)", async () => {
+    const m = await lockedDevice();
+    await m.applock.enableViewPolicy(PIN, { graceMin: 0 });
+    m.applock.lock();
+    expect(await m.applock.disableLock(PIN)).toBe(true);
+    expect(localStorage.getItem("device_seed_tok")).toBe(SEED);
+    expect(localStorage.getItem("device_seed_tok2")).toBe(SEED2);
+    expect(localStorage.getItem("device_mnemonic")).toBe(PHRASE);
+    expect(localStorage.getItem("app_lock_v2")).toBeNull();
+    expect(localStorage.getItem("app_lock_view_v1")).toBeNull();
+  });
+
   it("removing a wallet removes its view entry; removing the lock removes the policy", async () => {
     const m = await lockedDevice();
     await m.applock.enableViewPolicy(PIN, { graceMin: 0 });

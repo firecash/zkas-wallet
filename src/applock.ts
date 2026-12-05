@@ -604,7 +604,10 @@ export function lock(): void {
  * otherwise "disable the lock" would be a way around it.
  */
 export async function disableLock(secret: string): Promise<boolean> {
-  if (!(await unlock(secret))) return false;
+  // `quiet`: with "Require PIN for payments and keys" on, the typed-unlock hook would drop the
+  // seeds straight after opening them (grace 0), and the loop below would then write NOTHING
+  // back before the record is removed: every wallet's key gone. The seeds stay for this call.
+  if (!(await unlock(secret, { quiet: true }))) return false;
   for (const [token, seedHex] of Object.entries(unlocked ?? {})) {
     localStorage.setItem(`device_seed_${token}`, seedHex);
   }
