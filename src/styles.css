@@ -4252,3 +4252,33 @@ button { font-family: inherit; }
 .fiat-approx { display: inline; min-height: 0; padding: 12px 0; margin: -12px 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 .fiat-approx-date { color: var(--muted); }
 .history-fiat-note { margin: 4px 0 8px; }
+
+/* Checkboxes and radios in a label row: the box still reads as 18px, but the control's own tap
+   area is 44px (a -13px margin keeps the row exactly where it was). Drawn rather than native,
+   because a native box grows with its element. The whole label stays clickable as before. */
+:root[data-theme="dark"] { --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4l3 3 6-6.4' fill='none' stroke='%2304120d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:root[data-theme="light"] { --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4l3 3 6-6.4' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+label input[type="checkbox"], label input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin: -13px !important;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  background: linear-gradient(var(--surface-2), var(--surface-2)) center / 14px 14px no-repeat, linear-gradient(var(--muted), var(--muted)) center / 18px 18px no-repeat;
+}
+label input[type="checkbox"]:checked {
+  background: var(--check-mark) center / 14px 14px no-repeat, linear-gradient(var(--ember), var(--ember)) center / 18px 18px no-repeat;
+}
+label input[type="radio"] {
+  background: radial-gradient(circle, var(--surface-2) 0 7px, var(--muted) 7.5px 9px, transparent 9.5px) center / 20px 20px no-repeat;
+}
+label input[type="radio"]:checked {
+  background: radial-gradient(circle, var(--ember) 0 4px, var(--surface-2) 4.5px 7px, var(--ember) 7.5px 9px, transparent 9.5px) center / 20px 20px no-repeat;
+}
+label input[type="checkbox"]:focus-visible, label input[type="radio"]:focus-visible { outline: 2px solid var(--ember); outline-offset: -12px; }
+label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opacity: 0.5; cursor: default; }
