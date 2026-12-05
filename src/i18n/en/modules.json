@@ -45,8 +45,8 @@
     "behindDetail_other": "You can send now: everything a payment needs is already in view. The wallet is still reading the newest {{n}} blocks, so anything that arrived in them is not counted yet.",
     "behindDetailBare": "You can send now: everything a payment needs is already in view. The wallet is still reading the newest blocks, so anything that arrived in them is not counted yet.",
     "etaLeft": "{{duration}} left",
-    "offlineLabel": "Can't reach the network",
-    "offlineDetail": "Your coins are safe on the network. The wallet will reconnect on its own.",
+    "offlineLabel": "Offline",
+    "offlineDetail": "Your money is safe on the network. The wallet reconnects by itself; if this lasts, check your internet connection.",
     "openingLabel": "Opening your wallet",
     "openingDetail": "Loading your wallet. This usually takes a few seconds.",
     "readyToPayLabel": "Ready to pay · still catching up",
@@ -75,7 +75,8 @@
     },
     "downloadingChain": "Downloading network data… {{pct}}%",
     "readyToReceiveLabel": "Ready to receive",
-    "readyToReceiveDetail": "Your balance is up to date. You can receive coins now."
+    "readyToReceiveDetail": "Your balance is up to date. You can receive coins now.",
+    "problemLabel": "Not updating"
   },
   "desktopServices": {
     "desktopOnly": "This control is available in the desktop app."

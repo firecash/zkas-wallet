@@ -14,7 +14,6 @@
     "saveAsContact": "Zapisz jako kontakt",
     "amountLabel": "Kwota (ZKAS)",
     "max": "Maks.",
-    "automatic": "Automatyczna",
     "feePlaceholder": "Automatycznie ({{min}}–{{max}})",
     "feeHint": "Zostaw puste – portfel dobierze opłatę. Zwiększ tylko po błędzie opłaty.",
     "addMemo": "+ Dodaj prywatną notatkę",
@@ -23,7 +22,6 @@
     "memoHint": "Zaszyfrowane w płatności. Odczyta to odbiorca, a także ten portfel w twojej historii. Nigdy nie da się tego odczytać w sieci ani w eksploratorze.",
     "maturingHint": "Tylko {{spendable}} jest teraz gotowe do wydania. {{maturing}} jeszcze dociera. Monety można wydać około 10 minut po dotarciu, także resztę z płatności, którą właśnie wykonano.",
     "notEnough": "Za mało środków: {{spendable}} dostępne, potrzeba {{need}} z opłatą do {{maxFee}}.",
-    "feeSummary": "+ {{min}}–{{max}} opłaty (zależy od liczby łączonych monet) = do {{total}} łącznie",
     "catchingUp": "Portfel wciąż nadrabia stan sieci. Zapłacisz, gdy skończy, aby portfel znał wszystkie twoje monety.",
     "warmBanner": "<b>⚡ Pierwsza płatność zajmie kilka minut.</b><br/>Odnajdywanie monet odbywa się raz. Możesz rozpocząć płatność już teraz.",
     "reviewSend": "Sprawdź przelew",
@@ -73,7 +71,6 @@
     "submitOutcomeUnknown": "Usługa portfela przestała odpowiadać podczas wysyłania tej płatności, więc portfel nie wie, czy wyszła. Sprawdź historię przed ponowną próbą. Ponowne wysłanie może oznaczać podwójną płatność.",
     "feeExceedsAmount": "Ustawiona opłata ({{fee}} ZKAS) jest większa niż wysyłana kwota ({{amount}} ZKAS). Sprawdź to przed zatwierdzeniem.",
     "networkNotSignable": "Ten portfel potrafi podpisywać płatności tylko w mainnecie, a usługa portfela działa na {{network}}. Tutaj możesz odbierać, ale nie wysyłać.",
-    "feeSummaryExact": "+ {{fee}} opłaty = {{total}} razem",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Portfel jest aktualny; przygotowuję monety do wydania. To potrwa kilka sekund.",
     "reservedCoins": "Ta płatność wymaga monet, od których zależą twoje głosy. Nic nie zostało wysłane. Jeśli ją wyślesz, te głosy przestaną się liczyć.",
@@ -683,9 +680,6 @@
     "close": "Zamknij",
     "chat": "Czat",
     "chatAria": "Czat społeczności ZKas",
-    "chatOff": "wył. · dotknij, by skonfigurować",
-    "chatOpen": "pokój globalny",
-    "chatUnread": "{{n}} nowe",
     "receivedToastHidden": "Otrzymano płatność",
     "receivedNotifBodyHidden": "Otrzymano płatność w twoim portfelu.",
     "notesManage_zero": "{{count}} monety · zarządzaj",
@@ -703,13 +697,11 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} jest dostępny (masz {{current}}).",
-    "download": "Pobierz",
-    "later": "Później"
+    "download": "Pobierz"
   },
   "iosInstallNotice": {
     "installedCopy": "Masz portfel w Safari? Nie jest współdzielony z tą zainstalowaną kopią. Przywróć go tutaj z jego frazy odzyskiwania.",
-    "beforeInstall": "Instalacja na ekranie głównym tworzy osobną, pustą kopię. Najpierw zrób kopię zapasową frazy odzyskiwania, a potem przywróć ją w zainstalowanej aplikacji.",
-    "gotIt": "Rozumiem"
+    "beforeInstall": "Instalacja na ekranie głównym tworzy osobną, pustą kopię. Najpierw zrób kopię zapasową frazy odzyskiwania, a potem przywróć ją w zainstalowanej aplikacji."
   },
   "walletBar": {
     "switchWallet": "Zmień portfel",
@@ -946,8 +938,6 @@
     "paste": "Wklej",
     "viewKeyWarn": "Klucz podglądu ujawnia każdą kwotę i notatkę, jakie ten portfel kiedykolwiek otrzymał lub wysłał. Używaj tylko klucza otrzymanego do portfela, który masz prawo widzieć.",
     "watchThis": "Obserwuj ten portfel",
-    "welcome": "Witaj",
-    "welcomeIntro": "Utwórz nowy portfel lub przenieś istniejący na to urządzenie. Każda płatność ZKAS jest prywatna.",
     "createNew": "Utwórz nowy portfel",
     "connecting": "Łączenie…",
     "alreadyHave": "Masz już portfel?",
@@ -1003,8 +993,7 @@
     "label": "Język",
     "hintEnglish": "Dopasowuje język urządzenia, chyba że wybierzesz tutaj.",
     "hint": "Tłumaczenie maszynowe. Coś brzmi źle? Daj znać.",
-    "autoNotice": "Wyświetlane w {{name}} (język urządzenia).",
-    "keep": "OK"
+    "autoNotice": "Wyświetlane w {{name}} (język urządzenia)."
   },
   "api": {
     "unauthorized": "Usługa portfela jest dostępna, ale odrzuciła token dostępu. Skopiuj token z ekranu Hosta komputera, na którym działa.",
@@ -1258,12 +1247,8 @@
     "nodeStarting": "Uruchamianie",
     "nodeUnavailable": "Niedostępny",
     "nodeStopped": "Zatrzymany",
-    "webEyebrow": "Kopanie",
     "webTitle": "Kopanie bezpośrednie",
-    "webIntro": "Aplikacja desktopowa instaluje i nadzoruje węzły oraz most Stratum.",
     "webGetApp": "Pobierz aplikację desktopową",
-    "webNoBackground": "Przeglądarki i portfele mobilne nie mogą uruchamiać usług wydobywczych w tle.",
-    "webDownload": "Pobierz",
     "eyebrow": "Kopanie bezpośrednie",
     "title": "Kop do swojego portfela",
     "intro": "Aplikacja instaluje, łączy i utrzymuje wszystkie wymagane usługi.",

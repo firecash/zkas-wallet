@@ -54,7 +54,6 @@
     "saveAsContact": "保存为联系人",
     "amountLabel": "金额（ZKAS）",
     "max": "最大",
-    "automatic": "自动",
     "feePlaceholder": "自动 ({{min}}–{{max}})",
     "feeHint": "留空将由钱包自动选择手续费。仅在出现手续费错误时调高。",
     "addMemo": "+ 添加私密备注",
@@ -63,7 +62,6 @@
     "memoHint": "加密在支付内。收款方可以读取，本钱包在你自己的历史记录中也可以读取。在网络或浏览器上永远无法读取。",
     "maturingHint": "目前只有 {{spendable}} 可用。{{maturing}} 还在到账中。币到账后约 10 分钟才可花费，包括你刚付款的找零。",
     "notEnough": "余额不足：可用 {{spendable}}，需要 {{need}}（含最高 {{maxFee}} 手续费）。",
-    "feeSummary": "+ {{min}}–{{max}} 手续费（随合并币数变化）= 最高 {{total}}",
     "catchingUp": "仍在与网络同步。完成后即可支付，以便钱包识别你的所有币。",
     "warmBanner": "<b>⚡ 首次支付需要几分钟。</b><br/>定位你的币只需一次。现在即可开始支付。",
     "reviewSend": "检查发送",
@@ -73,7 +71,6 @@
     "submitOutcomeUnknown": "这笔付款发送过程中钱包服务停止响应，因此钱包无法判断它是否已发出。请在重试前查看历史记录。再发一次可能会付两次款。",
     "feeExceedsAmount": "你设置的手续费（{{fee}} ZKAS）高于你要发送的金额（{{amount}} ZKAS）。请在确认前核对。",
     "networkNotSignable": "此钱包只能为主网付款签名，而钱包服务在 {{network}} 上。你可以在这里接收，但无法发送。",
-    "feeSummaryExact": "+ 手续费 {{fee}} = 共 {{total}}",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "钱包已是最新；正在准备可用于支付的币，需要几秒钟。",
     "reservedCoins": "这笔付款需要用到您的投票所依赖的币。尚未发送任何内容。如果发送，这些投票将不再计入。",
@@ -675,9 +672,6 @@
     "close": "关闭",
     "chat": "聊天",
     "chatAria": "ZKas 社区聊天",
-    "chatOff": "关闭 · 点击设置",
-    "chatOpen": "全球房间",
-    "chatUnread": "{{n}} 条新",
     "receivedToastHidden": "收到一笔支付",
     "receivedNotifBodyHidden": "您的钱包收到了一笔支付。",
     "notesManage_zero": "{{count}} 枚币 · 管理",
@@ -695,13 +689,11 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 已可用（当前为 {{current}}）。",
-    "download": "下载",
-    "later": "稍后"
+    "download": "下载"
   },
   "iosInstallNotice": {
     "installedCopy": "已在 Safari 中有钱包？它不与本安装版共享。请在此用助记词恢复。",
-    "beforeInstall": "添加到主屏幕会创建一个独立的空副本。请先备份助记词，再在安装版中恢复。",
-    "gotIt": "知道了"
+    "beforeInstall": "添加到主屏幕会创建一个独立的空副本。请先备份助记词，再在安装版中恢复。"
   },
   "walletBar": {
     "switchWallet": "切换钱包",
@@ -950,8 +942,6 @@
     "paste": "粘贴",
     "viewKeyWarn": "仅查看密钥会暴露该钱包所有收发过的金额和备注。仅使用他人交给你、你本应查看的钱包密钥。",
     "watchThis": "观察此钱包",
-    "welcome": "欢迎",
-    "welcomeIntro": "创建新钱包，或将现有钱包导入此设备。每笔ZKAS支付都是私密的。",
     "createNew": "创建新钱包",
     "connecting": "连接中…",
     "alreadyHave": "已有钱包？",
@@ -981,8 +971,7 @@
     "label": "语言",
     "hintEnglish": "除非在此选择，否则跟随设备语言。",
     "hint": "机器翻译。有误？请告知。",
-    "autoNotice": "以{{name}}显示（你的设备语言）。",
-    "keep": "确定"
+    "autoNotice": "以{{name}}显示（你的设备语言）。"
   },
   "syncDestination": {
     "tor": "Tor",
@@ -1232,12 +1221,8 @@
     "nodeStarting": "启动中",
     "nodeUnavailable": "不可用",
     "nodeStopped": "已停止",
-    "webEyebrow": "挖矿",
     "webTitle": "直接挖矿",
-    "webIntro": "桌面应用安装并监管节点和 Stratum 桥。",
     "webGetApp": "获取桌面应用",
-    "webNoBackground": "浏览器和移动钱包无法在后台运行挖矿服务。",
-    "webDownload": "下载",
     "eyebrow": "直接挖矿",
     "title": "挖矿到你的钱包",
     "intro": "应用安装、连接并保持所有必要服务运行。",

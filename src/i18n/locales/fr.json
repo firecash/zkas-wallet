@@ -78,7 +78,6 @@
     "saveAsContact": "Enregistrer comme contact",
     "amountLabel": "Montant (ZKAS)",
     "max": "Max",
-    "automatic": "Automatique",
     "feePlaceholder": "Auto ({{min}}–{{max}})",
     "feeHint": "Laissez vide, le portefeuille choisit les frais. Augmentez seulement après une erreur.",
     "addMemo": "+ Ajouter une note privée",
@@ -87,7 +86,6 @@
     "memoHint": "Chiffré dans le paiement. Le destinataire peut le lire, tout comme ce portefeuille dans votre propre historique. Il n'est jamais lisible sur le réseau ni dans l'explorateur.",
     "maturingHint": "Seuls {{spendable}} sont prêts à être dépensés pour l'instant. {{maturing}} est encore en arrivée. Les pièces deviennent dépensables environ 10 minutes après leur arrivée, y compris la monnaie d'un paiement que vous venez d'effectuer.",
     "notEnough": "Fonds insuffisants : {{spendable}} disponibles, {{need}} requis dont jusqu'à {{maxFee}} de frais.",
-    "feeSummary": "+ {{min}}–{{max}} de frais (selon le nombre de pièces combinées) = jusqu'à {{total}} au total",
     "catchingUp": "Mise à jour avec le réseau en cours. Vous pourrez payer une fois terminée, pour que le portefeuille connaisse toutes vos pièces.",
     "warmBanner": "<b>⚡ Votre premier paiement prendra quelques minutes.</b><br/>La localisation de vos pièces n'a lieu qu'une fois. Vous pouvez lancer le paiement maintenant.",
     "reviewSend": "Vérifier l'envoi",
@@ -137,7 +135,6 @@
     "submitOutcomeUnknown": "Le service de portefeuille a cessé de répondre pendant l'envoi de ce paiement, le portefeuille ne peut donc pas savoir s'il est parti. Vérifiez l'historique avant de réessayer. Un second envoi risquerait de payer deux fois.",
     "feeExceedsAmount": "Les frais que vous avez fixés ({{fee}} ZKAS) dépassent le montant que vous envoyez ({{amount}} ZKAS). Vérifiez-les avant de confirmer.",
     "networkNotSignable": "Ce portefeuille ne peut signer des paiements que sur le mainnet, or le service de portefeuille est sur {{network}}. Vous pouvez recevoir ici, mais pas envoyer.",
-    "feeSummaryExact": "+ {{fee}} de frais = {{total}} au total",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Votre portefeuille est à jour ; préparation de vos pièces pour la dépense. Cela prend quelques secondes.",
     "reservedCoins": "Ce paiement a besoin de pièces dont dépendent vos votes. Rien n'a été envoyé. Si vous l'envoyez, ces votes ne compteront plus.",
@@ -639,9 +636,6 @@
     "close": "Fermer",
     "chat": "Discussion",
     "chatAria": "Discussion communautaire ZKas",
-    "chatOff": "désactivé · appuyer pour configurer",
-    "chatOpen": "salon global",
-    "chatUnread": "{{n}} nouveau",
     "receivedToastHidden": "Paiement reçu",
     "receivedNotifBodyHidden": "Un paiement est arrivé dans votre portefeuille.",
     "notesManage_zero": "{{count}} pièces · gérer",
@@ -659,8 +653,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponible (vous avez {{current}}).",
-    "download": "Télécharger",
-    "later": "Plus tard"
+    "download": "Télécharger"
   },
   "receive": {
     "title": "Recevoir",
@@ -793,8 +786,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Un portefeuille dans Safari ? Il n'est pas partagé avec cette copie installée. Restaurez-le ici depuis sa phrase de récupération.",
-    "beforeInstall": "Installer sur l'écran d'accueil crée une copie vide distincte. Sauvegardez d'abord votre phrase de récupération, puis restaurez-la dans l'app installée.",
-    "gotIt": "J’ai compris"
+    "beforeInstall": "Installer sur l'écran d'accueil crée une copie vide distincte. Sauvegardez d'abord votre phrase de récupération, puis restaurez-la dans l'app installée."
   },
   "walletBar": {
     "switchWallet": "Changer de portefeuille",
@@ -946,8 +938,6 @@
     "paste": "Coller",
     "viewKeyWarn": "Une clé de lecture seule révèle chaque montant et mémo que ce portefeuille a reçus ou envoyés. Utilisez uniquement celle qu'on vous a donnée pour un portefeuille que vous êtes censé voir.",
     "watchThis": "Observer ce portefeuille",
-    "welcome": "Bienvenue",
-    "welcomeIntro": "Créez un nouveau portefeuille ou importez-en un existant. Chaque paiement ZKAS est privé.",
     "createNew": "Créer un nouveau portefeuille",
     "connecting": "Connexion…",
     "alreadyHave": "Vous avez déjà un portefeuille ?",
@@ -996,8 +986,7 @@
     "label": "Langue",
     "hintEnglish": "Suit la langue de l'appareil sauf si vous en choisissez une ici.",
     "hint": "Traduction automatique. Une erreur ? Dites-le-nous.",
-    "autoNotice": "Affiché en {{name}} (langue de l’appareil).",
-    "keep": "OK"
+    "autoNotice": "Affiché en {{name}} (langue de l’appareil)."
   },
   "status": {
     "offlineLabel": "Réseau inaccessible",
@@ -1276,12 +1265,8 @@
     "nodeStarting": "Démarrage…",
     "nodeUnavailable": "Indisponible",
     "nodeStopped": "Arrêté",
-    "webEyebrow": "Minage",
     "webTitle": "Minage direct",
-    "webIntro": "L'application de bureau installe et supervise les nœuds et le pont Stratum.",
     "webGetApp": "Obtenir l’appli bureau",
-    "webNoBackground": "Les portefeuilles web et mobile ne peuvent exécuter les services de minage en arrière-plan.",
-    "webDownload": "Télécharger",
     "eyebrow": "Minage direct",
     "title": "Miner vers votre portefeuille",
     "intro": "L'application installe, connecte et maintient actifs tous les services nécessaires.",

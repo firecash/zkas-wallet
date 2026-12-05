@@ -117,7 +117,6 @@
     "saveAsContact": "Opslaan als contact",
     "amountLabel": "Bedrag (ZKAS)",
     "max": "Max",
-    "automatic": "Automatisch",
     "feePlaceholder": "Automatisch ({{min}}–{{max}})",
     "feeHint": "Laat leeg en de portemonnee kiest de netwerkkosten. Verhoog alleen na een kostenfout.",
     "addMemo": "+ Privémemo toevoegen",
@@ -126,7 +125,6 @@
     "memoHint": "Versleuteld in de betaling. De ontvanger kan het lezen, en deze wallet ook, in je eigen geschiedenis. Het is nooit leesbaar op het netwerk of in de verkenner.",
     "maturingHint": "Alleen {{spendable}} is nu besteedbaar. {{maturing}} komt nog binnen. Munten worden ongeveer 10 minuten na aankomst besteedbaar, ook het wisselgeld van een betaling die je net deed.",
     "notEnough": "Onvoldoende saldo: {{spendable}} besteedbaar, {{need}} nodig incl. tot {{maxFee}} netwerkkosten.",
-    "feeSummary": "+ {{min}}–{{max}} netwerkkosten (schaalt met aantal gecombineerde munten) = tot {{total}} totaal",
     "catchingUp": "Nog bezig het netwerk bij te werken. Je kunt betalen zodra dit klaar is, zodat de wallet al je munten kent.",
     "warmBanner": "<b>⚡ Je eerste betaling duurt een paar minuten.</b><br/>Je munten zoeken gebeurt één keer. Je kunt de betaling nu starten.",
     "reviewSend": "Verzending bekijken",
@@ -136,7 +134,6 @@
     "submitOutcomeUnknown": "De walletservice gaf geen antwoord meer terwijl deze betaling werd verzonden, dus de wallet weet niet of ze is verzonden. Controleer de geschiedenis voordat je het opnieuw probeert. Een tweede keer verzenden kan dubbel betalen.",
     "feeExceedsAmount": "De netwerkkosten die je hebt ingesteld ({{fee}} ZKAS) zijn hoger dan het bedrag dat je verzendt ({{amount}} ZKAS). Controleer dit voordat je bevestigt.",
     "networkNotSignable": "Deze wallet kan alleen betalingen op mainnet ondertekenen, en de walletservice staat op {{network}}. Je kunt hier ontvangen, maar niet verzenden.",
-    "feeSummaryExact": "+ {{fee}} kosten = {{total}} totaal",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Je wallet is bijgewerkt; je munten worden klaargezet om te besteden. Dit duurt een paar seconden.",
     "reservedCoins": "Deze betaling heeft munten nodig waarvan je stemmen afhangen. Er is niets verzonden. Als je verzendt, tellen die stemmen niet meer.",
@@ -635,9 +632,6 @@
     "close": "Sluiten",
     "chat": "Chat",
     "chatAria": "ZKas-communitychat",
-    "chatOff": "uit · tik om in te stellen",
-    "chatOpen": "globale ruimte",
-    "chatUnread": "{{n}} nieuw",
     "receivedToastHidden": "Betaling ontvangen",
     "receivedNotifBodyHidden": "Er is een betaling in je wallet ontvangen.",
     "notesManage_zero": "{{count}} munten · beheren",
@@ -655,8 +649,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} is beschikbaar (je hebt {{current}}).",
-    "download": "Downloaden",
-    "later": "Later"
+    "download": "Downloaden"
   },
   "receive": {
     "title": "Ontvangen",
@@ -700,8 +693,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Heb je een wallet in Safari? Die wordt niet gedeeld met deze geïnstalleerde kopie. Herstel hem hier met zijn herstelzin.",
-    "beforeInstall": "Installeren op je beginscherm start een aparte, lege kopie. Maak eerst een back-up van je herstelzin en herstel die daarna in de geïnstalleerde app.",
-    "gotIt": "Begrepen"
+    "beforeInstall": "Installeren op je beginscherm start een aparte, lege kopie. Maak eerst een back-up van je herstelzin en herstel die daarna in de geïnstalleerde app."
   },
   "walletBar": {
     "switchWallet": "Wallet wisselen",
@@ -970,8 +962,6 @@
     "paste": "Plakken",
     "viewKeyWarn": "Een kijksleutel toont elk bedrag en memo dat die wallet ooit ontving of verzond. Gebruik alleen een sleutel die je kreeg voor een wallet die je mag zien.",
     "watchThis": "Deze wallet bekijken",
-    "welcome": "Welkom",
-    "welcomeIntro": "Maak een nieuwe portemonnee of breng een bestaande over. Elke ZKAS-betaling is privé.",
     "createNew": "Nieuwe wallet maken",
     "connecting": "Verbinden…",
     "alreadyHave": "Heb je al een wallet?",
@@ -989,8 +979,7 @@
     "label": "Taal",
     "hintEnglish": "Volgt je apparaattaal tenzij je hier een kiest.",
     "hint": "Machinevertaling? Klopt er iets niet? Laat het ons weten.",
-    "autoNotice": "Getoond in {{name}} (taal van je apparaat).",
-    "keep": "OK"
+    "autoNotice": "Getoond in {{name}} (taal van je apparaat)."
   },
   "api": {
     "unauthorized": "De wallet-service is bereikbaar, maar weigerde de toegangstoken. Kopieer de token van het Host-scherm van de computer waarop deze draait.",
@@ -1263,12 +1252,8 @@
     "nodeStarting": "Starten",
     "nodeUnavailable": "Niet beschikbaar",
     "nodeStopped": "Gestopt",
-    "webEyebrow": "Mining",
     "webTitle": "Direct minen",
-    "webIntro": "De desktop-app installeert en beheert de nodes en Stratum-bridge.",
     "webGetApp": "Download de desktop-app",
-    "webNoBackground": "Browser- en mobiele wallets kunnen mining-services niet op de achtergrond uitvoeren.",
-    "webDownload": "Downloaden",
     "eyebrow": "Direct minen",
     "title": "Mine naar je wallet",
     "intro": "De app installeert, verbindt en houdt elke vereiste service draaiende.",

@@ -78,7 +78,6 @@
     "saveAsContact": "Salvar como contato",
     "amountLabel": "Valor (ZKAS)",
     "max": "Máximo",
-    "automatic": "Automático",
     "feePlaceholder": "Automático ({{min}}–{{max}})",
     "feeHint": "Deixe vazio e a carteira escolhe a taxa. Aumente só após erro de taxa.",
     "addMemo": "+ Adicionar mensagem",
@@ -87,7 +86,6 @@
     "memoHint": "Criptografado dentro do pagamento. O destinatário pode lê-lo, e esta carteira também, no seu próprio histórico. Nunca pode ser lido na rede nem no explorador.",
     "maturingHint": "Só {{spendable}} está disponível agora. {{maturing}} ainda está chegando. Moedas ficam disponíveis cerca de 10 minutos depois de chegarem, incluindo o troco de um pagamento que você acabou de fazer.",
     "notEnough": "Fundos insuficientes: {{spendable}} disponível, precisa {{need}} incl. até {{maxFee}} de taxa.",
-    "feeSummary": "+ taxa de {{min}}–{{max}} (varia com quantas moedas são combinadas) = até {{total}} no total",
     "catchingUp": "Ainda sincronizando com a rede. Você pode pagar quando terminar, para a carteira conhecer todas as suas moedas.",
     "warmBanner": "<b>⚡ Seu primeiro pagamento levará alguns minutos.</b><br/>Localizar suas moedas acontece uma vez. Você pode iniciar o pagamento agora.",
     "reviewSend": "Revisar envio",
@@ -137,7 +135,6 @@
     "submitOutcomeUnknown": "O serviço de carteira parou de responder enquanto este pagamento era enviado, então a carteira não tem como saber se ele saiu. Confira o Histórico antes de tentar de novo. Enviar uma segunda vez pode pagar duas vezes.",
     "feeExceedsAmount": "A taxa que você definiu ({{fee}} ZKAS) é maior que o valor que está enviando ({{amount}} ZKAS). Confira antes de confirmar.",
     "networkNotSignable": "Esta carteira só assina pagamentos na mainnet, e o serviço de carteira está em {{network}}. Você pode receber aqui, mas não enviar.",
-    "feeSummaryExact": "+ {{fee}} de taxa = {{total}} no total",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Sua carteira está em dia; preparando suas moedas para gastar. Leva alguns segundos.",
     "reservedCoins": "Este pagamento precisa de moedas das quais seus votos dependem. Nada foi enviado. Se você enviar, esses votos deixarão de contar.",
@@ -639,9 +636,6 @@
     "close": "Fechar",
     "chat": "Chat",
     "chatAria": "Chat da comunidade ZKas",
-    "chatOff": "desligado · toque para configurar",
-    "chatOpen": "sala global",
-    "chatUnread": "{{n}} novo",
     "receivedToastHidden": "Um pagamento chegou",
     "receivedNotifBodyHidden": "Um pagamento chegou na sua carteira.",
     "notesManage_zero": "{{count}} moedas · gerenciar",
@@ -659,8 +653,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponível (você tem {{current}}).",
-    "download": "Baixar",
-    "later": "Depois"
+    "download": "Baixar"
   },
   "receive": {
     "title": "Receber",
@@ -948,8 +941,6 @@
     "paste": "Colar",
     "viewKeyWarn": "Uma chave de visualização revela todo valor e mensagem que aquela carteira já recebeu ou enviou. Use apenas uma que lhe foi dada, para uma carteira que você deve ver.",
     "watchThis": "Monitorar esta carteira",
-    "welcome": "Bem-vindo",
-    "welcomeIntro": "Crie uma nova carteira ou traga uma existente para este dispositivo. Todo pagamento ZKAS é privado.",
     "createNew": "Criar nova carteira",
     "connecting": "Conectando…",
     "alreadyHave": "Já tem uma carteira?",
@@ -979,13 +970,11 @@
     "label": "Idioma",
     "hintEnglish": "Segue o idioma do dispositivo, a menos que você escolha um aqui.",
     "hint": "Tradução automática. Algo está estranho? Avise a gente.",
-    "autoNotice": "Exibindo em {{name}} (idioma do dispositivo).",
-    "keep": "OK"
+    "autoNotice": "Exibindo em {{name}} (idioma do dispositivo)."
   },
   "iosInstallNotice": {
     "installedCopy": "Tem uma carteira no Safari? Ela não é compartilhada com esta cópia instalada. Restaure-a aqui pela frase de recuperação.",
-    "beforeInstall": "Instalar na Tela de Início cria uma cópia separada e vazia. Faça backup da frase de recuperação antes e depois restaure no app instalado.",
-    "gotIt": "Entendi"
+    "beforeInstall": "Instalar na Tela de Início cria uma cópia separada e vazia. Faça backup da frase de recuperação antes e depois restaure no app instalado."
   },
   "walletBar": {
     "switchWallet": "Trocar carteira",
@@ -1167,12 +1156,8 @@
     "nodeStarting": "Iniciando",
     "nodeUnavailable": "Indisponível",
     "nodeStopped": "Parado",
-    "webEyebrow": "Mineração",
     "webTitle": "Mineração direta",
-    "webIntro": "O app para desktop instala e gerencia os nós e a bridge Stratum.",
     "webGetApp": "Baixar app para desktop",
-    "webNoBackground": "Carteiras de navegador e mobile não rodam mineração em segundo plano.",
-    "webDownload": "Baixar",
     "eyebrow": "Mineração direta",
     "title": "Minerar para sua carteira",
     "intro": "O app instala, conecta e mantém todos os serviços rodando.",

@@ -2,9 +2,8 @@
   "app": {
     "chat": "Chat",
     "chatAria": "ZKas community chat",
-    "chatOff": "off · tap to set up",
-    "chatOpen": "global room",
-    "chatUnread": "{{n}} new"
+    "chatUnreadAria": "Chat, {{n}} new",
+    "chatSetUp": "Off · set up"
   },
   "chat": {
     "consentTitle": "Turn on chat?",

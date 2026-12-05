@@ -38,7 +38,7 @@
     "splitProgress": "Your balance is spread across many small coins, so this payment goes out as {{parts}} payments. {{sent}} of {{total}} ZKAS confirmed so far. Keep this page open until it finishes.",
     "title": "Send",
     "spendable": "{{amount}} spendable",
-    "recipientLabel": "Recipient's private address",
+    "recipientLabel": "Private address",
     "addrPlaceholder": "zkas:…",
     "scanAria": "Scan QR",
     "scan": "Scan",
@@ -54,7 +54,6 @@
     "saveAsContact": "Save as contact",
     "amountLabel": "Amount (ZKAS)",
     "max": "Max",
-    "automatic": "Automatic",
     "feePlaceholder": "Automatic ({{min}}–{{max}})",
     "feeHint": "Leave empty and the wallet picks the fee. Raise it only after a fee error.",
     "addMemo": "+ Add a private note",
@@ -63,7 +62,6 @@
     "memoHint": "Encrypted inside the payment. The recipient can read it, and so can this wallet in your own history. It is never readable on the network or in the explorer.",
     "maturingHint": "Only {{spendable}} is ready to spend right now. {{maturing}} is still arriving. Coins become spendable about 10 minutes after they land, including the change from a payment you just made.",
     "notEnough": "Not enough funds: {{spendable}} spendable, need {{need}} incl. up to {{maxFee}} fee.",
-    "feeSummary": "+ {{min}}–{{max}} fee (scales with how many coins get combined) = up to {{total}} total",
     "catchingUp": "Still catching up with the network. You can pay once it finishes, so the wallet knows about all your coins.",
     "warmBanner": "<b>⚡ Your first payment will take a few minutes.</b><br/>Locating your coins happens once. You can start the payment now.",
     "reviewSend": "Review send",
@@ -73,7 +71,6 @@
     "submitOutcomeUnknown": "The wallet service stopped answering while this payment was being sent, so the wallet cannot tell whether it went out. Check History before trying again. Sending a second time could pay twice.",
     "feeExceedsAmount": "The fee you set ({{fee}} ZKAS) is more than the amount you are sending ({{amount}} ZKAS). Check it before confirming.",
     "networkNotSignable": "This wallet can only sign payments on mainnet, and the wallet service is on {{network}}. You can receive here, but not send.",
-    "feeSummaryExact": "+ {{fee}} fee = {{total}} total",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Your wallet is up to date; getting your coins ready to spend. This takes a few seconds.",
     "reservedCoins": "This payment needs coins your votes depend on. Nothing was sent. If you send it, those votes stop counting.",
@@ -94,7 +91,12 @@
     "inFlightCheckAgain": "Check again",
     "inFlightBack": "Back to the form",
     "inFlightDone": "Done",
-    "readyToReceiveOnly": "Your wallet is up to date and ready to receive. You can send once you have coins. A new wallet also needs about 10 minutes after it is created before it can send."
+    "readyToReceiveOnly": "Your wallet is up to date and ready to receive. You can send once you have coins. A new wallet also needs about 10 minutes after it is created before it can send.",
+    "feeCustomShort": "{{fee}} ZKAS (custom)",
+    "feeAbout": "{{fee}} ZKAS",
+    "feeUpToShort": "up to {{fee}} ZKAS",
+    "feeExactLine": "Exactly {{fee}} ZKAS.",
+    "feeRangeLine": "Between {{min}} and {{max}} ZKAS, depending on how many coins the payment combines. You pay only what it takes."
   },
   "sign": {
     "title": "Sign message",
@@ -168,7 +170,13 @@
       "registration": "Registered on a voter roll",
       "transfer": "Votes delegated",
       "text": "Proposal text published"
-    }
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "undated": "Earlier",
+    "votes": "Votes",
+    "votesFee": "Fees {{fee}} ZKAS",
+    "filterAria": "Show"
   },
   "vaultSetting": {
     "title": "Security & backup",

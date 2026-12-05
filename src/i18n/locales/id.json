@@ -117,7 +117,6 @@
     "saveAsContact": "Simpan ke kontak",
     "amountLabel": "Jumlah (ZKAS)",
     "max": "Maks",
-    "automatic": "Otomatis",
     "feePlaceholder": "Otomatis ({{min}}–{{max}})",
     "feeHint": "Biarkan kosong, dompet pilihkan biaya. Naikkan hanya jika ada error biaya.",
     "addMemo": "+ Tambah memo pribadi",
@@ -126,7 +125,6 @@
     "memoHint": "Terenkripsi di dalam pembayaran. Penerima bisa membacanya, begitu juga dompet ini di riwayat Anda sendiri. Tidak pernah bisa dibaca di jaringan atau penjelajah.",
     "maturingHint": "Hanya {{spendable}} yang siap dipakai sekarang. {{maturing}} masih dalam perjalanan. Koin bisa dipakai sekitar 10 menit setelah tiba, termasuk kembalian dari pembayaran yang baru Anda buat.",
     "notEnough": "Dana tidak cukup: {{spendable}} bisa dipakai, perlu {{need}} termasuk biaya hingga {{maxFee}}.",
-    "feeSummary": "+ {{min}}–{{max}} biaya (tergantung jumlah koin yang digabung) = hingga {{total}} total",
     "catchingUp": "Masih menyusul jaringan. Anda bisa bayar setelah selesai, agar dompet mengenali semua koin Anda.",
     "warmBanner": "<b>⚡ Pembayaran pertama Anda butuh beberapa menit.</b><br/>Mencari koin Anda hanya terjadi sekali. Anda bisa mulai membayar sekarang.",
     "reviewSend": "Tinjau kiriman",
@@ -136,7 +134,6 @@
     "submitOutcomeUnknown": "Layanan dompet berhenti menjawab saat pembayaran ini dikirim, jadi dompet tidak bisa memastikan apakah pembayaran sudah keluar. Periksa Riwayat sebelum mencoba lagi. Mengirim untuk kedua kalinya bisa membayar dua kali.",
     "feeExceedsAmount": "Biaya yang kamu tetapkan ({{fee}} ZKAS) lebih besar daripada jumlah yang kamu kirim ({{amount}} ZKAS). Periksa dulu sebelum mengonfirmasi.",
     "networkNotSignable": "Dompet ini hanya bisa menandatangani pembayaran di mainnet, sedangkan layanan dompet ada di {{network}}. Kamu bisa menerima di sini, tapi tidak bisa mengirim.",
-    "feeSummaryExact": "+ biaya {{fee}} = total {{total}}",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Dompet Anda sudah terbaru; koin Anda sedang disiapkan untuk dibelanjakan. Butuh beberapa detik.",
     "reservedCoins": "Pembayaran ini membutuhkan koin yang menjadi dasar suara Anda. Tidak ada yang dikirim. Jika dikirim, suara tersebut tidak dihitung lagi.",
@@ -635,9 +632,6 @@
     "close": "Tutup",
     "chat": "Obrolan",
     "chatAria": "Obrolan komunitas ZKas",
-    "chatOff": "mati · ketuk untuk atur",
-    "chatOpen": "ruang global",
-    "chatUnread": "{{n}} baru",
     "receivedToastHidden": "Pembayaran masuk",
     "receivedNotifBodyHidden": "Pembayaran masuk ke dompet Anda.",
     "notesManage_zero": "{{count}} koin · kelola",
@@ -655,8 +649,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} tersedia (Anda punya {{current}}).",
-    "download": "Unduh",
-    "later": "Nanti"
+    "download": "Unduh"
   },
   "receive": {
     "title": "Terima",
@@ -788,8 +781,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Punya dompet di Safari? Dompet itu tidak dibagikan dengan salinan terpasang ini. Pulihkan di sini dari frasa pemulihannya.",
-    "beforeInstall": "Memasang ke Layar Utama membuat salinan terpisah yang kosong. Cadangkan frasa pemulihan Anda dulu, lalu pulihkan di aplikasi yang terpasang.",
-    "gotIt": "Mengerti"
+    "beforeInstall": "Memasang ke Layar Utama membuat salinan terpisah yang kosong. Cadangkan frasa pemulihan Anda dulu, lalu pulihkan di aplikasi yang terpasang."
   },
   "walletBar": {
     "switchWallet": "Ganti dompet",
@@ -950,8 +942,6 @@
     "paste": "Tempel",
     "viewKeyWarn": "Kunci lihat memperlihatkan setiap jumlah dan memo yang pernah diterima atau dikirim dompet itu. Hanya gunakan kunci yang diberikan kepada Anda untuk dompet yang memang boleh Anda lihat.",
     "watchThis": "Pantau dompet ini",
-    "welcome": "Selamat datang",
-    "welcomeIntro": "Buat dompet baru atau bawa yang sudah ada. Setiap pembayaran ZKAS bersifat pribadi.",
     "createNew": "Buat dompet baru",
     "connecting": "Menghubungkan…",
     "alreadyHave": "Sudah punya dompet?",
@@ -981,8 +971,7 @@
     "label": "Bahasa",
     "hintEnglish": "Mengikuti bahasa perangkat kecuali dipilih di sini.",
     "hint": "Terjemahan mesin. Ada yang salah? Beri tahu kami.",
-    "autoNotice": "Ditampilkan dalam {{name}} (bahasa perangkat Anda).",
-    "keep": "OK"
+    "autoNotice": "Ditampilkan dalam {{name}} (bahasa perangkat Anda)."
   },
   "syncDestination": {
     "tor": "Tor",
@@ -1263,12 +1252,8 @@
     "nodeStarting": "Memulai",
     "nodeUnavailable": "Tidak tersedia",
     "nodeStopped": "Berhenti",
-    "webEyebrow": "Penambangan",
     "webTitle": "Penambangan langsung",
-    "webIntro": "Aplikasi desktop memasang dan mengawasi node serta bridge Stratum.",
     "webGetApp": "Dapatkan aplikasi desktop",
-    "webNoBackground": "Dompet browser dan ponsel tak bisa jalankan mining di latar belakang.",
-    "webDownload": "Unduh",
     "eyebrow": "Penambangan langsung",
     "title": "Tambang ke dompet Anda",
     "intro": "Aplikasi memasang, hubungkan, dan jaga semua layanan tetap berjalan.",

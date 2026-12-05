@@ -48,13 +48,11 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} is available (you have {{current}}).",
-    "download": "Download",
-    "later": "Later"
+    "download": "Download"
   },
   "iosInstallNotice": {
     "installedCopy": "Have a wallet in Safari? It is not shared with this installed copy. Restore it here from its recovery phrase.",
-    "beforeInstall": "Installing to your Home Screen starts a separate, empty copy. Back up your recovery phrase first, then restore it in the installed app.",
-    "gotIt": "Got it"
+    "beforeInstall": "Installing to your Home Screen starts a separate, empty copy. Back up your recovery phrase first, then restore it in the installed app."
   },
   "walletBar": {
     "switchWallet": "Switch wallet",
@@ -117,5 +115,8 @@
   "bridgeUpdateNotice": {
     "title": "Update mining software",
     "note": "{{release}} is available. An older bridge sends work the network rejects, so it mines without earning."
+  },
+  "topNotice": {
+    "dismiss": "Dismiss"
   }
 }

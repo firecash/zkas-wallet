@@ -212,8 +212,6 @@
     "paste": "Paste",
     "viewKeyWarn": "A view-only key reveals every amount and memo that wallet has ever received or sent. Only use one you were given for a wallet you are meant to see.",
     "watchThis": "Watch this wallet",
-    "welcome": "Welcome",
-    "welcomeIntro": "Create a new wallet, or bring an existing one to this device. Every ZKAS payment is private.",
     "createNew": "Create new wallet",
     "connecting": "Connecting…",
     "alreadyHave": "Already have a wallet?",
@@ -225,7 +223,13 @@
     "wordsSoFar": "{{n}} of 12 words so far.",
     "wordsOddLength": "{{n}} words. A recovery phrase is 12, 18 or 24 words long.",
     "birthdayAhead": "That block is ahead of the network (the latest is {{tip}}). A wallet restored from there would scan nothing and show an empty balance. Check the number.",
-    "accountsNotRestored": "Your wallet was restored, but these linked accounts could not be added: {{accounts}}. Their funds are not lost. Add them with Add account, in order, and they will reappear."
+    "accountsNotRestored": "Your wallet was restored, but these linked accounts could not be added: {{accounts}}. Their funds are not lost. Add them with Add account, in order, and they will reappear.",
+    "welcomeLine": "Private money. No account, no email.",
+    "modeAria": "Where your wallet runs",
+    "modeServiceTitle": "Wallet service",
+    "modeServiceShares": "wallet.zkas.info sees your balance and history. Never your keys, and it cannot spend.",
+    "modeBrowserTitle": "Run in this browser",
+    "modeBrowserShares": "No wallet service sees your wallet. ZKas's chain-file servers see your IP."
   },
   "confirmWatch": {
     "title": "Watch this wallet?",
@@ -236,8 +240,8 @@
     "decline": "No, discard the link"
   },
   "daemonError": {
-    "network": "Lost contact with the network for a moment. Your coins are safe, and the wallet keeps retrying on its own.",
-    "generic": "The wallet service hit a problem while reading the network. Your coins are safe on the network.",
+    "network": "Lost contact with the network for a moment. Your money is safe, and the wallet keeps retrying by itself.",
+    "generic": "The wallet service hit a problem while reading the network. Your money is safe on the network. It retries by itself; if this lasts, reload the wallet or switch the wallet service in Settings.",
     "details": "Technical details",
     "nodeBusy": "The public node is at capacity and turned this wallet away. Your coins are safe. It retries on its own, or you can switch to the other node in Settings → Network privacy."
   },

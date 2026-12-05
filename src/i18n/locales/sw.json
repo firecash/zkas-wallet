@@ -117,7 +117,6 @@
     "saveAsContact": "Hifadhi kama anwani",
     "amountLabel": "Kiasi (ZKAS)",
     "max": "Juu",
-    "automatic": "Otomatiki",
     "feePlaceholder": "Moja kwa moja ({{min}}–{{max}})",
     "feeHint": "Acha wazi na mkoba utachagua ada. Ongeza tu baada ya kosa la ada.",
     "addMemo": "+ Ongeza sarafu ya siri",
@@ -126,7 +125,6 @@
     "memoHint": "Imesimbwa ndani ya malipo. Mpokeaji anaweza kuisoma, na pochi hii pia katika historia yako. Haiwezi kusomwa kamwe kwenye mtandao wala kichunguzi.",
     "maturingHint": "Ni {{spendable}} tu zilizo tayari kutumika sasa. {{maturing}} bado zinafika. Sarafu huwa tayari kutumika takriban dakika 10 baada ya kufika, ikiwemo chenji ya malipo uliyofanya hivi punde.",
     "notEnough": "Fedha hazitoshi: {{spendable}} zinazoweza kutumika, zinahitajika {{need}} ikijumuisha ada ya {{maxFee}}.",
-    "feeSummary": "+ ada {{min}}–{{max}} (inategemea sarafu zinazounganishwa) = hadi {{total}} jumla",
     "catchingUp": "Bado inapatana na mtandao. Utaweza kulipa ikimaliza, ili pochi ijue sarafu zako zote.",
     "warmBanner": "<b>⚡ Malipo yako ya kwanza yatachukua dakika chache.</b><br/>Kutafuta sarafu zako hufanyika mara moja tu. Unaweza kuanza malipo sasa.",
     "reviewSend": "Kagua tuma",
@@ -136,7 +134,6 @@
     "submitOutcomeUnknown": "Huduma ya pochi iliacha kujibu wakati malipo haya yanatumwa, kwa hivyo pochi haiwezi kujua kama yametoka. Angalia Historia kabla ya kujaribu tena. Kutuma mara ya pili kunaweza kulipa mara mbili.",
     "feeExceedsAmount": "Ada uliyoweka ({{fee}} ZKAS) ni kubwa kuliko kiasi unachotuma ({{amount}} ZKAS). Iangalie kabla ya kuthibitisha.",
     "networkNotSignable": "Pochi hii inaweza kutia saini malipo ya mainnet tu, lakini huduma ya pochi iko kwenye {{network}}. Unaweza kupokea hapa, lakini si kutuma.",
-    "feeSummaryExact": "+ ada {{fee}} = jumla {{total}}",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Pochi yako iko sawa; sarafu zako zinaandaliwa kutumiwa. Inachukua sekunde chache.",
     "reservedCoins": "Malipo haya yanahitaji sarafu ambazo kura zako zinazitegemea. Hakuna kilichotumwa. Ukituma, kura hizo zitaacha kuhesabiwa.",
@@ -635,9 +632,6 @@
     "close": "Funga",
     "chat": "Soga",
     "chatAria": "Soga ya jamii ya ZKas",
-    "chatOff": "mbali · gusa kusanidi",
-    "chatOpen": "chumba cha wote",
-    "chatUnread": "{{n}} mpya",
     "receivedToastHidden": "Malipo yamefika",
     "receivedNotifBodyHidden": "Malipo yamefika kwenye pochi yako.",
     "notesManage_zero": "sarafu {{count}} · dhibiti",
@@ -655,8 +649,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} inapatikana (una {{current}}).",
-    "download": "Pakua",
-    "later": "Baadaye"
+    "download": "Pakua"
   },
   "receive": {
     "title": "Pokea",
@@ -852,8 +845,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Una pochi kwenye Safari? Haishirikiwi na nakala hii iliyosakinishwa. Irejeshe hapa kwa maneno yake ya kurejesha.",
-    "beforeInstall": "Kusakinisha kwenye Skrini ya Nyumbani huanzisha nakala tofauti na tupu. Hifadhi nakala ya maneno yako ya kurejesha kwanza, kisha uyarejeshe kwenye programu iliyosakinishwa.",
-    "gotIt": "Nimeelewa"
+    "beforeInstall": "Kusakinisha kwenye Skrini ya Nyumbani huanzisha nakala tofauti na tupu. Hifadhi nakala ya maneno yako ya kurejesha kwanza, kisha uyarejeshe kwenye programu iliyosakinishwa."
   },
   "walletBar": {
     "switchWallet": "Badilisha pochi",
@@ -890,8 +882,6 @@
     "paste": "Bandika",
     "viewKeyWarn": "Ufunguo wa kutazama tu unaonyesha kila kiasi na memo ambazo pochi hiyo imewahi kupokea au kutuma. Tumia tu ule uliopewa kwa pochi unayopaswa kuiona.",
     "watchThis": "Tazama pochi hili",
-    "welcome": "Karibu",
-    "welcomeIntro": "Unda mkoba mpya, au leta uliopo kwenye kifaa hiki. Kila malipo ya ZKAS ni ya faragha.",
     "createNew": "Unda pochi jipya",
     "connecting": "Inaunganisha…",
     "alreadyHave": "Tayari una pochi?",
@@ -921,8 +911,7 @@
     "label": "Lugha",
     "hintEnglish": "Inafuata lugha ya kifaa chako isipokuwa uchague moja hapa.",
     "hint": "Imetafsiriwa kwa mashine. Kuna kitu kibaya? Tuambie.",
-    "autoNotice": "Inaonyesha kwa {{name}} (lugha ya kifaa chako).",
-    "keep": "Sawa"
+    "autoNotice": "Inaonyesha kwa {{name}} (lugha ya kifaa chako)."
   },
   "recoverWallet": {
     "watchIntro": "Inaonyesha salio na historia bila maneno ya kurejesha. Haiwezi kutuma: ufunguo wa kutazama tu hauna mamlaka ya kutumia.",
@@ -1232,12 +1221,8 @@
     "nodeStarting": "Inaanza",
     "nodeUnavailable": "Haipatikani",
     "nodeStopped": "Imesimamishwa",
-    "webEyebrow": "Uchimbaji",
     "webTitle": "Uchimbaji wa moja kwa moja",
-    "webIntro": "Programu ya eneo-kazi inasakinisha na kusimamia nodi na daraja la Stratum.",
     "webGetApp": "Pata programu ya kompyuta",
-    "webNoBackground": "Vivinjari na mkoba wa simu haviwezi kuendesha huduma za uchimbaji chinichini.",
-    "webDownload": "Pakua",
     "eyebrow": "Uchimbaji wa moja kwa moja",
     "title": "Chimba kwenye pochi yako",
     "intro": "Programu inasakinisha, inaunganisha, na kuweka kila huduma inayohitajika ikiwa inafanya kazi.",

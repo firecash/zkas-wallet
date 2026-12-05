@@ -78,7 +78,6 @@
     "saveAsContact": "Guardar contacto",
     "amountLabel": "Monto (ZKAS)",
     "max": "Máx",
-    "automatic": "Automático",
     "feePlaceholder": "Automático ({{min}}–{{max}})",
     "feeHint": "Déjalo vacío y la billetera elige la comisión. Auméntala solo tras un error de comisión.",
     "addMemo": "+ Añadir nota privada",
@@ -87,7 +86,6 @@
     "memoHint": "Cifrado dentro del pago. El destinatario puede leerlo, y también esta billetera en tu propio historial. Nunca se puede leer en la red ni en el explorador.",
     "maturingHint": "Solo {{spendable}} está listo para gastar ahora. {{maturing}} sigue llegando. Las monedas se pueden gastar unos 10 minutos después de llegar, incluido el cambio de un pago recién hecho.",
     "notEnough": "Fondos insuficientes: {{spendable}} disponible, se necesita {{need}} incl. hasta {{maxFee}} de comisión.",
-    "feeSummary": "+ {{min}}–{{max}} de comisión (según cuántas monedas se combinen) = hasta {{total}} en total",
     "catchingUp": "Aún poniéndose al día con la red. Podrás pagar cuando termine, así la billetera conoce todas tus monedas.",
     "warmBanner": "<b>⚡ Tu primer pago tomará unos minutos.</b><br/>Localizar tus monedas ocurre una vez. Puedes iniciar el pago ahora.",
     "reviewSend": "Revisar envío",
@@ -137,7 +135,6 @@
     "submitOutcomeUnknown": "El servicio de billetera dejó de responder mientras se enviaba este pago, así que la billetera no puede saber si salió. Revisa el historial antes de volver a intentarlo. Enviarlo por segunda vez podría pagar dos veces.",
     "feeExceedsAmount": "La comisión que fijaste ({{fee}} ZKAS) es mayor que el monto que estás enviando ({{amount}} ZKAS). Revísala antes de confirmar.",
     "networkNotSignable": "Esta billetera solo puede firmar pagos en mainnet, y el servicio de billetera está en {{network}}. Aquí puedes recibir, pero no enviar.",
-    "feeSummaryExact": "+ {{fee}} de comisión = {{total}} en total",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Tu billetera está al día; preparando tus monedas para gastarlas. Tarda unos segundos.",
     "reservedCoins": "Este pago necesita monedas de las que dependen tus votos. No se envió nada. Si lo envías, esos votos dejarán de contar.",
@@ -639,9 +636,6 @@
     "close": "Cerrar",
     "chat": "Chat​",
     "chatAria": "Chat comunitario ZKas​",
-    "chatOff": "apagado · toca para configurar​",
-    "chatOpen": "sala global​",
-    "chatUnread": "{{n}} nuevo​",
     "receivedToastHidden": "Llegó un pago",
     "receivedNotifBodyHidden": "Llegó un pago a tu billetera.",
     "notesManage_zero": "{{count}} monedas · administrar",
@@ -659,8 +653,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponible (tienes {{current}}).",
-    "download": "Descargar",
-    "later": "Después"
+    "download": "Descargar"
   },
   "receive": {
     "title": "Recibir",
@@ -704,8 +697,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "¿Tienes una billetera en Safari? No se comparte con esta copia instalada. Restáurala aquí desde su frase de recuperación.",
-    "beforeInstall": "Instalar en la pantalla de inicio crea una copia separada y vacía. Primero respalda tu frase de recuperación, luego restáurala en la app instalada.",
-    "gotIt": "Entendido"
+    "beforeInstall": "Instalar en la pantalla de inicio crea una copia separada y vacía. Primero respalda tu frase de recuperación, luego restáurala en la app instalada."
   },
   "walletBar": {
     "switchWallet": "Cambiar billetera",
@@ -897,8 +889,6 @@
     "paste": "Pegar",
     "viewKeyWarn": "Una clave de solo lectura revela cada monto y memo que la billetera ha recibido o enviado. Úsala solo si te la dieron para una billetera que debes ver.",
     "watchThis": "Observar esta billetera",
-    "welcome": "Bienvenido",
-    "welcomeIntro": "Crea una billetera nueva o trae una existente a este dispositivo. Cada pago ZKAS es privado.",
     "createNew": "Crear nueva billetera",
     "connecting": "Conectando…",
     "alreadyHave": "¿Ya tienes una billetera?",
@@ -928,8 +918,7 @@
     "label": "Idioma",
     "hintEnglish": "Sigue el idioma del dispositivo a menos que elijas uno aquí.",
     "hint": "Traducción automática. ¿Algo suena mal? Avísanos.",
-    "autoNotice": "Mostrando en {{name}} (idioma del dispositivo).",
-    "keep": "OK"
+    "autoNotice": "Mostrando en {{name}} (idioma del dispositivo)."
   },
   "recoverWallet": {
     "watchIntro": "Muestra el saldo y el historial sin frase de recuperación. No puede enviar: una clave de solo lectura no permite gastar.",
@@ -1245,12 +1234,8 @@
     "nodeStarting": "Iniciando",
     "nodeUnavailable": "No disponible",
     "nodeStopped": "Detenido",
-    "webEyebrow": "Minería",
     "webTitle": "Minería directa",
-    "webIntro": "La app de escritorio instala y supervisa los nodos y el bridge Stratum.",
     "webGetApp": "Obtener la app de escritorio",
-    "webNoBackground": "Las billeteras de navegador y móvil no pueden ejecutar minería en segundo plano.",
-    "webDownload": "Descargar",
     "eyebrow": "Minería directa",
     "title": "Minar a tu billetera",
     "intro": "La app instala, conecta y mantiene cada servicio necesario funcionando.",

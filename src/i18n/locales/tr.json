@@ -77,7 +77,6 @@
     "saveAsContact": "Kişi olarak kaydet",
     "amountLabel": "Miktar (ZKAS)",
     "max": "Maks",
-    "automatic": "Otomatik",
     "feePlaceholder": "Otomatik ({{min}}–{{max}})",
     "feeHint": "Boş bırak, cüzdan ücreti seçsin. Sadece ücret hatası alırsan artır.",
     "addMemo": "+ Özel not ekle",
@@ -86,7 +85,6 @@
     "memoHint": "Ödemenin içinde şifreli. Alıcı okuyabilir, bu cüzdan da kendi geçmişinizde okuyabilir. Ağda veya gezginde asla okunamaz.",
     "maturingHint": "Şu an yalnızca {{spendable}} harcanabilir. {{maturing}} hâlâ geliyor. Coin'ler, geldikten yaklaşık 10 dakika sonra harcanabilir olur; az önce yaptığın bir ödemenin para üstü de buna dahil.",
     "notEnough": "Yetersiz bakiye: {{spendable}} harcanabilir, {{need}} gerekli ({{maxFee}} ücret dahil).",
-    "feeSummary": "+ {{min}}–{{max}} ücret (birleştirilen para sayısına göre değişir) = toplam {{total}}'e kadar",
     "catchingUp": "Ağa hâlâ yetişiliyor. Tamamlandığında ödeme yapabilirsin, böylece cüzdan tüm coin'lerini bilir.",
     "warmBanner": "<b>⚡ İlk ödemen birkaç dakika sürecek.</b><br/>Coin'lerinin bulunması bir kez olur. Ödemeyi şimdi başlatabilirsin.",
     "reviewSend": "Gönderimi incele",
@@ -136,7 +134,6 @@
     "submitOutcomeUnknown": "Bu ödeme gönderilirken cüzdan hizmeti yanıt vermeyi bıraktı, bu yüzden cüzdan ödemenin çıkıp çıkmadığını bilemiyor. Yeniden denemeden önce Geçmiş'i kontrol edin. İkinci kez göndermek iki kez ödemeye yol açabilir.",
     "feeExceedsAmount": "Belirlediğiniz ücret ({{fee}} ZKAS), gönderdiğiniz miktardan ({{amount}} ZKAS) daha yüksek. Onaylamadan önce kontrol edin.",
     "networkNotSignable": "Bu cüzdan yalnızca mainnet ödemelerini imzalayabilir, cüzdan hizmeti ise {{network}} üzerinde. Burada alabilirsiniz ama gönderemezsiniz.",
-    "feeSummaryExact": "+ {{fee}} ücret = toplam {{total}}",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Cüzdanınız güncel; paralarınız harcamaya hazırlanıyor. Birkaç saniye sürer.",
     "reservedCoins": "Bu ödeme, oylarınızın bağlı olduğu coinleri gerektiriyor. Hiçbir şey gönderilmedi. Gönderirseniz bu oylar sayılmaz olur.",
@@ -675,9 +672,6 @@
     "close": "Kapat",
     "chat": "Sohbet",
     "chatAria": "ZKas topluluk sohbeti",
-    "chatOff": "kapalı · kurmak için dokun",
-    "chatOpen": "genel oda",
-    "chatUnread": "{{n}} yeni",
     "receivedToastHidden": "Bir ödeme geldi",
     "receivedNotifBodyHidden": "Cüzdanınıza bir ödeme geldi.",
     "notesManage_zero": "{{count}} coin · yönet",
@@ -695,13 +689,11 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} kullanıma hazır (sürümünüz: {{current}}).",
-    "download": "İndir",
-    "later": "Sonra"
+    "download": "İndir"
   },
   "iosInstallNotice": {
     "installedCopy": "Safari'de bir cüzdanınız mı var? Bu yüklü kopyayla paylaşılmaz. Kurtarma ifadesiyle burada geri yükleyin.",
-    "beforeInstall": "Ana Ekrana yüklemek ayrı, boş bir kopya başlatır. Önce kurtarma ifadenizi yedekleyin, sonra yüklü uygulamada geri yükleyin.",
-    "gotIt": "Anladım"
+    "beforeInstall": "Ana Ekrana yüklemek ayrı, boş bir kopya başlatır. Önce kurtarma ifadenizi yedekleyin, sonra yüklü uygulamada geri yükleyin."
   },
   "walletBar": {
     "switchWallet": "Cüzdan değiştir",
@@ -936,8 +928,6 @@
     "paste": "Yapıştır",
     "viewKeyWarn": "Görüntüleme anahtarı, o cüzdanın şimdiye kadar aldığı veya gönderdiği her miktarı ve notu gösterir. Yalnızca görmeniz gereken bir cüzdan için size verilmiş olanı kullanın.",
     "watchThis": "Bu cüzdanı izle",
-    "welcome": "Hoş geldiniz",
-    "welcomeIntro": "Yeni bir cüzdan oluşturun veya var olanı bu cihaza getirin. Her ZKAS ödemesi gizlidir.",
     "createNew": "Yeni cüzdan oluştur",
     "connecting": "Bağlanıyor…",
     "alreadyHave": "Zaten bir cüzdanınız var mı?",
@@ -955,8 +945,7 @@
     "label": "Dil",
     "hintEnglish": "Burada seçmediğiniz sürece cihaz dilinizi kullanır.",
     "hint": "Makine çevirisidir. Yanlış bir şey mi var? Bize bildirin.",
-    "autoNotice": "{{name}} ile gösteriliyor (cihaz diliniz).",
-    "keep": "Tamam"
+    "autoNotice": "{{name}} ile gösteriliyor (cihaz diliniz)."
   },
   "status": {
     "offlineLabel": "Ağa ulaşılamıyor",
@@ -1195,12 +1184,8 @@
     "nodeStarting": "Başlatılıyor",
     "nodeUnavailable": "Kullanım dışı",
     "nodeStopped": "Durduruldu",
-    "webEyebrow": "Madencilik",
     "webTitle": "Doğrudan madencilik",
-    "webIntro": "Masaüstü uygulaması, düğümleri ve Stratum köprüsünü kurar ve denetler.",
     "webGetApp": "Masaüstü uygulamasını al",
-    "webNoBackground": "Tarayıcı ve mobil cüzdanlar, madencilik hizmetlerini arka planda çalıştıramaz.",
-    "webDownload": "İndir",
     "eyebrow": "Doğrudan madencilik",
     "title": "Cüzdanınıza kazın",
     "intro": "Uygulama, gerekli tüm hizmetleri kurar, bağlar ve çalışır durumda tutar.",

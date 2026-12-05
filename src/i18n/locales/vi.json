@@ -77,7 +77,6 @@
     "saveAsContact": "Lưu vào danh bạ",
     "amountLabel": "Số lượng (ZKAS)",
     "max": "Tối đa",
-    "automatic": "Tự động",
     "feePlaceholder": "Tự động ({{min}}–{{max}})",
     "feeHint": "Để trống, ví tự chọn phí. Chỉ tăng khi có lỗi phí.",
     "addMemo": "+ Thêm ghi chú riêng",
@@ -86,7 +85,6 @@
     "memoHint": "Được mã hóa trong khoản thanh toán. Người nhận đọc được, và ví này cũng đọc được trong lịch sử của bạn. Nó không bao giờ đọc được trên mạng hay trình khám phá.",
     "maturingHint": "Chỉ {{spendable}} sẵn sàng để chi ngay. {{maturing}} vẫn đang đến. Đồng có thể chi sau khi đến khoảng 10 phút, kể cả tiền thừa từ khoản thanh toán bạn vừa thực hiện.",
     "notEnough": "Không đủ: {{spendable}} khả dụng, cần {{need}} gồm phí {{maxFee}}.",
-    "feeSummary": "+ {{min}}–{{max}} phí (tùy số xu gộp) = tối đa {{total}} tổng",
     "catchingUp": "Đang bắt kịp mạng. Bạn có thể thanh toán khi xong, để ví biết mọi đồng của bạn.",
     "warmBanner": "<b>⚡ Lần thanh toán đầu sẽ mất vài phút.</b><br/>Việc định vị các đồng chỉ diễn ra một lần. Bạn có thể bắt đầu thanh toán ngay.",
     "reviewSend": "Xem lại giao dịch",
@@ -136,7 +134,6 @@
     "submitOutcomeUnknown": "Dịch vụ ví đã ngừng phản hồi trong lúc gửi khoản thanh toán này, nên ví không biết nó đã đi hay chưa. Hãy kiểm tra Lịch sử trước khi thử lại. Gửi lần thứ hai có thể trả hai lần.",
     "feeExceedsAmount": "Phí bạn đặt ({{fee}} ZKAS) lớn hơn số lượng bạn đang gửi ({{amount}} ZKAS). Hãy kiểm tra trước khi xác nhận.",
     "networkNotSignable": "Ví này chỉ có thể ký các khoản thanh toán trên mainnet, còn dịch vụ ví đang ở {{network}}. Bạn có thể nhận ở đây, nhưng không thể gửi.",
-    "feeSummaryExact": "+ phí {{fee}} = tổng {{total}}",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Ví của bạn đã cập nhật; đang chuẩn bị xu để chi tiêu. Mất vài giây.",
     "reservedCoins": "Khoản thanh toán này cần những coin mà phiếu bầu của bạn phụ thuộc vào. Chưa có gì được gửi. Nếu gửi, các phiếu đó sẽ không còn được tính.",
@@ -635,9 +632,6 @@
     "close": "Đóng",
     "chat": "Trò chuyện",
     "chatAria": "Trò chuyện cộng đồng ZKas",
-    "chatOff": "tắt · chạm để thiết lập",
-    "chatOpen": "phòng chung",
-    "chatUnread": "{{n}} mới",
     "receivedToastHidden": "Đã nhận thanh toán",
     "receivedNotifBodyHidden": "Một thanh toán đã đến ví của bạn.",
     "notesManage_zero": "{{count}} đồng · quản lý",
@@ -655,8 +649,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} có sẵn (bạn có {{current}}).",
-    "download": "Tải về",
-    "later": "Để sau"
+    "download": "Tải về"
   },
   "receive": {
     "title": "Nhận",
@@ -961,8 +954,6 @@
     "paste": "Dán",
     "viewKeyWarn": "Khóa chỉ xem tiết lộ mọi số lượng và ghi chú mà ví đó từng nhận hoặc gửi. Chỉ dùng khóa bạn được cấp cho ví mà bạn được phép xem.",
     "watchThis": "Theo dõi ví này",
-    "welcome": "Chào mừng",
-    "welcomeIntro": "Tạo ví mới hoặc mang ví hiện có lên thiết bị này. Mọi thanh toán ZKAS đều riêng tư.",
     "createNew": "Tạo ví mới",
     "connecting": "Đang kết nối…",
     "alreadyHave": "Bạn đã có ví chưa?",
@@ -980,8 +971,7 @@
     "label": "Ngôn ngữ",
     "hintEnglish": "Theo ngôn ngữ thiết bị trừ khi bạn chọn ở đây.",
     "hint": "Dịch máy. Có gì đọc sai không? Hãy cho chúng tôi biết.",
-    "autoNotice": "Hiển thị bằng {{name}} (ngôn ngữ thiết bị).",
-    "keep": "OK"
+    "autoNotice": "Hiển thị bằng {{name}} (ngôn ngữ thiết bị)."
   },
   "status": {
     "offlineLabel": "Không thể kết nối mạng",
@@ -1189,12 +1179,8 @@
     "nodeStarting": "Đang khởi động",
     "nodeUnavailable": "Không khả dụng",
     "nodeStopped": "Đã dừng",
-    "webEyebrow": "Đào",
     "webTitle": "Đào trực tiếp",
-    "webIntro": "Ứng dụng máy tính cài và giám sát các nút và cầu Stratum.",
     "webGetApp": "Tải ứng dụng máy tính",
-    "webNoBackground": "Ví trình duyệt và di động không thể chạy dịch vụ đào nền.",
-    "webDownload": "Tải xuống",
     "eyebrow": "Đào trực tiếp",
     "title": "Đào vào ví của bạn",
     "intro": "Ứng dụng cài, kết nối và duy trì mọi dịch vụ cần thiết.",
@@ -1347,8 +1333,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Có ví trong Safari? Nó không dùng chung với bản đã cài này. Hãy khôi phục nó tại đây từ cụm từ khôi phục.",
-    "beforeInstall": "Cài vào Màn hình chính sẽ tạo một bản riêng, trống. Hãy sao lưu cụm từ khôi phục trước, rồi khôi phục trong ứng dụng đã cài.",
-    "gotIt": "Đã hiểu"
+    "beforeInstall": "Cài vào Màn hình chính sẽ tạo một bản riêng, trống. Hãy sao lưu cụm từ khôi phục trước, rồi khôi phục trong ứng dụng đã cài."
   },
   "walletBar": {
     "switchWallet": "Đổi ví",

@@ -54,7 +54,6 @@
     "saveAsContact": "儲存為聯絡人",
     "amountLabel": "金額 (ZKAS)",
     "max": "最大",
-    "automatic": "自動",
     "feePlaceholder": "自動 ({{min}}–{{max}})",
     "feeHint": "留空讓錢包自動選取手續費。僅在手續費錯誤時才調高。",
     "addMemo": "+ 新增私人備註",
@@ -63,7 +62,6 @@
     "memoHint": "已加密在付款內。收款方可以讀取，本錢包在你自己的歷史記錄中也能讀取。在網路或瀏覽器上永遠無法讀取。",
     "maturingHint": "目前只有 {{spendable}} 可花費。{{maturing}} 仍在到帳中。幣在到帳後約 10 分鐘才可花費，包含你剛付款的找零。",
     "notEnough": "餘額不足：可花費 {{spendable}}，需要 {{need}}（含最高 {{maxFee}} 手續費）。",
-    "feeSummary": "+ {{min}}–{{max}} 手續費（依合併硬幣數量調整）= 總計最高 {{total}}",
     "catchingUp": "仍在與網路同步。完成後即可付款，以確保錢包掌握你所有的幣。",
     "warmBanner": "<b>⚡ 首次付款需要幾分鐘。</b><br/>尋找你的幣只需一次。你現在就可以開始付款。",
     "reviewSend": "檢視發送",
@@ -73,7 +71,6 @@
     "submitOutcomeUnknown": "這筆付款發送期間錢包服務停止回應，因此錢包無法判斷它是否已送出。請在重試前查看歷史記錄。再送一次可能會付兩次款。",
     "feeExceedsAmount": "你設定的手續費（{{fee}} ZKAS）高於你要發送的金額（{{amount}} ZKAS）。請在確認前核對。",
     "networkNotSignable": "此錢包只能為主網付款簽署，而錢包服務在 {{network}} 上。你可以在這裡接收，但無法發送。",
-    "feeSummaryExact": "+ 手續費 {{fee}} = 共 {{total}}",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "錢包已是最新；正在準備可用於付款的幣，需要幾秒鐘。",
     "reservedCoins": "這筆付款需要用到您的投票所依賴的幣。尚未傳送任何內容。如果傳送，這些投票將不再計入。",
@@ -635,9 +632,6 @@
     "close": "關閉",
     "chat": "聊天",
     "chatAria": "ZKas 社群聊天",
-    "chatOff": "關閉 · 點按設定",
-    "chatOpen": "全球聊天室",
-    "chatUnread": "{{n}} 則新訊息",
     "receivedToastHidden": "收到一筆付款",
     "receivedNotifBodyHidden": "你的錢包收到一筆付款。",
     "notesManage_zero": "{{count}} 枚幣 · 管理",
@@ -655,8 +649,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 現已推出（你目前版本為 {{current}}）。",
-    "download": "下載",
-    "later": "稍後"
+    "download": "下載"
   },
   "receive": {
     "title": "接收",
@@ -852,8 +845,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "在 Safari 中已有錢包？它不會與此安裝版本共用。請在此使用恢復短語復原。",
-    "beforeInstall": "安裝到主畫面會建立獨立的空白副本。請先備份恢復短語，再於安裝的 App 中復原。",
-    "gotIt": "知道了"
+    "beforeInstall": "安裝到主畫面會建立獨立的空白副本。請先備份恢復短語，再於安裝的 App 中復原。"
   },
   "walletBar": {
     "switchWallet": "切換錢包",
@@ -950,8 +942,6 @@
     "paste": "貼上",
     "viewKeyWarn": "僅查看金鑰會揭露該錢包收發過的所有金額和備註。僅使用他人提供、你本應查看的錢包金鑰。",
     "watchThis": "觀看此錢包",
-    "welcome": "歡迎",
-    "welcomeIntro": "建立新錢包，或將現有錢包匯入此裝置。每筆 ZKAS 付款皆受隱私保護。",
     "createNew": "建立新錢包",
     "connecting": "連接中…",
     "alreadyHave": "已經有錢包了嗎？",
@@ -981,8 +971,7 @@
     "label": "語言",
     "hintEnglish": "除非在此選擇，否則將依照你的裝置語言設定。",
     "hint": "機器翻譯。有誤？請告訴我們。",
-    "autoNotice": "以 {{name}} 顯示（你的裝置語言）。",
-    "keep": "確定"
+    "autoNotice": "以 {{name}} 顯示（你的裝置語言）。"
   },
   "status": {
     "offlineLabel": "無法連接網路",
@@ -1158,12 +1147,8 @@
     "nodeStarting": "啟動中",
     "nodeUnavailable": "無法使用",
     "nodeStopped": "已停止",
-    "webEyebrow": "挖礦",
     "webTitle": "直接挖礦",
-    "webIntro": "桌面應用程式會安裝並監管節點與 Stratum 橋接。",
     "webGetApp": "取得桌面版應用程式",
-    "webNoBackground": "瀏覽器與手機錢包無法在背景執行挖礦服務。",
-    "webDownload": "下載",
     "eyebrow": "直接挖礦",
     "title": "挖礦到你的錢包",
     "intro": "應用程式會安裝、連線並保持所有必要服務運行。",

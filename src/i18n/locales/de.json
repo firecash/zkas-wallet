@@ -77,7 +77,6 @@
     "saveAsContact": "Als Kontakt speichern",
     "amountLabel": "Betrag (ZKAS)",
     "max": "Max",
-    "automatic": "Automatisch",
     "feePlaceholder": "Automatisch ({{min}}–{{max}})",
     "feeHint": "Leer lassen – Wallet wählt Gebühr. Nur bei Fehler erhöhen.",
     "addMemo": "+ Private Notiz hinzufügen",
@@ -86,7 +85,6 @@
     "memoHint": "In der Zahlung verschlüsselt. Der Empfänger kann es lesen, ebenso dieses Wallet in deinem eigenen Verlauf. Im Netzwerk oder im Explorer ist es nie lesbar.",
     "maturingHint": "Nur {{spendable}} ist gerade verfügbar. {{maturing}} ist noch unterwegs. Münzen sind etwa 10 Minuten nach Eingang ausgebbar, auch das Wechselgeld einer gerade getätigten Zahlung.",
     "notEnough": "Nicht genug Guthaben: {{spendable}} verfügbar, {{need}} nötig inkl. bis {{maxFee}} Gebühr.",
-    "feeSummary": "+ {{min}}–{{max}} Gebühr (skaliert mit Coin-Anzahl) = bis {{total}} gesamt",
     "catchingUp": "Das Wallet holt noch zum Netzwerk auf. Du kannst zahlen, sobald es fertig ist, damit es alle deine Münzen kennt.",
     "warmBanner": "<b>⚡ Deine erste Zahlung dauert ein paar Minuten.</b><br/>Das Finden deiner Münzen passiert nur einmal. Du kannst die Zahlung jetzt starten.",
     "reviewSend": "Senden prüfen",
@@ -136,7 +134,6 @@
     "submitOutcomeUnknown": "Der Wallet-Dienst hat beim Senden dieser Zahlung nicht mehr geantwortet, daher weiß das Wallet nicht, ob sie raus ist. Prüfe den Verlauf, bevor du es erneut versuchst. Ein zweites Senden könnte doppelt zahlen.",
     "feeExceedsAmount": "Die eingestellte Gebühr ({{fee}} ZKAS) ist höher als der Betrag, den du sendest ({{amount}} ZKAS). Prüfe das, bevor du bestätigst.",
     "networkNotSignable": "Diese Wallet kann Zahlungen nur im Mainnet signieren, der Wallet-Dienst läuft aber auf {{network}}. Empfangen ist hier möglich, Senden nicht.",
-    "feeSummaryExact": "+ {{fee}} Gebühr = {{total}} gesamt",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Deine Wallet ist aktuell; deine Münzen werden zum Ausgeben vorbereitet. Das dauert ein paar Sekunden.",
     "reservedCoins": "Diese Zahlung braucht Münzen, von denen deine Stimmen abhängen. Es wurde nichts gesendet. Wenn du sie sendest, zählen diese Stimmen nicht mehr.",
@@ -595,9 +592,6 @@
     "close": "Schließen",
     "chat": "Chat",
     "chatAria": "ZKas Community-Chat",
-    "chatOff": "aus · tippen zum Einrichten",
-    "chatOpen": "Globaler Raum",
-    "chatUnread": "{{n}} neu",
     "receivedToastHidden": "Zahlung eingegangen",
     "receivedNotifBodyHidden": "Eine Zahlung ist in deinem Wallet eingegangen.",
     "notesManage_zero": "{{count}} Münzen · verwalten",
@@ -615,8 +609,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} verfügbar (du hast {{current}}).",
-    "download": "Download",
-    "later": "Später"
+    "download": "Download"
   },
   "requestAmount": {
     "share": "Teilen",
@@ -839,8 +832,7 @@
     "hint": "Maschinell übersetzt. Klingt etwas falsch? Sag uns Bescheid.",
     "label": "Sprache",
     "hintEnglish": "Folgt der Gerätesprache, außer du wählst hier eine aus.",
-    "autoNotice": "Zeige in {{name}} (Gerätesprache).",
-    "keep": "OK"
+    "autoNotice": "Zeige in {{name}} (Gerätesprache)."
   },
   "api": {
     "unauthorized": "Wallet-Dienst erreichbar, aber Access-Token abgelehnt. Kopiere das Token vom Host-Bildschirm des Rechners. ",
@@ -1011,12 +1003,8 @@
     "nodeStarting": "Start",
     "nodeUnavailable": "Nicht verfügbar",
     "nodeStopped": "Gestoppt",
-    "webEyebrow": "Mining",
     "webTitle": "Direktes Mining",
-    "webIntro": "Die Desktop-App installiert und überwacht Nodes und die Stratum-Bridge.",
     "webGetApp": "Desktop-App holen",
-    "webNoBackground": "Browser- und Mobile-Wallets können Mining-Dienste nicht im Hintergrund ausführen.",
-    "webDownload": "Download",
     "eyebrow": "Direktes Mining",
     "title": "Direkt in Wallet minen",
     "intro": "Die App installiert, verbindet und hält alle nötigen Dienste am Laufen.",
@@ -1746,8 +1734,6 @@
     "paste": "Einfügen",
     "viewKeyWarn": "Ein Ansichtsschlüssel zeigt jeden Betrag und jedes Memo, die dieses Wallet je empfangen oder gesendet hat. Nutze nur einen, den du für ein Wallet bekommen hast, das du sehen sollst.",
     "watchThis": "Diese Wallet beobachten",
-    "welcome": "Willkommen",
-    "welcomeIntro": "Erstelle ein neues Wallet oder bringe ein bestehendes auf dieses Gerät. Jede ZKAS-Zahlung ist privat.",
     "createNew": "Neue Wallet erstellen",
     "connecting": "Verbinden…",
     "alreadyHave": "Hast du schon eine Wallet?",
@@ -1783,8 +1769,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Hast du ein Wallet in Safari? Es wird nicht mit dieser installierten Kopie geteilt. Stelle es hier mit seiner Wiederherstellungsphrase wieder her.",
-    "beforeInstall": "Die Installation auf dem Home-Bildschirm startet eine separate, leere Kopie. Sichere zuerst deine Wiederherstellungsphrase und stelle sie dann in der installierten App wieder her.",
-    "gotIt": "Verstanden"
+    "beforeInstall": "Die Installation auf dem Home-Bildschirm startet eine separate, leere Kopie. Sichere zuerst deine Wiederherstellungsphrase und stelle sie dann in der installierten App wieder her."
   },
   "walletBar": {
     "switchWallet": "Wallet wechseln",

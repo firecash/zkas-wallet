@@ -107,12 +107,8 @@
     "nodeStarting": "Starting",
     "nodeUnavailable": "Unavailable",
     "nodeStopped": "Stopped",
-    "webEyebrow": "Mining",
-    "webTitle": "Direct mining",
-    "webIntro": "The desktop app installs and supervises the nodes and Stratum bridge.",
+    "webTitle": "Mining",
     "webGetApp": "Get the desktop app",
-    "webNoBackground": "Browser and mobile wallets cannot run mining services in the background.",
-    "webDownload": "Download",
     "eyebrow": "Direct mining",
     "title": "Mine to your wallet",
     "intro": "The app installs, connects, and keeps every required service running.",
@@ -229,7 +225,9 @@
     "dashboardNote": "Served by the mining bridge on this computer. It appears once mining is running.",
     "dashboardHiddenPrivate": "The bridge's dashboard is hidden while a privacy mode is on: the page it serves loads fonts and scripts from the public internet, which would reveal your address from this device.",
     "modeFixed": "The mining mode is set when you start. Stop mining to change it.",
-    "stale": "Lost contact with the mining service. The figures below are the last readings taken before that. They are not live."
+    "stale": "Lost contact with the mining service. The figures below are the last readings taken before that. They are not live.",
+    "webLine": "Mining runs in the desktop app, which keeps the node and the miner link going; a browser tab cannot.",
+    "webPools": "Mine with a pool instead"
   },
   "endpointField": {
     "hint": "Any node's IP and port. It does not have to be on this computer. e.g. 203.0.113.5:16110",

@@ -118,7 +118,6 @@
     "saveAsContact": "Salva come contatto",
     "amountLabel": "Importo (ZKAS)",
     "max": "Max",
-    "automatic": "Automatica",
     "feePlaceholder": "Automatico ({{min}}–{{max}})",
     "feeHint": "Lascia vuoto, il portafoglio sceglie la commissione. Alzala solo dopo un errore.",
     "addMemo": "+ Aggiungi nota privata",
@@ -127,7 +126,6 @@
     "memoHint": "Cifrato nel pagamento. Il destinatario può leggerlo, e anche questo portafoglio nella tua cronologia. Non è mai leggibile sulla rete né sull'esploratore.",
     "maturingHint": "Solo {{spendable}} è spendibile ora. {{maturing}} sta ancora arrivando. Le monete diventano spendibili circa 10 minuti dopo l'arrivo, incluso il resto di un pagamento appena fatto.",
     "notEnough": "Fondi insufficienti: {{spendable}} spendibili, servono {{need}} incl. fino a {{maxFee}} di commissione.",
-    "feeSummary": "+ {{min}}–{{max}} commissione (scala con quante monete si combinano) = fino a {{total}} totale",
     "catchingUp": "Ancora in aggiornamento con la rete. Potrai pagare quando finisce, così il portafoglio conosce tutte le tue monete.",
     "warmBanner": "<b>⚡ Il primo pagamento richiederà qualche minuto.</b><br/>La ricerca delle tue monete avviene una volta sola. Puoi avviare il pagamento ora.",
     "reviewSend": "Rivedi invio",
@@ -137,7 +135,6 @@
     "submitOutcomeUnknown": "Il servizio portafoglio ha smesso di rispondere mentre questo pagamento veniva inviato, quindi il portafoglio non può sapere se è partito. Controlla la cronologia prima di riprovare. Inviarlo una seconda volta potrebbe pagare due volte.",
     "feeExceedsAmount": "La commissione impostata ({{fee}} ZKAS) è superiore all'importo che stai inviando ({{amount}} ZKAS). Controllala prima di confermare.",
     "networkNotSignable": "Questo portafoglio può firmare pagamenti solo su mainnet, mentre il servizio portafoglio è su {{network}}. Qui puoi ricevere, ma non inviare.",
-    "feeSummaryExact": "+ {{fee}} di commissione = {{total}} in totale",
     "feeExact": "{{fee}} ZKAS",
     "gettingReady": "Il wallet è aggiornato; sto preparando le monete per spenderle. Ci vogliono pochi secondi.",
     "reservedCoins": "Questo pagamento richiede monete da cui dipendono i tuoi voti. Non è stato inviato nulla. Se lo invii, quei voti smetteranno di contare.",
@@ -639,9 +636,6 @@
     "close": "Chiudi",
     "chat": "Chat",
     "chatAria": "Chat community ZKas",
-    "chatOff": "spento · tocca per configurare",
-    "chatOpen": "stanza globale",
-    "chatUnread": "{{n}} nuovi",
     "receivedToastHidden": "Pagamento arrivato",
     "receivedNotifBodyHidden": "Un pagamento è arrivato nel tuo portafoglio.",
     "notesManage_zero": "{{count}} monete · gestisci",
@@ -659,8 +653,7 @@
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponibile (hai {{current}}).",
-    "download": "Scarica",
-    "later": "Dopo"
+    "download": "Scarica"
   },
   "receive": {
     "title": "Ricevi",
@@ -704,8 +697,7 @@
   },
   "iosInstallNotice": {
     "installedCopy": "Hai un portafoglio in Safari? Non è condiviso con questa copia installata. Ripristinalo qui dalla sua frase di recupero.",
-    "beforeInstall": "Installare sulla schermata Home avvia una copia separata e vuota. Prima fai il backup della frase di recupero, poi ripristinala nell'app installata.",
-    "gotIt": "Capito"
+    "beforeInstall": "Installare sulla schermata Home avvia una copia separata e vuota. Prima fai il backup della frase di recupero, poi ripristinala nell'app installata."
   },
   "walletBar": {
     "switchWallet": "Cambia portafoglio",
@@ -977,8 +969,6 @@
     "paste": "Incolla",
     "viewKeyWarn": "Una chiave di sola lettura rivela ogni importo e memo che il portafoglio ha ricevuto o inviato. Usala solo se ti è stata data per un portafoglio che devi vedere.",
     "watchThis": "Osserva questo portafoglio",
-    "welcome": "Benvenuto",
-    "welcomeIntro": "Crea un nuovo wallet o importane uno esistente su questo dispositivo. Ogni pagamento ZKAS è privato.",
     "createNew": "Crea nuovo portafoglio",
     "connecting": "Connessione…",
     "alreadyHave": "Hai già un portafoglio?",
@@ -996,8 +986,7 @@
     "label": "Lingua",
     "hintEnglish": "Segue la lingua del dispositivo a meno che non ne scegli una qui.",
     "hint": "Tradotto automaticamente. Qualcosa non suona bene? Segnalacelo.",
-    "autoNotice": "Mostrato in {{name}} (lingua del dispositivo).",
-    "keep": "OK"
+    "autoNotice": "Mostrato in {{name}} (lingua del dispositivo)."
   },
   "status": {
     "offlineLabel": "Rete non raggiungibile",
@@ -1241,12 +1230,8 @@
     "nodeStarting": "Avvio",
     "nodeUnavailable": "Non disponibile",
     "nodeStopped": "Fermo",
-    "webEyebrow": "Mining",
     "webTitle": "Mining diretto",
-    "webIntro": "L'app desktop installa e supervisiona nodi e bridge Stratum.",
     "webGetApp": "Scarica l'app desktop",
-    "webNoBackground": "I wallet browser e mobile non possono eseguire mining in background.",
-    "webDownload": "Scarica",
     "eyebrow": "Mining diretto",
     "title": "Mina sul tuo portafoglio",
     "intro": "L'app installa, connette e mantiene attivi tutti i servizi necessari.",
