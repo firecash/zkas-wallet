@@ -166,7 +166,11 @@
     "feeCustomShort": "{{fee}} ZKAS (personalizzata)",
     "feeExactLine": "Esattamente {{fee}} ZKAS.",
     "feeRangeLine": "Tra {{min}} e {{max}} ZKAS, a seconda di quante monete il pagamento unisce. Paghi solo quanto serve.",
-    "feeUpToShort": "fino a {{fee}} ZKAS"
+    "feeUpToShort": "fino a {{fee}} ZKAS",
+    "samePaymentTitle": "È lo stesso pagamento di prima?",
+    "samePaymentBody": "Il {{when}} è stato avviato un pagamento di {{amount}} ZKAS a {{to}}, e il portafoglio non ha mai saputo se sia partito. Se è quel pagamento, parte con la stessa richiesta, quindi non può essere pagato due volte. Se stai pagando di nuovo di proposito, scegli Nuovo pagamento.",
+    "samePaymentSame": "Stesso pagamento",
+    "samePaymentNew": "Nuovo pagamento"
   },
   "sign": {
     "title": "Firma messaggio",
@@ -1372,7 +1376,7 @@
     "paid_one": "Pagati {{payees}} destinatari in {{count}} transazione.",
     "paid_other": "Pagati {{payees}} destinatari in {{count}} transazioni.",
     "custodial": "L'invio batch richiede un walletd self-hosted che detenga la frase di recupero di questo portafoglio. Questa app non caricherà la tua frase di recupero per abilitarlo.",
-    "partial": "Pagati {{done}} destinatari su {{total}}, poi interrotto alla riga {{line}}: {{error}}. Rimuovi le righe pagate prima di riprovare.",
+    "partial": "Pagati {{done}} destinatari su {{total}}, poi interrotto alla riga {{line}}: {{error}}. Le righe pagate sono state tolte dall'elenco, quindi riprovando si paga solo il resto.",
     "decimalComma": "Riga {{line}}: usa il punto per i decimali (1.5, non 1,5). Le virgole separano indirizzo, importo e nota.",
     "paid_many": "Pagati {{payees}} destinatari in {{count}} transazioni.",
     "inFlight": "È in corso l'invio di un pagamento multiplo. Attendi che finisca prima di avviare un altro pagamento."

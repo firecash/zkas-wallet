@@ -22,7 +22,7 @@ import { error as diagError, event as diagEvent, span as diagSpan } from "./diag
 import { api, type PrepareResp } from "./api";
 import { elapsedSince } from "./lib/elapsed";
 import { readLocal, writeLocal } from "./lib/safestore";
-import { noteSendRequestId } from "./lib/sendjob";
+import { loadSendMarker, noteSendRequestId, SEND_MARKER_FRESH_MS } from "./lib/sendjob";
 import { fvkHex, verifyAndSignPayment, type Network } from "./signer";
 import { feeReserveSompi, minRelayFeeForSpends } from "./fees";
 import i18n from "./i18n";
@@ -405,7 +405,52 @@ function loadUnknownSubmits(): UnknownSubmits {
   }
 }
 
-/** The request id for this payment intent, and whether it is a retry of an unknown outcome. */
+// A remembered id is kept 24 h, so a payment of the same figure to the same address within a
+// day used to be treated as a retry of the earlier one: walletd answered "already sent" with the
+// EARLIER transaction and a deliberate repeat payment (the same rent, the same coffee) was never
+// made, while the screen said it had gone out. The id is now reused WITHOUT asking only while the
+// payment is plainly the same one: the Send screen's fresh marker (30 min) names that id, or the
+// id was remembered within that window (a batch line keeps no marker; "Same payment" below
+// renews it). An older id for the same figure and address is a question for the user, asked at
+// Review ("Is this the same payment as before?"): Same reuses the id, New forgets it.
+
+export type RetryStanding =
+  /** Nothing remembered: a new payment with a new id. */
+  | { kind: "none" }
+  /** The same payment, plainly: its id is reused automatically. */
+  | { kind: "retry"; rid: string }
+  /** An older payment of this figure to this address whose outcome was never learned. */
+  | { kind: "ask"; rid: string; at: number };
+
+/** How a payment `intent` stands against the ids remembered on this device. */
+export function retryStanding(intent: string, now: number = Date.now()): RetryStanding {
+  const known = loadUnknownSubmits()[intent];
+  if (!known) return { kind: "none" };
+  const marker = loadSendMarker();
+  const markerNames =
+    !!marker?.rid && (known.rid === marker.rid || known.rid.startsWith(`${marker.rid}.`)) && elapsedSince(marker.at) < SEND_MARKER_FRESH_MS;
+  const young = now >= known.at && now - known.at < SEND_MARKER_FRESH_MS;
+  return markerNames || young ? { kind: "retry", rid: known.rid } : { kind: "ask", rid: known.rid, at: known.at };
+}
+
+/** The user's answer to "Is this the same payment as before?" for `intent`. Same: the id is kept
+ *  and renewed, so the send reuses it (and walletd answers "already sent" if it went out). New:
+ *  the id is forgotten, and the payment goes out under a new one. */
+export function answerSamePayment(intent: string, same: boolean): void {
+  const known = loadUnknownSubmits()[intent];
+  if (!known) return;
+  if (same) rememberUnknownSubmit(intent, known.rid);
+  else forgetUnknownSubmit(intent);
+}
+
+/** The intent key of a payment as the Send screen describes it (see `prepareKey`). */
+export function paymentIntent(to: string, amountFc: number, fee: number | undefined, memo: string | undefined, allowMultiple: boolean): string {
+  return prepareKey(to, amountToSompi(amountFc), fee, memo, allowMultiple);
+}
+
+/** The request id for this payment intent, and whether it is a retry of an unknown outcome.
+ *  An id the user was not asked about ("ask", a caller that cannot ask) is still reused: that
+ *  never pays twice, which is the failure that costs money. */
 export function requestIdFor(intent: string): { rid: string; retry: boolean } {
   const known = loadUnknownSubmits()[intent];
   if (known) return { rid: known.rid, retry: true };

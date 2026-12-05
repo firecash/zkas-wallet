@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (tùy chỉnh)",
     "feeExactLine": "Chính xác {{fee}} ZKAS.",
     "feeRangeLine": "Từ {{min}} đến {{max}} ZKAS, tùy vào số đồng xu mà khoản thanh toán gộp lại. Bạn chỉ trả đúng mức cần thiết.",
-    "feeUpToShort": "tối đa {{fee}} ZKAS"
+    "feeUpToShort": "tối đa {{fee}} ZKAS",
+    "samePaymentTitle": "Đây có phải là khoản thanh toán trước đó không?",
+    "samePaymentBody": "Một khoản thanh toán {{amount}} ZKAS tới {{to}} đã bắt đầu vào {{when}}, và ví chưa bao giờ biết nó đã được gửi đi hay chưa. Nếu đây là khoản thanh toán đó, nó dùng cùng một yêu cầu, nên không thể bị trả hai lần. Nếu bạn cố ý trả thêm lần nữa, hãy chọn Thanh toán mới.",
+    "samePaymentSame": "Cùng khoản thanh toán",
+    "samePaymentNew": "Thanh toán mới"
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -1160,7 +1164,7 @@
     "paid_one": "Đã trả {{payees}} người nhận trong {{count}} giao dịch.",
     "paid_other": "Đã trả {{payees}} người nhận trong {{count}} giao dịch.",
     "custodial": "Gửi hàng loạt cần walletd tự lưu trữ có cụm từ khôi phục của ví này. Ứng dụng này sẽ không tải cụm từ khôi phục của bạn lên để bật tính năng này.",
-    "partial": "Đã trả {{done}} trên {{total}} người nhận, rồi dừng ở dòng {{line}}: {{error}}. Xóa các dòng đã trả trước khi thử lại.",
+    "partial": "Đã trả {{done}} trên {{total}} người nhận, rồi dừng ở dòng {{line}}: {{error}}. Các dòng đã trả đã được xóa khỏi danh sách, nên thử lại chỉ trả phần còn lại.",
     "decimalComma": "Dòng {{line}}: dùng dấu chấm cho phần thập phân (1.5, không phải 1,5). Dấu phẩy ngăn cách địa chỉ, số tiền và ghi chú.",
     "inFlight": "Một khoản thanh toán hàng loạt đang được gửi. Hãy chờ nó xong trước khi bắt đầu khoản thanh toán khác."
   },

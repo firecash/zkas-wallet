@@ -31,7 +31,7 @@ import {
 } from "./localtx";
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, signLocal, verifyLocal, type Network } from "./signer";
 import { ReservedCoinsError, reservations } from "./reserve";
-import { consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
+import { answerSamePayment, paymentIntent, retryStanding, consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
 import { useZkasPrice, fmtFiat, fiatValue, withApprox, type ZkasPrice } from "./price";
 import { arrivalAmount, ownActivityExplainsRise, quietUntil } from "./arrivals";
@@ -7141,6 +7141,9 @@ function Send({
   }, []);
   const [error, setError] = useState("");
   const [unlock, setUnlock] = useState("");
+  /// "Is this the same payment as before?": an older payment of this figure to this address whose
+  /// outcome was never learned (noncustodial.ts retryStanding). Asked at Review.
+  const [sameAsk, setSameAsk] = useState<{ intent: string; at: number } | null>(null);
   const [needSeed, setNeedSeed] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -7391,8 +7394,19 @@ function Send({
 
   // Review asks for the PIN when the policy wants it (a view-only session), BEFORE the Confirm
   // screen: what is confirmed there is then signable at once, and the early proof can start.
-  const review = async () => {
+  // The question is about the payment on the form when Review was tapped; an edit makes it moot.
+  useEffect(() => setSameAsk(null), [to, amt, memo, feeCustomSet, feeCustom]);
+  const review = async (sameAnswered = false) => {
     setError("");
+    if (!sameAnswered && !browserModeChosen()) {
+      const intent = paymentIntent(to.trim(), amt, feeCustomSet ? Math.round(feeCustom * 1e8) : undefined, memo, false);
+      const standing = retryStanding(intent);
+      if (standing.kind === "ask") {
+        setSameAsk({ intent, at: standing.at });
+        return;
+      }
+    }
+    setSameAsk(null);
     let lease: Lease;
     try {
       lease = await protect("send", { amountSompi: BigInt(Math.round(amt * 1e8)) });
@@ -8076,6 +8090,33 @@ function Send({
           <label>{t("send.unlockLabel")}</label>
           <SecretTextarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
         </>
+      )}
+
+      {sameAsk && (
+        <div className="msg warn same-payment" role="alertdialog" aria-labelledby="same-payment-title">
+          <b id="same-payment-title">{t("send.samePaymentTitle")}</b>
+          <p>{t("send.samePaymentBody", { amount: formatAmount(amt), to: shortAddr(to.trim()), when: new Date(sameAsk.at).toLocaleString(i18n.language) })}</p>
+          <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+            <button
+              className="btn small"
+              onClick={() => {
+                answerSamePayment(sameAsk.intent, true);
+                void review(true);
+              }}
+            >
+              {t("send.samePaymentSame")}
+            </button>
+            <button
+              className="btn ghost small"
+              onClick={() => {
+                answerSamePayment(sameAsk.intent, false);
+                void review(true);
+              }}
+            >
+              {t("send.samePaymentNew")}
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Pinned to the bottom of the sheet, and above the on-screen keyboard (see

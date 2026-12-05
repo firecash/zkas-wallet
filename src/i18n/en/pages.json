@@ -67,7 +67,7 @@
     "paid_one": "Paid {{payees}} recipients in {{count}} transaction.",
     "paid_other": "Paid {{payees}} recipients in {{count}} transactions.",
     "custodial": "Batch send needs a self-hosted walletd that holds this wallet's recovery phrase. This app will not upload your recovery phrase to enable it.",
-    "partial": "Paid {{done}} of {{total}} recipients, then stopped at line {{line}}: {{error}}. Remove the paid lines before trying again.",
+    "partial": "Paid {{done}} of {{total}} recipients, then stopped at line {{line}}: {{error}}. The paid lines were removed from the list, so trying again pays only the rest.",
     "decimalComma": "Line {{line}}: use a dot for decimals (1.5, not 1,5). Commas separate the address, amount and memo.",
     "inFlight": "A batch payment is being sent. Wait for it to finish before starting another payment."
   },

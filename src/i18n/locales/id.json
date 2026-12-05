@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (kustom)",
     "feeExactLine": "Tepat {{fee}} ZKAS.",
     "feeRangeLine": "Antara {{min}} dan {{max}} ZKAS, tergantung berapa koin yang digabung pembayaran. Anda hanya membayar yang diperlukan.",
-    "feeUpToShort": "hingga {{fee}} ZKAS"
+    "feeUpToShort": "hingga {{fee}} ZKAS",
+    "samePaymentTitle": "Apakah ini pembayaran yang sama seperti sebelumnya?",
+    "samePaymentBody": "Pembayaran {{amount}} ZKAS ke {{to}} dimulai pada {{when}}, dan dompet tidak pernah tahu apakah pembayaran itu terkirim. Jika ini pembayaran itu, ia memakai permintaan yang sama, jadi tidak bisa terbayar dua kali. Jika Anda sengaja membayar lagi, pilih Pembayaran baru.",
+    "samePaymentSame": "Pembayaran yang sama",
+    "samePaymentNew": "Pembayaran baru"
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -1202,7 +1206,7 @@
     "paid_one": "Dibayar {{payees}} penerima dalam {{count}} transaksi.",
     "paid_other": "Dibayar {{payees}} penerima dalam {{count}} transaksi.",
     "custodial": "Kirim massal membutuhkan walletd mandiri yang menyimpan frasa pemulihan dompet ini. Aplikasi ini tidak akan mengunggah frasa pemulihan Anda untuk mengaktifkannya.",
-    "partial": "Membayar {{done}} dari {{total}} penerima, lalu berhenti di baris {{line}}: {{error}}. Hapus baris yang sudah dibayar sebelum mencoba lagi.",
+    "partial": "Membayar {{done}} dari {{total}} penerima, lalu berhenti di baris {{line}}: {{error}}. Baris yang sudah dibayar telah dihapus dari daftar, jadi mencoba lagi hanya membayar sisanya.",
     "decimalComma": "Baris {{line}}: gunakan titik untuk desimal (1.5, bukan 1,5). Koma memisahkan alamat, jumlah, dan catatan.",
     "inFlight": "Pembayaran massal sedang dikirim. Tunggu sampai selesai sebelum memulai pembayaran lain."
   },

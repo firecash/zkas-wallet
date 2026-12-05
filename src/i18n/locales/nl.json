@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (eigen)",
     "feeExactLine": "Precies {{fee}} ZKAS.",
     "feeRangeLine": "Tussen {{min}} en {{max}} ZKAS, afhankelijk van hoeveel munten de betaling samenvoegt. Je betaalt alleen wat nodig is.",
-    "feeUpToShort": "tot {{fee}} ZKAS"
+    "feeUpToShort": "tot {{fee}} ZKAS",
+    "samePaymentTitle": "Is dit dezelfde betaling als eerder?",
+    "samePaymentBody": "Op {{when}} is een betaling van {{amount}} ZKAS aan {{to}} gestart, en de wallet heeft nooit geweten of die is verstuurd. Is dit die betaling, dan gaat hij onder hetzelfde verzoek en kan hij niet twee keer betaald worden. Betaal je bewust nog een keer, kies dan Nieuwe betaling.",
+    "samePaymentSame": "Dezelfde betaling",
+    "samePaymentNew": "Nieuwe betaling"
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -1202,7 +1206,7 @@
     "paid_one": "{{payees}} ontvangers betaald in {{count}} transactie.",
     "paid_other": "{{payees}} ontvangers betaald in {{count}} transacties.",
     "custodial": "Batchverzending vereist een zelf gehoste walletd die de herstelzin van deze wallet bevat. Deze app uploadt je herstelzin niet om dit mogelijk te maken.",
-    "partial": "{{done}} van {{total}} ontvangers betaald, daarna gestopt bij regel {{line}}: {{error}}. Haal de betaalde regels weg voordat je het opnieuw probeert.",
+    "partial": "{{done}} van {{total}} ontvangers betaald, daarna gestopt bij regel {{line}}: {{error}}. De betaalde regels zijn uit de lijst gehaald, dus opnieuw proberen betaalt alleen de rest.",
     "decimalComma": "Regel {{line}}: gebruik een punt voor decimalen (1.5, niet 1,5). Komma's scheiden adres, bedrag en notitie.",
     "inFlight": "Er wordt een groepsbetaling verstuurd. Wacht tot die klaar is voordat je een andere betaling start."
   },

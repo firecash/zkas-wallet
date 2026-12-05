@@ -182,7 +182,11 @@
     "feeCustomShort": "{{fee}} ZKAS (tersuai)",
     "feeExactLine": "Tepat {{fee}} ZKAS.",
     "feeRangeLine": "Antara {{min}} dan {{max}} ZKAS, bergantung pada berapa syiling yang digabungkan oleh pembayaran. Anda bayar hanya yang diperlukan.",
-    "feeUpToShort": "hingga {{fee}} ZKAS"
+    "feeUpToShort": "hingga {{fee}} ZKAS",
+    "samePaymentTitle": "Adakah ini pembayaran yang sama seperti sebelum ini?",
+    "samePaymentBody": "Pembayaran {{amount}} ZKAS kepada {{to}} dimulakan pada {{when}}, dan dompet tidak pernah tahu sama ada ia telah keluar. Jika ini pembayaran itu, ia menggunakan permintaan yang sama, jadi ia tidak boleh dibayar dua kali. Jika anda sengaja membayar sekali lagi, pilih Pembayaran baharu.",
+    "samePaymentSame": "Pembayaran yang sama",
+    "samePaymentNew": "Pembayaran baharu"
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -1168,7 +1172,7 @@
     "paid_one": "Dibayar {{payees}} penerima dalam {{count}} transaksi.",
     "paid_other": "Dibayar {{payees}} penerima dalam {{count}} transaksi.",
     "custodial": "Hantar kelompok memerlukan walletd sendiri yang memegang frasa pemulihan dompet ini. Aplikasi ini tidak akan memuat naik frasa pemulihan anda untuk mengaktifkannya.",
-    "partial": "Membayar {{done}} daripada {{total}} penerima, kemudian berhenti di baris {{line}}: {{error}}. Buang baris yang sudah dibayar sebelum mencuba lagi.",
+    "partial": "Membayar {{done}} daripada {{total}} penerima, kemudian berhenti di baris {{line}}: {{error}}. Baris yang sudah dibayar telah dibuang daripada senarai, jadi mencuba lagi hanya membayar bakinya.",
     "decimalComma": "Baris {{line}}: guna titik untuk perpuluhan (1.5, bukan 1,5). Koma memisahkan alamat, jumlah dan nota.",
     "inFlight": "Pembayaran pukal sedang dihantar. Tunggu sehingga ia selesai sebelum memulakan pembayaran lain."
   },

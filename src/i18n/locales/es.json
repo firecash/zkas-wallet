@@ -166,7 +166,11 @@
     "feeCustomShort": "{{fee}} ZKAS (personalizada)",
     "feeExactLine": "Exactamente {{fee}} ZKAS.",
     "feeRangeLine": "Entre {{min}} y {{max}} ZKAS, según cuántas monedas combine el pago. Solo pagas lo necesario.",
-    "feeUpToShort": "hasta {{fee}} ZKAS"
+    "feeUpToShort": "hasta {{fee}} ZKAS",
+    "samePaymentTitle": "¿Es el mismo pago que antes?",
+    "samePaymentBody": "El {{when}} se inició un pago de {{amount}} ZKAS a {{to}}, y la billetera nunca supo si salió. Si es ese pago, va con la misma solicitud, así que no se puede pagar dos veces. Si estás pagando otra vez a propósito, elige Pago nuevo.",
+    "samePaymentSame": "El mismo pago",
+    "samePaymentNew": "Pago nuevo"
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -1178,7 +1182,7 @@
     "paid_one": "Se pagó a {{payees}} destinatarios en {{count}} transacción.",
     "paid_other": "Se pagó a {{payees}} destinatarios en {{count}} transacciones.",
     "custodial": "El envío en lote necesita un walletd propio con la frase de recuperación de esta billetera. Esta app no subirá tu frase de recuperación para habilitarlo.",
-    "partial": "Se pagó a {{done}} de {{total}} destinatarios y se detuvo en la línea {{line}}: {{error}}. Quita las líneas pagadas antes de volver a intentarlo.",
+    "partial": "Se pagó a {{done}} de {{total}} destinatarios y se detuvo en la línea {{line}}: {{error}}. Las líneas pagadas se quitaron de la lista, así que al reintentar solo se paga el resto.",
     "decimalComma": "Línea {{line}}: usa punto para los decimales (1.5, no 1,5). Las comas separan dirección, importe y nota.",
     "paid_many": "Se pagó a {{payees}} destinatarios en {{count}} transacciones.",
     "inFlight": "Se está enviando un pago por lotes. Espera a que termine antes de empezar otro pago."

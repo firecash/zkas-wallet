@@ -96,7 +96,11 @@
     "feeCustomShort": "{{fee}} ZKAS (własna)",
     "feeExactLine": "Dokładnie {{fee}} ZKAS.",
     "feeRangeLine": "Od {{min}} do {{max}} ZKAS, zależnie od tego, ile monet łączy płatność. Płacisz tylko tyle, ile potrzeba.",
-    "feeUpToShort": "do {{fee}} ZKAS"
+    "feeUpToShort": "do {{fee}} ZKAS",
+    "samePaymentTitle": "Czy to ta sama płatność co wcześniej?",
+    "samePaymentBody": "{{when}} rozpoczęto płatność {{amount}} ZKAS do {{to}}, a portfel nigdy nie dowiedział się, czy wyszła. Jeśli to ta płatność, pójdzie w ramach tego samego żądania, więc nie zostanie opłacona dwa razy. Jeśli celowo płacisz ponownie, wybierz Nowa płatność.",
+    "samePaymentSame": "Ta sama płatność",
+    "samePaymentNew": "Nowa płatność"
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -1226,7 +1230,7 @@
     "paid_one": "Zapłacono {{payees}} odbiorcom w {{count}} transakcji.",
     "paid_other": "Zapłacono {{payees}} odbiorcom w {{count}} transakcjach.",
     "custodial": "Wysyłka zbiorcza wymaga własnego walletd, który przechowuje frazę odzyskiwania tego portfela. Ta aplikacja nie prześle twojej frazy odzyskiwania, aby to umożliwić.",
-    "partial": "Opłacono {{done}} z {{total}} odbiorców, potem zatrzymano na wierszu {{line}}: {{error}}. Usuń opłacone wiersze przed ponowną próbą.",
+    "partial": "Opłacono {{done}} z {{total}} odbiorców, potem zatrzymano na wierszu {{line}}: {{error}}. Opłacone wiersze usunięto z listy, więc ponowna próba opłaci tylko resztę.",
     "decimalComma": "Wiersz {{line}}: użyj kropki dla części dziesiętnej (1.5, nie 1,5). Przecinki oddzielają adres, kwotę i notatkę.",
     "paid_few": "Zapłacono {{payees}} odbiorcom w {{count}} transakcjach.",
     "paid_many": "Zapłacono {{payees}} odbiorcom w {{count}} transakcjach.",

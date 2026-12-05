@@ -96,7 +96,11 @@
     "feeAbout": "{{fee}} ZKAS",
     "feeUpToShort": "up to {{fee}} ZKAS",
     "feeExactLine": "Exactly {{fee}} ZKAS.",
-    "feeRangeLine": "Between {{min}} and {{max}} ZKAS, depending on how many coins the payment combines. You pay only what it takes."
+    "feeRangeLine": "Between {{min}} and {{max}} ZKAS, depending on how many coins the payment combines. You pay only what it takes.",
+    "samePaymentTitle": "Is this the same payment as before?",
+    "samePaymentBody": "A payment of {{amount}} ZKAS to {{to}} was started on {{when}}, and the wallet never learned whether it went out. If this is that payment, it goes out under the same request, so it cannot be paid twice. If you are paying again on purpose, choose New payment.",
+    "samePaymentSame": "Same payment",
+    "samePaymentNew": "New payment"
   },
   "sign": {
     "title": "Sign message",

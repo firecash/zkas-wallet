@@ -14,6 +14,7 @@ import { resolveDeviceSeed } from "../lib/deviceseed";
 import { withProtected } from "../pinpolicy";
 import { acknowledgeSendJob, beginSendJob, endSendJob, sendInProgress, useSendJob } from "../lib/sendjob";
 import { readLocal } from "../lib/safestore";
+import { paidLines, withoutLines } from "../lib/batchlines";
 
 type ToolTab = "batch" | "maintenance" | "verify";
 
@@ -118,6 +119,10 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
             txs += r.txids?.length ?? 1;
           } catch (e) {
             if (i === 0) throw e;
+            // The lines already paid leave the form, so trying again cannot pay them twice;
+            // the line that failed and everything after it stay, exactly as typed.
+            const paid = withoutLines(rows, paidLines(parsed.slice(0, i)));
+            setRows((current) => (current === rows ? paid : current));
             fail(t("batchSend.partial", { done: i, total: parsed.length, line: row.line, error: (e as Error).message }));
             onRefresh();
             return;

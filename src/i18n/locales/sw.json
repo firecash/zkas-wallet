@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (maalum)",
     "feeExactLine": "Hasa {{fee}} ZKAS.",
     "feeRangeLine": "Kati ya {{min}} na {{max}} ZKAS, kulingana na sarafu ngapi malipo yanaunganisha. Unalipa kinachohitajika tu.",
-    "feeUpToShort": "hadi {{fee}} ZKAS"
+    "feeUpToShort": "hadi {{fee}} ZKAS",
+    "samePaymentTitle": "Je, haya ni malipo yale yale ya awali?",
+    "samePaymentBody": "Malipo ya {{amount}} ZKAS kwa {{to}} yalianzishwa {{when}}, na pochi haikujua kama yalitoka. Ikiwa haya ndiyo malipo hayo, yanaenda kwa ombi lile lile, kwa hivyo hayawezi kulipwa mara mbili. Ikiwa unalipa tena kwa makusudi, chagua Malipo mapya.",
+    "samePaymentSame": "Malipo yale yale",
+    "samePaymentNew": "Malipo mapya"
   },
   "sign": {
     "title": "Saini ujumbe",
@@ -1202,7 +1206,7 @@
     "paid_one": "Imelipa {{payees}} wapokeaji katika muamala {{count}}.",
     "paid_other": "Imelipa {{payees}} wapokeaji katika muamala {{count}}.",
     "custodial": "Kutuma kwa wingi kunahitaji walletd unayoiendesha mwenyewe yenye maneno ya kurejesha ya pochi hii. Programu hii haitapakia maneno yako ya kurejesha ili kuiwezesha.",
-    "partial": "Imelipa wapokeaji {{done}} kati ya {{total}}, kisha imesimama kwenye mstari {{line}}: {{error}}. Ondoa mistari iliyolipwa kabla ya kujaribu tena.",
+    "partial": "Imelipa wapokeaji {{done}} kati ya {{total}}, kisha imesimama kwenye mstari {{line}}: {{error}}. Mistari iliyolipwa imeondolewa kwenye orodha, kwa hivyo kujaribu tena kunalipa waliobaki tu.",
     "decimalComma": "Mstari {{line}}: tumia nukta kwa desimali (1.5, si 1,5). Koma hutenganisha anwani, kiasi na maelezo.",
     "inFlight": "Malipo ya kundi yanatumwa. Subiri yamalizike kabla ya kuanza malipo mengine."
   },

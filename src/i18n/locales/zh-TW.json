@@ -96,7 +96,11 @@
     "feeCustomShort": "{{fee}} ZKAS（自訂）",
     "feeExactLine": "正好 {{fee}} ZKAS。",
     "feeRangeLine": "介於 {{min}} 與 {{max}} ZKAS 之間，取決於這筆付款合併多少枚幣。你只需支付實際所需。",
-    "feeUpToShort": "最多 {{fee}} ZKAS"
+    "feeUpToShort": "最多 {{fee}} ZKAS",
+    "samePaymentTitle": "這是之前的同一筆付款嗎？",
+    "samePaymentBody": "{{when}} 發起了一筆向 {{to}} 支付 {{amount}} ZKAS 的付款，錢包始終不知道它是否已送出。如果就是那筆付款，它會使用同一個請求，因此不會被付兩次。如果你是有意再付一次，請選擇「新付款」。",
+    "samePaymentSame": "同一筆付款",
+    "samePaymentNew": "新付款"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -1324,7 +1328,7 @@
     "paid_one": "已支付 {{payees}} 位收款人，共 {{count}} 筆交易。",
     "paid_other": "已支付 {{payees}} 位收款人，共 {{count}} 筆交易。",
     "custodial": "批次發送需要持有此錢包恢復短語的自託管 walletd。此應用程式不會為啟用此功能而上傳你的恢復短語。",
-    "partial": "已向 {{total}} 位收款人中的 {{done}} 位付款，隨後在第 {{line}} 行停止：{{error}}。重試前請刪除已付款的行。",
+    "partial": "已向 {{total}} 位收款人中的 {{done}} 位付款，隨後在第 {{line}} 行停止：{{error}}。已付款的行已從清單中移除，因此重試只會支付其餘的部分。",
     "decimalComma": "第 {{line}} 行：小數請用點號（1.5，而不是 1,5）。逗號用於分隔地址、金額和備註。",
     "inFlight": "正在傳送一筆批次付款。請等它完成後再開始另一筆付款。"
   },

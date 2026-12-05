@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (eigene)",
     "feeExactLine": "Genau {{fee}} ZKAS.",
     "feeRangeLine": "Zwischen {{min}} und {{max}} ZKAS, je nachdem, wie viele Münzen die Zahlung zusammenführt. Du zahlst nur, was nötig ist.",
-    "feeUpToShort": "bis {{fee}} ZKAS"
+    "feeUpToShort": "bis {{fee}} ZKAS",
+    "samePaymentTitle": "Ist das dieselbe Zahlung wie vorhin?",
+    "samePaymentBody": "Am {{when}} wurde eine Zahlung von {{amount}} ZKAS an {{to}} begonnen, und das Wallet hat nie erfahren, ob sie rausging. Ist das diese Zahlung, läuft sie unter derselben Anfrage und kann nicht doppelt bezahlt werden. Zahlst du absichtlich noch einmal, wähle Neue Zahlung.",
+    "samePaymentSame": "Dieselbe Zahlung",
+    "samePaymentNew": "Neue Zahlung"
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -1160,7 +1164,7 @@
     "paid_one": "{{payees}} Empfänger in {{count}} Transaktion bezahlt.",
     "paid_other": "{{payees}} Empfänger in {{count}} Transaktionen bezahlt.",
     "custodial": "Sammelversand braucht ein selbst gehostetes walletd, das die Wiederherstellungsphrase dieses Wallets hält. Diese App lädt deine Wiederherstellungsphrase dafür nicht hoch.",
-    "partial": "{{done}} von {{total}} Empfängern bezahlt, dann bei Zeile {{line}} angehalten: {{error}}. Entferne die bezahlten Zeilen, bevor du es erneut versuchst.",
+    "partial": "{{done}} von {{total}} Empfängern bezahlt, dann bei Zeile {{line}} angehalten: {{error}}. Die bezahlten Zeilen wurden aus der Liste entfernt, ein neuer Versuch bezahlt also nur den Rest.",
     "decimalComma": "Zeile {{line}}: Dezimalstellen mit Punkt schreiben (1.5, nicht 1,5). Kommas trennen Adresse, Betrag und Notiz.",
     "inFlight": "Eine Sammelzahlung wird gerade gesendet. Warte, bis sie fertig ist, bevor du eine weitere Zahlung startest."
   },

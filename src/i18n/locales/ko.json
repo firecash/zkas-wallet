@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (사용자 지정)",
     "feeExactLine": "정확히 {{fee}} ZKAS.",
     "feeRangeLine": "{{min}}~{{max}} ZKAS 사이로, 결제가 합치는 코인 수에 따라 다릅니다. 필요한 만큼만 냅니다.",
-    "feeUpToShort": "최대 {{fee}} ZKAS"
+    "feeUpToShort": "최대 {{fee}} ZKAS",
+    "samePaymentTitle": "이전과 같은 결제인가요?",
+    "samePaymentBody": "{{when}}에 {{to}}(으)로 {{amount}} ZKAS 결제가 시작되었지만, 지갑은 그 결제가 나갔는지 확인하지 못했습니다. 그 결제라면 같은 요청으로 보내지므로 두 번 결제될 수 없습니다. 일부러 다시 결제하는 것이라면 새 결제를 선택하세요.",
+    "samePaymentSame": "같은 결제",
+    "samePaymentNew": "새 결제"
   },
   "sign": {
     "title": "메시지 서명",
@@ -1202,7 +1206,7 @@
     "paid_one": "{{count}}건 트랜잭션으로 {{payees}}명 지급 완료.",
     "paid_other": "{{count}}건 트랜잭션으로 {{payees}}명 지급 완료.",
     "custodial": "일괄 보내기에는 이 지갑의 복구 구문을 보관한 자체 호스팅 walletd가 필요합니다. 이 앱은 이를 위해 복구 구문을 업로드하지 않습니다.",
-    "partial": "{{total}}명 중 {{done}}명에게 지급한 뒤 {{line}}번째 줄에서 멈췄습니다: {{error}}. 다시 시도하기 전에 지급된 줄을 지우세요.",
+    "partial": "{{total}}명 중 {{done}}명에게 지급한 뒤 {{line}}번째 줄에서 멈췄습니다: {{error}}. 지급된 줄은 목록에서 지워졌으므로 다시 시도하면 나머지만 지급됩니다.",
     "decimalComma": "{{line}}번째 줄: 소수점은 마침표로 쓰세요(1,5가 아니라 1.5). 쉼표는 주소, 금액, 메모를 구분합니다.",
     "inFlight": "일괄 결제를 보내는 중입니다. 다른 결제를 시작하기 전에 끝날 때까지 기다려 주세요."
   },

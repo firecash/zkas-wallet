@@ -166,7 +166,11 @@
     "feeCustomShort": "{{fee}} ZKAS (personalizada)",
     "feeExactLine": "Exatamente {{fee}} ZKAS.",
     "feeRangeLine": "Entre {{min}} e {{max}} ZKAS, conforme quantas moedas o pagamento junta. Você paga só o necessário.",
-    "feeUpToShort": "até {{fee}} ZKAS"
+    "feeUpToShort": "até {{fee}} ZKAS",
+    "samePaymentTitle": "É o mesmo pagamento de antes?",
+    "samePaymentBody": "Um pagamento de {{amount}} ZKAS para {{to}} foi iniciado em {{when}}, e a carteira nunca soube se ele saiu. Se for esse pagamento, ele vai com a mesma solicitação, então não pode ser pago duas vezes. Se você está pagando de novo de propósito, escolha Novo pagamento.",
+    "samePaymentSame": "Mesmo pagamento",
+    "samePaymentNew": "Novo pagamento"
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -1136,7 +1140,7 @@
     "paid_one": "{{payees}} destinatários pagos em {{count}} transação.",
     "paid_other": "{{payees}} destinatários pagos em {{count}} transações.",
     "custodial": "O envio em lote precisa de um walletd próprio que guarde a frase de recuperação desta carteira. Este app não vai enviar sua frase de recuperação para ativá-lo.",
-    "partial": "Pagos {{done}} de {{total}} destinatários; parou na linha {{line}}: {{error}}. Remova as linhas pagas antes de tentar de novo.",
+    "partial": "Pagos {{done}} de {{total}} destinatários; parou na linha {{line}}: {{error}}. As linhas pagas foram removidas da lista, então tentar de novo paga só o restante.",
     "decimalComma": "Linha {{line}}: use ponto para decimais (1.5, não 1,5). Vírgulas separam endereço, valor e nota.",
     "paid_many": "{{payees}} destinatários pagos em {{count}} transações.",
     "inFlight": "Um pagamento em lote está sendo enviado. Espere ele terminar antes de iniciar outro pagamento."

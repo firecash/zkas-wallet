@@ -166,7 +166,11 @@
     "feeCustomShort": "{{fee}} ZKAS (personnalisés)",
     "feeExactLine": "Exactement {{fee}} ZKAS.",
     "feeRangeLine": "Entre {{min}} et {{max}} ZKAS, selon le nombre de pièces que le paiement combine. Vous ne payez que le nécessaire.",
-    "feeUpToShort": "jusqu’à {{fee}} ZKAS"
+    "feeUpToShort": "jusqu’à {{fee}} ZKAS",
+    "samePaymentTitle": "Est-ce le même paiement qu'avant ?",
+    "samePaymentBody": "Un paiement de {{amount}} ZKAS à {{to}} a été lancé le {{when}}, et le portefeuille n'a jamais su s'il était parti. Si c'est ce paiement, il part sous la même demande et ne peut pas être payé deux fois. Si vous payez à nouveau volontairement, choisissez Nouveau paiement.",
+    "samePaymentSame": "Même paiement",
+    "samePaymentNew": "Nouveau paiement"
   },
   "sign": {
     "title": "Signer un message",
@@ -1214,7 +1218,7 @@
     "paid_one": "{{payees}} destinataires payés en {{count}} transaction.",
     "paid_other": "{{payees}} destinataires payés en {{count}} transactions.",
     "custodial": "L'envoi groupé nécessite un walletd auto-hébergé détenant la phrase de récupération de ce portefeuille. Cette app ne téléversera pas votre phrase de récupération pour l'activer.",
-    "partial": "{{done}} destinataires sur {{total}} payés, puis arrêt à la ligne {{line}} : {{error}}. Retirez les lignes payées avant de réessayer.",
+    "partial": "{{done}} destinataires sur {{total}} payés, puis arrêt à la ligne {{line}} : {{error}}. Les lignes payées ont été retirées de la liste, un nouvel essai ne paie donc que le reste.",
     "decimalComma": "Ligne {{line}} : utilisez un point pour les décimales (1.5, pas 1,5). Les virgules séparent l'adresse, le montant et la note.",
     "paid_many": "{{payees}} destinataires payés en {{count}} transactions.",
     "inFlight": "Un paiement groupé est en cours d'envoi. Attendez qu'il se termine avant de commencer un autre paiement."

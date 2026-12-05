@@ -165,7 +165,11 @@
     "feeCustomShort": "{{fee}} ZKAS (özel)",
     "feeExactLine": "Tam olarak {{fee}} ZKAS.",
     "feeRangeLine": "Ödemenin kaç coin birleştirdiğine bağlı olarak {{min}} ile {{max}} ZKAS arası. Yalnızca gerekeni ödersiniz.",
-    "feeUpToShort": "en fazla {{fee}} ZKAS"
+    "feeUpToShort": "en fazla {{fee}} ZKAS",
+    "samePaymentTitle": "Bu, önceki ödemeyle aynı mı?",
+    "samePaymentBody": "{{when}} tarihinde {{to}} adresine {{amount}} ZKAS tutarında bir ödeme başlatıldı ve cüzdan bunun gidip gitmediğini hiç öğrenemedi. Bu o ödemeyse aynı istekle gider, bu yüzden iki kez ödenemez. Bilerek yeniden ödüyorsanız Yeni ödeme'yi seçin.",
+    "samePaymentSame": "Aynı ödeme",
+    "samePaymentNew": "Yeni ödeme"
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -1134,7 +1138,7 @@
     "paid_one": "{{payees}} alıcıya {{count}} işlemde ödendi.",
     "paid_other": "{{payees}} alıcıya {{count}} işlemde ödendi.",
     "custodial": "Toplu gönderim, bu cüzdanın kurtarma ifadesini tutan, kendi barındırdığınız bir walletd gerektirir. Bu uygulama bunu etkinleştirmek için kurtarma ifadenizi yüklemez.",
-    "partial": "{{total}} alıcıdan {{done}} tanesine ödendi, ardından {{line}}. satırda durdu: {{error}}. Tekrar denemeden önce ödenen satırları silin.",
+    "partial": "{{total}} alıcıdan {{done}} tanesine ödendi, ardından {{line}}. satırda durdu: {{error}}. Ödenen satırlar listeden kaldırıldı, bu yüzden yeniden denemek yalnızca kalanları öder.",
     "decimalComma": "Satır {{line}}: ondalık için nokta kullanın (1,5 değil 1.5). Virgüller adresi, tutarı ve notu ayırır.",
     "inFlight": "Toplu bir ödeme gönderiliyor. Başka bir ödemeye başlamadan önce bitmesini bekleyin."
   },

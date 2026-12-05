@@ -96,7 +96,11 @@
     "feeCustomShort": "{{fee}} ZKAS（自定义）",
     "feeExactLine": "正好 {{fee}} ZKAS。",
     "feeRangeLine": "介于 {{min}} 和 {{max}} ZKAS 之间，取决于这笔付款合并多少个币。你只需支付实际所需。",
-    "feeUpToShort": "最多 {{fee}} ZKAS"
+    "feeUpToShort": "最多 {{fee}} ZKAS",
+    "samePaymentTitle": "这是之前的同一笔付款吗？",
+    "samePaymentBody": "{{when}} 发起了一笔向 {{to}} 支付 {{amount}} ZKAS 的付款，钱包始终不知道它是否已发出。如果就是那笔付款，它会使用同一个请求，因此不会被付两次。如果你是有意再付一次，请选择“新付款”。",
+    "samePaymentSame": "同一笔付款",
+    "samePaymentNew": "新付款"
   },
   "sign": {
     "title": "签名消息",
@@ -1202,7 +1206,7 @@
     "paid_one": "已支付 {{payees}} 个收款人，共 {{count}} 笔交易。",
     "paid_other": "已支付 {{payees}} 个收款人，共 {{count}} 笔交易。",
     "custodial": "批量发送需要持有此钱包助记词的自托管 walletd。本应用不会为启用此功能而上传你的助记词。",
-    "partial": "已向 {{total}} 位收款人中的 {{done}} 位付款，随后在第 {{line}} 行停止：{{error}}。重试前请删除已付款的行。",
+    "partial": "已向 {{total}} 位收款人中的 {{done}} 位付款，随后在第 {{line}} 行停止：{{error}}。已付款的行已从列表中移除，因此重试只会支付其余的部分。",
     "decimalComma": "第 {{line}} 行：小数请用点号（1.5，而不是 1,5）。逗号用于分隔地址、金额和备注。",
     "inFlight": "正在发送一笔批量付款。请等它完成后再开始另一笔付款。"
   },
