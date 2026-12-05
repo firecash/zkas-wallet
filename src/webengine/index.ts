@@ -103,9 +103,12 @@ export function browserModeChosen(): boolean {
  * worker has stored the choice; false when there is no worker or it did not answer.
  */
 export function syncCrossOriginIsolation(on: boolean): Promise<boolean> {
-  // Only where cross-origin frames can still be embedded credentialless (Chromium): Firefox
+  // The worker's own isolation (COEP credentialless, used only when the server sends no COEP)
+  // only where cross-origin frames can still be embedded credentialless (Chromium): Firefox
   // honours COEP credentialless but not the iframe attribute, so isolating it would blank the
-  // live explorer embed. Elsewhere the wallet keeps the single-threaded build.
+  // live explorer embed. A page the SERVER isolates (COOP + COEP require-corp) is isolated in
+  // every browser that supports it, Safari included, whatever this flag says: the engine worker
+  // loads the threaded build whenever `crossOriginIsolated` is true (worker.ts).
   if (on && !isolationSafe()) on = false;
   return new Promise((resolve) => {
     try {
@@ -134,7 +137,8 @@ export function syncCrossOriginIsolation(on: boolean): Promise<boolean> {
 /** Reload once so the page comes back isolated, when it would make a difference: the wallet
  *  runs here, the page is not isolated yet, a worker controls it and the browser supports
  *  COEP credentialless (Chromium; elsewhere the next visit picks it up, or nothing changes).
- *  At most once a day, so a browser that still refuses cannot loop. */
+ *  At most once a day, so a browser that still refuses cannot loop. A page the server already
+ *  isolates never reloads (it is isolated). */
 export function shouldReloadForIsolation(now = Date.now()): boolean {
   try {
     if (typeof window === "undefined" || window.crossOriginIsolated) return false;

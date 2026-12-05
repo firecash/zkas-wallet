@@ -18,13 +18,27 @@ const SHELL = ["/", "/boot-probe.js", "/manifest.webmanifest", "/icon-192.png", 
 
 // Cross-origin isolation for the wallet running in this browser. The engine's multi-threaded
 // build (every core for the proof: measured 2.2 s vs 7-8.5 s single-threaded) needs
-// SharedArrayBuffer, which a page only gets with COOP/COEP headers. The worker adds them to the
-// app's own pages and assets, and only once the page has said the wallet runs here (a flag in
-// its own cache, so it survives the worker being stopped). COEP "credentialless" still loads
-// cross-origin images and frames, just without cookies; a browser that does not know the value
-// ignores it and stays on the single-threaded build.
+// SharedArrayBuffer, which a page only gets with COOP/COEP headers.
+//
+// The SERVER's headers come first. When the site sends COOP/COEP itself (wallet.zkas.info:
+// COOP same-origin + COEP require-corp, which Safari and Firefox honour), every response passes
+// through with them untouched: this worker never replaces or weakens them. It also remembers the
+// last ones a page navigation carried, and stamps them on responses that lack them — this
+// worker's cached copies, made before the server sent them — so a cache from before the header
+// change cannot keep a visitor unisolated (and on the single-threaded engine) until the next
+// release clears it.
+//
+// Only when the server sends none does the worker add its own, and only once the page has said
+// the wallet runs here (a flag in its own cache, so it survives the worker being stopped): COEP
+// "credentialless", which still loads cross-origin frames and images without cookies. Only
+// Chromium has the iframe attribute that keeps the explorer embed working under it, so the page
+// sets the flag only there; a browser that does not know the value ignores it and stays on the
+// single-threaded build.
 const FLAGS = "zkas-wallet-flags";
 const COI_KEY = "/__coi";
+const SERVER_COI_KEY = "/__server_coi";
+const COEP = "Cross-Origin-Embedder-Policy";
+const COOP = "Cross-Origin-Opener-Policy";
 
 async function coiWanted() {
   try {
@@ -34,16 +48,46 @@ async function coiWanted() {
   }
 }
 
-function withCoi(response) {
+/** The COOP/COEP the server last sent on a page, or null when it sent none. */
+async function serverCoi() {
+  try {
+    const r = await (await caches.open(FLAGS)).match(SERVER_COI_KEY);
+    if (!r) return null;
+    const v = await r.json();
+    return v && typeof v.coep === "string" && v.coep ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember what a page navigation's response from the NETWORK said (or that it said nothing). */
+async function rememberServerCoi(response) {
+  if (!response || !response.ok || response.type === "opaque" || response.type === "opaqueredirect" || response.type === "error") return;
+  const coep = response.headers.get(COEP);
+  const coop = response.headers.get(COOP);
+  try {
+    const c = await caches.open(FLAGS);
+    if (coep) await c.put(SERVER_COI_KEY, new Response(JSON.stringify({ coep, coop: coop || "" }), { headers: { "content-type": "application/json" } }));
+    else await c.delete(SERVER_COI_KEY);
+  } catch {
+    /* the next navigation tries again */
+  }
+}
+
+function stamp(response, coep, coop) {
   if (!response || response.status === 0 || response.type === "opaque" || response.type === "opaqueredirect") return response;
   const headers = new Headers(response.headers);
-  headers.set("Cross-Origin-Embedder-Policy", "credentialless");
-  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  // Never over a value the response already carries: that is the server's.
+  if (!headers.has(COEP) && coep) headers.set(COEP, coep);
+  if (!headers.has(COOP) && coop) headers.set(COOP, coop);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 async function maybeCoi(response) {
-  return (await coiWanted()) ? withCoi(response) : response;
+  if (!response || response.headers.has(COEP)) return response; // the server's own: untouched
+  const server = await serverCoi();
+  if (server) return stamp(response, server.coep, server.coop);
+  return (await coiWanted()) ? stamp(response, "credentialless", "same-origin") : response;
 }
 
 self.addEventListener("message", (event) => {
@@ -78,9 +122,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || isPrivateApi(url)) return;
   if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).then((response) => {
+    // Network first: the page always comes with the server's current headers when it can.
+    event.respondWith(fetch(event.request).then(async (response) => {
       const copy = response.clone();
       caches.open(CACHE).then((cache) => cache.put("/", copy));
+      await rememberServerCoi(response);
       return maybeCoi(response);
     }).catch(() => caches.match("/").then(maybeCoi)));
     return;

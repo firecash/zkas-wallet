@@ -606,7 +606,11 @@ export function Mining() {
                 title={t("mining.dashboardFrameTitle")}
                 src={`http://127.0.0.1:${BRIDGE_DASHBOARD_PORT}/`}
                 sandbox="allow-scripts allow-same-origin"
-                // Embeddable while the page is cross-origin isolated (browser mode).
+                // Embeddable while the page is cross-origin isolated (browser mode) in Chromium,
+                // which has the attribute. Under the server's COEP require-corp elsewhere, the
+                // bridge's dashboard would have to send COEP require-corp + CORP cross-origin
+                // itself (and so would the remote scripts and fonts it pulls in); the dashboard
+                // is a desktop feature, where no server header applies.
                 {...({ credentialless: "" } as Record<string, string>)}
               />
             ) : (

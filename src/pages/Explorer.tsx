@@ -281,9 +281,14 @@ function DashboardView() {
             loading="lazy"
             referrerPolicy="no-referrer"
             sandbox="allow-scripts allow-same-origin"
-            // The wallet page is cross-origin isolated (its browser engine needs threads);
-            // a credentialless frame may still embed this cross-origin page in Chrome/Edge,
-            // and explorer.zkas.info/live sends COEP itself for the others.
+            // The wallet page can be cross-origin isolated (its browser engine needs threads):
+            // by the server's COEP require-corp, or by the service worker's credentialless.
+            // A credentialless frame may embed this cross-origin page in Chrome/Edge as it is.
+            // Safari and Firefox have no such attribute: there the frame loads only if
+            // explorer.zkas.info/live answers with `Cross-Origin-Embedder-Policy: require-corp`
+            // and `Cross-Origin-Resource-Policy: cross-origin` (it sends neither as of 5 Dec;
+            // its own scripts, fonts and API calls are same-origin, and zkas.info/vote is a
+            // CORS fetch, so those two headers on the page are all it needs).
             {...({ credentialless: "" } as Record<string, string>)}
           />
           <a className="explorer-live-full" href="https://explorer.zkas.info/live" target="_blank" rel="noreferrer">{t("dashboardView.fullView")}</a>
