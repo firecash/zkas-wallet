@@ -598,7 +598,9 @@ a { color: var(--ember-text); }
 /* Send's Review button rides the bottom edge of the sheet, and above the on-screen
    keyboard (--kb, set while the keyboard is up), so it is never out of reach. */
 .send-cta {
-  position: sticky; bottom: var(--kb, 0px); z-index: 2;
+  /* Sticky offsets count from inside the sheet's bottom padding; reach past it so nothing
+     shows underneath. */
+  position: sticky; bottom: calc(var(--kb, 0px) - 22px - env(safe-area-inset-bottom)); z-index: 2;
   margin: 18px -16px calc(-22px - env(safe-area-inset-bottom));
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--bg) 14px);
