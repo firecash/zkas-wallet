@@ -505,4 +505,36 @@ describe("browser sync loop", () => {
     expect(during).toEqual([null]);
     expect(t.statuses.at(-1)).toBe("synced");
   });
+
+  it("waits for a save asked from outside before its next engine call", async () => {
+    // The write takes several turns of the worker's event loop; an ingest between them held it
+    // for seconds each (13 s in WebKit), longer than iOS leaves a hidden tab.
+    const order: string[] = [];
+    class Logged extends FakeEngine {
+      ingest_page() { order.push("ingest"); return super.ingest_page(); }
+    }
+    const t = deps({ create: () => new Logged(0, 3) });
+    let saveNow: (() => Promise<{ ok: boolean; scanned: number } | null>) | null = null;
+    t.d.onSaveNow = (fn) => (saveNow = fn);
+    const save0 = t.d.save;
+    let slow = false;
+    t.d.save = async (b) => {
+      if (slow) {
+        slow = false;
+        await new Promise((r) => setTimeout(r, 30));
+        order.push("saved");
+      }
+      return save0(b);
+    };
+    const fetch0 = t.d.fetch;
+    t.d.fetch = (async (u: string) => {
+      if (u.includes("/blocks?after=b200")) {
+        slow = true;
+        void saveNow!();
+      }
+      return fetch0(u as never);
+    }) as typeof fetch;
+    await runSync(t.d);
+    expect(order.slice(0, 2)).toEqual(["saved", "ingest"]);
+  });
 });

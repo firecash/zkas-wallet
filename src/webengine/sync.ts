@@ -301,11 +301,24 @@ export async function runSync(d: SyncDeps): Promise<void> {
   // The one exception is undoing a reorg (the engine's cursor is off the selected chain until the
   // last checkpoint is restored): saving it then would make that checkpoint the reorged one.
   let consistent = true;
+  // A save asked for from outside, still being written. The engine calls below each hold the
+  // worker for up to seconds, and the write needs several turns of its event loop (open the
+  // database, put, the known details): measured 13 s in WebKit with ingests in between, longer
+  // than iOS gives a hidden tab. So the loop waits for it before its next engine call.
+  let saveInFlight: Promise<boolean> | null = null;
+  const letSaveFinish = async () => {
+    if (saveInFlight) await saveInFlight.catch(() => false);
+  };
   d.onSaveNow?.(async () => {
     const e = eng;
     if (!e || !consistent) return null;
-    const ok = await d.save(e.checkpoint());
-    return { ok, scanned: Number(e.scanned()) };
+    const p = d.save(e.checkpoint());
+    saveInFlight = p;
+    try {
+      return { ok: await p, scanned: Number(e.scanned()) };
+    } finally {
+      if (saveInFlight === p) saveInFlight = null;
+    }
   });
   let t = performance.now();
   const saved = await d.load();
@@ -560,6 +573,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
     }
     inflight.delete(i);
     const waited = ms(tWait);
+    await letSaveFinish();
     let tIngest = performance.now();
     // Time the probe check took (most of a restore's segments end here, so it is most of the
     // time a catch-up spends: it was logged as a constant 0).
@@ -600,6 +614,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
         }
       }
       if (!got.light) got = { bytes: await fetchFull(s), light: false };
+      await letSaveFinish();
       // The segment's own ingest starts now: the probe and the download above are not part of it.
       tIngest = performance.now();
     }
@@ -622,6 +637,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
           viaLight = false;
           received.delete(s.index);
           bytes = await fetchFull(s);
+          await letSaveFinish();
           eng.ingest_segment(bytes, BigInt(s.index), s.from.block, JSON.stringify(s.to));
           phase("light_needs_full", { index: s.index });
         }
@@ -748,6 +764,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
           }
           const item = await s.next();
           if (!item) break;
+          await letSaveFinish();
           const ti = performance.now();
           const res = JSON.parse(item.until ? e.ingest_page_until!(item.page, s.stop) : e.ingest_page(item.page));
           ingestMs += ms(ti);
@@ -792,6 +809,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
           /* no read-ahead for this page */
         }
       }
+      await letSaveFinish();
       const tIngest = performance.now();
       let res: { ingested: number; at_margin: boolean };
       try {
