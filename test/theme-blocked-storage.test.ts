@@ -20,12 +20,12 @@ describe("the theme still changes when storage is blocked", () => {
   });
 
   it("does not throw out of the caller", async () => {
-    const { setTheme, setAccent } = await import("../src/theme");
+    const { setTheme, applyStoredTheme } = await import("../src/theme");
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("QuotaExceededError");
     });
     expect(() => setTheme("light")).not.toThrow();
-    expect(() => setAccent("violet" as never)).not.toThrow();
+    expect(() => applyStoredTheme()).not.toThrow();
   });
 
   it("still PAINTS the choice when it cannot be persisted", async () => {
@@ -54,6 +54,8 @@ describe("the theme still changes when storage is blocked", () => {
     expect(theme.currentTheme()).toBe("light");
     theme.setTheme("dark");
     expect(theme.currentTheme()).toBe("dark");
+    theme.setTheme("system");
+    expect(theme.currentTheme()).toBe("system");
   });
 
   it("uses no raw accessor for these keys", async () => {

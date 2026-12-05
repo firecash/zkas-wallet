@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#050806" />
+    <meta name="theme-color" content="#060d0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef2f0" media="(prefers-color-scheme: light)" />
     <title>ZKas Wallet</title>
     <!-- Installable PWA: on iPhone this is THE app channel (Safari → Share →
          Add to Home Screen gives a full-screen, home-icon wallet; Apple allows
@@ -19,6 +20,10 @@
          second of a cold load (measured 5 Dec). The manifest keeps its own icons. -->
     <link rel="icon" type="image/png" href="/zkas-mark.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The two faces nearly every screen paints first (text and the balance). The rest of
+         the brand type loads on use, with font-display: swap. -->
+    <link rel="preload" href="/src/fonts/generalsans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/clashdisplay-600.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -38,25 +43,31 @@
          no second copy of the splash rendered by React). The boot guards below
          and in main.tsx still find it by .boot and write their message into it. -->
     <style>
-      html, body { background: #050806; margin: 0; }
+      /* Same ground and mint as zkas.info. Dark by default; light when the device asks for
+         it (Auto), or when a stored choice was stamped on <html> by boot-probe.js. */
+      :root { --boot-bg: #060d0b; --boot-mint: 24, 216, 189; --boot-tag: #718a80; --boot-track: rgba(238, 250, 246, 0.08); --boot-ink: #eefaf6; --boot-body: #a6bab2; }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) { --boot-bg: #eef2f0; --boot-mint: 10, 139, 124; --boot-tag: #56685f; --boot-track: rgba(15, 29, 23, 0.1); --boot-ink: #0f1d17; --boot-body: #3d564d; }
+      }
+      :root[data-theme="light"] { --boot-bg: #eef2f0; --boot-mint: 10, 139, 124; --boot-tag: #56685f; --boot-track: rgba(15, 29, 23, 0.1); --boot-ink: #0f1d17; --boot-body: #3d564d; }
+      html, body { background: var(--boot-bg); margin: 0; }
       .boot {
         position: fixed; inset: 0; z-index: 2147483000;
         display: flex; align-items: center; justify-content: center;
-        /* Plain gradients, not blurred circles: a 60px blur filter is real work
-           for the compositor on exactly the weak phones this screen exists for,
-           and it would be paid before the first paint. This looks the same. */
+        /* Plain gradients, not blurred circles: a blur filter is real compositor work on
+           exactly the weak phones this screen exists for. */
         background:
-          radial-gradient(62% 46% at 16% 10%, rgba(25, 227, 125, 0.11), transparent 70%),
-          radial-gradient(58% 42% at 86% 90%, rgba(75, 255, 157, 0.08), transparent 70%),
-          #050806;
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          radial-gradient(62% 46% at 16% 10%, rgba(var(--boot-mint), 0.1), transparent 70%),
+          radial-gradient(58% 42% at 86% 90%, rgba(var(--boot-mint), 0.07), transparent 70%),
+          var(--boot-bg);
+        font-family: "General Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         opacity: 1;
         transition: opacity 240ms ease;
       }
       /* Added by main.tsx once React has painted; the element is removed after. */
       .boot-done { opacity: 0; pointer-events: none; }
       .boot-stack {
-        display: flex; flex-direction: column; align-items: center; gap: 22px;
+        display: flex; flex-direction: column; align-items: center; gap: 24px;
         transform: translateY(-4%);
       }
       .boot-logo { position: relative; width: 88px; height: 88px; }
@@ -64,7 +75,7 @@
          compositor and never repaints the logo. */
       .boot-logo::before {
         content: ""; position: absolute; inset: -30%; border-radius: 50%;
-        background: radial-gradient(circle, rgba(25, 227, 125, 0.3), rgba(25, 227, 125, 0) 68%);
+        background: radial-gradient(circle, rgba(var(--boot-mint), 0.28), rgba(var(--boot-mint), 0) 68%);
         animation: boot-halo 2.8s ease-in-out infinite;
       }
       .boot-logo img { position: relative; display: block; width: 88px; height: 88px; }
@@ -73,16 +84,16 @@
         50% { opacity: 1; transform: scale(1.06); }
       }
       .boot-tag {
-        font-size: 11px; font-weight: 600; letter-spacing: 0.22em;
-        text-transform: uppercase; color: #6c6e7e;
+        font-size: 12px; font-weight: 600; letter-spacing: 0.16em;
+        text-transform: uppercase; color: var(--boot-tag);
       }
       .boot-bar {
         width: 132px; height: 2px; border-radius: 2px;
-        background: rgba(255, 255, 255, 0.07); overflow: hidden;
+        background: var(--boot-track); overflow: hidden;
       }
       .boot-bar span {
         display: block; width: 40%; height: 100%; border-radius: 2px;
-        background: linear-gradient(90deg, rgba(25, 227, 125, 0), #19e37d, rgba(25, 227, 125, 0));
+        background: linear-gradient(90deg, rgba(var(--boot-mint), 0), rgb(var(--boot-mint)), rgba(var(--boot-mint), 0));
         animation: boot-slide 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
       @keyframes boot-slide {

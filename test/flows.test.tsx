@@ -164,7 +164,7 @@ describe("settings", () => {
     await user.click(await screen.findByRole("tab", { name: "Settings" }));
     expect(await screen.findByText(/App lock/)).toBeInTheDocument();
     expect(screen.getByText(/Wallets/)).toBeInTheDocument();
-    expect(screen.getByText(/Accent color/)).toBeInTheDocument();
+    expect(screen.getByText(/Appearance/)).toBeInTheDocument();
     expect(screen.getByText(/Contacts/)).toBeInTheDocument();
   });
 
@@ -172,10 +172,11 @@ describe("settings", () => {
     const user = userEvent.setup();
     await mountApp();
     await user.click(await screen.findByRole("tab", { name: "Settings" }));
-    // Accent color lives in a collapsed section; open it before choosing a swatch.
-    await user.click(await screen.findByRole("button", { name: /Accent color/ }));
-    await user.click(await screen.findByRole("button", { name: "Violet" }));
-    expect(document.documentElement.style.getPropertyValue("--ember")).toBe("#9d8bff");
+    // Appearance lives in a collapsed section; open it before choosing a theme.
+    await user.click(await screen.findByRole("button", { name: /Appearance/ }));
+    await user.click(await screen.findByRole("radio", { name: "Light" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(localStorage.getItem("theme")).toBe("light");
   });
 });
 
@@ -192,7 +193,7 @@ describe("onboarding", () => {
     current = base({ has_wallet: false, address: null });
     await mountApp();
     await user.click(await screen.findByText(/Import a recovery phrase/));
-    const box = await screen.findByPlaceholderText(/12-word phrase, or a 64-hex seed/i);
+    const box = await screen.findByPlaceholderText(/12-word phrase, or a 64-character code/i);
     const seed = "ab".repeat(32);
     await user.click(box);
     await user.paste(seed);

@@ -74,7 +74,8 @@ import {
 import { makeBackup, readBackup } from "./backup";
 import { listWallets as listAllWallets } from "./wallets";
 import { MANAGED_ZKAS_RPC, STANDALONE_ZKAS_RPC_EXAMPLE } from "./ports";
-import { ACCENTS, currentAccent, setAccent, type Accent } from "./theme";
+import { ThemePicker } from "./components/ThemePicker";
+import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
 import { ensureChatEngine } from "./chatclient";
 import { forgetDmsFor } from "./lib/chatstore";
@@ -5898,7 +5899,10 @@ function SettingsPane({ status }: { status: Status }) {
       )}
 
       <SettingsSection label={t("settingsPane.sectionPreferences")} />
-      <Collapsible title={t("settingsPane.accentColor")} summary={ACCENTS[currentAccent()].label}>
+      <Collapsible
+        title={t("settingsPane.appearance")}
+        summary={t(currentTheme() === "light" ? "appearanceCard.themeLight" : currentTheme() === "dark" ? "appearanceCard.themeDark" : "appearanceCard.themeAuto")}
+      >
         <AppearanceCard />
         <LanguagePicker />
       </Collapsible>
@@ -5962,36 +5966,17 @@ function SettingsPane({ status }: { status: Status }) {
   );
 }
 
-/// Light/dark. Defaults to following the system, which is what most people
-/// expect and nobody has to discover.
+/// Auto / Light / Dark. Auto follows the device, which is what most people expect and nobody
+/// has to discover.
 function AppearanceCard() {
   const { t } = useTranslation();
-  const [a, setA] = useState<Accent>(currentAccent());
-  const chooseAccent = (next: Accent) => {
-    setAccent(next);
-    setA(next);
-  };
   return (
     <div className="card">
       <h2>{t("appearanceCard.title")}</h2>
       <p className="muted small" style={{ marginTop: 0, marginBottom: 12 }}>
         {t("appearanceCard.intro")}
       </p>
-      <div className="swatches">
-        {(Object.keys(ACCENTS) as Accent[]).map((opt) => (
-          <button
-            key={opt}
-            className={"swatch" + (a === opt ? " on" : "")}
-            style={{ ["--sw" as string]: ACCENTS[opt].base }}
-            onClick={() => chooseAccent(opt)}
-            aria-label={ACCENTS[opt].label}
-            aria-pressed={a === opt}
-            title={ACCENTS[opt].label}
-          >
-            <span className="swatch-dot" />
-          </button>
-        ))}
-      </div>
+      <ThemePicker />
       <SoundSetting />
       <NotificationSetting />
       <AnimationSetting />

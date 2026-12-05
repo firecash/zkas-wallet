@@ -206,7 +206,6 @@ function AppShell() {
   const location = useLocation();
   const desktop = isDesktop();
   const android = isNative() && (globalThis as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === "android";
-  const servicesTheme = location.pathname.startsWith("/services");
   // Mining is a desktop activity: the app supervises a node and a stratum bridge
   // there. On a phone it was a tab nobody could use, taking a quarter of the bar
   // from Settings — which every user needs. The mobile bar is therefore
@@ -246,11 +245,11 @@ function AppShell() {
     return () => window.removeEventListener("keydown", onKey);
   }, [navigate, pages]);
   return (
-    <div className={`app-shell${desktop ? " desktop-shell" : ""}${servicesTheme ? " services-theme" : ""}`}>
+    <div className={`app-shell${desktop ? " desktop-shell" : ""}`}>
       <nav className="app-switcher" aria-label={t("mainNav.mainAria")}>
         <div className="app-nav-bar">
           <button className="app-wordmark" onClick={() => navigate("/")} aria-label={t("mainNav.homeAria")}>
-            <span>Z</span>KAS{/* i18n-ignore: logo wordmark */}
+            <span>Z</span>Kas{/* i18n-ignore: logo wordmark */}
           </button>
           {/* Desktop has the room, so the version lives in the chrome where it is
               always visible — no digging through Settings to answer "what are you
@@ -522,9 +521,7 @@ async function boot() {
   // features once via a "what's new" popup instead.
   const whatsNew = shouldShowWhatsNew(hasWalletHistory);
 
-  // Dark is the identity and the only theme now (light was dropped). Clear any
-  // stored light/system preference so an early adopter is not stuck on it.
-  try { localStorage.removeItem("theme"); } catch { /* ignore */ }
+  // Auto (follow the device), Light or Dark: the stored choice is kept as the user made it.
   applyStoredTheme();
   // Renderers that composite blur/backdrop-filter without the GPU get a lighter
   // skin: WebKitGTK (the Linux desktop app) is software-rendered on most setups,
@@ -705,12 +702,12 @@ boot().catch((err: unknown) => {
   // the screen now, and painting an error over a working wallet would be worse.
   if (!el) return;
   const box = document.createElement("div");
-  box.style.cssText = "max-width:420px;padding:24px;text-align:center;color:#f6f6f8;";
+  box.style.cssText = "max-width:420px;padding:24px;text-align:center;color:var(--boot-ink,#eefaf6);";
   const mark = document.createElement("div");
   mark.style.cssText = "font-size:24px;font-weight:700;margin-bottom:12px;";
   mark.textContent = "ZKas";
   const what = document.createElement("p");
-  what.style.cssText = "color:#b9b9c6;line-height:1.5;";
+  what.style.cssText = "color:var(--boot-body,#a6bab2);line-height:1.5;";
   what.textContent = i18n.t("bootGuard.couldNotStart", { host: location.hostname || i18n.t("bootGuard.thisSite") });
   const why = document.createElement("p");
   why.style.cssText = "color:#7a7a8c;line-height:1.5;font-size:12px;word-break:break-all;";

@@ -112,7 +112,7 @@ describe("the wallet a user actually touches", () => {
     // early-return branch at all is, because that is where the hook-order bug lived.
     expect(await screen.findByText(/opening your wallet|setting up|catching up/i)).toBeInTheDocument();
     statusOverride = {};
-    await waitFor(() => expect(screen.getByText(/Shielded balance/)).toBeInTheDocument(), { timeout: 6000 });
+    await waitFor(() => expect(screen.getByText(/Private balance/)).toBeInTheDocument(), { timeout: 6000 });
     // And the balance itself is on screen, not an error card.
     await waitFor(() => expect(screen.getByText(/5\b/)).toBeInTheDocument());
   }, 15000);
@@ -125,7 +125,7 @@ describe("the wallet a user actually touches", () => {
     statusOverride = { missing_history: true };
     await mountApp();
     expect(await screen.findByText(/lower bound/)).toBeInTheDocument();
-    expect(screen.getByText(/coins are safe on-chain/)).toBeInTheDocument();
+    expect(screen.getByText(/coins are safe on the network/)).toBeInTheDocument();
   });
 
   it("re-registers from the device seed when the daemon forgets the wallet", async () => {
@@ -160,7 +160,7 @@ describe("the wallet a user actually touches", () => {
     await mountApp();
     await waitFor(() => expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Send ZKAS" }));
-    expect(await screen.findByText(/Recipient shielded address/)).toBeInTheDocument();
+    expect(await screen.findByText(/Recipient.s private address/)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Settings" }));
     expect(await screen.findByText(/App lock/)).toBeInTheDocument();
   });
@@ -364,14 +364,14 @@ describe("multi-wallet bookkeeping", () => {
 describe("settings route props", () => {
   it("opens the settings pane when the route asks for it", async () => {
     await mountApp({ routeTab: "settings", routeSticky: true });
-    expect(await screen.findByText("Recovery seed")).toBeInTheDocument();
-    expect(screen.getByText("Accent color")).toBeInTheDocument();
+    expect(await screen.findByText("Recovery phrase")).toBeInTheDocument();
+    expect(screen.getByText("Appearance")).toBeInTheDocument();
   });
 
   it("keeps a sticky route in the URL, unlike a one-shot quick action", async () => {
     const onClearRoute = vi.fn();
     await mountApp({ routeTab: "settings", routeSticky: true, onClearRoute });
-    await screen.findByText("Recovery seed");
+    await screen.findByText("Recovery phrase");
     // /settings is a real location: clearing it would drop the nav highlight.
     expect(onClearRoute).not.toHaveBeenCalled();
   });
@@ -389,34 +389,34 @@ describe("settings route props", () => {
     // showing the wallet is handed the settings route.
     const onClearRoute = vi.fn();
     const { rerender } = await mountApp({ routeTab: null, routeSticky: false, onClearRoute });
-    await screen.findByText(/Shielded balance/);
+    await screen.findByText(/Private balance/);
 
     const { default: App } = await import("../src/App");
     const { ToastHost } = await import("../src/toast");
     rerender(<ToastHost><App routeTab="settings" routeSticky onClearRoute={onClearRoute} /></ToastHost>);
 
-    expect(await screen.findByText("Recovery seed")).toBeInTheDocument();
+    expect(await screen.findByText("Recovery phrase")).toBeInTheDocument();
     // It must STAY there: clearing the route is what sent the user to History.
     await new Promise((r) => setTimeout(r, 50));
     expect(onClearRoute).not.toHaveBeenCalled();
-    expect(screen.getByText("Recovery seed")).toBeInTheDocument();
+    expect(screen.getByText("Recovery phrase")).toBeInTheDocument();
   });
 
   it("leaves the route from its own Back button, not by switching tab", async () => {
     const onClearRoute = vi.fn();
     await mountApp({ routeTab: "settings", routeSticky: true, onClearRoute });
-    await screen.findByText("Recovery seed");
+    await screen.findByText("Recovery phrase");
     await userEvent.click(screen.getByRole("button", { name: "← Wallet" }));
     await waitFor(() => expect(onClearRoute).toHaveBeenCalled());
   });
 
   it("does not strand the user on Settings when the nav leaves the route", async () => {
     const { rerender } = await mountApp({ routeTab: "settings", routeSticky: true });
-    await screen.findByText("Recovery seed");
+    await screen.findByText("Recovery phrase");
     const { default: App } = await import("../src/App");
     const { ToastHost } = await import("../src/toast");
     // Tapping "Wallet" in the nav: route goes back to "/" with no tab request.
     rerender(<ToastHost><App routeTab={null} routeSticky={false} /></ToastHost>);
-    await waitFor(() => expect(screen.queryByText("Recovery seed")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Recovery phrase")).not.toBeInTheDocument());
   });
 });
