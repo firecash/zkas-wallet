@@ -24,7 +24,8 @@ ENGINE="${ENGINE_CRATE:-$ROOT/../zkas-signer/walletd-mobile}"
 #
 # So read the pin from the workflow that declares it and refuse to build off it.
 # ENGINE_PIN overrides the expected SHA; ENGINE_PIN_SKIP=1 skips the check entirely (for
-# building against a local engine branch on purpose).
+# building against a local engine branch on purpose). SIGNER_PIN does the same for the
+# signer checkout (./SIGNER_PIN); ENGINE_PIN_SKIP=1 skips both.
 #
 # Exits 3 (not 1) on a mismatch, because build-android.sh tolerates a FAILED engine build
 # so a host without the NDK still produces a hosted-only app — which would silently ship a
@@ -60,6 +61,26 @@ if [ "${ENGINE_PIN_SKIP:-0}" != "1" ]; then
     exit 3
   fi
   echo "engine pin OK — $NODE_SRC at ${PIN:0:12}, matching the desktop/iOS workflows"
+
+  # The signer checkout is the other half of the engine: walletd-mobile, the UniFFI crate the
+  # APK embeds, lives in it. It was only stamped into the binding, never checked, so a release
+  # could ship whatever commit that checkout happened to be at and say so after the fact.
+  # SIGNER_PIN declares it, and a different checkout is the same mistake as a different engine.
+  SPIN="${SIGNER_PIN:-}"
+  if [ -z "$SPIN" ]; then
+    SPIN="$(tr -d '[:space:]' < "$ROOT/SIGNER_PIN" 2>/dev/null || true)"
+  fi
+  [ -n "$SPIN" ] || { echo "no signer pin found in ./SIGNER_PIN (set SIGNER_PIN, or ENGINE_PIN_SKIP=1)"; exit 3; }
+  SHAVE="$(git -C "$ENGINE" rev-parse HEAD 2>/dev/null || true)"
+  [ -n "$SHAVE" ] || { echo "cannot read the signer revision at $ENGINE (set ENGINE_CRATE, or ENGINE_PIN_SKIP=1)"; exit 3; }
+  if [ "$SHAVE" != "$SPIN" ]; then
+    echo "signer revision mismatch: the APK would embed a different walletd-mobile." >&2
+    echo "  $ENGINE is at $SHAVE" >&2
+    echo "  ./SIGNER_PIN pins  $SPIN" >&2
+    echo "  fix:  git -C $ENGINE fetch origin main && git -C $ENGINE checkout $SPIN" >&2
+    exit 3
+  fi
+  echo "signer pin OK — $ENGINE at ${SPIN:0:12}"
 fi
 
 NDK="${ANDROID_NDK_HOME:-}"

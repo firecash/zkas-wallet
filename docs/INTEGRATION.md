@@ -522,7 +522,79 @@ Full field documentation: `zkas-rusty/docs/WALLETD.md`.
 | `POST` | `/api/wallet/prepare` → `/api/wallet/submit` | the non-custodial pair; `request_id` on prepare |
 | `GET` | `/api/wallet/proof?txid=` · `POST /api/proof/verify` | payment proof of a send, and its verification (no token) |
 | `POST` | `/api/wallet/sign` · `/api/verify` | message sign and verify |
+| `POST` | `/api/wallet/delete` | `{ fvk_hex, seed_backed_up? }`: remove the wallet and everything derived from it (see below) |
 | `POST` | `/api/wallet/create` · `import` · `send` · `send_many` · `consolidate` · `GET /reveal` | **custodial only**: the daemon holds the seed; off with `--no-custodial`. Not for a non-custodial integration |
+
+---
+
+## The hosted daemon: what it keeps, what it logs, how to delete
+
+Applies to `https://wallet.zkas.info/daemon/` and its Tor onion address. A daemon you run
+yourself keeps exactly what you configure.
+
+**Kept per wallet, under your token, until you delete it:** the full viewing key and scan
+birthday; the scan checkpoint (notes, witnesses, history rows); for custodial wallets only, the
+seed and a deposit journal; a last-known status (address, balance) so the wallet can be shown
+before it has loaded.
+
+**Logged, kept 5 days:**
+- *Web server:* time, method, path, status, size and duration. No client IP, no user agent,
+  no referer. Errors are logged only at critical level, which carries no client address.
+- *Daemon:* a wallet appears only as an 8-hex pseudonym. The pseudonym comes from a random key
+  held only in the daemon's memory and from the UTC day, so it changes every day and at every
+  restart. No token, IP, address, transaction id, amount, fee, note position, birthday, or
+  block where the wallet received or spent. Lint tests in the walletd source enforce this.
+
+**Deleting a wallet:** `POST /api/wallet/delete` with the wallet's `X-Wallet-Token` and
+`{ "fvk_hex": "<its full viewing key>" }`. The token plus the viewing key is the proof, so a
+guessed token cannot delete anyone's wallet. A custodial seed wallet also needs
+`"seed_backed_up": true` and a token of at least 16 characters, because the delete destroys
+the server's copy of the seed.
+
+| Status | Meaning |
+|---|---|
+| 200 `{"deleted":true,"files":N}` | gone: key file, checkpoint, every derived file, every in-memory trace |
+| 400 | malformed key or token |
+| 401 | no `X-Wallet-Token` header |
+| 403 | the viewing key is not this wallet's, or a seed wallet behind a short token |
+| 404 | no wallet under this token |
+| 409 | a payment from this wallet is being prepared (retry), or a seed wallet without `seed_backed_up` |
+| 429 | rate limit (the registration zone) |
+
+A delete leaves three things. The record of a payment broadcast in the last 24 h stays, under a
+hash of the key and request id, so a retried request cannot pay twice; it expires by itself.
+Another token registered with the same viewing key stays, because it is a separate registration.
+Pseudonymous log lines stay until they rotate out within 5 days. The token may be registered
+again afterwards, as a new wallet.
+
+**Tokens:** your client generates them; 32 random hex characters is recommended, and 1-128
+characters of `[A-Za-z0-9_-]` are accepted. There is no issuance step: `POST /api/wallet/watch`
+creates the registration. A token is a bearer credential for that wallet's view: store it
+like a password.
+
+**Limits:** per client address at the edge: registration (`create`, `import`, `watch`,
+`rescan`, `delete`) 6/min; proving calls (`prepare`, `send`, `send_many`, `consolidate`,
+`proof`) 6/min; verification 30/min. Reads (`status`, `balance`, `history`) have no rate
+limit. The daemon proves one payment at a time for everyone, and keeps a few wallets in
+memory; a cold wallet takes seconds to load. The service is best effort with no SLA. If you
+need guarantees, run `zkas-walletd` yourself: it is the same binary (see *Run the daemon on
+the device* and *Test, then ship*).
+
+---
+
+## Versions, pins and bug reports
+
+- **Canonical source is Radicle** (`https://zkas.info/code/<repo>`). The GitHub and GitLab
+  copies are mirrors and can lag; pin commits from Radicle.
+- **Signer:** pin a full commit of `zkas-signer`. Releases of this wallet declare theirs in
+  `SIGNER_PIN`, and the engine in `ENGINE_PIN`; the build refuses any other checkout of either.
+  The current pins are in those two files on `main`.
+- **`@zkas/sdk`** follows SemVer. Before 1.0, a minor version (0.x → 0.y) may break the API
+  and a patch version does not; the changelog says what broke.
+- **Bug reports:** we take reports from any build, ours or yours. Say which commits it was built
+  from (`ENGINE_PIN`, `SIGNER_PIN`, or the commits you pinned) and which daemon it talked to. A
+  build from commits we never released is supported on a best-effort basis: if the problem does
+  not reproduce on the pinned commits, we will ask you to rebuild on them.
 
 ---
 
@@ -537,6 +609,7 @@ Full field documentation: `zkas-rusty/docs/WALLETD.md`.
 - [ ] **Transport.** HTTPS from the web; a native app may use `http://<LAN-IP>:8501`. Lock the daemon to your origin and require the token.
 - [ ] **Back up the phrase.** It is the only recovery.
 - [ ] **Record broadcast chunks** before surfacing any later error.
+- [ ] **Delete on request.** When a user removes the wallet from your app, call `POST /api/wallet/delete` on every daemon it was registered with.
 
 ---
 

@@ -42,6 +42,14 @@ describe("committed UniFFI engine binding", () => {
     expect(rev).toBe([...declared][0]);
   });
 
+  it("was generated from the signer revision the builds pin", () => {
+    // SIGNER_PIN declares the zkas-signer commit (walletd-mobile, the crate the APK embeds);
+    // scripts/build-engine.sh refuses another checkout, and the stamp must name the same one.
+    const pin = readFileSync(join(ROOT, "SIGNER_PIN"), "utf8").trim();
+    expect(pin).toMatch(/^[0-9a-f]{40}$/);
+    expect(/zkas-signer=([0-9a-f]{40})/.exec(stamp)?.[1]).toBe(pin);
+  });
+
   it("declares every engine function the app calls", () => {
     const called = new Set<string>();
     for (const f of kotlinSources(join(ROOT, "android/app/src/main/java/com"))) {

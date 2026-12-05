@@ -221,6 +221,14 @@ device. See the developer guide:
   key model, the signer and REST APIs, copy-paste send recipes, and the security rules
   that keep a hosted daemon powerless.
 
+## Builds and bug reports
+
+Every release pins the two source trees it embeds: `ENGINE_PIN` (zkas-rusty: `zkas-walletd`)
+and `SIGNER_PIN` (zkas-signer: the signer and `zkas-walletd-mobile`). `scripts/build-engine.sh`
+refuses to build from any other checkout of either. We take bug reports from any build, ours or
+yours: say which commits it was built from and which daemon it talked to. See
+[docs/INTEGRATION.md](./docs/INTEGRATION.md) (*Versions, pins and bug reports*).
+
 ## Related repositories
 
 - **[zkas-rusty](https://zkas.info/code/rusty)** — node, miner,
