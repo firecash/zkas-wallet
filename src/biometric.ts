@@ -36,7 +36,7 @@
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { NativeBiometric } from "capacitor-native-biometric";
-import { lockWaitMs, unlock, unlockView, viewKeyForBiometric, viewPolicyOn } from "./applock";
+import { lockWaitMs, unlock, unlockView, verifySecret, viewKeyForBiometric, viewKeyValid, viewPolicyOn } from "./applock";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 
 /** Namespaces the OLD stored secret in capacitor-native-biometric's store. */
@@ -122,14 +122,23 @@ export async function dropLegacyBiometric(): Promise<boolean> {
  * finger is present now. Returns false when biometrics are unavailable, the secret is
  * wrong, or the prompt is cancelled; the caller keeps the toggle off.
  */
-export async function enableBiometricUnlock(secret: string): Promise<boolean> {
+export async function enableBiometricUnlock(secret: string, opts: { viewKey?: string } = {}): Promise<boolean> {
   if (!(await isBiometricAvailable())) return false;
   // With "Require PIN for payments and keys" on, the fingerprint gets the VIEW key, never the
   // secret: a fingerprint must not be able to open a seed. viewKeyForBiometric checks the
-  // secret (with the wrong-entry wait) before handing the view key out.
+  // secret (with the wrong-entry wait) before handing the view key out. A caller that already
+  // holds the view key (turning the policy on just returned it) passes it, checked here without
+  // any PBKDF2. A secret verified moments ago for the same action is not stretched again either
+  // (verifySecret, applock.ts): one PIN check per user action.
   const view = viewPolicyOn();
   // 1. The secret must be correct — never store one that unseals nothing.
-  const stored = view ? await viewKeyForBiometric(secret) : (await unlock(secret)) ? secret : null;
+  const stored = view
+    ? opts.viewKey && (await viewKeyValid(opts.viewKey))
+      ? opts.viewKey
+      : await viewKeyForBiometric(secret)
+    : (await verifySecret(secret))
+      ? secret
+      : null;
   if (!stored) return false;
   // 2. Encrypt it under the auth-bound key, inside the prompt.
   try {

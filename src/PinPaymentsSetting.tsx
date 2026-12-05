@@ -68,11 +68,13 @@ export function PinPaymentsSetting() {
     setMsg("");
     try {
       if (pending === "enable") {
-        if ((await enableViewPolicy(secret, draft())) === null) throw new Error(t("pinPolicy.failed"));
+        const viewKey = await enableViewPolicy(secret, draft());
+        if (viewKey === null) throw new Error(t("pinPolicy.failed"));
         // The fingerprint moves from the PIN to the view key: from now on it opens a view-only
         // session. A cancelled prompt turns fingerprint unlock off (it would still hold the PIN).
+        // The view key just made is handed over, so the PIN typed at the gate is checked once.
         if (isBiometricConfigured() && !biometricOpensViewOnly()) {
-          setMsg((await enableBiometricUnlock(secret)) ? t("pinPolicy.onFingerprint") : t("pinPolicy.onFingerprintOff"));
+          setMsg((await enableBiometricUnlock(secret, { viewKey })) ? t("pinPolicy.onFingerprint") : t("pinPolicy.onFingerprintOff"));
         } else {
           setMsg(t("pinPolicy.onDone"));
         }

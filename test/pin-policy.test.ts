@@ -423,3 +423,71 @@ describe("Require PIN for payments and keys", () => {
     expect(m.applock.allUnlockedSeeds()?.tok3).toBe(NEW);
   });
 });
+
+/** Count PBKDF2 runs (the 600k stretch) made through WebCrypto from now on. */
+function countPbkdf2(): { n: () => number } {
+  let n = 0;
+  const subtle = crypto.subtle;
+  const bits = subtle.deriveBits.bind(subtle);
+  const key = subtle.deriveKey.bind(subtle);
+  vi.spyOn(subtle, "deriveBits").mockImplementation(((alg: { name?: string }, ...rest: unknown[]) => {
+    if (alg?.name === "PBKDF2") n++;
+    return (bits as (...a: unknown[]) => Promise<ArrayBuffer>)(alg, ...rest);
+  }) as typeof subtle.deriveBits);
+  vi.spyOn(subtle, "deriveKey").mockImplementation(((alg: { name?: string }, ...rest: unknown[]) => {
+    if (alg?.name === "PBKDF2") n++;
+    return (key as (...a: unknown[]) => Promise<CryptoKey>)(alg, ...rest);
+  }) as typeof subtle.deriveKey);
+  return { n: () => n };
+}
+
+describe("one PIN check per settings action (fix round 5 Dec)", () => {
+  it("turning the policy on with fingerprint: the gate's check is the only PBKDF2", async () => {
+    const m = await lockedDevice();
+    expect(await m.bio.enableBiometricUnlock(PIN)).toBe(true);
+    m.applock.lock();
+    const c = countPbkdf2();
+    // The gate (TypedLockGate) checks the typed PIN...
+    expect(await m.applock.unlock(PIN, { ticket: true })).toBe(true);
+    expect(c.n()).toBe(1);
+    // ...and the setting's own steps reuse that check.
+    const vk = await m.applock.enableViewPolicy(PIN, { graceMin: 0 });
+    expect(vk).toBeTruthy();
+    expect(await m.bio.enableBiometricUnlock(PIN, { viewKey: vk! })).toBe(true);
+    expect(c.n(), "no second or third stretch").toBe(1);
+    expect(bioKey.stored).toBe(vk);
+    vi.restoreAllMocks();
+  });
+
+  it("saving and turning off: one PBKDF2 each", async () => {
+    const m = await lockedDevice();
+    await m.applock.enableViewPolicy(PIN, { graceMin: 0 });
+    m.applock.lock();
+    let c = countPbkdf2();
+    expect(await m.applock.unlock(PIN, { ticket: true })).toBe(true);
+    expect(await m.applock.setViewPolicy(PIN, { graceMin: 1 })).toBe(true);
+    expect(c.n()).toBe(1);
+    vi.restoreAllMocks();
+    m.applock.lock();
+    c = countPbkdf2();
+    expect(await m.applock.unlock(PIN, { ticket: true })).toBe(true);
+    expect(await m.applock.disableViewPolicy(PIN)).toBe(true);
+    expect(c.n()).toBe(1);
+    vi.restoreAllMocks();
+  });
+
+  it("the proof never passes another secret, and it ends with the lock", async () => {
+    const m = await lockedDevice();
+    m.applock.lock();
+    expect(await m.applock.unlock(PIN)).toBe(true);
+    expect(await m.applock.verifySecret("000000")).toBe(false);
+    expect(m.applock.lockFailures()).toBe(1);
+    m.applock.lock();
+    const c = countPbkdf2();
+    // Locked: no seeds held, so the full check runs (and still accepts the right PIN).
+    expect(await m.applock.verifySecret(PIN)).toBe(true);
+    expect(c.n()).toBeGreaterThanOrEqual(1);
+    vi.restoreAllMocks();
+  });
+});
+

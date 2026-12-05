@@ -451,6 +451,9 @@ export async function enableLock(secret: string, kind: "pin" | "passphrase"): Pr
   unlocked = seeds; // stay usable for the rest of this session
   sessionMnemonic = phrase || null;
   sessionSecret = secret;
+  // The secret was typed (twice) for this very action: linking the fingerprint right after needs
+  // no second check of it.
+  issueProof(secret);
 }
 
 // ---------------------------------------------------------------------------
@@ -571,6 +574,7 @@ export async function unlock(secret: string, opts: { ticket?: boolean; quiet?: b
   }
   const ok = await unlockChecked(secret);
   if (guarded && ok) writeAttempts(null);
+  if (ok) issueProof(secret);
   if (ok && viewRecord()) {
     // "Require PIN for payments and keys" is on: refresh the view keys and the view session
     // from the seeds this typed secret just opened, then let the policy decide how long the
@@ -676,8 +680,40 @@ async function unlockChecked(secret: string): Promise<boolean> {
   return true;
 }
 
+// ---------------------------------------------------------------------------
+// One PIN check per user action.
+//
+// A settings change used to run the 600k PBKDF2 two or three times for ONE typed PIN: the gate's
+// unlock(), then the setting's own unlock() of the same secret (enableViewPolicy, setViewPolicy,
+// disableViewPolicy, disableLock), then the fingerprint re-link's (viewKeyForBiometric). Seconds
+// each on a phone. Now a successful check leaves a short-lived proof: the secret it verified and
+// a deadline. The follow-up steps of the same action call `verifySecret`, which accepts that
+// exact secret without stretching it again while the proof is fresh AND this session still holds
+// the seeds it opened under that secret. Anything else (a different secret, an expired proof,
+// seeds dropped or locked) runs the full `unlock`, throttle included. The proof never lets a
+// secret through that was not verified: it compares the typed text with the one just verified.
+const PROOF_MS = 30_000;
+let proof: { secret: string; until: number } | null = null;
+
+function issueProof(secret: string): void {
+  proof = { secret, until: Date.now() + PROOF_MS };
+}
+
+/** Is `secret` the one verified moments ago, with its seeds still open in this session? */
+function proofCovers(secret: string): boolean {
+  return !!proof && proof.secret === secret && Date.now() < proof.until && unlocked !== null && sessionSecret === secret;
+}
+
+/** Verify `secret` for a follow-up step of an action whose PIN was just checked: no second
+ *  PBKDF2 when the proof covers it, the full `unlock` (quiet) otherwise. */
+export async function verifySecret(secret: string): Promise<boolean> {
+  if (proofCovers(secret)) return true;
+  return unlock(secret, { quiet: true });
+}
+
 /** Forget the in-memory seeds. The sealed copies on disk are untouched. */
 export function lock(): void {
+  proof = null;
   unlocked = null;
   sessionMnemonic = null;
   sessionSecret = null;
@@ -693,7 +729,7 @@ export async function disableLock(secret: string): Promise<boolean> {
   // `quiet`: with "Require PIN for payments and keys" on, the typed-unlock hook would drop the
   // seeds straight after opening them (grace 0), and the loop below would then write NOTHING
   // back before the record is removed: every wallet's key gone. The seeds stay for this call.
-  if (!(await unlock(secret, { quiet: true }))) return false;
+  if (!(await verifySecret(secret))) return false;
   for (const [token, seedHex] of Object.entries(unlocked ?? {})) {
     localStorage.setItem(`device_seed_${token}`, seedHex);
   }
@@ -704,6 +740,7 @@ export async function disableLock(secret: string): Promise<boolean> {
   writeAttempts(null);
   sessionSecret = null;
   sessionKey = null;
+  proof = null;
   return true;
 }
 
@@ -998,7 +1035,7 @@ async function openViewAfterTypedUnlock(secret: string): Promise<void> {
  */
 export async function enableViewPolicy(secret: string, policy: ViewPolicy): Promise<string | null> {
   if (!isLockEnabled()) return null;
-  if (!(await unlock(secret, { quiet: true }))) return null;
+  if (!(await verifySecret(secret))) return null;
   const rec = record();
   if (!rec) return null;
   const vkBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -1029,7 +1066,7 @@ function cleanPolicy(p: ViewPolicy): ViewPolicy {
  *  allowance: written when it is on, deleted when it is off. */
 export async function setViewPolicy(secret: string, policy: ViewPolicy): Promise<boolean> {
   if (!viewRecord()) return false;
-  if (!(await unlock(secret, { quiet: true }))) return false;
+  if (!(await verifySecret(secret))) return false;
   const v = viewRecord();
   if (!v || !viewSession) return false;
   v.policy = cleanPolicy(policy);
@@ -1043,7 +1080,7 @@ export async function setViewPolicy(secret: string, policy: ViewPolicy): Promise
 /** Turn the policy off; needs the typed secret. The session keeps the seeds, as before. */
 export async function disableViewPolicy(secret: string): Promise<boolean> {
   if (!viewRecord()) return true;
-  if (!(await unlock(secret, { quiet: true }))) return false;
+  if (!(await verifySecret(secret))) return false;
   removeViewRecord();
   viewSession = null;
   return true;
@@ -1053,10 +1090,17 @@ export async function disableViewPolicy(secret: string): Promise<boolean> {
 export async function viewKeyForBiometric(secret: string): Promise<string | null> {
   const v = viewRecord();
   const rec = record();
-  if (!v || !rec || !(await unlock(secret, { quiet: true }))) return null;
+  if (!v || !rec || !(await verifySecret(secret))) return null;
   const vk = await openEntry(v.vk, record() ?? rec, secret);
   typedUnlockHook?.(false);
   return vk;
+}
+
+/** Is `vkB64` this device's current view key? (A cheap check: no PBKDF2.) */
+export async function viewKeyValid(vkB64: string): Promise<boolean> {
+  const v = viewRecord();
+  const key = v ? await viewCryptoKey(vkB64) : null;
+  return !!v && !!key && (await unsealWithRecordKey(v.check, key)) === VIEW_CHECK;
 }
 
 /**
@@ -1088,6 +1132,7 @@ export async function unlockView(vkB64: string): Promise<boolean> {
  *  (false) without a view session, so it can never lock someone out of the policy-off app. */
 export function dropSeeds(): boolean {
   if (!viewSession) return false;
+  proof = null;
   unlocked = null;
   sessionMnemonic = null;
   sessionSecret = null;
