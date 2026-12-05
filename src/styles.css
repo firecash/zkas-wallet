@@ -3067,6 +3067,9 @@ select { appearance: none; cursor: pointer; }
 .seed-reveal { position: relative; margin-top: 10px; }
 .seed-reveal .seed-words { filter: blur(7px); transition: none /* a blur crossfading the recovery phrase into view is a 200ms partial reveal */ ease; user-select: none; }
 .seed-reveal.on .seed-words { filter: none; user-select: text; }
+/* A secret on screen while the window is in the background or has lost focus:
+   blurred until the user is back (screenprivacy.ts, useConcealWhenAway). */
+.secret-concealed, .seed-reveal.on.secret-concealed .seed-words { filter: blur(9px); user-select: none; }
 .seed-reveal-btn { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; }
 
 /* Backup check: pick the right word per position (tap, don't type). */

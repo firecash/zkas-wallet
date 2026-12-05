@@ -10,6 +10,7 @@ import { LanguageButton } from "./LanguagePicker";
 import { useTranslation, Trans } from "react-i18next";
 import { LockThrottled, lockKind, unlock } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
+import { useSecureScreen } from "./screenprivacy";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured, unlockWithBiometric } from "./biometric";
 import { listWallets } from "./wallets";
 import { wipeWalletState } from "./walletstate";
@@ -83,6 +84,8 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   // Re-read the wrong-secret wait after every attempt (the hook ticks on its own while one is owed).
   const [tries, setTries] = useState(0);
   const wait = useLockWait(tries);
+  // The PIN is typed here: no screen recording of it (Android FLAG_SECURE).
+  useSecureScreen(true);
   const kind = lockKind();
   const label = kind === "pin" ? t("appLockScreen.pin") : t("appLockScreen.passphrase");
   // The in-sentence form ("pin" / "passphrase"): a separate catalogue entry rather

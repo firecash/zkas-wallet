@@ -103,6 +103,7 @@ import {
 import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lockKind, LockThrottled, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting, DEFAULT_LOCK_AFTER_S, MAX_LOCK_AFTER_S } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
 import { TypedLockGate, typedGateRequired } from "./TypedLockGate";
+import { useConcealWhenAway, useSecureScreen } from "./screenprivacy";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
 import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
 import { startPrewarm, stopPrewarm } from "./prewarm";
@@ -4024,6 +4025,10 @@ async function walletBackupSecret(expectedAddress?: string): Promise<string> {
 
 function SeedBackup({ seed, address, onDone }: { seed: string; address: string; onDone: () => void }) {
   const { t } = useTranslation();
+  // The phrase is on screen: no screenshots or switcher thumbnail (Android), and
+  // blurred while the window is away (everywhere). See screenprivacy.ts.
+  useSecureScreen(true);
+  const away = useConcealWhenAway();
   // New wallets are phrases; wallets created before phrases existed are 64-hex.
   const isPhrase = !/^[0-9a-fA-F]{64}$/.test(seed.trim());
   const words = seed.trim().split(/\s+/);
@@ -4099,7 +4104,7 @@ function SeedBackup({ seed, address, onDone }: { seed: string; address: string; 
         <label style={{ marginTop: 16 }}>{t("seedBackup.addressLabel")}</label>
         <div className="addr">{address}</div>
         <label style={{ marginTop: 16 }}>{t("seedBackup.seedLabel")}</label>
-        <div className="addr">{seed}</div>
+        <div className={"addr" + (away ? " secret-concealed" : "")}>{seed}</div>
         <button className="btn ghost small" style={{ marginTop: 10 }} onClick={copy}>
           {copied ? t("seedBackup.copied") : t("seedBackup.copySeed")}
         </button>
@@ -4169,7 +4174,7 @@ function SeedBackup({ seed, address, onDone }: { seed: string; address: string; 
         {t("seedBackup.warn")}
       </div>
 
-      <div className={"seed-reveal" + (revealed ? " on" : "")}>
+      <div className={"seed-reveal" + (revealed ? " on" : "") + (away ? " secret-concealed" : "")}>
         <ol className="seed-words">
           {words.map((w, i) => (
             <li key={i}><span className="seed-num">{i + 1}</span>{w}</li>
@@ -4218,6 +4223,8 @@ function SeedBackup({ seed, address, onDone }: { seed: string; address: string; 
 /// take the seed, VERIFY it matches the address, re-register, rebuild.
 export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () => void; onStartOver: () => void }) {
   const { t } = useTranslation();
+  // The recovery phrase is typed here: keep it off screenshots and the switcher (Android).
+  useSecureScreen(true);
   const cached = loadStatusCache();
   const [seed, setSeed] = useState("");
   const [watching, setWatching] = useState(false);
@@ -5559,6 +5566,8 @@ export function WatchOnAnotherDevice({ status }: { status: Status }) {
   // The typed app-lock secret first, when there is a lock: this key discloses every
   // amount and memo for good, so an open app (or a fingerprint) is not enough.
   const [gate, setGate] = useState(false);
+  useSecureScreen(!!key);
+  const away = useConcealWhenAway();
 
   const reveal = async () => {
     setBusy(true);
@@ -5618,8 +5627,10 @@ export function WatchOnAnotherDevice({ status }: { status: Status }) {
       {error && <div className="msg warn">{error}</div>}
       {key && (
         <>
-          {qr && <img className="qr" src={qr} alt={t("watchOnAnotherDevice.qrAlt")} style={{ width: "100%", maxWidth: 240 }} />}
-          <div className="addr mono" style={{ wordBreak: "break-all" }}>{key}</div>
+          <div className={away ? "secret-concealed" : undefined}>
+            {qr && <img className="qr" src={qr} alt={t("watchOnAnotherDevice.qrAlt")} style={{ width: "100%", maxWidth: 240 }} />}
+            <div className="addr mono" style={{ wordBreak: "break-all" }}>{key}</div>
+          </div>
           <button className={"btn copybtn" + (copied ? " copied" : "")} style={{ marginTop: 10 }} onClick={copy}>
             {copied ? t("watchOnAnotherDevice.copied") : t("watchOnAnotherDevice.copyViewKey")}
           </button>
@@ -6546,6 +6557,8 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
   const pin = lockKind() === "pin";
   const [tries, setTries] = useState(0);
   const wait = useLockWait(tries);
+  useSecureScreen(step === "shown");
+  const away = useConcealWhenAway();
 
   const reveal = async () => {
     setBusy(true);
@@ -6667,15 +6680,17 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
           {/* Same presentation as the first-run backup screen: a phrase is words in
               a fixed order, and reading it as one run-on line is how the order gets
               lost. A legacy hex seed stays a single blob. */}
-          {/^[0-9a-fA-F]{64}$/.test(seed.trim()) ? (
-            <div className="addr">{seed}</div>
-          ) : (
-            <ol className="seed-words">
-              {seed.trim().split(/\s+/).map((w, i) => (
-                <li key={i}><span className="seed-num">{i + 1}</span>{w}</li>
-              ))}
-            </ol>
-          )}
+          <div className={away ? "secret-concealed" : undefined}>
+            {/^[0-9a-fA-F]{64}$/.test(seed.trim()) ? (
+              <div className="addr">{seed}</div>
+            ) : (
+              <ol className="seed-words">
+                {seed.trim().split(/\s+/).map((w, i) => (
+                  <li key={i}><span className="seed-num">{i + 1}</span>{w}</li>
+                ))}
+              </ol>
+            )}
+          </div>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn ghost small" onClick={copy}>
               {copied ? t("revealSeedCard.copied") : t("revealSeedCard.copy")}
@@ -9651,6 +9666,8 @@ export function DeviceSeedBackup() {
   // phrase does. An open app, or a fingerprint, is not enough to hand the whole wallet
   // away under a password of the holder's choosing. No lock set: unchanged.
   const [gateOk, setGateOk] = useState(false);
+  // The backup document (the wallet, encrypted) passes through this screen.
+  useSecureScreen(true);
   // The last backup document, kept so the native (clipboard) path can offer
   // "copy again" without re-encrypting.
   const [lastDoc, setLastDoc] = useState("");

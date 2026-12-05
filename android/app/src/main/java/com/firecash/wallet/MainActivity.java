@@ -20,7 +20,14 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(EmbeddedEnginePlugin.class);
     // The on-device diagnostic log (Settings -> Diagnostics).
     registerPlugin(DiagnosticsPlugin.class);
+    // FLAG_SECURE while a secret is on screen (recovery phrase, backup, viewing key,
+    // unlock screen); toggled from src/screenprivacy.ts.
+    registerPlugin(ScreenPrivacyPlugin.class);
     super.onCreate(savedInstanceState);
+    // The app switcher card of every other screen shows the balance and history. On
+    // Android 13+ hide that thumbnail without blocking screenshots; older versions only
+    // get the blank card while a secret screen holds FLAG_SECURE.
+    if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
   }
 
   /**
