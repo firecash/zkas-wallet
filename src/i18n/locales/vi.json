@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Bỏ qua"
+  },
+  "pinPolicy": {
+    "title": "Yêu cầu mã PIN cho thanh toán và khóa",
+    "explain": "Vân tay mở ví của bạn. Chuyển tiền hoặc hiện khóa cần mã PIN của bạn.",
+    "offIntro": "Khi bật, vân tay chỉ hiện số dư và lịch sử. Gửi, ký, bỏ phiếu và hiện hoặc xuất khóa sẽ hỏi mã PIN hoặc mật khẩu bạn nhập.",
+    "turnOn": "Bật",
+    "turnOff": "Tắt",
+    "save": "Lưu",
+    "graceLabel": "Hỏi lại mã PIN",
+    "graceEvery": "Mỗi lần",
+    "grace1": "Sau 1 phút",
+    "grace5": "Sau 5 phút",
+    "allowLabel": "Thanh toán nhỏ không cần mã PIN",
+    "allowUnder": "Khoản thanh toán dưới (ZKAS)",
+    "allowDay": "Tối đa mỗi 24 giờ (ZKAS)",
+    "allowBad": "Hãy kiểm tra cả hai số tiền.",
+    "allowNote": "Thanh toán nhỏ dùng một bản sao khóa của bạn được giữ trên thiết bị này cho việc đó. Ứng dụng này giữ các giới hạn, tính bằng ZKAS.",
+    "confirmIntro": "Nhập mã PIN hoặc mật khẩu để đổi cài đặt này.",
+    "onDone": "Đã bật. Giờ vân tay chỉ mở ví của bạn để xem.",
+    "onFingerprint": "Đã bật. Vân tay của bạn đã được liên kết lại và giờ chỉ mở ví để xem.",
+    "onFingerprintOff": "Đã bật. Mở khóa bằng vân tay đang tắt. Bạn có thể liên kết lại ở trên.",
+    "saved": "Đã lưu.",
+    "offDone": "Đã tắt. Thanh toán không còn hỏi mã PIN.",
+    "failed": "Không thành công. Không có gì thay đổi.",
+    "needPin": "Nhập mã PIN để làm việc này.",
+    "ask": {
+      "send": "Nhập mã PIN để gửi",
+      "consolidate": "Nhập mã PIN để gộp",
+      "sign": "Nhập mã PIN để ký",
+      "vote": "Nhập mã PIN để bỏ phiếu",
+      "keys": "Nhập mã PIN để hiện khóa",
+      "other": "Nhập mã PIN để tiếp tục"
+    }
   }
 }

@@ -4,7 +4,14 @@
 import "./lib/storage-shim";
 import { browserBirthday, browserModeChosen, browserRegisterAddress, browserRegistered, browserRescanFrom, setBrowserWalletResolver, shouldReloadForIsolation, syncCrossOriginIsolation } from "./webengine";
 import { resolveDeviceSeed, knownBirthday, findOrphanedSeed, setDeviceSeed } from "./lib/deviceseed";
-import { addressFromSeed } from "./signer";
+import { addressFromSeed, fvkHex } from "./signer";
+import { sessionView, viewOnlySession } from "./applock";
+import { installPinPolicy } from "./pinpolicy";
+import { PinPromptHost } from "./PinPrompt";
+
+// "Require PIN for payments and keys": the view keys a fingerprint session works from are
+// derived here, with the signer, whenever a typed PIN opens the seeds (see applock.ts).
+installPinPolicy(async (seed) => ({ fvk: await fvkHex(seed), address: await addressFromSeed(seed, "mainnet") }));
 
 // "Run in this browser": how the in-page engine finds the active wallet — the same seed the send
 // screen resolves, its address derived here (once per seed: this runs on every status poll), and
@@ -12,9 +19,17 @@ import { addressFromSeed } from "./signer";
 const addressBySeed = new Map<string, string>();
 setBrowserWalletResolver(async () => {
   let seedHex: string;
-  try {
+  // A view-only session (fingerprint, "Require PIN for payments and keys") syncs from the
+  // viewing key it holds; the seed stays sealed. "fvk:" marks a viewing key for the engine.
+  const view = viewOnlySession() ? sessionView() : null;
+  if (view) {
+    seedHex = `fvk:${view.fvk}`;
+    addressBySeed.set(seedHex, view.address);
+  } else try {
     seedHex = await resolveDeviceSeed();
   } catch {
+    // View-only with no viewing key for this wallet yet: nothing to sync until the PIN opens it.
+    if (viewOnlySession()) return null;
     // A seed filed under another token (the browser-mode token bug above, or a stale token) is
     // found by the address this browser last showed and moved to the current token — the same
     // repair the hosted path runs. Otherwise there is no wallet here yet: the welcome screen.
@@ -154,6 +169,7 @@ function Root({ locked, askNode, whatsNew, pendingWatch }: { locked: boolean; as
 
   return (
     <>
+      <PinPromptHost />
       {showWhatsNew && (
         <WhatsNew
           onClose={() => setShowWhatsNew(false)}

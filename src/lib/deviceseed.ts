@@ -1,7 +1,7 @@
 import { readLocal, writeLocal } from "./safestore";
 import { loadStatusCache, type Status } from "../api";
 import { addressFromSeed, accountAddress, accountSeedHex, type Network } from "../signer";
-import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds } from "../applock";
+import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds, viewOnlySession, hasSealedSeed } from "../applock";
 import { masterMnemonic, setAccountOf, clearAccountOf, adoptExistingPhrase } from "../accounts";
 import { listWallets } from "../wallets";
 import { storageIsEphemeral } from "./storage-shim";
@@ -409,6 +409,9 @@ async function shelveMismatchedSeed(token: string, secret: string): Promise<bool
  */
 export async function deviceCanSign(address: string): Promise<boolean | null> {
   if (!address) return null;
+  // A view-only session ("Require PIN for payments and keys") holds no seed by design; the
+  // sealed one is still here and the PIN opens it. Say nothing rather than "cannot spend".
+  if (viewOnlySession() && hasSealedSeed()) return null;
   // The same candidates findOrphanedSeed considers — every secret stored under any token,
   // plus any held unlocked in memory — read without writing any of them back.
   const candidates = new Set(heldSecrets().keys());
@@ -429,7 +432,16 @@ export async function deviceCanSign(address: string): Promise<boolean | null> {
   return undecided ? null : false;
 }
 
+/// Thrown by `resolveDeviceSeed` in a view-only session: the seed is sealed and only the typed
+/// PIN opens it (pinpolicy.ts `protect`). Distinct from SEED_REQUIRED, which means the device
+/// does not hold the key at all and must never be read that way: that path shelves seeds and
+/// asks for a restore.
+export const PIN_REQUIRED = "PIN_REQUIRED";
+
 export async function resolveDeviceSeed(expectedAddress?: string): Promise<string> {
+  // Fail closed, and before anything else: a view-only session must not go looking for
+  // orphaned seeds or shelve anything because the active seed is (deliberately) not in memory.
+  if (viewOnlySession() && !unlockedDeviceSeed()) throw new Error(PIN_REQUIRED);
   const stored = getDeviceSeed();
   // A stored secret is only this wallet's key if it derives this wallet's address.
   // Returning it unchecked is how a desktop revealed — and wrote into a backup file —

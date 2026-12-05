@@ -44,6 +44,9 @@ vi.mock("../src/applock", () => ({
   allUnlockedSeeds: () => sealed,
   sealNewMnemonic: async () => true,
   unlockedMnemonic: () => null,
+  // "Require PIN for payments and keys" (phase 6): never a view-only session in these cases.
+  viewOnlySession: () => false,
+  hasSealedSeed: () => false,
 }));
 
 function strayKeys(): string[] {

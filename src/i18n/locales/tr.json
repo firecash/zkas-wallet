@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Kapat"
+  },
+  "pinPolicy": {
+    "title": "Ödemeler ve anahtarlar için PIN iste",
+    "explain": "Parmak izi cüzdanınızı açar. Para göndermek veya anahtarları göstermek PIN'inizi ister.",
+    "offIntro": "Bu açıkken parmak izi yalnızca bakiyenizi ve geçmişinizi gösterir. Gönderme, imzalama, oylama ve anahtarları gösterme veya dışa aktarma, yazdığınız PIN'i veya parolayı ister.",
+    "turnOn": "Aç",
+    "turnOff": "Kapat",
+    "save": "Kaydet",
+    "graceLabel": "PIN'i yeniden sor",
+    "graceEvery": "Her seferinde",
+    "grace1": "1 dakika sonra",
+    "grace5": "5 dakika sonra",
+    "allowLabel": "Küçük ödemelerde PIN sorma",
+    "allowUnder": "Şunun altındaki ödemeler (ZKAS)",
+    "allowDay": "24 saatte en fazla (ZKAS)",
+    "allowBad": "İki tutarı da kontrol edin.",
+    "allowNote": "Küçük ödemeler, bunun için bu cihazda tutulan anahtarınızın bir kopyasını kullanır. Sınırları bu uygulama uygular, ZKAS cinsinden.",
+    "confirmIntro": "Bu ayarı değiştirmek için PIN'inizi veya parolanızı yazın.",
+    "onDone": "Açık. Parmak izi artık cüzdanınızı yalnızca görüntüleme için açar.",
+    "onFingerprint": "Açık. Parmak iziniz yeniden bağlandı ve artık cüzdanınızı yalnızca görüntüleme için açar.",
+    "onFingerprintOff": "Açık. Parmak izi ile kilit açma kapalı. Yukarıdan yeniden bağlayabilirsiniz.",
+    "saved": "Kaydedildi.",
+    "offDone": "Kapalı. Ödemeler artık PIN'inizi sormaz.",
+    "failed": "Olmadı. Hiçbir şey değişmedi.",
+    "needPin": "Bunu yapmak için PIN'inizi yazın.",
+    "ask": {
+      "send": "Göndermek için PIN'inizi yazın",
+      "consolidate": "Birleştirmek için PIN'inizi yazın",
+      "sign": "İmzalamak için PIN'inizi yazın",
+      "vote": "Oy vermek için PIN'inizi yazın",
+      "keys": "Anahtarlarınızı göstermek için PIN'inizi yazın",
+      "other": "Devam etmek için PIN'inizi yazın"
+    }
   }
 }

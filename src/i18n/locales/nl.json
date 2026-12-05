@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Sluiten"
+  },
+  "pinPolicy": {
+    "title": "Pincode vragen voor betalingen en sleutels",
+    "explain": "Je vingerafdruk opent je wallet. Geld verplaatsen of sleutels tonen vraagt je pincode.",
+    "offIntro": "Met dit aan toont een vingerafdruk alleen je saldo en geschiedenis. Versturen, ondertekenen, stemmen en sleutels tonen of exporteren vragen de pincode of het wachtwoord dat je typt.",
+    "turnOn": "Aanzetten",
+    "turnOff": "Uitzetten",
+    "save": "Opslaan",
+    "graceLabel": "Pincode opnieuw vragen",
+    "graceEvery": "Elke keer",
+    "grace1": "Na 1 minuut",
+    "grace5": "Na 5 minuten",
+    "allowLabel": "Kleine betalingen zonder pincode",
+    "allowUnder": "Betalingen onder (ZKAS)",
+    "allowDay": "Hoogstens per 24 uur (ZKAS)",
+    "allowBad": "Controleer beide bedragen.",
+    "allowNote": "Kleine betalingen gebruiken een kopie van je sleutel die hiervoor op dit apparaat blijft. Deze app bewaakt de grenzen, geteld in ZKAS.",
+    "confirmIntro": "Typ je pincode of wachtwoord om deze instelling te wijzigen.",
+    "onDone": "Aan. Een vingerafdruk opent je wallet nu alleen om te bekijken.",
+    "onFingerprint": "Aan. Je vingerafdruk is opnieuw gekoppeld en opent je wallet nu alleen om te bekijken.",
+    "onFingerprintOff": "Aan. Ontgrendelen met vingerafdruk staat uit. Je kunt hem hierboven opnieuw koppelen.",
+    "saved": "Opgeslagen.",
+    "offDone": "Uit. Betalingen vragen niet meer om je pincode.",
+    "failed": "Dat lukte niet. Er is niets gewijzigd.",
+    "needPin": "Typ je pincode om dit te doen.",
+    "ask": {
+      "send": "Typ je pincode om te versturen",
+      "consolidate": "Typ je pincode om te consolideren",
+      "sign": "Typ je pincode om te ondertekenen",
+      "vote": "Typ je pincode om te stemmen",
+      "keys": "Typ je pincode om je sleutels te tonen",
+      "other": "Typ je pincode om door te gaan"
+    }
   }
 }

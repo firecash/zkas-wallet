@@ -9,6 +9,9 @@ import { formatAmount } from "../i18n";
 import { api, type Status } from "../api";
 import { browserConsolidate, browserModeChosen, browserSendMany } from "../webengine";
 import { resolveDeviceSeed } from "../lib/deviceseed";
+// "Require PIN for payments and keys": both actions here spend, so they ask for the typed PIN
+// first when the policy wants it. A dismissed prompt (PinCancelled) simply does nothing.
+import { withProtected } from "../pinpolicy";
 import { acknowledgeSendJob, beginSendJob, endSendJob, sendInProgress, useSendJob } from "../lib/sendjob";
 import { readLocal } from "../lib/safestore";
 
@@ -146,7 +149,7 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
       {error && <div className="control-error">{error}</div>}
       {result && <div className="msg ok">{result}</div>}
       {otherRunning && <div className="msg warn small">{job?.kind === "batch" ? t("batchSend.inFlight") : t("send.inFlightTitle")}</div>}
-      <button className="btn" disabled={busy || otherRunning || !status?.synced || !parsed.length || !!invalid || (fee ? feeSompi == null : false) || total <= 0n} onClick={() => void send()}>{busy ? t("batchSend.building") : t("batchSend.reviewSend", { n: parsed.length || "" })}</button>
+      <button className="btn" disabled={busy || otherRunning || !status?.synced || !parsed.length || !!invalid || (fee ? feeSompi == null : false) || total <= 0n} onClick={() => void withProtected("batch", send).catch(() => undefined)}>{busy ? t("batchSend.building") : t("batchSend.reviewSend", { n: parsed.length || "" })}</button>
     </section>
   );
 }
@@ -189,7 +192,7 @@ function Maintenance({ status, onRefresh }: { status: Status | null; onRefresh: 
       <p className="subtle">{t("walletMaintenance.warning")}</p>
       {message && <div className="msg ok">{message}</div>}
       {error && <div className="control-error">{error}</div>}
-      <button className="btn ghost" disabled={busy || !status?.synced || (status?.note_count ?? 0) < 2} onClick={() => void run()}>{busy ? t("walletMaintenance.combining") : t("walletMaintenance.consolidateOnce")}</button>
+      <button className="btn ghost" disabled={busy || !status?.synced || (status?.note_count ?? 0) < 2} onClick={() => void withProtected("consolidate", run).catch(() => undefined)}>{busy ? t("walletMaintenance.combining") : t("walletMaintenance.consolidateOnce")}</button>
     </section>
   );
 }

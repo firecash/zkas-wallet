@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Tutup"
+  },
+  "pinPolicy": {
+    "title": "Perlukan PIN untuk bayaran dan kunci",
+    "explain": "Cap jari membuka dompet anda. Memindahkan wang atau menunjukkan kunci memerlukan PIN anda.",
+    "offIntro": "Apabila ini dihidupkan, cap jari hanya menunjukkan baki dan sejarah anda. Menghantar, menandatangan, mengundi dan menunjukkan atau mengeksport kunci meminta PIN atau kata laluan yang anda taip.",
+    "turnOn": "Hidupkan",
+    "turnOff": "Matikan",
+    "save": "Simpan",
+    "graceLabel": "Minta PIN semula",
+    "graceEvery": "Setiap kali",
+    "grace1": "Selepas 1 minit",
+    "grace5": "Selepas 5 minit",
+    "allowLabel": "Bayaran kecil tanpa PIN",
+    "allowUnder": "Bayaran di bawah (ZKAS)",
+    "allowDay": "Paling banyak setiap 24 jam (ZKAS)",
+    "allowBad": "Semak kedua-dua jumlah.",
+    "allowNote": "Bayaran kecil menggunakan salinan kunci anda yang disimpan pada peranti ini untuknya. Aplikasi ini menjaga hadnya, dikira dalam ZKAS.",
+    "confirmIntro": "Taip PIN atau kata laluan anda untuk menukar tetapan ini.",
+    "onDone": "Hidup. Cap jari kini membuka dompet anda untuk melihat sahaja.",
+    "onFingerprint": "Hidup. Cap jari anda dipautkan semula dan kini membuka dompet untuk melihat sahaja.",
+    "onFingerprintOff": "Hidup. Buka kunci dengan cap jari dimatikan. Anda boleh memautkannya semula di atas.",
+    "saved": "Disimpan.",
+    "offDone": "Mati. Bayaran tidak lagi meminta PIN anda.",
+    "failed": "Tidak berjaya. Tiada apa-apa ditukar.",
+    "needPin": "Taip PIN anda untuk melakukan ini.",
+    "ask": {
+      "send": "Taip PIN untuk menghantar",
+      "consolidate": "Taip PIN untuk menggabung",
+      "sign": "Taip PIN untuk menandatangan",
+      "vote": "Taip PIN untuk mengundi",
+      "keys": "Taip PIN untuk menunjukkan kunci anda",
+      "other": "Taip PIN untuk meneruskan"
+    }
   }
 }

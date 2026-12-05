@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Tutup"
+  },
+  "pinPolicy": {
+    "title": "Wajib PIN untuk pembayaran dan kunci",
+    "explain": "Sidik jari membuka dompet Anda. Memindahkan uang atau menampilkan kunci perlu PIN Anda.",
+    "offIntro": "Jika ini aktif, sidik jari hanya menampilkan saldo dan riwayat. Mengirim, menandatangani, memilih, dan menampilkan atau mengekspor kunci meminta PIN atau kata sandi yang Anda ketik.",
+    "turnOn": "Nyalakan",
+    "turnOff": "Matikan",
+    "save": "Simpan",
+    "graceLabel": "Minta PIN lagi",
+    "graceEvery": "Setiap kali",
+    "grace1": "Setelah 1 menit",
+    "grace5": "Setelah 5 menit",
+    "allowLabel": "Pembayaran kecil tanpa PIN",
+    "allowUnder": "Pembayaran di bawah (ZKAS)",
+    "allowDay": "Paling banyak per 24 jam (ZKAS)",
+    "allowBad": "Periksa kedua jumlah.",
+    "allowNote": "Pembayaran kecil memakai salinan kunci Anda yang disimpan di perangkat ini untuknya. Aplikasi ini menjaga batasnya, dihitung dalam ZKAS.",
+    "confirmIntro": "Ketik PIN atau kata sandi Anda untuk mengubah setelan ini.",
+    "onDone": "Aktif. Sidik jari kini membuka dompet Anda hanya untuk melihat.",
+    "onFingerprint": "Aktif. Sidik jari Anda ditautkan lagi dan kini membuka dompet hanya untuk melihat.",
+    "onFingerprintOff": "Aktif. Buka kunci dengan sidik jari mati. Anda bisa menautkannya lagi di atas.",
+    "saved": "Tersimpan.",
+    "offDone": "Mati. Pembayaran tidak lagi meminta PIN Anda.",
+    "failed": "Tidak berhasil. Tidak ada yang diubah.",
+    "needPin": "Ketik PIN Anda untuk melakukan ini.",
+    "ask": {
+      "send": "Ketik PIN untuk mengirim",
+      "consolidate": "Ketik PIN untuk menggabungkan",
+      "sign": "Ketik PIN untuk menandatangani",
+      "vote": "Ketik PIN untuk memilih",
+      "keys": "Ketik PIN untuk menampilkan kunci Anda",
+      "other": "Ketik PIN untuk melanjutkan"
+    }
   }
 }

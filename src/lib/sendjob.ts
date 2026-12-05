@@ -102,6 +102,11 @@ function subscribe(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 
+/** Be told whenever the job changes (starts, moves, settles). Returns the unsubscribe. */
+export function onSendJobChange(l: () => void): () => void {
+  return subscribe(l);
+}
+
 export function useSendJob(): SendJob | null {
   return useSyncExternalStore(subscribe, currentSendJob, currentSendJob);
 }

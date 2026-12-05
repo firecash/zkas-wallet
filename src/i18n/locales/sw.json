@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Ondoa"
+  },
+  "pinPolicy": {
+    "title": "Hitaji PIN kwa malipo na funguo",
+    "explain": "Alama ya kidole inafungua pochi yako. Kuhamisha pesa au kuonyesha funguo kunahitaji PIN yako.",
+    "offIntro": "Hii ikiwashwa, alama ya kidole inaonyesha salio na historia tu. Kutuma, kusaini, kupiga kura na kuonyesha au kuhamisha funguo huomba PIN au nenosiri unaloandika.",
+    "turnOn": "Washa",
+    "turnOff": "Zima",
+    "save": "Hifadhi",
+    "graceLabel": "Uliza PIN tena",
+    "graceEvery": "Kila mara",
+    "grace1": "Baada ya dakika 1",
+    "grace5": "Baada ya dakika 5",
+    "allowLabel": "Malipo madogo bila PIN",
+    "allowUnder": "Malipo chini ya (ZKAS)",
+    "allowDay": "Kwa juu kabisa kila saa 24 (ZKAS)",
+    "allowBad": "Kagua kiasi vyote viwili.",
+    "allowNote": "Malipo madogo hutumia nakala ya ufunguo wako iliyohifadhiwa kwenye kifaa hiki kwa ajili yake. Programu hii inalinda mipaka, inayohesabiwa kwa ZKAS.",
+    "confirmIntro": "Andika PIN au nenosiri lako ili kubadilisha mpangilio huu.",
+    "onDone": "Imewashwa. Alama ya kidole sasa inafungua pochi yako kwa kutazama tu.",
+    "onFingerprint": "Imewashwa. Alama ya kidole imeunganishwa tena na sasa inafungua pochi kwa kutazama tu.",
+    "onFingerprintOff": "Imewashwa. Kufungua kwa alama ya kidole kumezimwa. Unaweza kuiunganisha tena hapo juu.",
+    "saved": "Imehifadhiwa.",
+    "offDone": "Imezimwa. Malipo hayaombi tena PIN yako.",
+    "failed": "Haikufanikiwa. Hakuna kilichobadilishwa.",
+    "needPin": "Andika PIN yako ili kufanya hivi.",
+    "ask": {
+      "send": "Andika PIN ili kutuma",
+      "consolidate": "Andika PIN ili kuunganisha",
+      "sign": "Andika PIN ili kusaini",
+      "vote": "Andika PIN ili kupiga kura",
+      "keys": "Andika PIN ili kuonyesha funguo zako",
+      "other": "Andika PIN ili kuendelea"
+    }
   }
 }

@@ -2582,5 +2582,38 @@
   },
   "topNotice": {
     "dismiss": "Cerrar"
+  },
+  "pinPolicy": {
+    "title": "Pedir PIN para pagos y claves",
+    "explain": "La huella abre tu billetera. Mover dinero o mostrar claves necesita tu PIN.",
+    "offIntro": "Con esto activado, una huella solo muestra tu saldo y tu historial. Enviar, firmar, votar y mostrar o exportar claves piden el PIN o la contraseña que escribes.",
+    "turnOn": "Activar",
+    "turnOff": "Desactivar",
+    "save": "Guardar",
+    "graceLabel": "Volver a pedir el PIN",
+    "graceEvery": "Cada vez",
+    "grace1": "Tras 1 minuto",
+    "grace5": "Tras 5 minutos",
+    "allowLabel": "Pagos pequeños sin PIN",
+    "allowUnder": "Pagos de menos de (ZKAS)",
+    "allowDay": "Como máximo cada 24 horas (ZKAS)",
+    "allowBad": "Revisa ambas cantidades.",
+    "allowNote": "Los pagos pequeños usan una copia de tu clave guardada en este dispositivo para ellos. Esta app respeta los límites, contados en ZKAS.",
+    "confirmIntro": "Escribe tu PIN o contraseña para cambiar este ajuste.",
+    "onDone": "Activado. Ahora una huella abre tu billetera solo para ver.",
+    "onFingerprint": "Activado. Tu huella está vinculada de nuevo y ahora abre tu billetera solo para ver.",
+    "onFingerprintOff": "Activado. El desbloqueo con huella está desactivado. Puedes vincularla de nuevo arriba.",
+    "saved": "Guardado.",
+    "offDone": "Desactivado. Los pagos ya no piden tu PIN.",
+    "failed": "No funcionó. No se cambió nada.",
+    "needPin": "Escribe tu PIN para hacer esto.",
+    "ask": {
+      "send": "Escribe tu PIN para enviar",
+      "consolidate": "Escribe tu PIN para consolidar",
+      "sign": "Escribe tu PIN para firmar",
+      "vote": "Escribe tu PIN para votar",
+      "keys": "Escribe tu PIN para mostrar tus claves",
+      "other": "Escribe tu PIN para continuar"
+    }
   }
 }

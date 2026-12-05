@@ -182,8 +182,15 @@ export function lockKind(): "pin" | "passphrase" {
   return record()?.kind ?? Object.values(legacyRecords())[0]?.kind ?? "pin";
 }
 
-/** Unlocked in this session? */
+/** Open in this session: seeds held, or (with "Require PIN for payments and keys") a
+ *  view-only session. The lock screen and the auto-lock read this; the money paths read
+ *  `seedsHeld()`. */
 export function isUnlocked(): boolean {
+  return unlocked !== null || viewSession !== null;
+}
+
+/** Are the wallets' seeds decrypted in memory right now? */
+export function seedsHeld(): boolean {
   return unlocked !== null;
 }
 
@@ -218,6 +225,8 @@ export async function sealNewSeed(token: string, seedHex: string, secret?: strin
   rec.wallets[token] = await sealEntry(rec, key, seedHex);
   write(rec);
   unlocked[token] = seedHex;
+  // A view-only session must find this wallet too (balance, history, receive).
+  if (viewSession) await addViewEntries({ [token]: seedHex }).catch(() => undefined);
   return true;
 }
 
@@ -337,6 +346,10 @@ export async function enableLock(secret: string, kind: "pin" | "passphrase"): Pr
   if (phrase) rec.mnemonic = await sealEntry(rec, secret, phrase);
   write(rec);
   writeAttempts(null); // a new secret starts with a clean count
+  // A new secret starts with the PIN policy off: a view record sealed under an older
+  // secret could never open again.
+  removeViewRecord();
+  viewSession = null;
   for (const token of Object.keys(seeds)) {
     localStorage.removeItem(`device_seed_${token}`);
     localStorage.removeItem(`seed_unsealed_${token}`); // sealed properly now — the fallback flag must not outlive it
@@ -457,7 +470,7 @@ export class LockThrottled extends Error {
  * Throws `LockThrottled` (without checking anything) while a wrong-secret wait
  * is owed. Every wrong answer counts; a right one clears the count.
  */
-export async function unlock(secret: string): Promise<boolean> {
+export async function unlock(secret: string, opts: { ticket?: boolean; quiet?: boolean } = {}): Promise<boolean> {
   const guarded = isLockEnabled();
   if (guarded) {
     const wait = lockWaitMs();
@@ -467,6 +480,13 @@ export async function unlock(secret: string): Promise<boolean> {
   }
   const ok = await unlockChecked(secret);
   if (guarded && ok) writeAttempts(null);
+  if (ok && viewRecord()) {
+    // "Require PIN for payments and keys" is on: refresh the view keys and the view session
+    // from the seeds this typed secret just opened, then let the policy decide how long the
+    // seeds stay (pinpolicy.ts; by default only for the action the PIN was typed for).
+    await openViewAfterTypedUnlock(secret);
+    if (!opts.quiet) typedUnlockHook?.(!!opts.ticket);
+  }
   return ok;
 }
 
@@ -576,6 +596,7 @@ export function lock(): void {
   sessionMnemonic = null;
   sessionSecret = null;
   sessionKey = null;
+  viewSession = null;
 }
 
 /**
@@ -589,6 +610,8 @@ export async function disableLock(secret: string): Promise<boolean> {
   }
   if (sessionMnemonic) localStorage.setItem(MNEMONIC_KEY, sessionMnemonic);
   localStorage.removeItem(LOCK_KEY);
+  removeViewRecord();
+  viewSession = null;
   writeAttempts(null);
   sessionSecret = null;
   sessionKey = null;
@@ -611,6 +634,8 @@ export async function disableLock(secret: string): Promise<boolean> {
 function dropIfEmpty(rec: LockRecord): void {
   if (Object.keys(rec.wallets).length === 0 && !rec.mnemonic) {
     localStorage.removeItem(LOCK_KEY);
+    removeViewRecord();
+    viewSession = null;
     writeAttempts(null);
     unlocked = null;
     sessionSecret = null;
@@ -642,6 +667,7 @@ export function forgetWalletLock(token: string): void {
   // is swept by walletstate's `sweepScattered`; this one had no sweeper at all,
   // so removing a wallet left its spending key sealed on the device forever —
   // recoverable by anyone who later learns the lock passphrase.
+  forgetViewEntry(token);
   const strayPrefix = `stray_${token}_`;
   for (const key of Object.keys(rec.wallets)) {
     if (key.startsWith(strayPrefix)) {
@@ -650,6 +676,355 @@ export function forgetWalletLock(token: string): void {
     }
   }
   dropIfEmpty(rec);
+}
+
+// ---------------------------------------------------------------------------
+// "Require PIN for payments and keys" (December 2026): fingerprint opens, PIN pays.
+//
+// Off (the default) nothing below runs and everything above behaves as before.
+//
+// On, the device keeps a second, separate credential: the VIEW KEY, 32 random bytes.
+//   - The view key is sealed under the PIN record key (`vk` below), so a typed PIN yields it.
+//   - Each wallet's full viewing key and address are sealed under the view key (`wallets`).
+//   - The fingerprint store (BiometricKeyPlugin, auth-bound Keystore) holds the VIEW KEY,
+//     never the PIN. A fingerprint therefore opens a VIEW-ONLY session: balance, history and
+//     receive work from the viewing keys, and the sealed seeds and the master phrase stay
+//     sealed, because nothing the fingerprint releases can open them. This is a property of
+//     what is stored, not of which buttons are shown.
+//   - A typed PIN opens the seeds as before; `pinpolicy.ts` then keeps them only for the
+//     action the PIN was typed for (or the grace period the user chose) and drops them.
+//   - The optional small-payment allowance needs a spend key without the PIN, so turning it
+//     on keeps a copy of the seeds sealed under the view key (`spend`). That copy is the
+//     whole wallet, and the ZKAS limits on it are enforced by this app, not by cryptography;
+//     the setting says so, it is off by default, and turning it off deletes the copy.
+const VIEW_KEY = "app_lock_view_v1";
+const VIEW_CHECK = "zkas-view-key-v1";
+
+export interface ViewPolicy {
+  /** Minutes a typed PIN keeps the seeds open for further actions: 0 (default), 1 or 5. */
+  graceMin: number;
+  /** Small-payment allowance, sompi as decimal strings; both set or neither. */
+  allowUnderSompi?: string;
+  allowDaySompi?: string;
+}
+
+interface ViewRecord {
+  version: 1;
+  /** The view key (base64), sealed under the PIN record key. */
+  vk: Sealed;
+  /** A fixed text sealed under the view key, so a released key can be checked on its own. */
+  check: Sealed;
+  /** token -> JSON {fvk, address}, sealed under the view key. */
+  wallets: Record<string, Sealed>;
+  /** JSON {wallets, mnemonic}, sealed under the view key; only while the allowance is on. */
+  spend?: Sealed;
+  policy: ViewPolicy;
+}
+
+export interface WalletView {
+  fvk: string;
+  address: string;
+}
+
+/** The open view session: the view key and every wallet's viewing key. Null while locked or
+ *  while the policy is off. */
+let viewSession: { key: CryptoKey; views: Record<string, WalletView> } | null = null;
+
+/** Derives a wallet's viewing key and address from its seed or phrase (the signer; installed by
+ *  pinpolicy.ts so this module stays free of the WebAssembly signer). */
+let viewDeriver: ((seed: string) => Promise<WalletView>) | null = null;
+export function setViewDeriver(fn: ((seed: string) => Promise<WalletView>) | null): void {
+  viewDeriver = fn;
+}
+
+/** Told after every successful TYPED unlock while the policy is on; `ticket` when the PIN was
+ *  typed for an action (a gate), not at the lock screen. */
+let typedUnlockHook: ((ticket: boolean) => void) | null = null;
+export function onTypedUnlock(fn: ((ticket: boolean) => void) | null): void {
+  typedUnlockHook = fn;
+}
+
+function viewRecord(): ViewRecord | null {
+  try {
+    const raw = localStorage.getItem(VIEW_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as ViewRecord;
+    return v && v.version === 1 && v.vk && v.check && v.wallets ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeViewRecord(v: ViewRecord): void {
+  localStorage.setItem(VIEW_KEY, JSON.stringify(v));
+}
+
+function removeViewRecord(): void {
+  try {
+    localStorage.removeItem(VIEW_KEY);
+  } catch {
+    /* nothing stored */
+  }
+}
+
+function b64(bytes: Uint8Array): string {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+function unb64(s: string): Uint8Array {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function viewCryptoKey(vkB64: string): Promise<CryptoKey | null> {
+  try {
+    const raw = unb64(vkB64);
+    if (raw.length !== 32) return null;
+    return await crypto.subtle.importKey("raw", raw as BufferSource, "HKDF", false, ["deriveKey"]);
+  } catch {
+    return null;
+  }
+}
+
+/** Is "Require PIN for payments and keys" on? Only ever with an app lock. */
+export function viewPolicyOn(): boolean {
+  return isLockEnabled() && viewRecord() !== null;
+}
+
+/** The policy's settings (defaults when off). */
+export function viewPolicy(): ViewPolicy {
+  return viewRecord()?.policy ?? { graceMin: 0 };
+}
+
+/** Open with only the view key: viewing works, the seeds stay sealed. */
+export function viewOnlySession(): boolean {
+  return viewSession !== null && unlocked === null;
+}
+
+/** The viewing key and address of `token`'s wallet held by the view session, or null. */
+export function sessionView(token?: string): WalletView | null {
+  return viewSession?.views[token ?? activeToken()] ?? null;
+}
+
+/** Does the lock record hold a sealed seed for `token` (the active wallet by default)? */
+export function hasSealedSeed(token?: string): boolean {
+  return !!record()?.wallets[token ?? activeToken()];
+}
+
+/** Does the lock record hold a sealed master phrase? (A view-only session cannot read it.) */
+export function hasSealedMnemonic(): boolean {
+  return !!record()?.mnemonic;
+}
+
+/** Seal views for `seeds` into the record and the open session. Needs the view key in memory. */
+async function addViewEntries(seeds: Record<string, string>): Promise<void> {
+  const v = viewRecord();
+  if (!v || !viewSession || !viewDeriver) return;
+  let changed = false;
+  for (const [token, seed] of Object.entries(seeds)) {
+    let view: WalletView;
+    try {
+      view = await viewDeriver(seed);
+    } catch {
+      continue; // not derivable now; the next typed unlock tries again
+    }
+    v.wallets[token] = await sealWithRecordKey(JSON.stringify(view), viewSession.key);
+    viewSession.views[token] = view;
+    changed = true;
+  }
+  if (changed) writeViewRecord(v);
+}
+
+function forgetViewEntry(token: string): void {
+  const v = viewRecord();
+  if (viewSession) delete viewSession.views[token];
+  if (!v || !v.wallets[token]) return;
+  delete v.wallets[token];
+  try {
+    writeViewRecord(v);
+  } catch {
+    /* a stale view entry opens nothing that can spend */
+  }
+}
+
+/** The seeds and phrase as one JSON, for the allowance copy. */
+function spendPayload(): string {
+  return JSON.stringify({ wallets: unlocked ?? {}, mnemonic: sessionMnemonic });
+}
+
+function allowanceOn(p: ViewPolicy): boolean {
+  return !!p.allowUnderSompi && !!p.allowDaySompi;
+}
+
+/** After a typed unlock with the policy on: open the view key with the PIN record key, add views
+ *  for wallets that have none, refresh the allowance copy, and hold the view session. */
+async function openViewAfterTypedUnlock(secret: string): Promise<void> {
+  const v = viewRecord();
+  const rec = record();
+  if (!v || !rec) return;
+  const hadSalt = !!rec.kdfSaltB64;
+  const rk = await recordKeyFor(rec, secret);
+  if (!hadSalt) write(rec);
+  const vkB64 = await unsealWithRecordKey(v.vk, rk);
+  const key = vkB64 ? await viewCryptoKey(vkB64) : null;
+  if (!key) {
+    // The view record does not open under the verified secret: it is stale or damaged. Drop
+    // it, which turns the policy off rather than leaving a fingerprint that opens nothing.
+    removeViewRecord();
+    viewSession = null;
+    return;
+  }
+  const views: Record<string, WalletView> = {};
+  for (const [token, sealed] of Object.entries(v.wallets)) {
+    const plain = await unsealWithRecordKey(sealed, key);
+    if (!plain) continue;
+    try {
+      views[token] = JSON.parse(plain) as WalletView;
+    } catch {
+      /* re-derived below */
+    }
+  }
+  viewSession = { key, views };
+  const missing: Record<string, string> = {};
+  for (const [token, seed] of Object.entries(unlocked ?? {})) if (!views[token] && !token.startsWith("stray_")) missing[token] = seed;
+  await addViewEntries(missing);
+  if (allowanceOn(v.policy)) {
+    const fresh = viewRecord();
+    if (fresh) {
+      fresh.spend = await sealWithRecordKey(spendPayload(), key);
+      writeViewRecord(fresh);
+    }
+  }
+}
+
+/**
+ * Turn the policy on. `secret` must be the app-lock secret (checked by `unlock`, with its wrong-
+ * entry wait). Returns the view key (base64) so the caller can move the fingerprint binding
+ * onto it; it is not kept anywhere else in the clear.
+ */
+export async function enableViewPolicy(secret: string, policy: ViewPolicy): Promise<string | null> {
+  if (!isLockEnabled()) return null;
+  if (!(await unlock(secret, { quiet: true }))) return null;
+  const rec = record();
+  if (!rec) return null;
+  const vkBytes = crypto.getRandomValues(new Uint8Array(32));
+  const vkB64 = b64(vkBytes);
+  const key = await viewCryptoKey(vkB64);
+  if (!key) return null;
+  const hadSalt = !!rec.kdfSaltB64;
+  const rk = await recordKeyFor(rec, secret);
+  if (!hadSalt) write(rec);
+  const clean = cleanPolicy(policy);
+  const v: ViewRecord = { version: 1, vk: await sealWithRecordKey(vkB64, rk), check: await sealWithRecordKey(VIEW_CHECK, key), wallets: {}, policy: clean };
+  if (allowanceOn(clean)) v.spend = await sealWithRecordKey(spendPayload(), key);
+  writeViewRecord(v);
+  viewSession = { key, views: {} };
+  const seeds: Record<string, string> = {};
+  for (const [token, seed] of Object.entries(unlocked ?? {})) if (!token.startsWith("stray_")) seeds[token] = seed;
+  await addViewEntries(seeds);
+  typedUnlockHook?.(false);
+  return vkB64;
+}
+
+function cleanPolicy(p: ViewPolicy): ViewPolicy {
+  const grace = [0, 1, 5].includes(p.graceMin) ? p.graceMin : 0;
+  const pos = (x?: string) => (x && /^\d+$/.test(x) && BigInt(x) > 0n ? x : undefined);
+  const under = pos(p.allowUnderSompi);
+  const day = pos(p.allowDaySompi);
+  return under && day ? { graceMin: grace, allowUnderSompi: under, allowDaySompi: day } : { graceMin: grace };
+}
+
+/** Change the policy's settings; needs the typed secret. The allowance copy follows the
+ *  allowance: written when it is on, deleted when it is off. */
+export async function setViewPolicy(secret: string, policy: ViewPolicy): Promise<boolean> {
+  if (!viewRecord()) return false;
+  if (!(await unlock(secret, { quiet: true }))) return false;
+  const v = viewRecord();
+  if (!v || !viewSession) return false;
+  v.policy = cleanPolicy(policy);
+  if (allowanceOn(v.policy)) v.spend = await sealWithRecordKey(spendPayload(), viewSession.key);
+  else delete v.spend;
+  writeViewRecord(v);
+  typedUnlockHook?.(false);
+  return true;
+}
+
+/** Turn the policy off; needs the typed secret. The session keeps the seeds, as before. */
+export async function disableViewPolicy(secret: string): Promise<boolean> {
+  if (!viewRecord()) return true;
+  if (!(await unlock(secret, { quiet: true }))) return false;
+  removeViewRecord();
+  viewSession = null;
+  return true;
+}
+
+/** The view key, for linking a fingerprint to it; needs the typed secret. */
+export async function viewKeyForBiometric(secret: string): Promise<string | null> {
+  const v = viewRecord();
+  const rec = record();
+  if (!v || !rec || !(await unlock(secret, { quiet: true }))) return null;
+  const fresh = record() ?? rec;
+  const rk = await recordKeyFor(fresh, secret);
+  const vk = await unsealWithRecordKey(v.vk, rk);
+  typedUnlockHook?.(false);
+  return vk;
+}
+
+/**
+ * Open a view-only session with the view key a fingerprint released. The seeds are NOT opened:
+ * they are sealed under the PIN, which the fingerprint store does not hold.
+ */
+export async function unlockView(vkB64: string): Promise<boolean> {
+  const v = viewRecord();
+  if (!v || !isLockEnabled()) return false;
+  const key = await viewCryptoKey(vkB64);
+  if (!key) return false;
+  // The fixed check text proves the key; a wrong one opens nothing.
+  if ((await unsealWithRecordKey(v.check, key)) !== VIEW_CHECK) return false;
+  const views: Record<string, WalletView> = {};
+  for (const [token, sealed] of Object.entries(v.wallets)) {
+    const plain = await unsealWithRecordKey(sealed, key);
+    if (!plain) continue;
+    try {
+      views[token] = JSON.parse(plain) as WalletView;
+    } catch {
+      /* skip a damaged entry */
+    }
+  }
+  viewSession = { key, views };
+  return true;
+}
+
+/** Drop the seeds, the phrase and the secret from memory, keeping the view session. No-op
+ *  (false) without a view session, so it can never lock someone out of the policy-off app. */
+export function dropSeeds(): boolean {
+  if (!viewSession) return false;
+  unlocked = null;
+  sessionMnemonic = null;
+  sessionSecret = null;
+  sessionKey = null;
+  return true;
+}
+
+/** Open the small-payment copy of the seeds (allowance on, view session open). The caller has
+ *  checked the allowance; the seeds are dropped again by the policy after the payment. */
+export async function openSpendCopy(): Promise<boolean> {
+  const v = viewRecord();
+  if (!v?.spend || !viewSession || !allowanceOn(v.policy)) return false;
+  const plain = await unsealWithRecordKey(v.spend, viewSession.key);
+  if (!plain) return false;
+  try {
+    const j = JSON.parse(plain) as { wallets?: Record<string, string>; mnemonic?: string | null };
+    unlocked = { ...(j.wallets ?? {}) };
+    sessionMnemonic = j.mnemonic ?? null;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /// Settings -> App lock -> "Lock after": seconds. Absent = the default below, which locks only

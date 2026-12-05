@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "닫기"
+  },
+  "pinPolicy": {
+    "title": "결제와 키에 PIN 요구",
+    "explain": "지문으로 지갑이 열립니다. 돈을 보내거나 키를 보려면 PIN이 필요합니다.",
+    "offIntro": "이 기능을 켜면 지문으로는 잔액과 내역만 보입니다. 보내기, 서명, 투표, 키 보기나 내보내기에는 직접 입력하는 PIN 또는 비밀번호가 필요합니다.",
+    "turnOn": "켜기",
+    "turnOff": "끄기",
+    "save": "저장",
+    "graceLabel": "PIN 다시 묻기",
+    "graceEvery": "매번",
+    "grace1": "1분 후",
+    "grace5": "5분 후",
+    "allowLabel": "소액 결제는 PIN 없이",
+    "allowUnder": "이 금액 미만 결제 (ZKAS)",
+    "allowDay": "24시간당 최대 (ZKAS)",
+    "allowBad": "두 금액을 모두 확인하세요.",
+    "allowNote": "소액 결제는 이를 위해 이 기기에 보관된 키 사본을 사용합니다. 한도는 이 앱이 지키며 ZKAS로 계산합니다.",
+    "confirmIntro": "이 설정을 바꾸려면 PIN 또는 비밀번호를 입력하세요.",
+    "onDone": "켜짐. 이제 지문으로는 지갑이 보기 전용으로 열립니다.",
+    "onFingerprint": "켜짐. 지문을 다시 연결했으며 이제 지갑이 보기 전용으로 열립니다.",
+    "onFingerprintOff": "켜짐. 지문 잠금 해제가 꺼져 있습니다. 위에서 다시 연결할 수 있습니다.",
+    "saved": "저장했습니다.",
+    "offDone": "꺼짐. 이제 결제할 때 PIN을 묻지 않습니다.",
+    "failed": "실패했습니다. 바뀐 것이 없습니다.",
+    "needPin": "이 작업을 하려면 PIN을 입력하세요.",
+    "ask": {
+      "send": "보내려면 PIN 입력",
+      "consolidate": "병합하려면 PIN 입력",
+      "sign": "서명하려면 PIN 입력",
+      "vote": "투표하려면 PIN 입력",
+      "keys": "키를 보려면 PIN 입력",
+      "other": "계속하려면 PIN 입력"
+    }
   }
 }

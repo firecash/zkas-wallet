@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "关闭"
+  },
+  "pinPolicy": {
+    "title": "付款和密钥需要 PIN 码",
+    "explain": "指纹打开你的钱包。转出资金或显示密钥需要 PIN 码。",
+    "offIntro": "开启后，指纹只显示余额和记录。发送、签名、投票以及显示或导出密钥，都要输入 PIN 码或密码。",
+    "turnOn": "开启",
+    "turnOff": "关闭",
+    "save": "保存",
+    "graceLabel": "再次询问 PIN 码",
+    "graceEvery": "每次",
+    "grace1": "1 分钟后",
+    "grace5": "5 分钟后",
+    "allowLabel": "小额付款无需 PIN 码",
+    "allowUnder": "低于此金额的付款 (ZKAS)",
+    "allowDay": "每 24 小时最多 (ZKAS)",
+    "allowBad": "请检查两个金额。",
+    "allowNote": "小额付款使用为此保存在本设备上的密钥副本。限额由本应用执行，以 ZKAS 计。",
+    "confirmIntro": "输入 PIN 码或密码以更改此设置。",
+    "onDone": "已开启。现在指纹只以查看方式打开钱包。",
+    "onFingerprint": "已开启。你的指纹已重新绑定，现在只以查看方式打开钱包。",
+    "onFingerprintOff": "已开启。指纹解锁已关闭，可在上方重新绑定。",
+    "saved": "已保存。",
+    "offDone": "已关闭。付款不再询问 PIN 码。",
+    "failed": "没有成功，未做任何更改。",
+    "needPin": "输入 PIN 码以执行此操作。",
+    "ask": {
+      "send": "输入 PIN 码以发送",
+      "consolidate": "输入 PIN 码以合并",
+      "sign": "输入 PIN 码以签名",
+      "vote": "输入 PIN 码以投票",
+      "keys": "输入 PIN 码以显示密钥",
+      "other": "输入 PIN 码以继续"
+    }
   }
 }

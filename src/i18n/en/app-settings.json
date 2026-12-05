@@ -256,5 +256,38 @@
     "cancel": "Cancel",
     "backupIntro": "A backup file holds your whole wallet. Type your app lock PIN or passphrase first.",
     "viewKeyIntro": "The view-only key shows every payment this wallet makes or receives. Type your app lock PIN or passphrase first."
+  },
+  "pinPolicy": {
+    "title": "Require PIN for payments and keys",
+    "explain": "Fingerprint opens your wallet. Moving money or revealing keys needs your PIN.",
+    "offIntro": "With this on, a fingerprint shows your balance and history only. Sending, signing, voting and showing or exporting keys ask for the PIN or passphrase you type.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "save": "Save",
+    "graceLabel": "Ask for the PIN again",
+    "graceEvery": "Every time",
+    "grace1": "After 1 minute",
+    "grace5": "After 5 minutes",
+    "allowLabel": "Skip the PIN for small payments",
+    "allowUnder": "Payments under (ZKAS)",
+    "allowDay": "At most per 24 hours (ZKAS)",
+    "allowBad": "Check both amounts.",
+    "allowNote": "Small payments use a copy of your key kept on this device for them. This app keeps the limits, counted in ZKAS.",
+    "confirmIntro": "Type your PIN or passphrase to change this setting.",
+    "onDone": "On. A fingerprint now opens your wallet for viewing only.",
+    "onFingerprint": "On. Your fingerprint is linked again and now opens your wallet for viewing only.",
+    "onFingerprintOff": "On. Fingerprint unlock is off. You can link it again above.",
+    "saved": "Saved.",
+    "offDone": "Off. Payments no longer ask for your PIN.",
+    "failed": "That did not work. Nothing was changed.",
+    "needPin": "Type your PIN to do this.",
+    "ask": {
+      "send": "Type your PIN to send",
+      "consolidate": "Type your PIN to consolidate",
+      "sign": "Type your PIN to sign",
+      "vote": "Type your PIN to vote",
+      "keys": "Type your PIN to show your keys",
+      "other": "Type your PIN to continue"
+    }
   }
 }

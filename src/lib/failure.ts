@@ -21,6 +21,8 @@ export function failureText(e: unknown): string {
 /// words. Code that decides on an error reads the raw message, never this text.
 export function serverText(raw: string): string | null {
   const m = raw.toLowerCase();
+  // A view-only session asked for a seed outside a protected action (see deviceseed.ts).
+  if (raw === "PIN_REQUIRED") return i18n.t("pinPolicy.needPin");
   if (m.includes("cannot reach its node")) return i18n.t("serverError.noNode");
   if (m.includes("still preparing other payments")) return i18n.t("noncustodial.waitingPrevious");
   if (m.includes("being repaired after a reorg") || m.includes("anchor epoch changes")) return i18n.t("serverError.retryShortly");

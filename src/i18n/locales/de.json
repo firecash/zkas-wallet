@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "Ausblenden"
+  },
+  "pinPolicy": {
+    "title": "PIN für Zahlungen und Schlüssel verlangen",
+    "explain": "Der Fingerabdruck öffnet dein Wallet. Geld bewegen oder Schlüssel zeigen braucht deine PIN.",
+    "offIntro": "Wenn das an ist, zeigt ein Fingerabdruck nur Guthaben und Verlauf. Senden, Signieren, Abstimmen und das Zeigen oder Exportieren von Schlüsseln fragen nach der PIN oder Passphrase, die du eintippst.",
+    "turnOn": "Einschalten",
+    "turnOff": "Ausschalten",
+    "save": "Speichern",
+    "graceLabel": "PIN erneut verlangen",
+    "graceEvery": "Jedes Mal",
+    "grace1": "Nach 1 Minute",
+    "grace5": "Nach 5 Minuten",
+    "allowLabel": "Kleine Zahlungen ohne PIN",
+    "allowUnder": "Zahlungen unter (ZKAS)",
+    "allowDay": "Höchstens pro 24 Stunden (ZKAS)",
+    "allowBad": "Prüfe beide Beträge.",
+    "allowNote": "Kleine Zahlungen nutzen eine Kopie deines Schlüssels, die dafür auf diesem Gerät bleibt. Die Grenzen hält diese App ein, gezählt in ZKAS.",
+    "confirmIntro": "Gib deine PIN oder Passphrase ein, um diese Einstellung zu ändern.",
+    "onDone": "An. Ein Fingerabdruck öffnet dein Wallet jetzt nur zum Ansehen.",
+    "onFingerprint": "An. Dein Fingerabdruck ist neu verknüpft und öffnet dein Wallet jetzt nur zum Ansehen.",
+    "onFingerprintOff": "An. Entsperren per Fingerabdruck ist aus. Du kannst ihn oben neu verknüpfen.",
+    "saved": "Gespeichert.",
+    "offDone": "Aus. Zahlungen fragen nicht mehr nach deiner PIN.",
+    "failed": "Das hat nicht geklappt. Nichts wurde geändert.",
+    "needPin": "Gib deine PIN ein, um das zu tun.",
+    "ask": {
+      "send": "PIN eingeben zum Senden",
+      "consolidate": "PIN eingeben zum Konsolidieren",
+      "sign": "PIN eingeben zum Signieren",
+      "vote": "PIN eingeben zum Abstimmen",
+      "keys": "PIN eingeben, um deine Schlüssel zu zeigen",
+      "other": "PIN eingeben zum Fortfahren"
+    }
   }
 }

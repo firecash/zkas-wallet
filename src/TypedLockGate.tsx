@@ -24,7 +24,7 @@ export function typedGateRequired(): boolean {
 }
 
 /** The PIN/passphrase field. Calls `onVerified` once the typed secret opens the seal. */
-export function TypedLockGate({ intro, onVerified, onCancel }: { intro: string; onVerified: () => void; onCancel?: () => void }) {
+export function TypedLockGate({ intro, onVerified, onCancel, autoFocus }: { intro: string; onVerified: (secret: string) => void; onCancel?: () => void; autoFocus?: boolean }) {
   const { t } = useTranslation();
   const pin = lockKind() === "pin";
   const [secret, setSecret] = useState("");
@@ -38,9 +38,12 @@ export function TypedLockGate({ intro, onVerified, onCancel }: { intro: string; 
     setErr("");
     setBusy(true);
     try {
-      if (await unlock(secret)) {
+      // `ticket`: this PIN was typed for the action behind the gate. With "Require PIN for
+      // payments and keys" on, the seeds stay open for that action only (pinpolicy.ts).
+      if (await unlock(secret, { ticket: true })) {
+        const typed = secret;
         setSecret("");
-        onVerified();
+        onVerified(typed);
       } else {
         setErr(pin ? t("typedLockGate.wrongPin") : t("typedLockGate.wrongPassphrase"));
       }
@@ -61,6 +64,7 @@ export function TypedLockGate({ intro, onVerified, onCancel }: { intro: string; 
         type="password"
         inputMode={pin ? "numeric" : "text"}
         autoComplete="off"
+        autoFocus={autoFocus}
         value={secret}
         onChange={(e) => setSecret(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && void submit()}

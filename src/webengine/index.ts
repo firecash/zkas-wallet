@@ -107,6 +107,12 @@ export function browserEngineAvailable(): boolean {
   return typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" && typeof indexedDB !== "undefined" && clearnetAllowed();
 }
 
+/** The viewing key for `key`: a seed (or phrase), or a viewing key marked "fvk:" (a view-only
+ *  session, which holds no seed). */
+export async function viewKeyOf(key: string): Promise<string> {
+  return key.startsWith("fvk:") ? key.slice(4) : fvkHex(key);
+}
+
 /** Start syncing the wallet whose seed is `seedHex` from `birthday` (DAA). Restarts if running. */
 export async function startBrowserEngine(
   seedHex: string,
@@ -119,7 +125,7 @@ export async function startBrowserEngine(
   // fetches through Tor, so the mode is refused rather than quietly leaking the IP.
   if (!clearnetAllowed()) throw new Error("Run in this browser needs clearnet access; it is off in Tor mode.");
   stopBrowserEngine();
-  const fvk = await fvkHex(seedHex);
+  const fvk = await viewKeyOf(seedHex);
   const id = await walletIdFor(fvk);
   const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   w.onmessage = (ev: MessageEvent<{ type: string; status: BrowserSyncStatus; ev?: string; fields?: Record<string, unknown>; adopted?: boolean }>) => {
@@ -722,7 +728,7 @@ export async function browserRescan(birthday?: number): Promise<{ rescanning: bo
   const w = resolver ? await resolver().catch(() => null) : null;
   if (!w?.seedHex) throw new Error("There is no wallet in this browser to rescan.");
   stopAll();
-  await deleteCheckpoint(await walletIdFor(await fvkHex(w.seedHex)));
+  await deleteCheckpoint(await walletIdFor(await viewKeyOf(w.seedHex)));
   try {
     localStorage.removeItem(LAST_KEY(w.address));
     localStorage.removeItem(SYNCED_KEY(w.address));
@@ -812,7 +818,9 @@ export async function browserServiceStatus(): Promise<Record<string, unknown>> {
       error: null,
     };
   }
-  if (!running || running.seedHex !== w.seedHex || !worker) {
+  // By address, not by key: a view-only session hands over a viewing key ("fvk:…") and a typed
+  // PIN later the seed, for the same wallet. That must not restart the engine.
+  if (!running || running.address !== w.address || !worker) {
     if (!starting) {
       starting = startFor(w)
         .catch((e) => {

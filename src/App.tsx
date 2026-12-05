@@ -79,7 +79,8 @@ import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
 import { ensureChatEngine } from "./chatclient";
 import { forgetDmsFor } from "./lib/chatstore";
-import { NothingToLock } from "./applock";
+import { NothingToLock, hasSealedMnemonic, hasSealedSeed, sessionView, viewOnlySession } from "./applock";
+import { PinCancelled, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
 import { loadSendDraft, saveSendDraft, clearSendDraft } from "./lib/senddraft";
 import { wipeWalletState } from "./walletstate";
 import {
@@ -105,6 +106,7 @@ import {
 import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lockKind, LockThrottled, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting, DEFAULT_LOCK_AFTER_S, MAX_LOCK_AFTER_S } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
 import { TypedLockGate, typedGateRequired } from "./TypedLockGate";
+import { PinPaymentsSetting } from "./PinPaymentsSetting";
 import { useConcealWhenAway, useSecureScreen } from "./screenprivacy";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
 import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
@@ -1041,7 +1043,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         // reason we believe a wallet exists.
         const tokenScopedAddress = loadStatusCache()?.address ?? registeredAddress;
         const cachedAddress = tokenScopedAddress;
-        const hasLocalKey = !!(getDeviceSeed() || cachedAddress);
+        const hasLocalKey = !!(getDeviceSeed() || cachedAddress || hasSealedSeed());
         // A cold boot can answer `has_wallet:false` before the first successful
         // status, so `denied` is false even though the cached wallet is known.
         // Treat that as the same recoverable server-side registration loss once
@@ -1094,15 +1096,18 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         void (async () => {
           try {
             const addr = loadStatusCache()?.address;
-            let seed = getDeviceSeed();
-            if (!seed && addr) seed = await findOrphanedSeed(addr);
+            // A view-only session ("Require PIN for payments and keys") re-registers from the
+            // viewing key it holds; the seed is sealed and is not needed for that.
+            const view = viewOnlySession() ? sessionView() : null;
+            let seed = view ? "" : getDeviceSeed();
+            if (!seed && addr && !view) seed = await findOrphanedSeed(addr);
             // knownBirthday, not the token's copy alone: this path fires on every
             // switch to a service that has not seen this token (desktop → public
             // service/Tor, phone → on-phone engine), and the token copy is exactly
             // what a paired/restored/orphaned wallet lacks. Sending 0 here is what
             // re-registered fully synced wallets at genesis.
-            if (seed) {
-              await api.watch(await fvkHex(seed), knownBirthday(addr));
+            if (seed || view) {
+              await api.watch(view ? view.fvk : await fvkHex(seed), knownBirthday(addr));
               // Registered here, but this daemon has never scanned for it. If we kept a
               // receipt from the service we just left, hand it over now: the finished
               // scan travels as kilobytes instead of being redone from the birthday.
@@ -2614,18 +2619,18 @@ function WalletSwitcher({ onClose }: { onClose: () => void }) {
               report now, and both show a spinner while they work — creating an
               account derives a key and registers a viewing key, which is not
               instant on a phone. */}
-          {hasMaster() && (
+          {masterShown() && (
             <button className="btn" disabled={!!adding} onClick={() => {
               setAddErr("");
               setAdding("account");
-              addAccountWallet()
+              guardedRun("wallet", addAccountWallet)
                 .catch((e) => setAddErr(failureText(e)))
                 .finally(() => setAdding(null));
             }}>
               {adding === "account" ? <span className="spin" /> : t("walletSwitcher.addAccount")}
             </button>
           )}
-          <button className={hasMaster() ? "btn ghost" : "btn"} disabled={!!adding} onClick={() => {
+          <button className={masterShown() ? "btn ghost" : "btn"} disabled={!!adding} onClick={() => {
             setAddErr("");
             setAdding("separate");
             try {
@@ -2643,7 +2648,7 @@ function WalletSwitcher({ onClose }: { onClose: () => void }) {
         </div>
         {addErr && <div className="msg err" style={{ marginTop: 10 }}>{addErr}</div>}
         <p className="muted small" style={{ marginTop: 10 }}>
-          {hasMaster()
+          {masterShown()
             ? t("walletSwitcher.hintAccounts")
             : t("walletSwitcher.hintSeparate")}
         </p>
@@ -3090,7 +3095,7 @@ function ConsolidateDialog({
             {error && <div className="msg err">{error}</div>}
             <div className="row">
               <button className="btn ghost" disabled={busy} onClick={onClose}>{t("consolidateDialog.cancel")}</button>
-              <button className="btn" disabled={busy} onClick={() => void run()}>
+              <button className="btn" disabled={busy} onClick={() => void guardedRun("consolidate", run)}>
                 {busy ? stage === "warming" ? t("consolidateDialog.preparing") : stage === "signing" ? t("consolidateDialog.signing") : stage === "broadcasting" ? t("consolidateDialog.broadcasting") : t("consolidateDialog.proving") : grow ? t("consolidateDialog.addNotes") : t("consolidateDialog.combine")}
               </button>
             </div>
@@ -3947,6 +3952,43 @@ async function addAccountWallet(): Promise<void> {
 ///
 /// A legacy wallet (or a separately imported one) has no phrase behind it — its own
 /// secret is the strongest thing that exists — so it is returned unchanged.
+/// Run `fn` as one protected action of "Require PIN for payments and keys" (pinpolicy.ts): with
+/// the policy on, the typed PIN is asked first (unless a grace period or the allowance covers it)
+/// and the seeds are dropped again afterwards. A dismissed PIN prompt does nothing. Policy off:
+/// exactly `fn()`.
+/// The device has a master phrase, for what the screens offer: in a view-only session the phrase
+/// is sealed (not readable) but still there, and the PIN opens it when an account is added.
+function masterShown(): boolean {
+  return hasMaster() || (viewOnlySession() && hasSealedMnemonic());
+}
+
+async function guardedRun(action: ProtectedAction, fn: () => Promise<void>): Promise<void> {
+  let lease: Lease;
+  try {
+    lease = await protect(action);
+  } catch (e) {
+    if (e instanceof PinCancelled) return;
+    throw e;
+  }
+  try {
+    await fn();
+  } finally {
+    lease.release();
+  }
+}
+
+/// Hold the seeds for as long as a screen behind an inline PIN gate is open (the backup
+/// export: the PIN is typed first, the backup's own passphrase after, possibly minutes later).
+function useHeldLease(): (action: ProtectedAction) => Promise<void> {
+  const held = useRef<Lease | null>(null);
+  useEffect(() => () => held.current?.release(), []);
+  return async (action) => {
+    const next = await protect(action).catch(() => null);
+    held.current?.release();
+    held.current = next;
+  };
+}
+
 async function walletBackupSecret(expectedAddress?: string): Promise<string> {
   const account = accountOf(activeToken() ?? "");
   const master = masterMnemonic();
@@ -4534,7 +4576,7 @@ function Onboard({
       // Never create over a key this device still holds: creating registers a NEW
       // wallet under the SAME token and would replace the old seed in storage.
       // The switcher's "Add another wallet" mints a fresh token instead.
-      if (getDeviceSeed()) {
+      if (getDeviceSeed() || hasSealedSeed()) {
         setError(t("onboard.errHasKey"));
         return;
       }
@@ -4869,7 +4911,7 @@ function Onboard({
           <button className="btn ghost" onClick={() => setMode("choose")}>
             {t("onboard.back")}
           </button>
-          <button className="btn" disabled={busy || !restoreJson.trim() || !restorePass} onClick={doRestoreFile}>
+          <button className="btn" disabled={busy || !restoreJson.trim() || !restorePass} onClick={() => void guardedRun("wallet", doRestoreFile)}>
             {busy ? <span className="spin" /> : t("onboard.restoreWallet")}
           </button>
         </div>
@@ -4935,7 +4977,7 @@ function Onboard({
           <button className="btn ghost" onClick={() => setMode("choose")}>
             {t("onboard.back")}
           </button>
-          <button className="btn" disabled={busy || !isSecretShaped(importHex)} onClick={doImport}>
+          <button className="btn" disabled={busy || !isSecretShaped(importHex)} onClick={() => void guardedRun("wallet", doImport)}>
             {busy ? <span className="spin" /> : t("onboard.import")}
           </button>
         </div>
@@ -5028,7 +5070,7 @@ function Onboard({
       {/* Creating before the first status answer means birthday 0 — a brand-new
           wallet would then scan ALL 850k+ blocks for history it cannot have.
           Wait for the chain tip so the birthday anchors at "now". */}
-      <button className="btn" disabled={busy || !status?.daa_score} onClick={create}>
+      <button className="btn" disabled={busy || !status?.daa_score} onClick={() => void guardedRun("wallet", create)}>
         {busy ? <span className="spin" /> : status?.daa_score ? t("onboard.createNew") : t("onboard.connecting")}
       </button>
       {/* Why the button is dead, and a way out of it.
@@ -5637,7 +5679,14 @@ export function WatchOnAnotherDevice({ status }: { status: Status }) {
       // right there in its storage, and could not share or re-scan it.
       let fvk: string;
       try {
-        fvk = await fvkHex(await resolveDeviceSeed(status.address ?? undefined));
+        // Behind the typed PIN when there is a lock (the gate above); the PIN's ticket covers
+        // this one derivation, and the seeds go again straight after.
+        const lease = await protect("viewKey");
+        try {
+          fvk = await fvkHex(await resolveDeviceSeed(status.address ?? undefined));
+        } finally {
+          lease.release();
+        }
       } catch (e) {
         if ((e as Error)?.message !== SEED_REQUIRED || !watchKey()) throw e;
         fvk = watchKey();
@@ -6622,7 +6671,7 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
       if (locked) {
         // Verify against the SAME sealed record the app lock uses; a wrong
         // entry reveals nothing.
-        if (!(await unlock(pass))) {
+        if (!(await unlock(pass, { ticket: true }))) {
           setError(pin ? t("revealSeedCard.wrongPin") : t("revealSeedCard.wrongPassphrase"));
           return;
         }
@@ -6630,7 +6679,14 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
       // The seed lives on this device, not on the server. The address lets a
       // seed orphaned under a stale token be found and reattached (see
       // resolveDeviceSeed) instead of wrongly claiming the key is gone.
-      setSeed(await walletBackupSecret(expectedAddress));
+      // With "Require PIN for payments and keys" on, the PIN just typed opens the seeds for
+      // this one reveal; they are dropped again once it has been read.
+      const lease = await protect("reveal");
+      try {
+        setSeed(await walletBackupSecret(expectedAddress));
+      } finally {
+        lease.release();
+      }
       setStep("shown");
       setPass("");
     } catch (e) {
@@ -7042,6 +7098,10 @@ function Send({
   /// `busy` alone cannot do this: it is state, and the button only becomes
   /// disabled on the next render.
   const sendInFlight = useRef(false);
+  // "Require PIN for payments and keys": the seeds this payment was given at Review (by the
+  // typed PIN, a grace period or the small-payment allowance), held until the Confirm screen
+  // closes. A payment in flight keeps them past that until it settles (pinpolicy.ts).
+  const reviewLease = useRef<Lease | null>(null);
   /// The payment in flight, kept OUTSIDE this component (lib/sendjob). The lock screen and the
   /// "unreachable" screen tear this screen down while a payment keeps running; the screen that
   /// comes back must show that payment, not an editable form that would send it again.
@@ -7309,6 +7369,29 @@ function Send({
     // Only the opening of the screen starts one; the inputs cannot change while it is up.
   }, [confirming]);
 
+  // Review asks for the PIN when the policy wants it (a view-only session), BEFORE the Confirm
+  // screen: what is confirmed there is then signable at once, and the early proof can start.
+  const review = async () => {
+    setError("");
+    let lease: Lease;
+    try {
+      lease = await protect("send", { amountSompi: BigInt(Math.round(amt * 1e8)) });
+    } catch (e) {
+      if (!(e instanceof PinCancelled)) setError(failureText(e));
+      return;
+    }
+    reviewLease.current?.release();
+    reviewLease.current = lease;
+    setConfirming(true);
+  };
+  useEffect(() => {
+    if (!confirming && !busy) {
+      reviewLease.current?.release();
+      reviewLease.current = null;
+    }
+  }, [confirming, busy]);
+  useEffect(() => () => reviewLease.current?.release(), []);
+
   const doSend = async (allowMultipleTransactions = false, spendReserved = false) => {
     // A SYNCHRONOUS guard, not just `disabled={busy}`. `busy` is React state, so
     // the button only becomes disabled on the next render — and on a slow phone
@@ -7351,6 +7434,13 @@ function Send({
     // or anything else unmounts this screen now, the one that comes back shows this payment.
     ranHere.current = true;
     beginSendJob({ token: activeToken() ?? "", to: to.trim(), amountFc: amt });
+    // Paid without the PIN under the small-payment allowance: counted now, before anything is
+    // prepared, so a payment whose outcome turns out unknown still counts against the day.
+    const allowance = reviewLease.current?.allowanceSompi ?? null;
+    if (allowance !== null && reviewLease.current) {
+      recordAllowanceSpend(allowance);
+      reviewLease.current.allowanceSompi = null;
+    }
     /// Unknown when the broadcast may have happened without an answer: the marker stays so the
     /// next visit asks walletd. Every other ending is definite.
     let jobDefinite = true;
@@ -7971,7 +8061,7 @@ function Send({
       {/* Pinned to the bottom of the sheet, and above the on-screen keyboard (see
           useKeyboardInset), so Review is never hidden behind the keyboard on a phone. */}
       <div className="send-cta">
-        <button className="btn" disabled={!canProceed} onClick={() => { setError(""); setConfirming(true); }}>
+        <button className="btn" disabled={!canProceed} onClick={() => void review()}>
           {t("send.reviewSend")}
         </button>
         {/* A bad address, a bad amount and an overspend each already say so above.
@@ -8048,7 +8138,7 @@ function Sign({ status, embedded }: { status: Status | null; embedded?: boolean 
           </button>
         </>
       )}
-      <button className="btn" disabled={busy || !message} onClick={submit}>
+      <button className="btn" disabled={busy || !message} onClick={() => void guardedRun("sign", submit)}>
         {busy ? <span className="spin" /> : t("sign.sign")}
       </button>
     </div>
@@ -9673,6 +9763,7 @@ function AppLockSetting() {
             )}
           </p>
           <BiometricToggle />
+          <PinPaymentsSetting />
           <LockAfterSetting />
           <button className="btn ghost" onClick={() => setMode("disable")}>
             {t("appLockSetting.turnOff")}
@@ -9809,7 +9900,7 @@ function SwitchWallet() {
             SEPARATE wallet with a brand-new phrase — reported as "I added an account
             with one seed and now I see a different seed". The user was told it was
             covered by their existing backup; it was not. */}
-        {hasMaster() && (
+        {masterShown() && (
           <button
             className="btn"
             disabled={!!adding}
@@ -9824,7 +9915,7 @@ function SwitchWallet() {
               // accepted. Each tap mints a wallet.
               setErr("");
               setAdding("account");
-              addAccountWallet()
+              guardedRun("wallet", addAccountWallet)
                 .catch((e) => setErr(failureText(e)))
                 .finally(() => setAdding(null));
             }}
@@ -9832,7 +9923,7 @@ function SwitchWallet() {
             {adding === "account" ? <span className="spin" /> : t("switchWallet.addAccount")}
           </button>
         )}
-        <button className={hasMaster() ? "btn ghost" : "btn"} onClick={() => void addSeparateWallet()}>
+        <button className={masterShown() ? "btn ghost" : "btn"} onClick={() => void addSeparateWallet()}>
           {t("switchWallet.addSeparate")}
         </button>
         {wallets.length > 0 && (
@@ -9966,6 +10057,9 @@ export function DeviceSeedBackup() {
   // phrase does. An open app, or a fingerprint, is not enough to hand the whole wallet
   // away under a password of the holder's choosing. No lock set: unchanged.
   const [gateOk, setGateOk] = useState(false);
+  // The PIN typed at the gate keeps the seeds open while this screen is up (policy on), so the
+  // backup passphrase can take its time without a second PIN prompt.
+  const holdSeeds = useHeldLease();
   // The backup document (the wallet, encrypted) passes through this screen.
   useSecureScreen(true);
   // The last backup document, kept so the native (clipboard) path can offer
@@ -9997,7 +10091,8 @@ export function DeviceSeedBackup() {
       })
       .catch(() => { if (alive) { setSeed(""); setIsPhraseBackup(false); } });
     return () => { alive = false; };
-  }, [derivedAccount]);
+    // gateOk: in a view-only session the seed opens only once the PIN is typed at the gate.
+  }, [derivedAccount, gateOk]);
   // A phrase backup restores EVERY account, so it must carry (a) the EARLIEST
   // birthday among them — the active account's own birthday could be later than
   // account 0's first funds, and a restore scanning from there would silently
@@ -10026,7 +10121,8 @@ export function DeviceSeedBackup() {
     return a ? networkOfAddress(a) : "mainnet";
   })();
 
-  if (!seed) {
+  // A view-only session holds the seed sealed: the gate below opens it, so "no key" is not true.
+  if (!seed && !(viewOnlySession() && hasSealedSeed())) {
     return (
       <p className="muted small" style={{ marginTop: 0 }}>
         {t("deviceSeedBackup.noKey")}
@@ -10120,7 +10216,7 @@ export function DeviceSeedBackup() {
   if (mode === "restore") return <RestoreSeedBackup onBack={() => setMode("backup")} />;
 
   if (typedGateRequired() && !gateOk) {
-    return <TypedLockGate intro={t("typedLockGate.backupIntro")} onVerified={() => setGateOk(true)} />;
+    return <TypedLockGate intro={t("typedLockGate.backupIntro")} onVerified={() => void holdSeeds("backup").then(() => setGateOk(true))} />;
   }
 
   return (
@@ -10275,7 +10371,7 @@ function RestoreSeedBackup({ onBack }: { onBack: () => void }) {
       <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder={t("restoreSeedBackup.passPlaceholder")} />
       {err && <div className="msg err">{err}</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button className="btn" onClick={run} disabled={busy || !pass}>
+        <button className="btn" onClick={() => void guardedRun("wallet", run)} disabled={busy || !pass}>
           {busy ? t("restoreSeedBackup.restoring") : t("restoreSeedBackup.restoreWallet")}
         </button>
         <button className="btn ghost" onClick={onBack} disabled={busy}>
@@ -10349,7 +10445,7 @@ function BackupWallet() {
       <label>{t("backupWallet.confirmLabel")}</label>
       <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t("backupWallet.confirmPlaceholder")} />
       {err && <div className="msg err">{err}</div>}
-      <button className="btn ghost" onClick={run} disabled={busy || !pass}>
+      <button className="btn ghost" onClick={() => void guardedRun("backup", run)} disabled={busy || !pass}>
         {busy ? t("backupWallet.writing") : t("backupWallet.createFile")}
       </button>
       <p className="muted small" style={{ marginTop: 10 }}>

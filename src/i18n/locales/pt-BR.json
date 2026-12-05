@@ -2582,5 +2582,38 @@
   },
   "topNotice": {
     "dismiss": "Dispensar"
+  },
+  "pinPolicy": {
+    "title": "Exigir PIN para pagamentos e chaves",
+    "explain": "A digital abre sua carteira. Mover dinheiro ou mostrar chaves precisa do seu PIN.",
+    "offIntro": "Com isto ativado, uma digital mostra só o saldo e o histórico. Enviar, assinar, votar e mostrar ou exportar chaves pedem o PIN ou a senha que você digita.",
+    "turnOn": "Ativar",
+    "turnOff": "Desativar",
+    "save": "Salvar",
+    "graceLabel": "Pedir o PIN de novo",
+    "graceEvery": "Toda vez",
+    "grace1": "Após 1 minuto",
+    "grace5": "Após 5 minutos",
+    "allowLabel": "Pagamentos pequenos sem PIN",
+    "allowUnder": "Pagamentos abaixo de (ZKAS)",
+    "allowDay": "No máximo a cada 24 horas (ZKAS)",
+    "allowBad": "Confira os dois valores.",
+    "allowNote": "Pagamentos pequenos usam uma cópia da sua chave guardada neste aparelho para eles. Este app mantém os limites, contados em ZKAS.",
+    "confirmIntro": "Digite seu PIN ou senha para mudar esta configuração.",
+    "onDone": "Ativado. Agora uma digital abre sua carteira só para ver.",
+    "onFingerprint": "Ativado. Sua digital foi vinculada de novo e agora abre sua carteira só para ver.",
+    "onFingerprintOff": "Ativado. O desbloqueio por digital está desligado. Você pode vincular de novo acima.",
+    "saved": "Salvo.",
+    "offDone": "Desativado. Os pagamentos não pedem mais seu PIN.",
+    "failed": "Não funcionou. Nada foi alterado.",
+    "needPin": "Digite seu PIN para fazer isso.",
+    "ask": {
+      "send": "Digite seu PIN para enviar",
+      "consolidate": "Digite seu PIN para consolidar",
+      "sign": "Digite seu PIN para assinar",
+      "vote": "Digite seu PIN para votar",
+      "keys": "Digite seu PIN para mostrar suas chaves",
+      "other": "Digite seu PIN para continuar"
+    }
   }
 }

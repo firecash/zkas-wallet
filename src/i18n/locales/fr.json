@@ -2582,5 +2582,38 @@
   },
   "topNotice": {
     "dismiss": "Fermer"
+  },
+  "pinPolicy": {
+    "title": "Exiger le PIN pour les paiements et les clés",
+    "explain": "L'empreinte ouvre votre portefeuille. Déplacer de l'argent ou afficher des clés demande votre PIN.",
+    "offIntro": "Avec ce réglage, une empreinte n'affiche que votre solde et votre historique. Envoyer, signer, voter et afficher ou exporter des clés demandent le code PIN ou le mot de passe que vous saisissez.",
+    "turnOn": "Activer",
+    "turnOff": "Désactiver",
+    "save": "Enregistrer",
+    "graceLabel": "Redemander le PIN",
+    "graceEvery": "À chaque fois",
+    "grace1": "Après 1 minute",
+    "grace5": "Après 5 minutes",
+    "allowLabel": "Petits paiements sans PIN",
+    "allowUnder": "Paiements de moins de (ZKAS)",
+    "allowDay": "Au plus par 24 heures (ZKAS)",
+    "allowBad": "Vérifiez les deux montants.",
+    "allowNote": "Les petits paiements utilisent une copie de votre clé gardée sur cet appareil pour eux. Cette app fait respecter les limites, comptées en ZKAS.",
+    "confirmIntro": "Saisissez votre code PIN ou votre mot de passe pour modifier ce réglage.",
+    "onDone": "Activé. Une empreinte ouvre maintenant votre portefeuille en lecture seule.",
+    "onFingerprint": "Activé. Votre empreinte est à nouveau liée et ouvre maintenant votre portefeuille en lecture seule.",
+    "onFingerprintOff": "Activé. Le déverrouillage par empreinte est désactivé. Vous pouvez la lier à nouveau ci-dessus.",
+    "saved": "Enregistré.",
+    "offDone": "Désactivé. Les paiements ne demandent plus votre PIN.",
+    "failed": "Cela n'a pas marché. Rien n'a été modifié.",
+    "needPin": "Saisissez votre PIN pour faire cela.",
+    "ask": {
+      "send": "Saisissez votre PIN pour envoyer",
+      "consolidate": "Saisissez votre PIN pour consolider",
+      "sign": "Saisissez votre PIN pour signer",
+      "vote": "Saisissez votre PIN pour voter",
+      "keys": "Saisissez votre PIN pour afficher vos clés",
+      "other": "Saisissez votre PIN pour continuer"
+    }
   }
 }

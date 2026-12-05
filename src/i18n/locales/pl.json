@@ -2597,5 +2597,38 @@
   },
   "topNotice": {
     "dismiss": "Zamknij"
+  },
+  "pinPolicy": {
+    "title": "Wymagaj PIN-u do płatności i kluczy",
+    "explain": "Odcisk palca otwiera portfel. Przesyłanie pieniędzy lub pokazywanie kluczy wymaga PIN-u.",
+    "offIntro": "Gdy to jest włączone, odcisk palca pokazuje tylko saldo i historię. Wysyłanie, podpisywanie, głosowanie oraz pokazywanie lub eksport kluczy wymagają wpisania PIN-u lub hasła.",
+    "turnOn": "Włącz",
+    "turnOff": "Wyłącz",
+    "save": "Zapisz",
+    "graceLabel": "Pytaj o PIN ponownie",
+    "graceEvery": "Za każdym razem",
+    "grace1": "Po 1 minucie",
+    "grace5": "Po 5 minutach",
+    "allowLabel": "Małe płatności bez PIN-u",
+    "allowUnder": "Płatności poniżej (ZKAS)",
+    "allowDay": "Najwyżej na 24 godziny (ZKAS)",
+    "allowBad": "Sprawdź obie kwoty.",
+    "allowNote": "Małe płatności używają kopii Twojego klucza trzymanej na tym urządzeniu. Limitów pilnuje ta aplikacja, liczonych w ZKAS.",
+    "confirmIntro": "Wpisz PIN lub hasło, aby zmienić to ustawienie.",
+    "onDone": "Włączone. Odcisk palca otwiera teraz portfel tylko do podglądu.",
+    "onFingerprint": "Włączone. Odcisk palca jest znów połączony i otwiera teraz portfel tylko do podglądu.",
+    "onFingerprintOff": "Włączone. Odblokowanie odciskiem palca jest wyłączone. Możesz je połączyć ponownie powyżej.",
+    "saved": "Zapisano.",
+    "offDone": "Wyłączone. Płatności nie wymagają już PIN-u.",
+    "failed": "Nie udało się. Nic nie zmieniono.",
+    "needPin": "Wpisz PIN, aby to zrobić.",
+    "ask": {
+      "send": "Wpisz PIN, aby wysłać",
+      "consolidate": "Wpisz PIN, aby połączyć",
+      "sign": "Wpisz PIN, aby podpisać",
+      "vote": "Wpisz PIN, aby zagłosować",
+      "keys": "Wpisz PIN, aby pokazać klucze",
+      "other": "Wpisz PIN, aby kontynuować"
+    }
   }
 }

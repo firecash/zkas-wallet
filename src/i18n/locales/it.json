@@ -2582,5 +2582,38 @@
   },
   "topNotice": {
     "dismiss": "Chiudi"
+  },
+  "pinPolicy": {
+    "title": "Chiedi il PIN per pagamenti e chiavi",
+    "explain": "L'impronta apre il tuo portafoglio. Spostare denaro o mostrare chiavi richiede il PIN.",
+    "offIntro": "Con questa opzione, un'impronta mostra solo saldo e cronologia. Inviare, firmare, votare e mostrare o esportare chiavi chiedono il PIN o la password che digiti.",
+    "turnOn": "Attiva",
+    "turnOff": "Disattiva",
+    "save": "Salva",
+    "graceLabel": "Chiedi di nuovo il PIN",
+    "graceEvery": "Ogni volta",
+    "grace1": "Dopo 1 minuto",
+    "grace5": "Dopo 5 minuti",
+    "allowLabel": "Piccoli pagamenti senza PIN",
+    "allowUnder": "Pagamenti sotto (ZKAS)",
+    "allowDay": "Al massimo ogni 24 ore (ZKAS)",
+    "allowBad": "Controlla entrambi gli importi.",
+    "allowNote": "I piccoli pagamenti usano una copia della tua chiave tenuta su questo dispositivo per loro. Questa app fa rispettare i limiti, contati in ZKAS.",
+    "confirmIntro": "Digita il PIN o la password per cambiare questa impostazione.",
+    "onDone": "Attivo. Ora un'impronta apre il portafoglio solo in lettura.",
+    "onFingerprint": "Attivo. La tua impronta è collegata di nuovo e ora apre il portafoglio solo in lettura.",
+    "onFingerprintOff": "Attivo. Lo sblocco con impronta è disattivato. Puoi collegarla di nuovo qui sopra.",
+    "saved": "Salvato.",
+    "offDone": "Disattivato. I pagamenti non chiedono più il PIN.",
+    "failed": "Non ha funzionato. Non è cambiato nulla.",
+    "needPin": "Digita il PIN per farlo.",
+    "ask": {
+      "send": "Digita il PIN per inviare",
+      "consolidate": "Digita il PIN per consolidare",
+      "sign": "Digita il PIN per firmare",
+      "vote": "Digita il PIN per votare",
+      "keys": "Digita il PIN per mostrare le chiavi",
+      "other": "Digita il PIN per continuare"
+    }
   }
 }

@@ -2567,5 +2567,38 @@
   },
   "topNotice": {
     "dismiss": "關閉"
+  },
+  "pinPolicy": {
+    "title": "付款和金鑰需要 PIN 碼",
+    "explain": "指紋開啟你的錢包。轉出資金或顯示金鑰需要 PIN 碼。",
+    "offIntro": "開啟後，指紋只顯示餘額和紀錄。傳送、簽署、投票以及顯示或匯出金鑰，都要輸入 PIN 碼或密碼。",
+    "turnOn": "開啟",
+    "turnOff": "關閉",
+    "save": "儲存",
+    "graceLabel": "再次詢問 PIN 碼",
+    "graceEvery": "每次",
+    "grace1": "1 分鐘後",
+    "grace5": "5 分鐘後",
+    "allowLabel": "小額付款不需 PIN 碼",
+    "allowUnder": "低於此金額的付款 (ZKAS)",
+    "allowDay": "每 24 小時最多 (ZKAS)",
+    "allowBad": "請檢查兩個金額。",
+    "allowNote": "小額付款使用為此保存在本裝置上的金鑰副本。限額由本應用程式執行，以 ZKAS 計。",
+    "confirmIntro": "輸入 PIN 碼或密碼以變更此設定。",
+    "onDone": "已開啟。現在指紋只以檢視方式開啟錢包。",
+    "onFingerprint": "已開啟。你的指紋已重新連結，現在只以檢視方式開啟錢包。",
+    "onFingerprintOff": "已開啟。指紋解鎖已關閉，可在上方重新連結。",
+    "saved": "已儲存。",
+    "offDone": "已關閉。付款不再詢問 PIN 碼。",
+    "failed": "沒有成功，未做任何變更。",
+    "needPin": "輸入 PIN 碼以執行此操作。",
+    "ask": {
+      "send": "輸入 PIN 碼以傳送",
+      "consolidate": "輸入 PIN 碼以合併",
+      "sign": "輸入 PIN 碼以簽署",
+      "vote": "輸入 PIN 碼以投票",
+      "keys": "輸入 PIN 碼以顯示金鑰",
+      "other": "輸入 PIN 碼以繼續"
+    }
   }
 }

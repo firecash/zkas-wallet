@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 import { choicesVoted } from "../voteActivity";
 import { api, type Status } from "../api";
 import { resolveDeviceSeed } from "../lib/deviceseed";
+import { PinCancelled, protect, withProtected, type Lease } from "../pinpolicy";
 import { failureText } from "../lib/failure";
 import { safeText } from "../lib/safetext";
 import { copyText, networkOf } from "../lib/utils";
@@ -205,7 +206,7 @@ function UnpublishedText({ poll, status, onDone }: { poll: Poll; status: Status 
   return (
     <div className="vote-mine">
       <p className="subtle">{t("vote.textUnpublished")}</p>
-      <button className="btn ghost" disabled={busy} onClick={() => void publish()}>{t("vote.publishText")}</button>
+      <button className="btn ghost" disabled={busy} onClick={() => void voteGuard(publish)}>{t("vote.publishText")}</button>
       {error && <div className="control-error">{error}</div>}
     </div>
   );
@@ -377,7 +378,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
             <p className="subtle">{t("vote.createSeconded", { amount: zkas(BigInt(offer.announced_min_weight_sompi)) })}</p>
           )}
           <div className="vote-confirm">
-            <button className="btn" disabled={busy} onClick={() => void announce()}>{t("vote.createAnnounce")}</button>
+            <button className="btn" disabled={busy} onClick={() => void voteGuard(announce)}>{t("vote.createAnnounce")}</button>
             <button className="btn ghost" disabled={busy} onClick={() => setMade(null)}>{t("vote.createBack")}</button>
           </div>
         </div>
@@ -413,7 +414,7 @@ function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
     <div className="vote-mine">
       <div className="inline-warning">{t("vote.revealNeeded", { time: about(t, Math.max(0, (poll.info.reveal_until ?? 0) - poll.tip_daa)) })}</div>
       {error && <div className="control-error">{error}</div>}
-      <button className="btn" disabled={busy} onClick={() => void reveal()}>{t("vote.revealButton")}</button>
+      <button className="btn" disabled={busy} onClick={() => void voteGuard(reveal)}>{t("vote.revealButton")}</button>
     </div>
   );
 }
@@ -451,11 +452,11 @@ function Delegate({ roll, status }: { roll: Roll; status: Status | null }) {
       {mine ? (
         <p className="subtle mono" dir="ltr" style={{ overflowWrap: "anywhere" }}>{mine}</p>
       ) : (
-        <button className="btn ghost" disabled={busy} onClick={() => void run(async (seed) => setMine(await myVoteAddress(seed, roll)))}>{t("vote.delegateShowMine")}</button>
+        <button className="btn ghost" disabled={busy} onClick={() => void voteGuard(() => run(async (seed) => setMine(await myVoteAddress(seed, roll))))}>{t("vote.delegateShowMine")}</button>
       )}
       <div className="vote-confirm">
         <input className="mono" value={to} onChange={(e) => setTo(e.target.value)} placeholder={t("vote.delegateTo")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={90} />
-        <button className="btn" disabled={busy || to.trim().length !== 86} onClick={() => void run(async (seed) => { await delegate(seed, address, roll, to); setTo(""); })}>{t("vote.delegateButton")}</button>
+        <button className="btn" disabled={busy || to.trim().length !== 86} onClick={() => void voteGuard(() => run(async (seed) => { await delegate(seed, address, roll, to); setTo(""); }))}>{t("vote.delegateButton")}</button>
       </div>
       {moved > 0n && <div className="msg ok">{t("vote.delegateDone", { amount: zkas(moved, 8) })}</div>}
       {error && <div className="control-error">{error}</div>}
@@ -521,7 +522,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
             {kept(r.id) && (
               <button
                 className="btn ghost"
-                onClick={() => void resolveDeviceSeed(address).then((seed) => releaseRollCoins(seed, address, r.id)).then(() => setTick((n) => n + 1)).catch((e) => setError(failureText(e)))}
+                onClick={() => void voteGuard(() => resolveDeviceSeed(address).then((seed) => releaseRollCoins(seed, address, r.id)).then(() => setTick((n) => n + 1)).catch((e) => setError(failureText(e))))}
               >
                 {t("vote.releaseCoins")}
               </button>
@@ -534,7 +535,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
                   <span>{t("vote.rollHide")}</span>
                 </label>
                 <p className="subtle">{hide ? t("vote.rollHideHint", { amount: zkas(m.leftover, 8) }) : t("vote.rollExactHint")}</p>
-                <button className="btn" disabled={busy !== null} onClick={() => void register(r)}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
+                <button className="btn" disabled={busy !== null} onClick={() => void voteGuard(() => register(r))}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
               </>
             )}
             <Delegate roll={r} status={status} />
@@ -636,6 +637,16 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const [choice, setChoice] = useState<number | null>(null);
   // What the confirm button names is exactly what is cast: one press casts at most 8 ballots.
   const [plan, setPlan] = useState<VotePlan | null>(null);
+  // "Require PIN for payments and keys": one PIN for the vote, asked at the review (a private
+  // poll's plan already needs the vote key) and held until the plan is cast or dropped.
+  const voteLease = useRef<Lease | null>(null);
+  useEffect(() => {
+    if (!plan) {
+      voteLease.current?.release();
+      voteLease.current = null;
+    }
+  }, [plan]);
+  useEffect(() => () => voteLease.current?.release(), []);
   const [stage, setStage] = useState<{ stage: VoteStage; n: number; total: number } | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -681,10 +692,23 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     setError("");
     setMessage("");
     try {
+      if (!voteLease.current) {
+        try {
+          voteLease.current = await protect("vote");
+        } catch (e) {
+          if (e instanceof PinCancelled) return;
+          throw e;
+        }
+      }
       const p = await planVote(address, poll.info, poll.poll_hex, choice, 8, oddToo);
-      if (p.groups.length === 0) setError(t("vote.nothingFree", { choice: poll.info.choices[choice] }));
-      else setPlan(p);
+      if (p.groups.length === 0) {
+        setError(t("vote.nothingFree", { choice: poll.info.choices[choice] }));
+        voteLease.current?.release();
+        voteLease.current = null;
+      } else setPlan(p);
     } catch (e) {
+      voteLease.current?.release();
+      voteLease.current = null;
       setError(failureText(e));
     }
   };
@@ -692,6 +716,10 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const cast = async () => {
     if (!plan) return;
     const approved = plan;
+    // The review's PIN lease moves to this cast (clearing the plan would release it): the vote
+    // reads the seed again while it proves, so it is held until the cast ends.
+    const lease = voteLease.current;
+    voteLease.current = null;
     setPlan(null);
     setError("");
     setMessage("");
@@ -713,6 +741,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       else if (e instanceof NotPosted) setError(t("vote.savedNotPosted", { error: code === "no_relay" ? t("vote.noRelay") : failureText(cause) }));
       else setError(failureText(cause));
     } finally {
+      lease?.release();
       setStage(null);
       void load();
     }
@@ -759,7 +788,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
         <button
           className="btn ghost"
           disabled={busy}
-          onClick={() => void resolveDeviceSeed(address).then((seed) => releasePollCoins(seed, address, poll.id)).then(() => load()).catch((e) => setError(failureText(e)))}
+          onClick={() => void voteGuard(() => resolveDeviceSeed(address).then((seed) => releasePollCoins(seed, address, poll.id)).then(() => load()).catch((e) => setError(failureText(e))))}
         >
           {t("vote.releaseCoins")}
         </button>
@@ -824,6 +853,18 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
 
 /** The Vote page (`#/vote`): the polls the vote service lists, their running count, and this
  *  wallet's ballot. Poll titles and choices are a stranger's text, shown through `safeText`. */
+
+/// One voting action behind the typed PIN when "Require PIN for payments and keys" wants it
+/// (pinpolicy.ts). The seed stays open for the action and is dropped after; a dismissed prompt
+/// does nothing.
+function voteGuard(fn: () => Promise<unknown>): Promise<void> {
+  return withProtected("vote", async () => {
+    await fn();
+  }).catch((e) => {
+    if (!(e instanceof PinCancelled)) throw e;
+  });
+}
+
 export function Vote() {
   const { t } = useTranslation();
   const [status, setStatus] = useState<Status | null>(null);

@@ -36,14 +36,17 @@
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { NativeBiometric } from "capacitor-native-biometric";
-import { lockWaitMs, unlock } from "./applock";
+import { lockWaitMs, unlock, unlockView, viewKeyForBiometric, viewPolicyOn } from "./applock";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 
 /** Namespaces the OLD stored secret in capacitor-native-biometric's store. */
 const SERVER = "info.zkas.wallet.applock";
-/** "2": bound through BiometricKey (auth-bound key). "1": the old, readable store. */
+/** "2": the app-lock secret, bound through BiometricKey (auth-bound key). "3": the VIEW key
+ *  ("Require PIN for payments and keys" is on; see applock.ts), bound the same way. "1": the
+ *  old, readable store. */
 const FLAG = "biometric_unlock_enabled";
 const BOUND = "2";
+const VIEW_BOUND = "3";
 const LEGACY = "1";
 
 interface BiometricKeyPlugin {
@@ -66,7 +69,12 @@ export function isBiometricConfigured(): boolean {
   // the bare accessor took the app-lock settings row down on a browser with site data
   // blocked.
   const v = readLocal(FLAG);
-  return v === BOUND || v === LEGACY;
+  return v === BOUND || v === VIEW_BOUND || v === LEGACY;
+}
+
+/** Does the fingerprint release the view key (view-only session) rather than the secret? */
+export function biometricOpensViewOnly(): boolean {
+  return readLocal(FLAG) === VIEW_BOUND;
 }
 
 /** Is the secret still in the old store that hands it out without a fingerprint? */
@@ -116,21 +124,29 @@ export async function dropLegacyBiometric(): Promise<boolean> {
  */
 export async function enableBiometricUnlock(secret: string): Promise<boolean> {
   if (!(await isBiometricAvailable())) return false;
+  // With "Require PIN for payments and keys" on, the fingerprint gets the VIEW key, never the
+  // secret: a fingerprint must not be able to open a seed. viewKeyForBiometric checks the
+  // secret (with the wrong-entry wait) before handing the view key out.
+  const view = viewPolicyOn();
   // 1. The secret must be correct — never store one that unseals nothing.
-  if (!(await unlock(secret))) return false;
+  const stored = view ? await viewKeyForBiometric(secret) : (await unlock(secret)) ? secret : null;
+  if (!stored) return false;
   // 2. Encrypt it under the auth-bound key, inside the prompt.
   try {
     await BioKey.store({
-      secret,
+      secret: stored,
       title: "Enable fingerprint unlock",
       subtitle: "Confirm your fingerprint",
       description: "Link this fingerprint to unlock ZKas",
       negativeText: "Cancel",
     });
   } catch {
-    return false; // no scan, no binding — the PIN stays the only way in
+    // No scan, no binding. If a binding existed it may still hold what the policy no longer
+    // allows (the secret after the policy went on), so a failed re-link clears it.
+    if (view && isBiometricConfigured() && !biometricOpensViewOnly()) await disableBiometricUnlock();
+    return false;
   }
-  writeLocal(FLAG, BOUND);
+  writeLocal(FLAG, view ? VIEW_BOUND : BOUND);
   await deleteLegacy(); // re-linking replaces any old copy
   return true;
 }
@@ -166,6 +182,14 @@ export async function unlockWithBiometric(): Promise<boolean> {
   // A wrong-PIN wait applies to the fingerprint too (unlock() would refuse anyway); do not
   // ask for a finger that cannot open anything yet.
   if (lockWaitMs() > 0) return false;
+  const viewOnly = biometricOpensViewOnly();
+  // The policy is on but the binding still holds the secret (or the old readable copy): that
+  // binding could open the seeds, which the policy forbids. Clear it; the typed PIN opens the
+  // app, and the fingerprint can be linked again (to the view key) from Settings.
+  if (viewPolicyOn() && !viewOnly) {
+    await disableBiometricUnlock();
+    return false;
+  }
   if (legacyBiometricStored()) return migrateLegacy();
   let secret: string;
   try {
@@ -176,6 +200,17 @@ export async function unlockWithBiometric(): Promise<boolean> {
     const code = (e as { code?: string })?.code;
     if (code === "invalidated" || code === "none") removeLocal(FLAG);
     return false;
+  }
+  if (viewOnly) {
+    // The view key opens a view-only session; the seeds stay sealed under the PIN.
+    if (!secret) return false;
+    if (!viewPolicyOn()) {
+      // The policy went off without re-linking (it re-links when turned off): this binding
+      // opens nothing now. Stop offering it.
+      await disableBiometricUnlock();
+      return false;
+    }
+    return unlockView(secret);
   }
   try {
     return !!secret && (await unlock(secret));
