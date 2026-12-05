@@ -6,11 +6,12 @@ import { looksLikeAddress, looksLikeKaspaAddress } from "../lib/utils";
 // are confusable when a human copies them. The comment further down already said "the app
 // already owns the real test"; this file then did not use it. Fourth helper shadowed by a
 // weaker local copy, after looksLikeAddress, parsePaymentUri and shortAddr.
-import { Check, ChevronDown, Copy, Cpu, ExternalLink, Globe2, Network, Server, Square, Zap } from "lucide-react";
+import { Check, ChevronDown, Copy, Cpu, ExternalLink, Globe2, Network, Square, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, loadStatusCache } from "../api";
 import { kaspaNodeProfiles, miningNodeProfiles } from "../connection-profiles";
 import { isDesktop } from "../desktop";
+import { WALLET_DOWNLOAD } from "../lib/sitelinks";
 import { clearnetAllowed } from "../lib/privacy";
 import {
   desktopServices,
@@ -330,8 +331,12 @@ export function Mining() {
   if (!desktop) {
     return (
       <main className="control-page mining-page">
-        <header className="control-heading"><div><span className="eyebrow">{t("mining.webEyebrow")}</span><h1>{t("mining.webTitle")}</h1><p>{t("mining.webIntro")}</p></div></header>
-        <section className="control-card empty-state"><Server size={28} /><h2>{t("mining.webGetApp")}</h2><p>{t("mining.webNoBackground")}</p><a className="btn" href="https://zkas.info/downloads/wallet/" target="_blank" rel="noreferrer">{t("mining.webDownload")}</a></section>
+        {/* Not a dead end: one line on why, the desktop app, and the way to mine without it. */}
+        <header className="control-heading"><div><h1>{t("mining.webTitle")}</h1><p>{t("mining.webLine")}</p></div></header>
+        <section className="control-card mine-web">
+          <a className="btn" href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer">{t("mining.webGetApp")} ↗</a>
+          <a className="btn ghost" href="#/services">{t("mining.webPools")}</a>
+        </section>
       </main>
     );
   }

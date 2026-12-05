@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { desktopServices, type SelfHostStatus } from "../desktop-services";
 import { initDesktop, isDesktop, openPath } from "../desktop";
+import { WALLET_DOWNLOAD } from "../lib/sitelinks";
 import { setExplorerBase } from "../api/explorer";
 import { MANAGED_ZKAS_P2P_PORT, MANAGED_ZKAS_RPC_PORT, WALLET_SERVICE_PORT } from "../ports";
 
@@ -165,7 +166,7 @@ export function SelfHost() {
     return (
       <main className="control-page">
         <div className="control-heading"><div><span className="eyebrow">{t("selfHost.webEyebrow")}</span><h1>{t("selfHost.webTitle")}</h1><p>{t("selfHost.webIntro")}</p></div></div>
-        <section className="control-card"><h2>{t("selfHost.webUse")}</h2><p>{t("selfHost.webNote")}</p><a className="btn" href="https://zkas.info/downloads/wallet/" target="_blank" rel="noreferrer">{t("selfHost.webDownload")}</a></section>
+        <section className="control-card"><h2>{t("selfHost.webUse")}</h2><p>{t("selfHost.webNote")}</p><a className="btn" href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer">{t("selfHost.webDownload")}</a></section>
       </main>
     );
   }

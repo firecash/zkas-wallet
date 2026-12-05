@@ -942,6 +942,10 @@ select { appearance: none; cursor: pointer; }
    tactility that makes the primary action feel physical on tap. */
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); box-shadow: none; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* A disabled PRIMARY button must not look like one: mint at half opacity still read as
+   "tap me" ("Confirm & open wallet" before every word was picked). Flat and grey instead. */
+.btn:not(.ghost):not(.danger):disabled { opacity: 1; background: var(--surface-2); color: var(--muted); border: 1px dashed var(--border-2); box-shadow: none; }
+.btn.ghost:disabled { opacity: 1; color: var(--dim); border-style: dashed; }
 .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--ink); box-shadow: none; }
 .btn.ghost:hover { border-color: var(--ember); background: var(--ember-soft); box-shadow: none; }
 /* Destructive confirm ("Remove wallet", "Turn off & erase"): it must NOT read as
@@ -2584,6 +2588,8 @@ select { appearance: none; cursor: pointer; }
 
 /* Direct mining ---------------------------------------------------------- */
 .mining-page { width: min(920px, calc(100% - 28px)); }
+.mine-web { display: flex; flex-wrap: wrap; gap: 10px; }
+.mine-web .btn { width: auto; flex: 1 1 200px; margin: 0; }
 .mining-page .mode-tabs { max-width: 520px; margin-bottom: 12px; }
 .mining-platform-note { margin: -4px 4px 12px; }
 .mining-setup-card { padding: 0; overflow: hidden; }
@@ -4083,6 +4089,15 @@ h1, h2, h3, h4 { text-wrap: balance; }
 
 /* Type: Clash Display for headings and the balance, mono for every number and id. */
 h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .action-sheet h2,
+.onboard-welcome .onboard-title { margin: 6px 0 16px; color: var(--ink); font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; text-transform: none; }
+.mode-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: start; }
+.mode-card { display: flex; min-width: 0; min-height: 44px; flex-direction: column; gap: 5px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.mode-card b { font-size: 14px; }
+.mode-card small { color: var(--muted); font-size: 12.5px; line-height: 1.4; overflow-wrap: break-word; }
+.mode-card.on { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember); background: var(--ember-soft); }
+.mode-pick-warn { margin: 8px 0 0; color: var(--warn); text-align: start; }
+.onboard-more { display: grid; gap: 8px; }
+.onboard-more .btn { width: 100%; margin: 0; }
 .onboard h1, .onboard h2, .seed-head h2, .lockcard h2 {
   font-family: var(--display);
   font-weight: 600;

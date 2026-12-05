@@ -120,7 +120,7 @@ import { rotatePublicNode, setEmbeddedBackupNode, type FastSync } from "./embedd
 import { RunOnPhoneOption } from "./RunOnPhoneOption";
 import { RunInBrowserOption } from "./RunInBrowserOption";
 import { FastSyncSettings, fastSyncSummary } from "./FastSyncSettings";
-import { browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSaveNow, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
+import { browserEngineAvailable, browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSaveNow, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
 import { isWatchOnly, clearWatchKey, isViewKey, watchKey } from "./lib/watchonly";
 import { showAccessTokenField, setShowAccessTokenField } from "./lib/accesstoken";
 import { adoptViewKey } from "./lib/watchadopt";
@@ -4446,6 +4446,46 @@ function SyncDestination() {
   );
 }
 
+/// The web wallet's first screen offers its two ways to run side by side. Only when the wallet
+/// is on ZKas's own service or already in browser mode: someone pointed at their own service
+/// (onion, this computer, a URL they typed) chose that deliberately and keeps the old line.
+function webModeChoice(): boolean {
+  if (isDesktop() || isNative() || !browserEngineAvailable()) return false;
+  const base = getBase();
+  return browserModeChosen() || (base.includes("wallet.zkas.info") && !isOnionAddress(base));
+}
+
+/// Wallet service or this browser, with what each one shares. Choosing reloads into that mode,
+/// exactly as the connection menu does.
+function ModePick() {
+  const { t } = useTranslation();
+  const inBrowser = browserModeChosen();
+  const pick = (browser: boolean) => {
+    if (browser === inBrowser) return;
+    if (browser) setBrowserModeChosen(true);
+    else {
+      setBrowserModeChosen(false);
+      stopBrowserEngine();
+    }
+    location.reload();
+  };
+  return (
+    <div className="mode-pick-wrap">
+      <div className="mode-pick" role="radiogroup" aria-label={t("onboard.modeAria")}>
+        <button type="button" role="radio" aria-checked={!inBrowser} className={"mode-card" + (!inBrowser ? " on" : "")} onClick={() => pick(false)}>
+          <b>{t("onboard.modeServiceTitle")}</b>
+          <small>{t("onboard.modeServiceShares")}</small>
+        </button>
+        <button type="button" role="radio" aria-checked={inBrowser} className={"mode-card" + (inBrowser ? " on" : "")} onClick={() => pick(true)}>
+          <b>{t("onboard.modeBrowserTitle")}</b>
+          <small>{t("onboard.modeBrowserShares")}</small>
+        </button>
+      </div>
+      {safariMayEraseStorage() && inBrowser && <p className="fieldhint mode-pick-warn">{t("runInBrowserOption.safariErase")}</p>}
+    </div>
+  );
+}
+
 function Onboard({
   status,
   onCreated,
@@ -4979,13 +5019,11 @@ function Onboard({
   }
 
   return (
-    <div className="card center">
-      <LanguageInline />
-      <h2>{t("onboard.welcome")}</h2>
-      <p className="muted" style={{ marginTop: 0 }}>
-        {t("onboard.welcomeIntro")}
-      </p>
-      <SyncDestination />
+    <div className="card center onboard-welcome">
+      {/* One line, then the choice that matters: where the wallet runs, and what each
+          way shares. (The language is the flag in the top bar.) */}
+      <h2 className="onboard-title">{t("onboard.welcomeLine")}</h2>
+      {webModeChoice() ? <ModePick /> : <SyncDestination />}
       {error && <div className="msg err">{error}</div>}
       {/* Creating before the first status answer means birthday 0 — a brand-new
           wallet would then scan ALL 850k+ blocks for history it cannot have.
@@ -5041,22 +5079,25 @@ function Onboard({
       {/* The three ways to bring an EXISTING wallet, grouped under one heading and
           demoted to secondary — so the primary decision (create) stands alone, and
           "restore" is one button, not two identical ones split by platform. */}
-      <div className="settings-section" style={{ textAlign: "center", margin: "20px 0 6px" }}>
+      <div className="settings-section" style={{ textAlign: "center", margin: "18px 0 4px" }}>
         {t("onboard.alreadyHave")}
       </div>
-      {/* Desktop too: it used to get the path-typing screen while web/mobile got a
-          file chooser for the same client-side decrypt. */}
-      <button className="btn ghost" onClick={() => setMode("restorefile")}>
-        {t("onboard.restoreFromFile")}
-      </button>
-      <button className="btn ghost" onClick={() => setMode("import")}>
-        {t("onboard.importPhrase")}
-      </button>
-      {/* Watching needs no key of your own — the one option that never creates
-          something to lose. */}
-      <button className="btn ghost" onClick={() => setMode("watch")}>
-        {t("onboard.watchWallet")}
-      </button>
+      {/* Compact, so the whole screen fits above a phone's bottom bar (it covered "Import a
+          recovery phrase" at 360px in Russian). Desktop too: it used to get the
+          path-typing screen while web/mobile got a file chooser for the same decrypt. */}
+      <div className="onboard-more">
+        <button className="btn ghost small" onClick={() => setMode("import")}>
+          {t("onboard.importPhrase")}
+        </button>
+        <button className="btn ghost small" onClick={() => setMode("restorefile")}>
+          {t("onboard.restoreFromFile")}
+        </button>
+        {/* Watching needs no key of your own: the one option that never creates
+            something to lose. */}
+        <button className="btn ghost small" onClick={() => setMode("watch")}>
+          {t("onboard.watchWallet")}
+        </button>
+      </div>
     </div>
   );
 }
