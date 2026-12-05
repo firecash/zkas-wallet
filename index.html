@@ -12,9 +12,12 @@
     <!-- Declared, so browsers stop probing /favicon.ico. There is no .ico file, and
          the SPA fallback answered that probe with index.html: 10KB of HTML served
          as text/html, on every cold load, which the browser then discarded. The
-         PNGs already ship for the manifest. -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+         PNGs already ship for the manifest.
+         ONE icon, and the 6 KB mark the app itself shows (so it is a cache hit there). Linking
+         the manifest's 192/512 PNGs made Chromium fetch the 43 KB icon-192 twice (tab icon and
+         manifest, separate cache entries) and WebKit pull the 205 KB icon-512 during the first
+         second of a cold load (measured 5 Dec). The manifest keeps its own icons. -->
+    <link rel="icon" type="image/png" href="/zkas-mark.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

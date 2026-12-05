@@ -10,7 +10,7 @@ import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { dotQrDataUrl } from "./lib/dotqr";
-import { abortInFlight, api, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
+import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { parsePairingUri } from "./pairing";
 import { attachTapHaptics, successFeedback } from "./haptics";
 import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
@@ -719,7 +719,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   /// 40px under the card — or reloading destroyed it for good, with the phrase
   /// never revealed and nothing recording that it had been skipped. Seeded from
   /// durable storage so the card comes back until the quiz is actually finished.
-  const [freshSeed, setFreshSeed] = useState<{ seed: string; address: string } | null>(() => {
+  // `registration`: a wallet created in this page is shown its phrase while its registration is
+  // still in flight (see Onboard's create); opening it waits for that. Absent after a reload.
+  const [freshSeed, setFreshSeed] = useState<{ seed: string; address: string; registration?: Promise<string> } | null>(() => {
     const token = readLocal("wallet_token") || "default";
     const address = backupPending(token);
     if (!address) return null;
@@ -746,7 +748,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     void walletBackupSecret(freshSeed.address)
       .then((correct) => {
         if (alive && correct && correct !== freshSeed.seed) {
-          setFreshSeed({ seed: correct, address: freshSeed.address });
+          setFreshSeed({ seed: correct, address: freshSeed.address, registration: freshSeed.registration });
         }
       })
       .catch(() => undefined);
@@ -901,9 +903,14 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     // the desktop shell can hand back a new token at any moment. Everything
     // below used to read `wallet_token` AFTER the await and attribute this
     // response to whatever was active by then.
-    const pollToken = readLocal("wallet_token");
+    // getToken(), not a bare read: on a first visit there is no token until the request itself
+    // mints one, so a bare read captured null, the check below saw the token "change", and the
+    // first answer was thrown away — the welcome screen waited a whole extra poll (1-1.4 s
+    // measured, 5 Dec). Minting it here is what the request would have done a moment later.
+    const pollToken = getToken();
     try {
-      const s = await api.status();
+      // The first poll adopts the status main.tsx started at boot (see prefetchStatus).
+      const s = await (takePrefetchedStatus() ?? api.status());
       // The wallet changed under us: this answer describes the previous one.
       // Applying it wrote another wallet's address into the registry row of the
       // new one — "Your wallets" then listed a wallet beside an address that was
@@ -1751,9 +1758,28 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         <SeedBackup
           seed={freshSeed.seed}
           address={freshSeed.address}
+          registration={freshSeed.registration}
           onDone={() => {
             clearBackupPending(readLocal("wallet_token") || "default");
+            // Registered moments ago, in the background, so the last poll may predate it and
+            // still say "no wallet": the welcome screen flashed for a couple of seconds before
+            // the wallet (5 Dec). The registration has answered, so open the wallet now, as
+            // still opening (zeros here are "not known yet", never a balance); the next poll
+            // fills it in, and a poll that disagrees is held like any transient answer.
+            if (freshSeed.registration) {
+              const address = freshSeed.address;
+              setStatus((prev) =>
+                prev && !prev.has_wallet ? { ...prev, has_wallet: true, address, loading: true, synced: false, scanned_blocks: 0 } : prev,
+              );
+              void refresh();
+            }
             setFreshSeed(null);
+          }}
+          // The registration failed and the creation was rolled back: back to the welcome screen.
+          onAbandon={() => {
+            clearBackupPending(readLocal("wallet_token") || "default");
+            setFreshSeed(null);
+            void refresh();
           }}
         />
       )}
@@ -1761,9 +1787,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         <RecoverWallet onRecovered={refresh} onStartOver={() => setWalletLost(false)} />
       )}
       {reachable && !freshSeed && !walletLost && status && !status.has_wallet && (
-        <Onboard status={status} onCreated={(seed, address) => {
+        <Onboard status={status} onCreated={(seed, address, registration) => {
                   markBackupPending(readLocal("wallet_token") || "default", address);
-                  setFreshSeed({ seed, address });
+                  setFreshSeed({ seed, address, registration });
                 }} onImported={refresh} />
       )}
       {/* Settings is its own screen, the way a phone expects: the nav opens it,
@@ -1844,7 +1870,13 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 // The single spend predicate — see `walletCanSpend`. A synced wallet
                 // may spend, including while it is still warming up. An unsynced one
                 // may not: it does not yet know about all of its own notes.
-                disabled={!walletCanSpend({ online: true, synced: status.synced, spendReady: status.spend_ready , network: status?.network })}
+                // Up to date but not able to pay YET (a new wallet's first ~10 minutes) opens
+                // the Send screen anyway: it says why and when, where a greyed button said
+                // nothing at all. The screen's own Review button keeps the real gate.
+                disabled={
+                  !walletCanSpend({ online: true, synced: status.synced, spendReady: status.spend_ready, network: status?.network }) &&
+                  !(status.synced && signerCanSign(status?.network))
+                }
                 aria-label={t("app.sendAria")}
                 title={t("app.send")}
               >
@@ -2775,6 +2807,17 @@ function spendableFc(status: Status | null): number {
   if (!status) return 0;
   return status.spendable_fc != null ? parseFloat(status.spendable_fc) : parseFloat(status.balance_fc || "0");
 }
+/// No coin at all, settled or arriving: a wallet that cannot pay yet has nothing to pay WITH.
+function noCoinsYet(status: Status | null): boolean {
+  if (!status) return false;
+  return (
+    !(parseFloat(status.balance_fc || "0") > 0) &&
+    !(maturingFc(status) > 0) &&
+    !(pendingInFc(status) > 0) &&
+    !(pendingChangeFc(status) > 0) &&
+    !((status.note_count ?? 0) > 0)
+  );
+}
 function maturingFc(status: Status | null): number {
   return status?.maturing_fc != null ? parseFloat(status.maturing_fc) : 0;
 }
@@ -3467,6 +3510,9 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
     downloadPct: status.download_pct ?? null,
     nodeConnected: status.node_connected,
     blocksBehind: status.blocks_behind,
+    // Any coin at all, settled or on its way: with none, an up-to-date wallet that cannot spend
+    // yet is simply ready to receive (status.ts), not "finishing up".
+    holdsCoins: !noCoinsYet(status),
     haveConfirmedBalance: !!snap,
     etaSeconds: eta,
     warmingSeconds,
@@ -4031,12 +4077,52 @@ async function walletBackupSecret(expectedAddress?: string): Promise<string> {
   return resolveDeviceSeed(expectedAddress);
 }
 
-function SeedBackup({ seed, address, onDone }: { seed: string; address: string; onDone: () => void }) {
+function SeedBackup({
+  seed,
+  address,
+  registration,
+  onDone,
+  onAbandon,
+}: {
+  seed: string;
+  address: string;
+  /// The new wallet's registration, still running when the phrase first shows (see Onboard).
+  registration?: Promise<string>;
+  onDone: () => void;
+  onAbandon?: () => void;
+}) {
   const { t } = useTranslation();
   // The phrase is on screen: no screenshots or switcher thumbnail (Android), and
   // blurred while the window is away (everywhere). See screenprivacy.ts.
   useSecureScreen(true);
   const away = useConcealWhenAway();
+  // Where the background registration stands. The phrase never waits for it; opening does.
+  const [reg, setReg] = useState<"pending" | "ok" | { error: string }>(registration ? "pending" : "ok");
+  /// The user asked to open while it was still running: open the moment it lands.
+  const [openWhenReady, setOpenWhenReady] = useState(false);
+  useEffect(() => {
+    if (!registration) return;
+    let alive = true;
+    registration.then(
+      () => alive && setReg("ok"),
+      (e: unknown) => alive && setReg({ error: failureText(e) }),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [registration]);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (openWhenReady && reg === "ok" && !opened.current) {
+      opened.current = true;
+      onDone();
+    }
+  }, [openWhenReady, reg, onDone]);
+  /// Open the wallet now, or as soon as its registration has landed.
+  const finish = () => {
+    if (reg === "ok") onDone();
+    else setOpenWhenReady(true);
+  };
   // New wallets are phrases; wallets created before phrases existed are 64-hex.
   const isPhrase = !/^[0-9a-fA-F]{64}$/.test(seed.trim());
   const words = seed.trim().split(/\s+/);
@@ -4096,9 +4182,23 @@ function SeedBackup({ seed, address, onDone }: { seed: string; address: string; 
       setQuizErr(t("seedBackup.quizErr"));
       return;
     }
-    onDone();
+    finish();
   };
 
+  const regFailed = typeof reg === "object" ? reg.error : null;
+  // The registration failed: everything this creation wrote was rolled back, so this phrase
+  // belongs to no wallet. Say so plainly, instead of a quiz for a wallet that does not exist.
+  if (regFailed) {
+    return (
+      <div className="card">
+        <h2>{t("seedBackup.registerFailedTitle")}</h2>
+        <div className="msg err">{t("seedBackup.registerFailed", { error: regFailed })}</div>
+        <button className="btn" style={{ marginTop: 18 }} onClick={() => onAbandon?.()}>
+          {t("seedBackup.startAgain")}
+        </button>
+      </div>
+    );
+  }
   // Legacy hex seed: unchanged single screen (an encrypted file is the only
   // realistic backup for 64 characters nobody can transcribe).
   if (!isPhrase) {
@@ -4116,7 +4216,9 @@ function SeedBackup({ seed, address, onDone }: { seed: string; address: string; 
         <button className="btn ghost small" style={{ marginTop: 10 }} onClick={copy}>
           {copied ? t("seedBackup.copied") : t("seedBackup.copySeed")}
         </button>
-        <button className="btn" style={{ marginTop: 18 }} onClick={onDone}>{t("seedBackup.openWallet")}</button>
+        <button className="btn" style={{ marginTop: 18 }} disabled={openWhenReady} onClick={finish}>
+          {openWhenReady ? t("seedBackup.finishingSetup") : t("seedBackup.openWallet")}
+        </button>
       </div>
     );
   }
@@ -4155,10 +4257,10 @@ function SeedBackup({ seed, address, onDone }: { seed: string; address: string; 
         <button
           className="btn"
           style={{ marginTop: 18 }}
-          disabled={answers.some((a) => !a.trim())}
+          disabled={answers.some((a) => !a.trim()) || openWhenReady}
           onClick={checkQuiz}
         >
-          {t("seedBackup.confirmOpen")}
+          {openWhenReady ? t("seedBackup.finishingSetup") : t("seedBackup.confirmOpen")}
         </button>
         {/* Disabled with nothing said: the blanks are the reason, but on a phone
             a 0.5-opacity button and a cursor rule nobody can see is the whole
@@ -4469,7 +4571,7 @@ function Onboard({
   onImported,
 }: {
   status: Status | null;
-  onCreated: (seed: string, address: string) => void;
+  onCreated: (seed: string, address: string, registration?: Promise<string>) => void;
   onImported: () => void;
 }) {
   const { t } = useTranslation();
@@ -4524,7 +4626,10 @@ function Onboard({
       // A wallet born that far back scans history it cannot have, and past the public
       // node's ~10.8-day frontier window that is a scan from GENESIS (measured 2026-10-31:
       // ~25 min and ~2.6 GB on the phone engine). And never 0: that is genesis outright.
-      const birthday = (await api.status().catch(() => null))?.daa_score ?? 0;
+      //
+      // ...unless a poll read it from the service within the last few seconds: that IS fresh,
+      // and asking again cost a whole round trip before the phrase could appear (5 Dec).
+      const birthday = recentDaaScore(5_000) ?? (await api.status().catch(() => null))?.daa_score ?? 0;
       if (!(birthday > 0)) {
         setError(t("onboard.connectingWhy"));
         return;
@@ -4566,38 +4671,60 @@ function Onboard({
       if (!(await persistDeviceSeed(secret))) {
         throw new Error(t("onboard.errStore"));
       }
-      let address: string;
-      try {
-        ({ address } = await api.watch(await fvkHex(secret), birthday));
-      } catch (e) {
-        // ROLL THE WHOLE THING BACK. The key is written before registration on
-        // purpose — a registered wallet whose key never landed can receive
-        // coins it cannot spend — but when registration then fails, keeping it
-        // was worse: `onCreated` never ran, so the phrase was NEVER SHOWN and
-        // no backup reminder was recorded, while `device_mnemonic` stayed on
-        // the device as this device's MASTER. The next "Add account" derived a
-        // real, fundable wallet from a phrase the user had never seen and was
-        // never reminded about — one cleared browser from permanent loss. And
-        // "Create new wallet" refused from then on ("this device already holds
-        // a wallet key"), with no path forward on the welcome screen.
-        //
-        // Nothing was registered, so nothing is lost by undoing it.
-        const token = activeToken();
+      // ROLL THE WHOLE THING BACK when registration fails. The key is written before
+      // registration on purpose — a registered wallet whose key never landed can receive
+      // coins it cannot spend — but when registration then fails, keeping it was worse:
+      // no backup reminder survived, while `device_mnemonic` stayed on the device as this
+      // device's MASTER. The next "Add account" derived a real, fundable wallet from a
+      // phrase the user may never have finished backing up — one cleared browser from
+      // permanent loss. And "Create new wallet" refused from then on ("this device already
+      // holds a wallet key"), with no path forward on the welcome screen.
+      //
+      // Nothing was registered, so nothing is lost by undoing it. The token is the one this
+      // creation wrote under, captured now: the user is on the backup screen while the
+      // registration runs, and a rollback must never land on another wallet.
+      const rollbackToken = activeToken();
+      const rollback = () => {
         try {
-          if (token) {
-            clearAccountOf(token);
-            wipeWalletState(token);
-            forgetWalletLock(token);
+          if (rollbackToken) {
+            clearBackupPending(rollbackToken);
+            clearAccountOf(rollbackToken);
+            wipeWalletState(rollbackToken);
+            forgetWalletLock(rollbackToken);
           }
           if (adoptedMaster) clearMasterMnemonic();
         } catch {
-          /* best effort: the error below is what the user acts on */
+          /* best effort: the error is what the user acts on */
         }
+      };
+      let fvk: string;
+      try {
+        fvk = await fvkHex(secret);
+      } catch (e) {
+        rollback();
         throw e;
       }
-      rememberBirthday(birthday, address);
+      // The birthday is on record before the registration goes out: a page closed while it is
+      // in flight is re-registered from the device seed on the next visit (the status poll's
+      // repair), and that repair takes its birthday from here. Without it, genesis.
+      rememberBirthday(birthday, w.address);
+      // REGISTER IN THE BACKGROUND, SHOW THE PHRASE NOW. The registration (0.8-3.1 s measured,
+      // 5 Dec) used to stand between the tap and the phrase, and the phrase does not depend on
+      // it. Opening the wallet does: the backup screen's last button waits for this promise,
+      // and a failure there rolls everything back as before and sends the user back to start.
+      const registration = api.watch(fvk, birthday).then(
+        ({ address }) => {
+          rememberBirthday(birthday, address);
+          return address;
+        },
+        (e: unknown) => {
+          rollback();
+          throw e;
+        },
+      );
+      registration.catch(() => undefined); // surfaced by the backup screen, not as unhandled
       // The backup screen shows the PHRASE — that is what restores everything.
-      onCreated(w.mnemonic, w.address);
+      onCreated(w.mnemonic, w.address, registration);
     } catch (e) {
       setError(failureText(e));
     } finally {
@@ -7005,6 +7132,8 @@ function Send({
   // the persisted marker if the outcome is unknown.
   useEffect(() => {
     if (!job?.settled) return;
+    // A batch from Wallet tools: its own screen shows the outcome, not this form.
+    if (job.kind === "batch") return;
     if (ranHere.current) {
       ranHere.current = false;
       acknowledgeSendJob();
@@ -7481,13 +7610,18 @@ function Send({
     }
   };
 
+  // Up to date but not able to pay yet. With nothing to spend, the wait is not what stands
+  // between them and paying: say that, instead of "a few seconds" for a ten-minute window.
+  const gettingReadyText = noCoinsYet(status) ? t("send.readyToReceiveOnly") : t("send.gettingReady");
   // A payment started by a screen that is gone (the app was locked mid-send, or the sheet was
   // closed and reopened): show it, live, instead of a form that could send it a second time.
   if (job && !job.settled && !ranHere.current) {
     return (
       <div className="card">
         <h2>{t("send.inFlightTitle")}</h2>
-        <p className="muted small">{t("send.inFlightBody", { amount: trimFc(job.amountFc.toFixed(8)), to: shortAddr(job.to) })}</p>
+        <p className="muted small">
+          {job.kind === "batch" ? t("batchSend.inFlight") : t("send.inFlightBody", { amount: trimFc(job.amountFc.toFixed(8)), to: shortAddr(job.to) })}
+        </p>
         <SendScene stage={job.stage ?? undefined} estimateMs={sendEstimateMs} progress={job.progress} />
       </div>
     );
@@ -7852,7 +7986,9 @@ function Send({
             {/* Synced but not spend-ready is NOT catching up: it said "still catching up" for two
                 minutes on a wallet shown "Up to date" (browser mode, 3 Nov). */}
             {signerCanSign(status?.network)
-              ? (status?.synced && status?.spend_ready === false && !status?.warming ? t("send.gettingReady") : t("send.catchingUp"))
+              ? status?.synced && status?.spend_ready === false && !status?.warming
+                ? gettingReadyText
+                : t("send.catchingUp")
               : t("send.networkNotSignable", { network: status?.network ?? "" })}
         </div>
       )}

@@ -56,6 +56,9 @@ export interface StatusInput {
   /// The daemon's own answer to "would a spend be accepted right now". Absent on
   /// daemons that predate the field, in which case `synced` is used.
   spendReady?: boolean;
+  /// Whether the wallet holds any coins at all: spendable, maturing, or on their way in. Only an
+  /// explicit `false` changes anything (see the "ready to receive" branch); absent means unknown.
+  holdsCoins?: boolean;
   /// The daemon's own link to a node. Absent on daemons that predate the field.
   /// Distinct from `online`, which is about reaching the DAEMON: the daemon can
   /// answer perfectly while its node connection is down, and in that state a
@@ -361,6 +364,25 @@ export function walletStatus(s: StatusInput): WalletStatusView {
       phase: "ready",
       label: i18n.t("status.browserReadyLabel"),
       detail: i18n.t("status.browserReadyDetail"),
+      pct: null,
+      pctFine: null,
+      progress: null,
+      eta: null,
+      tone: "ok",
+      balanceIsFinal: true,
+      canSpend: false,
+    };
+  }
+  // Up to date, nothing to spend, and the daemon not yet able to spend for this wallet. A NEW
+  // wallet sits here for ~10 minutes: the daemon wants a matured anchor from the wallet's own
+  // history, about 600 blocks after its birthday. "Finishing up" for ten minutes read as a stuck
+  // wallet (5 Dec), and with no coins there is nothing it could pay anyway. What the user can do
+  // is receive, so say that. A wallet WITH coins keeps the honest "Finishing up" below.
+  if (!walletCanSpend(s) && s.holdsCoins === false) {
+    return {
+      phase: "ready",
+      label: i18n.t("status.readyToReceiveLabel"),
+      detail: i18n.t("status.readyToReceiveDetail"),
       pct: null,
       pctFine: null,
       progress: null,

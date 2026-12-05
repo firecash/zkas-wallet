@@ -157,7 +157,8 @@
     "inFlightUnknown": "Não foi possível verificar o status agora. Olhe o histórico antes de enviar de novo.",
     "inFlightCheckAgain": "Verificar de novo",
     "inFlightBack": "Voltar ao formulário",
-    "inFlightDone": "Concluído"
+    "inFlightDone": "Concluído",
+    "readyToReceiveOnly": "Sua carteira está atualizada e pronta para receber. Você poderá enviar quando tiver moedas. Uma carteira nova também precisa de cerca de 10 minutos depois de criada antes de poder enviar."
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -878,7 +879,11 @@
     "writeOnPaper": "Escreva no papel, em ordem.",
     "written": "Eu anotei",
     "alsoFile": "Salve também um backup criptografado",
-    "fillAllBlanks": "Preencha cada palavra faltando para continuar."
+    "fillAllBlanks": "Preencha cada palavra faltando para continuar.",
+    "finishingSetup": "Concluindo a configuração da sua carteira…",
+    "registerFailedTitle": "Não foi possível configurar sua carteira",
+    "registerFailed": "O serviço de carteira não aceitou a nova carteira: {{error}}. Nada foi guardado neste dispositivo, então a frase que você viu não é usada. Comece de novo para criar uma nova carteira.",
+    "startAgain": "Começar de novo"
   },
   "recoverWallet": {
     "errNotSecret": "Isso não parece uma frase de recuperação (12 palavras) ou semente (64 caracteres hex).",
@@ -1026,7 +1031,9 @@
     "downloadingChain": "Baixando dados da cadeia… {{pct}}%",
     "aboutMinutes_many": "cerca de {{count}} minutos",
     "aboutHours_many": "cerca de {{count}} horas",
-    "behindDetail_many": "Você já pode enviar — tudo que um pagamento precisa já está visível. A carteira ainda está lendo os {{n}} blocos mais novos, então o que chegou neles ainda não foi contado."
+    "behindDetail_many": "Você já pode enviar — tudo que um pagamento precisa já está visível. A carteira ainda está lendo os {{n}} blocos mais novos, então o que chegou neles ainda não foi contado.",
+    "readyToReceiveLabel": "Pronta para receber",
+    "readyToReceiveDetail": "Seu saldo está atualizado. Você já pode receber moedas."
   },
   "desktopServices": {
     "desktopOnly": "Este controle está disponível no app para desktop."
@@ -1210,7 +1217,8 @@
     "custodial": "Envio em lote precisa de um walletd próprio que tenha a semente desta carteira. Este app não enviará sua semente para ativá-lo.",
     "partial": "Pagos {{done}} de {{total}} destinatários; parou na linha {{line}}: {{error}}. Remova as linhas pagas antes de tentar de novo.",
     "decimalComma": "Linha {{line}}: use ponto para decimais (1.5, não 1,5). Vírgulas separam endereço, valor e nota.",
-    "paid_many": "{{payees}} destinatários pagos em {{count}} transações."
+    "paid_many": "{{payees}} destinatários pagos em {{count}} transações.",
+    "inFlight": "Um pagamento em lote está sendo enviado. Espere ele terminar antes de iniciar outro pagamento."
   },
   "walletMaintenance": {
     "title": "Moedas",

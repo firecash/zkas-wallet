@@ -8,6 +8,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { api, type Status } from "../api";
 import { browserConsolidate, browserModeChosen, browserSendMany } from "../webengine";
 import { resolveDeviceSeed } from "../lib/deviceseed";
+import { acknowledgeSendJob, beginSendJob, endSendJob, sendInProgress, useSendJob } from "../lib/sendjob";
+import { readLocal } from "../lib/safestore";
 
 type ToolTab = "batch" | "maintenance" | "verify";
 
@@ -56,7 +58,39 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
   const invalid = parsed.find((row) => !looksLikeAddress(row.to) || addressNetwork(row.to) !== walletNetworkName(status?.network) || row.amount_sompi == null);
   const feeSompi = fee ? parseSompi(sanitizeAmountInput(fee, decimalMarkFor(i18n.language))) : undefined;
   const total = parsed.reduce((sum, row) => sum + (row.amount_sompi ?? 0n), 0n);
+  // The batch in flight lives OUTSIDE this screen (lib/sendjob), as a payment from Send does: the
+  // lock screen tears this page down mid-batch, and the page that comes back must show the batch
+  // still going (and then its outcome), not a filled form whose button would pay everyone again.
+  // The job also holds off the idle auto-lock while the batch runs. Each line keeps its own
+  // request id (noncustodial.ts), so a line retried after an unknown outcome is not paid twice.
+  const job = useSendJob();
+  const ranHere = useRef(false);
+  /// Set synchronously on the first tap: a second tap in the same frame, before React has
+  /// re-rendered the button as busy, must not start a second batch.
+  const inFlight = useRef(false);
+  const otherRunning = !!job && !job.settled && !ranHere.current;
+  useEffect(() => {
+    if (!job?.settled || job.kind !== "batch") return;
+    if (ranHere.current) {
+      ranHere.current = false;
+      acknowledgeSendJob();
+      return;
+    }
+    // A batch that finished while this screen was away: its outcome, and an empty form.
+    setRows("");
+    setError(job.error ?? "");
+    setResult(job.error ? "" : (job.result ?? ""));
+    acknowledgeSendJob();
+  }, [job]);
   const send = async () => {
+    if (inFlight.current || sendInProgress()) return;
+    inFlight.current = true;
+    ranHere.current = true;
+    let jobError: string | undefined;
+    let jobResult: string | undefined;
+    const fail = (message: string) => setError((jobError = message));
+    const done = (message: string) => setResult((jobResult = message));
+    beginSendJob({ token: readLocal("wallet_token") ?? "", to: parsed[0]?.to ?? "", amountFc: Number(total) / 1e8, kind: "batch" }, { persist: false });
     setBusy(true);
     setError("");
     setResult("");
@@ -66,7 +100,7 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
       if (browserModeChosen()) {
         // In browser mode this page holds the key: one transaction, proven here.
         const response = await browserSendMany(seed, payees);
-        setResult(t("batchSend.paid", { payees: response.payees, count: response.tx_count }));
+        done(t("batchSend.paid", { payees: response.payees, count: response.tx_count }));
       } else {
         // Every wallet service holds this wallet watch-only, so the service-side
         // /api/wallet/send-many (it needs the seed) only ever refused it. Pay each line as an
@@ -80,18 +114,22 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
             txs += r.txids?.length ?? 1;
           } catch (e) {
             if (i === 0) throw e;
-            setError(t("batchSend.partial", { done: i, total: parsed.length, line: row.line, error: (e as Error).message }));
+            fail(t("batchSend.partial", { done: i, total: parsed.length, line: row.line, error: (e as Error).message }));
             onRefresh();
             return;
           }
         }
-        setResult(t("batchSend.paid", { payees: parsed.length, count: txs }));
+        done(t("batchSend.paid", { payees: parsed.length, count: txs }));
       }
       onRefresh();
     } catch (e) {
       const message = (e as Error).message;
-      setError(message.includes("custodial") || message.includes("403") ? t("batchSend.custodial") : message);
+      fail(message.includes("custodial") || message.includes("403") ? t("batchSend.custodial") : message);
     } finally {
+      // `definite: false` only so the marker is left alone: a batch writes none, and a marker
+      // there belongs to an earlier single payment whose outcome is still being asked about.
+      endSendJob(false, jobError, jobResult);
+      inFlight.current = false;
       setBusy(false);
     }
   };
@@ -106,7 +144,8 @@ function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: ()
       <details className="advanced-details"><summary>{t("batchSend.advancedFee")}</summary><label className="field-label">{t("batchSend.feePerTx")}<input className="control-input short-field" inputMode="decimal" value={fee} onChange={(event) => setFee(typedAmount(event.target.value))} placeholder={t("batchSend.automatic")} /></label><p className="subtle">{t("batchSend.feeNote")}</p></details>
       {error && <div className="control-error">{error}</div>}
       {result && <div className="msg ok">{result}</div>}
-      <button className="btn" disabled={busy || !status?.synced || !parsed.length || !!invalid || (fee ? feeSompi == null : false) || total <= 0n} onClick={() => void send()}>{busy ? t("batchSend.building") : t("batchSend.reviewSend", { n: parsed.length || "" })}</button>
+      {otherRunning && <div className="msg warn small">{job?.kind === "batch" ? t("batchSend.inFlight") : t("send.inFlightTitle")}</div>}
+      <button className="btn" disabled={busy || otherRunning || !status?.synced || !parsed.length || !!invalid || (fee ? feeSompi == null : false) || total <= 0n} onClick={() => void send()}>{busy ? t("batchSend.building") : t("batchSend.reviewSend", { n: parsed.length || "" })}</button>
     </section>
   );
 }

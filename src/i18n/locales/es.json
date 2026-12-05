@@ -157,7 +157,8 @@
     "inFlightUnknown": "Ahora no se pudo comprobar su estado. Mira el historial antes de enviarlo de nuevo.",
     "inFlightCheckAgain": "Comprobar de nuevo",
     "inFlightBack": "Volver al formulario",
-    "inFlightDone": "Listo"
+    "inFlightDone": "Listo",
+    "readyToReceiveOnly": "Tu monedero está al día y listo para recibir. Podrás enviar cuando tengas monedas. Además, un monedero nuevo necesita unos 10 minutos desde que se crea antes de poder enviar."
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -989,7 +990,11 @@
     "writeOnPaper": "Escríbelas en papel, en orden.",
     "written": "Ya la anoté",
     "alsoFile": "Guarda también una copia cifrada",
-    "fillAllBlanks": "Completa cada palabra faltante para continuar."
+    "fillAllBlanks": "Completa cada palabra faltante para continuar.",
+    "finishingSetup": "Terminando de preparar tu monedero…",
+    "registerFailedTitle": "No se pudo preparar tu monedero",
+    "registerFailed": "El servicio de monedero no aceptó el monedero nuevo: {{error}}. No se guardó nada en este dispositivo, así que la frase que viste no se usa. Empieza de nuevo para crear un monedero nuevo.",
+    "startAgain": "Empezar de nuevo"
   },
   "status": {
     "offlineLabel": "Sin conexión a la red",
@@ -1034,7 +1039,9 @@
     "downloadingChain": "Descargando datos de la cadena… {{pct}}%",
     "aboutMinutes_many": "alrededor de {{count}} minutos",
     "aboutHours_many": "alrededor de {{count}} horas",
-    "behindDetail_many": "Ya puedes enviar — todo lo necesario está visible. La billetera aún lee los {{n}} bloques más nuevos, así que lo que llegó en ellos aún no se cuenta."
+    "behindDetail_many": "Ya puedes enviar — todo lo necesario está visible. La billetera aún lee los {{n}} bloques más nuevos, así que lo que llegó en ellos aún no se cuenta.",
+    "readyToReceiveLabel": "Listo para recibir",
+    "readyToReceiveDetail": "Tu saldo está al día. Ya puedes recibir monedas."
   },
   "desktopServices": {
     "desktopOnly": "Este control está disponible en la app de escritorio."
@@ -1252,7 +1259,8 @@
     "custodial": "El envío en lote necesita un walletd propio con la semilla de esta billetera. Esta app no subirá tu semilla para habilitarlo.",
     "partial": "Se pagó a {{done}} de {{total}} destinatarios y se detuvo en la línea {{line}}: {{error}}. Quita las líneas pagadas antes de volver a intentarlo.",
     "decimalComma": "Línea {{line}}: usa punto para los decimales (1.5, no 1,5). Las comas separan dirección, importe y nota.",
-    "paid_many": "Se pagó a {{payees}} destinatarios en {{count}} transacciones."
+    "paid_many": "Se pagó a {{payees}} destinatarios en {{count}} transacciones.",
+    "inFlight": "Se está enviando un pago por lotes. Espera a que termine antes de empezar otro pago."
   },
   "walletMaintenance": {
     "title": "Notas",

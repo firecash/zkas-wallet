@@ -93,7 +93,8 @@
     "inFlightUnknown": "Its status could not be checked right now. Look in History before sending it again.",
     "inFlightCheckAgain": "Check again",
     "inFlightBack": "Back to the form",
-    "inFlightDone": "Done"
+    "inFlightDone": "Done",
+    "readyToReceiveOnly": "Your wallet is up to date and ready to receive. You can send once you have coins. A new wallet also needs about 10 minutes after it is created before it can send."
   },
   "sign": {
     "title": "Sign message",

@@ -93,7 +93,8 @@
     "inFlightUnknown": "暫時無法查詢狀態。再次傳送前請先查看歷史紀錄。",
     "inFlightCheckAgain": "再次查詢",
     "inFlightBack": "返回表單",
-    "inFlightDone": "完成"
+    "inFlightDone": "完成",
+    "readyToReceiveOnly": "您的錢包已是最新，可以收款。有幣之後即可發送。新錢包在建立後還需要大約 10 分鐘才能發送。"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -880,7 +881,11 @@
     "writeOnPaper": "按順序寫在紙上。",
     "written": "我已寫下",
     "alsoFile": "也儲存加密備份檔案",
-    "fillAllBlanks": "填入所有遺漏的單詞以繼續。"
+    "fillAllBlanks": "填入所有遺漏的單詞以繼續。",
+    "finishingSetup": "正在完成錢包設定…",
+    "registerFailedTitle": "無法設定您的錢包",
+    "registerFailed": "錢包服務沒有接受這個新錢包：{{error}}。本裝置上沒有保留任何內容，因此您看到的助記詞不會被使用。請重新開始，建立一個新錢包。",
+    "startAgain": "重新開始"
   },
   "recoverWallet": {
     "errNotSecret": "這不像助記詞（12 個單字）或復原種子（64 個十六進位字元）。",
@@ -1016,7 +1021,9 @@
       "node_unverifiable": "節點暫時無法確認已儲存的位置。進度已保留，稍後重試。",
       "checkpoint_io": "無法在此裝置上讀取已儲存的進度，稍後重試。"
     },
-    "downloadingChain": "正在下載鏈資料… {{pct}}%"
+    "downloadingChain": "正在下載鏈資料… {{pct}}%",
+    "readyToReceiveLabel": "可以收款",
+    "readyToReceiveDetail": "您的餘額已是最新。現在可以接收幣。"
   },
   "desktopServices": {
     "desktopOnly": "此功能僅限桌面版應用程式使用。"
@@ -1399,7 +1406,8 @@
     "paid_other": "已支付 {{payees}} 位收款人，共 {{count}} 筆交易。",
     "custodial": "批次發送需要持有此錢包種子的自託管 walletd。此應用程式不會上傳你的種子來啟用此功能。",
     "partial": "已向 {{total}} 位收款人中的 {{done}} 位付款，隨後在第 {{line}} 行停止：{{error}}。重試前請刪除已付款的行。",
-    "decimalComma": "第 {{line}} 行：小數請用點號（1.5，而不是 1,5）。逗號用於分隔地址、金額和備註。"
+    "decimalComma": "第 {{line}} 行：小數請用點號（1.5，而不是 1,5）。逗號用於分隔地址、金額和備註。",
+    "inFlight": "正在傳送一筆批次付款。請等它完成後再開始另一筆付款。"
   },
   "watchonly": {
     "invalidViewKey": "這不是有效的檢視金鑰。"

@@ -1150,6 +1150,54 @@ function saneSubmit<T extends { txid: string; amount_sompi: number; fee_sompi: n
 /// arithmetic — so 15s there is correct, not an oversight.
 const COLD_WALLET_MS = 180_000;
 
+// ---- The chain tip as last read live ---------------------------------------------------------
+let liveTip: { at: number; daa: number; base: string } | null = null;
+function noteLiveStatus(s: Status): Status {
+  if (typeof s.daa_score === "number" && s.daa_score > 0) liveTip = { at: Date.now(), daa: s.daa_score, base: getBase() };
+  return s;
+}
+/** The chain tip a LIVE status answer (never the on-disk cache) reported within `maxAgeMs`, from
+ *  the current service; null when there is none that fresh. A new wallet's birthday. */
+export function recentDaaScore(maxAgeMs: number, now = Date.now()): number | null {
+  const t = liveTip;
+  if (!t || now < t.at || now - t.at > maxAgeMs || t.base !== getBase()) return null;
+  return t.daa;
+}
+
+// ---- The first status, started at boot ------------------------------------------------------
+//
+// The wallet screen is a lazy chunk, and its first status poll used to start only once that chunk
+// had downloaded, parsed and mounted: two round trips in series before the first screen with
+// anything on it. main.tsx starts the first /status at boot instead, in parallel with the chunk,
+// and the app's first poll adopts that answer when it is about the same wallet and service and
+// still fresh. A stale, mismatched or failed prefetch is simply ignored: the poll asks again.
+let bootStatus: { at: number; token: string; base: string; p: Promise<Status> } | null = null;
+/** How long a status started at boot may be adopted by the app's first poll. */
+export const BOOT_STATUS_FRESH_MS = 5_000;
+
+export function prefetchStatus(): void {
+  if (bootStatus) return;
+  const token = getToken();
+  const p = api.status();
+  p.catch(() => undefined); // adopted or not, a failure here must not surface as unhandled
+  bootStatus = { at: Date.now(), token, base: getBase(), p };
+}
+
+/** The boot-time status for the current wallet and service, once, while fresh; else null. */
+export function takePrefetchedStatus(now = Date.now()): Promise<Status> | null {
+  const b = bootStatus;
+  bootStatus = null;
+  if (!b) return null;
+  if (now - b.at > BOOT_STATUS_FRESH_MS || now < b.at) return null;
+  if (b.token !== readLocal("wallet_token") || b.base !== getBase()) return null;
+  return b.p;
+}
+
+/** Test hook. */
+export function _resetBootStatusForTests(): void {
+  bootStatus = null;
+}
+
 export const api = {
   // The deadline depends on WHICH daemon is answering, because the two are not
   // comparable.
@@ -1169,7 +1217,7 @@ export const api = {
   // Recovery after a network change does not depend on this either way: what fixes that
   // is `abortInFlight()` on the `online` event, which cuts dead sockets loose instead of
   // waiting out their timeout.
-  status: () => req<Status>("GET", "/api/status", undefined, localEngine() ? 4_000 : undefined).then(saneStatus),
+  status: () => req<Status>("GET", "/api/status", undefined, localEngine() ? 4_000 : undefined).then(saneStatus).then(noteLiveStatus),
   // NO `balance:` wrapper here, deliberately.
   //
   // `/api/wallet/balance` lacks the `tip > 0` guard that `/api/status` has, so a wallet

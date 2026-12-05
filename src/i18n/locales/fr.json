@@ -157,7 +157,8 @@
     "inFlightUnknown": "Impossible de vérifier son état pour le moment. Regardez l'historique avant de le renvoyer.",
     "inFlightCheckAgain": "Vérifier à nouveau",
     "inFlightBack": "Retour au formulaire",
-    "inFlightDone": "Terminé"
+    "inFlightDone": "Terminé",
+    "readyToReceiveOnly": "Votre portefeuille est à jour et prêt à recevoir. Vous pourrez envoyer dès que vous aurez des pièces. Un nouveau portefeuille a aussi besoin d'environ 10 minutes après sa création avant de pouvoir envoyer."
   },
   "sign": {
     "title": "Signer un message",
@@ -982,7 +983,11 @@
     "writeOnPaper": "Notez-les sur papier, dans l'ordre.",
     "written": "Je l’ai notée",
     "alsoFile": "Sauvegarder aussi un fichier chiffré",
-    "fillAllBlanks": "Remplissez tous les mots manquants pour continuer."
+    "fillAllBlanks": "Remplissez tous les mots manquants pour continuer.",
+    "finishingSetup": "Finalisation de votre portefeuille…",
+    "registerFailedTitle": "Votre portefeuille n'a pas pu être préparé",
+    "registerFailed": "Le service de portefeuille n'a pas accepté le nouveau portefeuille : {{error}}. Rien n'a été conservé sur cet appareil, donc la phrase qui vous a été montrée n'est pas utilisée. Recommencez pour créer un nouveau portefeuille.",
+    "startAgain": "Recommencer"
   },
   "languagePicker": {
     "label": "Langue",
@@ -1034,7 +1039,9 @@
     "downloadingChain": "Téléchargement des données de la chaîne… {{pct}} %",
     "aboutMinutes_many": "environ {{count}} minutes",
     "aboutHours_many": "environ {{count}} heures",
-    "behindDetail_many": "Vous pouvez envoyer maintenant — tout ce qu'il faut est déjà visible. Le portefeuille lit encore les {{n}} blocs les plus récents, donc ce qui y est arrivé n'est pas encore compté."
+    "behindDetail_many": "Vous pouvez envoyer maintenant — tout ce qu'il faut est déjà visible. Le portefeuille lit encore les {{n}} blocs les plus récents, donc ce qui y est arrivé n'est pas encore compté.",
+    "readyToReceiveLabel": "Prêt à recevoir",
+    "readyToReceiveDetail": "Votre solde est à jour. Vous pouvez recevoir des pièces dès maintenant."
   },
   "desktopServices": {
     "desktopOnly": "Cette option est disponible dans l'appli de bureau."
@@ -1288,7 +1295,8 @@
     "custodial": "L'envoi groupé nécessite un walletd auto-hébergé détenant la phrase de récupération de ce portefeuille. Cette app ne la téléversera pas pour l'activer.",
     "partial": "{{done}} destinataires sur {{total}} payés, puis arrêt à la ligne {{line}} : {{error}}. Retirez les lignes payées avant de réessayer.",
     "decimalComma": "Ligne {{line}} : utilisez un point pour les décimales (1.5, pas 1,5). Les virgules séparent l'adresse, le montant et la note.",
-    "paid_many": "{{payees}} destinataires payés en {{count}} transactions."
+    "paid_many": "{{payees}} destinataires payés en {{count}} transactions.",
+    "inFlight": "Un paiement groupé est en cours d'envoi. Attendez qu'il se termine avant de commencer un autre paiement."
   },
   "walletMaintenance": {
     "title": "Notes",

@@ -3,7 +3,7 @@
 // ever receives it. Public chain data comes from ZKas's chain files (Cloudflare CDN, then
 // zkas.info) and the chain gateway, which see this browser's IP, as a node does.
 import { RESERVED_PREFIX, ReservedCoinsError, reservations } from "../reserve";
-import { accountSeedHex, fvkHex, looksLikeHexSeed } from "../signer";
+import { accountSeedHex, fvkHex, knownAddressOfFvk, looksLikeHexSeed } from "../signer";
 import { clearnetAllowed } from "../lib/privacy";
 import { event as diagEvent } from "../diag";
 import { deleteCheckpoint, walletIdFor } from "./store";
@@ -30,6 +30,78 @@ export function browserSources(origin: string = globalThis.location?.origin ?? "
 
 let worker: Worker | null = null;
 
+// ---------------------------------------------------------------------------------------------
+// Keeping a catching-up sync alive in a background tab.
+// ---------------------------------------------------------------------------------------------
+
+/** Held while the engine is catching up. Chrome does not freeze (Energy Saver, or its own freezing
+ *  of CPU-heavy background tabs) or proactively discard a tab holding a Web Lock: a frozen page
+ *  freezes its engine worker too (measured: 0 CPU for the whole freeze). Shared, so two tabs of
+ *  the wallet never wait on each other; released once synced so an idle wallet stays freezable. */
+let syncLockRelease: (() => void) | null = null;
+function holdSyncLock(on: boolean): void {
+  if (!on) {
+    syncLockRelease?.();
+    syncLockRelease = null;
+    return;
+  }
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+  if (syncLockRelease || !locks?.request) return;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((r) => (release = r));
+  syncLockRelease = release;
+  locks.request("zkas-browser-sync", { mode: "shared" }, () => held).catch(() => undefined);
+}
+
+/** Phones dim the screen and then hide the page (iOS then suspends it): while a sync the user is
+ *  watching is catching up, keep the screen on. Feature-detected; the browser drops the lock
+ *  whenever the page is hidden, so it is asked for again on the next status while visible. */
+type WakeSentinel = { released: boolean; release(): Promise<void> };
+let wake: WakeSentinel | null = null;
+let wakeAsking = false;
+/** What the last call asked for: a request that resolves after the sync caught up is let go. */
+let wakeWanted = false;
+function holdWakeLock(on: boolean): void {
+  const wl = (globalThis.navigator as unknown as { wakeLock?: { request(t: "screen"): Promise<WakeSentinel> } } | undefined)?.wakeLock;
+  wakeWanted = on && !!wl;
+  if (!on || !wl) {
+    if (wake && !wake.released) void wake.release().catch(() => undefined);
+    wake = null;
+    return;
+  }
+  if ((wake && !wake.released) || wakeAsking || typeof document === "undefined" || document.visibilityState !== "visible") return;
+  wakeAsking = true;
+  wl.request("screen")
+    .then((s) => {
+      if (wakeWanted) wake = s;
+      else void s.release().catch(() => undefined);
+    })
+    .catch(() => undefined)
+    .finally(() => (wakeAsking = false));
+}
+
+/** Blocks behind the tip that still count as catching up once the engine has been at the tip: an
+ *  at-the-tip engine reports "tip" for every new page (each poll, then "synced" again), and that
+ *  steady state must not hold the screen on. A laptop waking after hours is far past this. */
+export const CATCHUP_GAP_BLOCKS = 300;
+let seenSynced = false;
+
+/** Is the engine catching up (as opposed to following the tip)? Pure, for tests. */
+export function catchingUp(s: Pick<BrowserSyncStatus, "phase" | "scanned" | "tip"> | null, everSynced: boolean): boolean {
+  if (!s) return false;
+  if (s.phase === "starting" || s.phase === "files") return true;
+  if (s.phase !== "tip") return false;
+  return !everSynced || (s.tip > 0 && s.tip - s.scanned > CATCHUP_GAP_BLOCKS);
+}
+
+/** What both locks follow: held while catching up, released once synced, stopped or failed. */
+function keepAlive(s: Pick<BrowserSyncStatus, "phase" | "scanned" | "tip"> | null): void {
+  if (s?.phase === "synced") seenSynced = true;
+  const catching = catchingUp(s, seenSynced);
+  holdSyncLock(catching);
+  holdWakeLock(catching);
+}
+
 /** Can this page run the engine? (Workers, WebAssembly, IndexedDB, and clearnet allowed.) */
 export function browserEngineAvailable(): boolean {
   return typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" && typeof indexedDB !== "undefined" && clearnetAllowed();
@@ -51,7 +123,10 @@ export async function startBrowserEngine(
   const id = await walletIdFor(fvk);
   const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   w.onmessage = (ev: MessageEvent<{ type: string; status: BrowserSyncStatus; ev?: string; fields?: Record<string, unknown>; adopted?: boolean }>) => {
-    if (ev.data?.type === "status") onStatus(ev.data.status);
+    if (ev.data?.type === "status") {
+      keepAlive(ev.data.status);
+      onStatus(ev.data.status);
+    }
     if (ev.data?.type === "receipt") onReceipt?.(!!ev.data.adopted);
     // Where a browser sync spends its time, in the diagnostic log (Settings -> Debug logs).
     if (ev.data?.type === "diag" && ev.data.ev) diagEvent("sync", `browser_${ev.data.ev}`, ev.data.fields ?? {});
@@ -59,6 +134,8 @@ export async function startBrowserEngine(
   const src = browserSources();
   w.postMessage({ type: "start", id, fvkHex: fvk, birthday, files: src.files, gateway: src.gateway, ...(receipt ? { receipt } : {}) });
   worker = w;
+  seenSynced = false;
+  keepAlive({ phase: "starting", scanned: 0, tip: 0 });
 }
 
 /** The page is being hidden or unloaded: ask the engine to write its checkpoint now, so a tab the
@@ -79,6 +156,7 @@ export function stopBrowserEngine(): void {
   worker.postMessage({ type: "stop" });
   worker.terminate();
   worker = null;
+  keepAlive(null);
   settleWaiters();
 }
 
@@ -664,9 +742,18 @@ export function browserBirthday(address: string): number {
   }
 }
 
-// The viewing key -> address, by the engine (lazily loaded on the page only in browser mode).
+// The viewing key -> address. A key this page derived from a seed already has its address, from
+// the signer (src/signer: fvkHex): every create, restore, add-account and switch to this mode.
+// Only a key that arrived alone (a view-only import) needs the engine, lazily loaded for it —
+// 6.4 MB the page downloaded and compiled, measured, just to name the address (5 Dec).
 let addressFn: Promise<(fvk: string) => string> | null = null;
 async function addressOfFvk(fvk: string): Promise<string> {
+  try {
+    const known = knownAddressOfFvk(fvk);
+    if (known) return known;
+  } catch {
+    /* no signer here: the engine answers */
+  }
   addressFn ??= (async () => {
     const [m, u] = await Promise.all([import("./pkg/zkas_web_engine.js"), import("./pkg/zkas_web_engine_bg.wasm?url")]);
     await m.default({ module_or_path: u.default });
@@ -680,6 +767,14 @@ async function addressOfFvk(fvk: string): Promise<string> {
  *  on the next status poll once the app has stored the wallet's seed. */
 export async function browserWatch(fvk: string, birthday: number): Promise<{ address: string }> {
   const address = await addressOfFvk(fvk.trim().toLowerCase());
+  browserRegisterAddress(address, birthday);
+  return { address };
+}
+
+/** Record `address` as registered in this browser from `birthday` (the earlier of it and any
+ *  birthday already recorded wins; 0 = from genesis). What `browserWatch` does once it knows the
+ *  address; the app calls it directly for a wallet whose address and birthday it already holds. */
+export function browserRegisterAddress(address: string, birthday: number): void {
   try {
     const had = browserBirthday(address);
     // The EARLIER birthday wins: re-registering with a later one must never skip history.
@@ -692,7 +787,6 @@ export async function browserWatch(fvk: string, birthday: number): Promise<{ add
   } catch {
     /* the app's own birthday record is used instead */
   }
-  return { address };
 }
 
 /** The engine's state as the wallet service's `/api/status` answer, so every screen reads it

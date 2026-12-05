@@ -126,7 +126,11 @@
     "writeOnPaper": "Write them on paper, in order.",
     "written": "I've written it down",
     "alsoFile": "Also save an encrypted backup file",
-    "fillAllBlanks": "Fill in every missing word to continue."
+    "fillAllBlanks": "Fill in every missing word to continue.",
+    "finishingSetup": "Finishing setting up your wallet…",
+    "registerFailedTitle": "Your wallet could not be set up",
+    "registerFailed": "The wallet service did not accept the new wallet: {{error}}. Nothing was kept on this device, so the phrase you were shown is not used. Start again to create a new wallet.",
+    "startAgain": "Start again"
   },
   "recoverWallet": {
     "errNotSecret": "That doesn't look like a recovery phrase (12 words) or a recovery seed (64 hex characters).",

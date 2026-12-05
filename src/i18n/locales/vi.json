@@ -156,7 +156,8 @@
     "inFlightUnknown": "Hiện không kiểm tra được trạng thái. Hãy xem Lịch sử trước khi gửi lại.",
     "inFlightCheckAgain": "Kiểm tra lại",
     "inFlightBack": "Quay lại biểu mẫu",
-    "inFlightDone": "Xong"
+    "inFlightDone": "Xong",
+    "readyToReceiveOnly": "Ví của bạn đã được cập nhật và sẵn sàng nhận. Bạn có thể gửi khi đã có coin. Ví mới cũng cần khoảng 10 phút sau khi tạo trước khi có thể gửi."
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -871,7 +872,11 @@
     "writeOnPaper": "Ghi chúng ra giấy, theo thứ tự.",
     "written": "Tôi đã ghi lại",
     "alsoFile": "Cũng lưu tệp sao lưu mã hóa",
-    "fillAllBlanks": "Điền mọi từ còn thiếu để tiếp tục."
+    "fillAllBlanks": "Điền mọi từ còn thiếu để tiếp tục.",
+    "finishingSetup": "Đang hoàn tất thiết lập ví của bạn…",
+    "registerFailedTitle": "Không thể thiết lập ví của bạn",
+    "registerFailed": "Dịch vụ ví không chấp nhận ví mới: {{error}}. Không có gì được giữ lại trên thiết bị này, nên cụm từ bạn đã thấy sẽ không được dùng. Hãy bắt đầu lại để tạo ví mới.",
+    "startAgain": "Bắt đầu lại"
   },
   "recoverWallet": {
     "errNotSecret": "Đó không phải cụm từ khôi phục (12 từ) hay hạt giống (64 ký tự hex).",
@@ -1015,7 +1020,9 @@
       "node_unverifiable": "Nút chưa xác nhận được vị trí đã lưu. Tiến độ được giữ; sẽ thử lại sớm.",
       "checkpoint_io": "Không đọc được tiến độ đã lưu trên thiết bị này. Sẽ thử lại sớm."
     },
-    "downloadingChain": "Đang tải dữ liệu chuỗi… {{pct}}%"
+    "downloadingChain": "Đang tải dữ liệu chuỗi… {{pct}}%",
+    "readyToReceiveLabel": "Sẵn sàng nhận",
+    "readyToReceiveDetail": "Số dư của bạn đã được cập nhật. Bạn có thể nhận coin ngay bây giờ."
   },
   "desktopServices": {
     "desktopOnly": "Tính năng này có sẵn trên ứng dụng máy tính."
@@ -1232,7 +1239,8 @@
     "paid_other": "Đã trả {{payees}} người nhận trong {{count}} giao dịch.",
     "custodial": "Gửi hàng loạt cần walletd tự lưu trữ chứa hạt giống ví này. Ứng dụng sẽ không tải hạt giống lên.",
     "partial": "Đã trả {{done}} trên {{total}} người nhận, rồi dừng ở dòng {{line}}: {{error}}. Xóa các dòng đã trả trước khi thử lại.",
-    "decimalComma": "Dòng {{line}}: dùng dấu chấm cho phần thập phân (1.5, không phải 1,5). Dấu phẩy ngăn cách địa chỉ, số tiền và ghi chú."
+    "decimalComma": "Dòng {{line}}: dùng dấu chấm cho phần thập phân (1.5, không phải 1,5). Dấu phẩy ngăn cách địa chỉ, số tiền và ghi chú.",
+    "inFlight": "Một khoản thanh toán hàng loạt đang được gửi. Hãy chờ nó xong trước khi bắt đầu khoản thanh toán khác."
   },
   "walletMaintenance": {
     "title": "Đồng",

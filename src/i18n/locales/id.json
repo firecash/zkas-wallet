@@ -156,7 +156,8 @@
     "inFlightUnknown": "Statusnya tidak bisa diperiksa sekarang. Lihat Riwayat sebelum mengirimnya lagi.",
     "inFlightCheckAgain": "Periksa lagi",
     "inFlightBack": "Kembali ke formulir",
-    "inFlightDone": "Selesai"
+    "inFlightDone": "Selesai",
+    "readyToReceiveOnly": "Dompet Anda sudah terbaru dan siap menerima. Anda bisa mengirim setelah punya koin. Dompet baru juga perlu sekitar 10 menit setelah dibuat sebelum bisa mengirim."
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -880,7 +881,11 @@
     "writeOnPaper": "Tulis di kertas, berurutan.",
     "written": "Saya sudah menuliskannya",
     "alsoFile": "Simpan juga file cadangan terenkripsi",
-    "fillAllBlanks": "Isi setiap kata yang hilang untuk melanjutkan."
+    "fillAllBlanks": "Isi setiap kata yang hilang untuk melanjutkan.",
+    "finishingSetup": "Menyelesaikan penyiapan dompet Anda…",
+    "registerFailedTitle": "Dompet Anda tidak dapat disiapkan",
+    "registerFailed": "Layanan dompet tidak menerima dompet baru: {{error}}. Tidak ada yang disimpan di perangkat ini, jadi frasa yang ditunjukkan kepada Anda tidak dipakai. Mulai lagi untuk membuat dompet baru.",
+    "startAgain": "Mulai lagi"
   },
   "recoverWallet": {
     "errNotSecret": "Itu bukan frasa pemulihan (12 kata) atau seed pemulihan (64 karakter hex).",
@@ -1024,7 +1029,9 @@
       "node_unverifiable": "Node belum bisa mengonfirmasi posisi tersimpan. Kemajuan tetap; segera dicoba lagi.",
       "checkpoint_io": "Kemajuan tersimpan tidak bisa dibaca di perangkat ini. Segera dicoba lagi."
     },
-    "downloadingChain": "Mengunduh data rantai… {{pct}}%"
+    "downloadingChain": "Mengunduh data rantai… {{pct}}%",
+    "readyToReceiveLabel": "Siap menerima",
+    "readyToReceiveDetail": "Saldo Anda sudah terbaru. Anda bisa menerima koin sekarang."
   },
   "desktopServices": {
     "desktopOnly": "Kontrol ini tersedia di aplikasi desktop."
@@ -1275,7 +1282,8 @@
     "paid_other": "Dibayar {{payees}} penerima dalam {{count}} transaksi.",
     "custodial": "Kirim massal butuh walletd mandiri yang menyimpan seed dompet ini. Aplikasi tidak akan unggah seed Anda.",
     "partial": "Membayar {{done}} dari {{total}} penerima, lalu berhenti di baris {{line}}: {{error}}. Hapus baris yang sudah dibayar sebelum mencoba lagi.",
-    "decimalComma": "Baris {{line}}: gunakan titik untuk desimal (1.5, bukan 1,5). Koma memisahkan alamat, jumlah, dan catatan."
+    "decimalComma": "Baris {{line}}: gunakan titik untuk desimal (1.5, bukan 1,5). Koma memisahkan alamat, jumlah, dan catatan.",
+    "inFlight": "Pembayaran massal sedang dikirim. Tunggu sampai selesai sebelum memulai pembayaran lain."
   },
   "walletMaintenance": {
     "title": "Koin",

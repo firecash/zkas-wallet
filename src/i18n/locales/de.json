@@ -156,7 +156,8 @@
     "inFlightUnknown": "Der Status lässt sich gerade nicht prüfen. Sieh im Verlauf nach, bevor du sie erneut sendest.",
     "inFlightCheckAgain": "Erneut prüfen",
     "inFlightBack": "Zurück zum Formular",
-    "inFlightDone": "Fertig"
+    "inFlightDone": "Fertig",
+    "readyToReceiveOnly": "Deine Wallet ist aktuell und bereit zum Empfangen. Senden kannst du, sobald du Münzen hast. Eine neue Wallet braucht außerdem etwa 10 Minuten nach dem Erstellen, bevor sie senden kann."
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -734,7 +735,9 @@
       "node_unverifiable": "Der Node kann die gespeicherte Position noch nicht bestätigen. Der Fortschritt bleibt; neuer Versuch gleich.",
       "checkpoint_io": "Der gespeicherte Fortschritt konnte auf diesem Gerät nicht gelesen werden. Neuer Versuch gleich."
     },
-    "downloadingChain": "Lade Chain-Daten… {{pct}}%"
+    "downloadingChain": "Lade Chain-Daten… {{pct}}%",
+    "readyToReceiveLabel": "Bereit zum Empfangen",
+    "readyToReceiveDetail": "Dein Guthaben ist aktuell. Du kannst jetzt Münzen empfangen."
   },
   "desktopServices": {
     "desktopOnly": "Diese Steuerung gibt es nur in der Desktop-App."
@@ -868,7 +871,11 @@
     "writeOnPaper": "Schreib sie der Reihe nach auf Papier.",
     "written": "Ich hab's notiert",
     "alsoFile": "Auch verschlüsseltes Backup speichern",
-    "fillAllBlanks": "Fülle jedes fehlende Wort aus, um fortzufahren."
+    "fillAllBlanks": "Fülle jedes fehlende Wort aus, um fortzufahren.",
+    "finishingSetup": "Deine Wallet wird fertig eingerichtet…",
+    "registerFailedTitle": "Deine Wallet konnte nicht eingerichtet werden",
+    "registerFailed": "Der Wallet-Dienst hat die neue Wallet nicht angenommen: {{error}}. Auf diesem Gerät wurde nichts behalten, die gezeigte Phrase wird also nicht verwendet. Fang neu an, um eine neue Wallet zu erstellen.",
+    "startAgain": "Neu anfangen"
   },
   "recoverWallet": {
     "errNotSecret": "Das sieht nicht nach einer Wiederherstellungsphrase (12 Wörter) oder einem Seed (64 Hex-Zeichen) aus.",
@@ -1238,7 +1245,8 @@
     "paid_other": "{{payees}} Empfänger in {{count}} Transaktionen bezahlt.",
     "custodial": "Stapel-Senden benötigt einen selbst gehosteten walletd, der das Seed dieses Wallets hält. Diese App lädt Ihr Seed nicht hoch, um es zu aktivieren.",
     "partial": "{{done}} von {{total}} Empfängern bezahlt, dann bei Zeile {{line}} angehalten: {{error}}. Entferne die bezahlten Zeilen, bevor du es erneut versuchst.",
-    "decimalComma": "Zeile {{line}}: Dezimalstellen mit Punkt schreiben (1.5, nicht 1,5). Kommas trennen Adresse, Betrag und Notiz."
+    "decimalComma": "Zeile {{line}}: Dezimalstellen mit Punkt schreiben (1.5, nicht 1,5). Kommas trennen Adresse, Betrag und Notiz.",
+    "inFlight": "Eine Sammelzahlung wird gerade gesendet. Warte, bis sie fertig ist, bevor du eine weitere Zahlung startest."
   },
   "nodeStartDialog": {
     "inbound": "Eingehende Peers erlauben",

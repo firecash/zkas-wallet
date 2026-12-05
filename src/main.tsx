@@ -2,7 +2,7 @@
 // from the accessor itself, and one unguarded read anywhere took the whole
 // wallet down with an unrecoverable error screen.
 import "./lib/storage-shim";
-import { browserBirthday, browserModeChosen, browserRegistered, browserRescanFrom, setBrowserWalletResolver, shouldReloadForIsolation, syncCrossOriginIsolation } from "./webengine";
+import { browserBirthday, browserModeChosen, browserRegisterAddress, browserRegistered, browserRescanFrom, setBrowserWalletResolver, shouldReloadForIsolation, syncCrossOriginIsolation } from "./webengine";
 import { resolveDeviceSeed, knownBirthday, findOrphanedSeed, setDeviceSeed } from "./lib/deviceseed";
 import { addressFromSeed } from "./signer";
 
@@ -32,7 +32,17 @@ setBrowserWalletResolver(async () => {
   // Not registered here yet (mid-create, or an existing wallet just switched to this mode): no
   // wallet for now, as a service reports one it was never told about. The app then registers it
   // (its own create step, or its re-register of a known wallet with the known birthday).
-  if (!browserRegistered(address)) return null;
+  //
+  // ...except a wallet this browser already knows: the address it showed last (the status cache,
+  // this token's) with a birthday on record. That is an existing wallet switched to this mode, and
+  // answering "no wallet" for it only made the app wait out its missing-wallet tolerance (~10 s of
+  // polls, measured 5 Dec) before re-registering it with that same birthday. A create never
+  // matches: its address is not in the cache until it has been registered and shown.
+  if (!browserRegistered(address)) {
+    const kb = loadStatusCache()?.address === address ? knownBirthday(address) : 0;
+    if (!(kb > 0)) return null;
+    browserRegisterAddress(address, kb);
+  }
   const rescan = browserRescanFrom(address);
   if (rescan !== null) return { seedHex, address, birthday: rescan };
   const known = [knownBirthday(address), browserBirthday(address)].filter((b) => b > 0);
@@ -71,7 +81,7 @@ import { takePendingViewKey, type PendingWatch } from "./lib/watchadopt";
 import { ConfirmWatch } from "./ConfirmWatch";
 import { BootLoader } from "./components/BootLoader";
 import { listWallets } from "./wallets";
-import { isNative, loadStatusCache, setBase } from "./api";
+import { isNative, loadStatusCache, prefetchStatus, setBase } from "./api";
 import { embeddedChainFilesUrl, embeddedChosen, ensureEmbedded, setEmbeddedFastSync } from "./embedded";
 import { bgSyncReconfigure } from "./bgsync";
 import { internalRouteFromLink, queuePaymentLink } from "./paymentlinks";
@@ -575,6 +585,19 @@ async function boot() {
     } catch {
       /* the app continues on localStorage alone, exactly as before */
     }
+  }
+
+  // Start the first status request NOW, in parallel with the wallet screen's chunk, instead of
+  // after it has loaded and mounted (see prefetchStatus). Only where that first poll would run at
+  // once anyway: a web page on a wallet service, nothing to ask first, nothing locked. Desktop,
+  // the phone's own engine and browser mode start their own engines; a first-run chooser must
+  // contact nothing; a locked app does not poll until it is opened.
+  try {
+    if (!isDesktop() && !isNative() && !embeddedChosen() && !browserModeChosen() && !askNode && !locked && !pendingWatch && !isLockEnabled()) {
+      prefetchStatus();
+    }
+  } catch {
+    /* the app's own first poll asks instead */
   }
 
   syncTrayLabels();

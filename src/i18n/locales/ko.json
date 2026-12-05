@@ -156,7 +156,8 @@
     "inFlightUnknown": "지금은 상태를 확인할 수 없습니다. 다시 보내기 전에 내역을 확인하세요.",
     "inFlightCheckAgain": "다시 확인",
     "inFlightBack": "양식으로 돌아가기",
-    "inFlightDone": "완료"
+    "inFlightDone": "완료",
+    "readyToReceiveOnly": "지갑이 최신 상태이며 받을 준비가 되었습니다. 코인이 있으면 보낼 수 있습니다. 새 지갑은 만든 뒤 보내기까지 약 10분이 더 필요합니다."
   },
   "sign": {
     "title": "메시지 서명",
@@ -880,7 +881,11 @@
     "writeOnPaper": "종이에 순서대로 적으세요.",
     "written": "기록 완료",
     "alsoFile": "암호화된 백업 파일도 저장",
-    "fillAllBlanks": "계속하려면 모든 빈칸을 채우세요."
+    "fillAllBlanks": "계속하려면 모든 빈칸을 채우세요.",
+    "finishingSetup": "지갑 설정을 마무리하는 중…",
+    "registerFailedTitle": "지갑을 설정하지 못했습니다",
+    "registerFailed": "지갑 서비스가 새 지갑을 받아들이지 않았습니다: {{error}}. 이 기기에는 아무것도 저장되지 않았으므로 표시된 문구는 사용되지 않습니다. 처음부터 다시 시작해 새 지갑을 만드세요.",
+    "startAgain": "처음부터 다시"
   },
   "recoverWallet": {
     "errNotSecret": "복구 구문(12단어) 또는 복구 시드(64자 16진수)가 아닙니다.",
@@ -1098,7 +1103,9 @@
       "node_unverifiable": "노드가 아직 저장된 위치를 확인할 수 없습니다. 진행 상황은 유지되며 곧 다시 시도합니다.",
       "checkpoint_io": "이 기기에서 저장된 진행 상황을 읽지 못했습니다. 곧 다시 시도합니다."
     },
-    "downloadingChain": "체인 데이터 다운로드 중… {{pct}}%"
+    "downloadingChain": "체인 데이터 다운로드 중… {{pct}}%",
+    "readyToReceiveLabel": "받을 준비 완료",
+    "readyToReceiveDetail": "잔액이 최신 상태입니다. 지금 코인을 받을 수 있습니다."
   },
   "desktopServices": {
     "desktopOnly": "이 기능은 데스크톱 앱에서 사용 가능합니다."
@@ -1275,7 +1282,8 @@
     "paid_other": "{{count}}건 트랜잭션으로 {{payees}}명 지급 완료.",
     "custodial": "일괄 보내기는 이 지갑의 시드를 보유한 자체 호스팅 walletd가 필요합니다. 이 앱은 시드를 업로드하지 않습니다.",
     "partial": "{{total}}명 중 {{done}}명에게 지급한 뒤 {{line}}번째 줄에서 멈췄습니다: {{error}}. 다시 시도하기 전에 지급된 줄을 지우세요.",
-    "decimalComma": "{{line}}번째 줄: 소수점은 마침표로 쓰세요(1,5가 아니라 1.5). 쉼표는 주소, 금액, 메모를 구분합니다."
+    "decimalComma": "{{line}}번째 줄: 소수점은 마침표로 쓰세요(1,5가 아니라 1.5). 쉼표는 주소, 금액, 메모를 구분합니다.",
+    "inFlight": "일괄 결제를 보내는 중입니다. 다른 결제를 시작하기 전에 끝날 때까지 기다려 주세요."
   },
   "walletMaintenance": {
     "title": "코인",

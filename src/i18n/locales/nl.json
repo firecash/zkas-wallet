@@ -156,7 +156,8 @@
     "inFlightUnknown": "De status kan nu niet worden gecontroleerd. Kijk in de geschiedenis voordat je hem opnieuw verstuurt.",
     "inFlightCheckAgain": "Opnieuw controleren",
     "inFlightBack": "Terug naar het formulier",
-    "inFlightDone": "Klaar"
+    "inFlightDone": "Klaar",
+    "readyToReceiveOnly": "Je wallet is bijgewerkt en klaar om te ontvangen. Je kunt versturen zodra je munten hebt. Een nieuwe wallet heeft na het aanmaken ook nog ongeveer 10 minuten nodig voordat hij kan versturen."
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -880,7 +881,11 @@
     "writeOnPaper": "Schrijf ze op papier, in volgorde.",
     "written": "Ik heb het opgeschreven",
     "alsoFile": "Bewaar ook een versleuteld back-upbestand",
-    "fillAllBlanks": "Vul elk ontbrekend woord in om door te gaan."
+    "fillAllBlanks": "Vul elk ontbrekend woord in om door te gaan.",
+    "finishingSetup": "Je wallet wordt afgerond…",
+    "registerFailedTitle": "Je wallet kon niet worden ingesteld",
+    "registerFailed": "De walletdienst heeft de nieuwe wallet niet geaccepteerd: {{error}}. Er is niets op dit apparaat bewaard, dus de zin die je zag wordt niet gebruikt. Begin opnieuw om een nieuwe wallet te maken.",
+    "startAgain": "Opnieuw beginnen"
   },
   "recoverWallet": {
     "errNotSecret": "Dat lijkt geen herstelzin (12 woorden) of herstel-seed (64 hex-tekens).",
@@ -1058,7 +1063,9 @@
       "node_unverifiable": "De node kan de opgeslagen positie nog niet bevestigen. Voortgang blijft; zo een nieuwe poging.",
       "checkpoint_io": "De opgeslagen voortgang kon op dit apparaat niet worden gelezen. Zo een nieuwe poging."
     },
-    "downloadingChain": "Chaingegevens downloaden… {{pct}}%"
+    "downloadingChain": "Chaingegevens downloaden… {{pct}}%",
+    "readyToReceiveLabel": "Klaar om te ontvangen",
+    "readyToReceiveDetail": "Je saldo is bijgewerkt. Je kunt nu munten ontvangen."
   },
   "desktopServices": {
     "desktopOnly": "Dit onderdeel is beschikbaar in de desktop-app."
@@ -1275,7 +1282,8 @@
     "paid_other": "{{payees}} ontvangers betaald in {{count}} transacties.",
     "custodial": "Batch verzenden heeft een self-hosted walletd nodig die het seed van deze portemonnee heeft. Deze app uploadt je seed niet om dit in te schakelen.",
     "partial": "{{done}} van {{total}} ontvangers betaald, daarna gestopt bij regel {{line}}: {{error}}. Haal de betaalde regels weg voordat je het opnieuw probeert.",
-    "decimalComma": "Regel {{line}}: gebruik een punt voor decimalen (1.5, niet 1,5). Komma's scheiden adres, bedrag en notitie."
+    "decimalComma": "Regel {{line}}: gebruik een punt voor decimalen (1.5, niet 1,5). Komma's scheiden adres, bedrag en notitie.",
+    "inFlight": "Er wordt een groepsbetaling verstuurd. Wacht tot die klaar is voordat je een andere betaling start."
   },
   "walletMaintenance": {
     "title": "Munten",

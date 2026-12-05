@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync, writeFileSync } from "node:fs";
 import { versionDefines } from "./buildinfo";
@@ -64,10 +64,40 @@ function deferAppCss() {
   };
 }
 
+// The wallet screen (App) is a lazy chunk, so the browser only learned it existed after the
+// entry bundle had downloaded and run: one more round trip, in series, before the welcome
+// screen (measured on the live site, 5 Dec: App requested ~90 ms after the entry finished,
+// over a link where a request costs ~0.4-0.6 s). A modulepreload hint lets it download in
+// parallel with the entry. Only the App chunk and the chunks it imports statically; the
+// route pages stay lazy.
+function preloadAppChunk(): Plugin {
+  return {
+    name: "preload-app-chunk",
+    apply: "build",
+    enforce: "post",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        const chunks = Object.values(bundle).flatMap((c) => (c.type === "chunk" ? [c] : []));
+        // By the module it carries: the chunk has no facade (other chunks import from it too).
+        const app = chunks.find((c) => Object.keys(c.modules).some((id) => /[\\/]src[\\/]App\.tsx$/.test(id)));
+        if (!app) return html;
+        const entry = chunks.find((c) => c.isEntry);
+        const inEntry = new Set([entry?.fileName, ...(entry?.imports ?? [])]);
+        const files = [app.fileName, ...(app.imports ?? [])].filter((f) => !inEntry.has(f));
+        const links = files.map((f) => `<link rel="modulepreload" crossorigin href="./${f}">`).join("\n    ");
+        return html.replace("</head>", `    ${links}\n  </head>`);
+      },
+    },
+  };
+}
+
 // Static SPA. It talks to the user's LOCAL firecash-walletd (default
 // http://127.0.0.1:8501), so the keys never touch this page's origin.
 export default defineConfig({
-  plugins: [react(), deferAppCss(), stampServiceWorker()],
+  plugins: [react(), deferAppCss(), preloadAppChunk(), stampServiceWorker()],
   define: versionDefines(),
   base: "./",
   build: { outDir: "dist" },

@@ -41,6 +41,10 @@ export interface SendJob {
   /// What the screen that started it would have shown on failure; read by a screen that
   /// mounted while it ran (the starter's own state died with it).
   error?: string;
+  /// A batch payment (Wallet tools). Absent: one payment from the Send screen.
+  kind?: "batch";
+  /// What the screen that started it would have shown on success, for one that mounted later.
+  result?: string;
 }
 
 let job: SendJob | null = null;
@@ -56,9 +60,13 @@ export function sendInProgress(): boolean {
   return !!job && !job.settled;
 }
 
-export function beginSendJob(info: { token: string; to: string; amountFc: number }): void {
+/// `persist: false` keeps the job in memory only. A batch payment is several payments, each sent
+/// under its own request id (noncustodial.ts keeps those); the single-payment marker, which the
+/// Send screen turns into "this payment to X may have gone out", would name one line of it as
+/// the whole and check only the last line's id.
+export function beginSendJob(info: { token: string; to: string; amountFc: number; kind?: "batch" }, opts?: { persist?: boolean }): void {
   job = { ...info, startedAt: Date.now(), stage: null, progress: null, settled: false };
-  saveSendMarker({ token: info.token, to: info.to, amountFc: info.amountFc, at: Date.now() });
+  if (opts?.persist !== false) saveSendMarker({ token: info.token, to: info.to, amountFc: info.amountFc, at: Date.now() });
   emit();
 }
 
@@ -73,9 +81,9 @@ export function updateSendJob(stage: JobStage, progress?: JobProgress): void {
  * anything could have gone out), so the persisted marker goes; an unknown outcome keeps it, so
  * the next visit asks walletd instead of guessing.
  */
-export function endSendJob(definite: boolean, error?: string): void {
+export function endSendJob(definite: boolean, error?: string, result?: string): void {
   if (job) {
-    job = { ...job, settled: true, stage: null, error };
+    job = { ...job, settled: true, stage: null, error, result };
     emit();
   }
   if (definite) clearSendMarker();
@@ -148,7 +156,8 @@ function saveSendMarker(m: SendMarker): void {
 /** Called by sendNonCustodial with the request id, before /prepare. */
 export function noteSendRequestId(rid: string): void {
   const m = loadSendMarker();
-  if (!m || !job || job.settled) return;
+  // A batch keeps no marker: one left by an EARLIER payment must not take a batch line's id.
+  if (!m || !job || job.settled || job.kind === "batch") return;
   saveSendMarker({ ...m, rid });
 }
 

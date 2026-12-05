@@ -173,7 +173,8 @@
     "inFlightUnknown": "Statusnya tidak dapat disemak sekarang. Lihat Sejarah sebelum menghantarnya semula.",
     "inFlightCheckAgain": "Semak semula",
     "inFlightBack": "Kembali ke borang",
-    "inFlightDone": "Selesai"
+    "inFlightDone": "Selesai",
+    "readyToReceiveOnly": "Dompet anda sudah terkini dan sedia untuk menerima. Anda boleh menghantar apabila anda mempunyai syiling. Dompet baharu juga memerlukan kira-kira 10 minit selepas dicipta sebelum boleh menghantar."
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -871,7 +872,11 @@
     "writeOnPaper": "Tulis di atas kertas, mengikut urutan.",
     "written": "Saya sudah mencatatnya",
     "alsoFile": "Simpan juga fail sandaran disulitkan",
-    "fillAllBlanks": "Isi setiap perkataan yang hilang untuk teruskan."
+    "fillAllBlanks": "Isi setiap perkataan yang hilang untuk teruskan.",
+    "finishingSetup": "Sedang menyiapkan tetapan dompet anda…",
+    "registerFailedTitle": "Dompet anda tidak dapat disediakan",
+    "registerFailed": "Perkhidmatan dompet tidak menerima dompet baharu: {{error}}. Tiada apa-apa disimpan pada peranti ini, jadi frasa yang ditunjukkan kepada anda tidak digunakan. Mula semula untuk mencipta dompet baharu.",
+    "startAgain": "Mula semula"
   },
   "recoverWallet": {
     "errNotSecret": "Itu bukan frasa pemulihan (12 perkataan) atau benih pemulihan (64 aksara hex).",
@@ -1024,7 +1029,9 @@
       "node_unverifiable": "Nod belum dapat mengesahkan kedudukan tersimpan. Kemajuan kekal; cuba lagi sebentar lagi.",
       "checkpoint_io": "Kemajuan tersimpan tidak dapat dibaca pada peranti ini. Cuba lagi sebentar lagi."
     },
-    "downloadingChain": "Memuat turun data rantai… {{pct}}%"
+    "downloadingChain": "Memuat turun data rantai… {{pct}}%",
+    "readyToReceiveLabel": "Sedia untuk menerima",
+    "readyToReceiveDetail": "Baki anda sudah terkini. Anda boleh menerima syiling sekarang."
   },
   "desktopServices": {
     "desktopOnly": "Kawalan ini ada dalam aplikasi desktop."
@@ -1241,7 +1248,8 @@
     "paid_other": "Dibayar {{payees}} penerima dalam {{count}} transaksi.",
     "custodial": "Hantar kelompok perlukan walletd sendiri yang pegang benih dompet ini. Aplikasi ini tak akan muat naik benih anda untuk mengaktifkannya.",
     "partial": "Membayar {{done}} daripada {{total}} penerima, kemudian berhenti di baris {{line}}: {{error}}. Buang baris yang sudah dibayar sebelum mencuba lagi.",
-    "decimalComma": "Baris {{line}}: guna titik untuk perpuluhan (1.5, bukan 1,5). Koma memisahkan alamat, jumlah dan nota."
+    "decimalComma": "Baris {{line}}: guna titik untuk perpuluhan (1.5, bukan 1,5). Koma memisahkan alamat, jumlah dan nota.",
+    "inFlight": "Pembayaran pukal sedang dihantar. Tunggu sehingga ia selesai sebelum memulakan pembayaran lain."
   },
   "walletMaintenance": {
     "title": "Syiling",

@@ -156,7 +156,8 @@
     "inFlightUnknown": "Durum şu anda kontrol edilemedi. Tekrar göndermeden önce Geçmiş'e bakın.",
     "inFlightCheckAgain": "Tekrar kontrol et",
     "inFlightBack": "Forma dön",
-    "inFlightDone": "Tamam"
+    "inFlightDone": "Tamam",
+    "readyToReceiveOnly": "Cüzdanınız güncel ve almaya hazır. Coininiz olduğunda gönderebilirsiniz. Yeni bir cüzdanın gönderebilmesi için oluşturulduktan sonra ayrıca yaklaşık 10 dakika geçmesi gerekir."
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -846,7 +847,11 @@
     "writeOnPaper": "Sırayla kağıda yazın.",
     "written": "Yazdım",
     "alsoFile": "Ayrıca şifreli bir yedek dosyası kaydedin",
-    "fillAllBlanks": "Devam etmek için her boşluğu doldurun."
+    "fillAllBlanks": "Devam etmek için her boşluğu doldurun.",
+    "finishingSetup": "Cüzdanınızın kurulumu tamamlanıyor…",
+    "registerFailedTitle": "Cüzdanınız kurulamadı",
+    "registerFailed": "Cüzdan hizmeti yeni cüzdanı kabul etmedi: {{error}}. Bu cihazda hiçbir şey saklanmadı, bu yüzden size gösterilen ifade kullanılmıyor. Yeni bir cüzdan oluşturmak için baştan başlayın.",
+    "startAgain": "Baştan başla"
   },
   "recoverWallet": {
     "errNotSecret": "Bu bir kurtarma ifadesi (12 kelime) veya kurtarma tohumu (64 hex karakter) gibi görünmüyor.",
@@ -990,7 +995,9 @@
       "node_unverifiable": "Düğüm kayıtlı konumu henüz doğrulayamıyor. İlerleme korunur; birazdan tekrar denenir.",
       "checkpoint_io": "Kayıtlı ilerleme bu cihazda okunamadı. Birazdan tekrar denenir."
     },
-    "downloadingChain": "Zincir verisi indiriliyor… %{{pct}}"
+    "downloadingChain": "Zincir verisi indiriliyor… %{{pct}}",
+    "readyToReceiveLabel": "Almaya hazır",
+    "readyToReceiveDetail": "Bakiyeniz güncel. Artık coin alabilirsiniz."
   },
   "desktopServices": {
     "desktopOnly": "Bu kontrol yalnızca masaüstü uygulamasında kullanılabilir."
@@ -1207,7 +1214,8 @@
     "paid_other": "{{payees}} alıcıya {{count}} işlemde ödendi.",
     "custodial": "Toplu gönder, bu cüzdanın tohumunu tutan kendi barındırdığınız bir walletd gerektirir. Bu uygulama etkinleştirmek için tohumunuzu yüklemez.",
     "partial": "{{total}} alıcıdan {{done}} tanesine ödendi, ardından {{line}}. satırda durdu: {{error}}. Tekrar denemeden önce ödenen satırları silin.",
-    "decimalComma": "Satır {{line}}: ondalık için nokta kullanın (1,5 değil 1.5). Virgüller adresi, tutarı ve notu ayırır."
+    "decimalComma": "Satır {{line}}: ondalık için nokta kullanın (1,5 değil 1.5). Virgüller adresi, tutarı ve notu ayırır.",
+    "inFlight": "Toplu bir ödeme gönderiliyor. Başka bir ödemeye başlamadan önce bitmesini bekleyin."
   },
   "walletMaintenance": {
     "title": "Jetonlar",

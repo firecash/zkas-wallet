@@ -73,7 +73,9 @@
       "node_unverifiable": "The node cannot confirm the wallet's saved position yet. Progress is kept; it tries again shortly.",
       "checkpoint_io": "The wallet's saved progress could not be read on this device. It tries again shortly."
     },
-    "downloadingChain": "Downloading chain data… {{pct}}%"
+    "downloadingChain": "Downloading chain data… {{pct}}%",
+    "readyToReceiveLabel": "Ready to receive",
+    "readyToReceiveDetail": "Your balance is up to date. You can receive coins now."
   },
   "desktopServices": {
     "desktopOnly": "This control is available in the desktop app."

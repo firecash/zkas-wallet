@@ -157,7 +157,8 @@
     "inFlightUnknown": "Al momento non è possibile controllarne lo stato. Guarda la cronologia prima di inviarlo di nuovo.",
     "inFlightCheckAgain": "Ricontrolla",
     "inFlightBack": "Torna al modulo",
-    "inFlightDone": "Fatto"
+    "inFlightDone": "Fatto",
+    "readyToReceiveOnly": "Il tuo portafoglio è aggiornato e pronto a ricevere. Potrai inviare quando avrai delle monete. Un portafoglio nuovo ha anche bisogno di circa 10 minuti dalla creazione prima di poter inviare."
   },
   "sign": {
     "title": "Firma messaggio",
@@ -887,7 +888,11 @@
     "writeOnPaper": "Scrivile su carta, in ordine.",
     "written": "L'ho scritta",
     "alsoFile": "Salva anche un file di backup crittografato",
-    "fillAllBlanks": "Inserisci ogni parola mancante per continuare."
+    "fillAllBlanks": "Inserisci ogni parola mancante per continuare.",
+    "finishingSetup": "Completamento della configurazione del portafoglio…",
+    "registerFailedTitle": "Non è stato possibile configurare il portafoglio",
+    "registerFailed": "Il servizio del portafoglio non ha accettato il nuovo portafoglio: {{error}}. Su questo dispositivo non è stato conservato nulla, quindi la frase che hai visto non viene usata. Ricomincia per creare un nuovo portafoglio.",
+    "startAgain": "Ricomincia"
   },
   "recoverWallet": {
     "errNotSecret": "Non sembra una frase di recupero (12 parole) o un seed di recupero (64 caratteri esadecimali).",
@@ -1034,7 +1039,9 @@
     "downloadingChain": "Download dei dati della catena… {{pct}}%",
     "aboutMinutes_many": "circa {{count}} minuti",
     "aboutHours_many": "circa {{count}} ore",
-    "behindDetail_many": "Puoi già inviare: tutto il necessario è visibile. Il wallet sta ancora leggendo i nuovi {{n}} blocchi, quindi quanto arrivato lì non è ancora conteggiato."
+    "behindDetail_many": "Puoi già inviare: tutto il necessario è visibile. Il wallet sta ancora leggendo i nuovi {{n}} blocchi, quindi quanto arrivato lì non è ancora conteggiato.",
+    "readyToReceiveLabel": "Pronto a ricevere",
+    "readyToReceiveDetail": "Il tuo saldo è aggiornato. Ora puoi ricevere monete."
   },
   "desktopServices": {
     "desktopOnly": "Questo controllo è disponibile nell'app desktop."
@@ -1448,7 +1455,8 @@
     "custodial": "L'invio batch richiede un walletd self-hosted che detenga il seed di questo portafoglio. Questa app non caricherà il tuo seed per abilitarlo.",
     "partial": "Pagati {{done}} destinatari su {{total}}, poi interrotto alla riga {{line}}: {{error}}. Rimuovi le righe pagate prima di riprovare.",
     "decimalComma": "Riga {{line}}: usa il punto per i decimali (1.5, non 1,5). Le virgole separano indirizzo, importo e nota.",
-    "paid_many": "Pagati {{payees}} destinatari in {{count}} transazioni."
+    "paid_many": "Pagati {{payees}} destinatari in {{count}} transazioni.",
+    "inFlight": "È in corso l'invio di un pagamento multiplo. Attendi che finisca prima di avviare un altro pagamento."
   },
   "endpointField": {
     "hint": "IP e porta di un nodo qualsiasi — non deve essere su questo computer. Es. 203.0.113.5:16110",

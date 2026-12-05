@@ -150,7 +150,26 @@ export async function verifyLocal(address: string, message: string, signatureHex
  */
 export async function fvkHex(seedHex: string): Promise<string> {
   await ensureSigner();
-  return _fvk_hex(seedHex.trim());
+  const fvk = _fvk_hex(seedHex.trim());
+  // Remember which (public) mainnet address this viewing key belongs to, once per key. Browser
+  // mode registers a wallet by its viewing key and needs the address; deriving it here, from the
+  // seed this module already holds, spares the page the 6.4 MB scanning engine it otherwise
+  // loads only to answer that one question. Addresses only: no secret is kept.
+  if (!addressByFvk.has(fvk.toLowerCase())) {
+    try {
+      addressByFvk.set(fvk.toLowerCase(), address_from_seed(seedHex.trim(), "mainnet"));
+    } catch {
+      /* not derivable here: the caller falls back to the engine */
+    }
+  }
+  return fvk;
+}
+
+const addressByFvk = new Map<string, string>();
+
+/** The mainnet address of a viewing key this page derived from a seed (see `fvkHex`), or null. */
+export function knownAddressOfFvk(fvk: string): string | null {
+  return addressByFvk.get(fvk.trim().toLowerCase()) ?? null;
 }
 
 /**

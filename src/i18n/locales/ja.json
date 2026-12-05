@@ -854,7 +854,11 @@
     "writeOnPaper": "順番に紙に書き写してください。",
     "written": "書き留めました",
     "alsoFile": "暗号化バックアップファイルも保存",
-    "fillAllBlanks": "続けるにはすべての空白を埋めてください。"
+    "fillAllBlanks": "続けるにはすべての空白を埋めてください。",
+    "finishingSetup": "ウォレットの設定を仕上げています…",
+    "registerFailedTitle": "ウォレットを設定できませんでした",
+    "registerFailed": "ウォレットサービスが新しいウォレットを受け付けませんでした: {{error}}。この端末には何も保存されていないため、表示されたフレーズは使われません。もう一度最初から新しいウォレットを作成してください。",
+    "startAgain": "最初からやり直す"
   },
   "languagePicker": {
     "label": "言語",
@@ -977,7 +981,9 @@
       "node_unverifiable": "ノードは保存位置をまだ確認できません。進捗は保持され、まもなく再試行します。",
       "checkpoint_io": "この端末で保存済みの進捗を読み込めませんでした。まもなく再試行します。"
     },
-    "downloadingChain": "チェーンデータをダウンロード中… {{pct}}%"
+    "downloadingChain": "チェーンデータをダウンロード中… {{pct}}%",
+    "readyToReceiveLabel": "受け取りの準備ができました",
+    "readyToReceiveDetail": "残高は最新です。今すぐコインを受け取れます。"
   },
   "desktopServices": {
     "desktopOnly": "この操作はデスクトップアプリでのみ利用可能です。"
@@ -1154,7 +1160,8 @@
     "paid_other": "{{payees}} 受取人に {{count}} 取引で支払いました。",
     "custodial": "一括送信には、このウォレットのシードを保持する自己ホスト型walletdが必要です。このアプリはシードをアップロードしません。",
     "partial": "{{total}}件中{{done}}件に支払い、{{line}}行目で停止しました：{{error}}。再試行の前に支払い済みの行を削除してください。",
-    "decimalComma": "{{line}}行目：小数点にはピリオドを使ってください（1,5ではなく1.5）。カンマはアドレス・金額・メモの区切りです。"
+    "decimalComma": "{{line}}行目：小数点にはピリオドを使ってください（1,5ではなく1.5）。カンマはアドレス・金額・メモの区切りです。",
+    "inFlight": "一括送金を送信中です。別の送金を始める前に、完了するまでお待ちください。"
   },
   "walletMaintenance": {
     "title": "コイン",
@@ -1913,7 +1920,8 @@
     "inFlightUnknown": "今は状態を確認できませんでした。もう一度送る前に履歴を確認してください。",
     "inFlightCheckAgain": "もう一度確認",
     "inFlightBack": "フォームに戻る",
-    "inFlightDone": "完了"
+    "inFlightDone": "完了",
+    "readyToReceiveOnly": "ウォレットは最新で、受け取りの準備ができています。コインがあれば送金できます。新しいウォレットは、作成してから送金できるようになるまで約10分かかります。"
   },
   "sign": {
     "title": "メッセージに署名",

@@ -93,7 +93,8 @@
     "inFlightUnknown": "Nie udało się teraz sprawdzić stanu. Zajrzyj do historii, zanim wyślesz ją ponownie.",
     "inFlightCheckAgain": "Sprawdź ponownie",
     "inFlightBack": "Wróć do formularza",
-    "inFlightDone": "Gotowe"
+    "inFlightDone": "Gotowe",
+    "readyToReceiveOnly": "Twój portfel jest aktualny i gotowy do odbioru. Wysyłać możesz, gdy będziesz mieć monety. Nowy portfel potrzebuje też około 10 minut od utworzenia, zanim będzie mógł wysyłać."
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -856,7 +857,11 @@
     "writeOnPaper": "Zapisz je na papierze, w kolejności.",
     "written": "Zapisałem to",
     "alsoFile": "Zapisz też zaszyfrowany plik kopii",
-    "fillAllBlanks": "Uzupełnij wszystkie brakujące słowa, aby kontynuować."
+    "fillAllBlanks": "Uzupełnij wszystkie brakujące słowa, aby kontynuować.",
+    "finishingSetup": "Kończenie konfiguracji portfela…",
+    "registerFailedTitle": "Nie udało się skonfigurować portfela",
+    "registerFailed": "Usługa portfela nie przyjęła nowego portfela: {{error}}. Na tym urządzeniu nic nie zostało zachowane, więc pokazana fraza nie jest używana. Zacznij od nowa, aby utworzyć nowy portfel.",
+    "startAgain": "Zacznij od nowa"
   },
   "recoverWallet": {
     "errNotSecret": "To nie wygląda na frazę odzyskiwania (12 słów) ani ziarno odzyskiwania (64 znaki hex).",
@@ -1078,7 +1083,9 @@
     "aboutHours_few": "około {{count}} godzin",
     "aboutHours_many": "około {{count}} godzin",
     "behindDetail_few": "Możesz już wysłać — wszystko potrzebne do płatności jest widoczne. Portfel wciąż czyta najnowsze {{n}} bloki, więc to, co w nich przyszło, nie jest jeszcze policzone.",
-    "behindDetail_many": "Możesz już wysłać — wszystko potrzebne do płatności jest widoczne. Portfel wciąż czyta najnowszych {{n}} bloków, więc to, co w nich przyszło, nie jest jeszcze policzone."
+    "behindDetail_many": "Możesz już wysłać — wszystko potrzebne do płatności jest widoczne. Portfel wciąż czyta najnowszych {{n}} bloków, więc to, co w nich przyszło, nie jest jeszcze policzone.",
+    "readyToReceiveLabel": "Gotowy do odbioru",
+    "readyToReceiveDetail": "Twoje saldo jest aktualne. Możesz już odbierać monety."
   },
   "desktopServices": {
     "desktopOnly": "Ta opcja jest dostępna w aplikacji desktopowej."
@@ -1301,7 +1308,8 @@
     "partial": "Opłacono {{done}} z {{total}} odbiorców, potem zatrzymano na wierszu {{line}}: {{error}}. Usuń opłacone wiersze przed ponowną próbą.",
     "decimalComma": "Wiersz {{line}}: użyj kropki dla części dziesiętnej (1.5, nie 1,5). Przecinki oddzielają adres, kwotę i notatkę.",
     "paid_few": "Zapłacono {{payees}} odbiorcom w {{count}} transakcjach.",
-    "paid_many": "Zapłacono {{payees}} odbiorcom w {{count}} transakcjach."
+    "paid_many": "Zapłacono {{payees}} odbiorcom w {{count}} transakcjach.",
+    "inFlight": "Trwa wysyłanie płatności zbiorczej. Poczekaj, aż się zakończy, zanim rozpoczniesz kolejną płatność."
   },
   "walletMaintenance": {
     "title": "Monety",
