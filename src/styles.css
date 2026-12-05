@@ -2643,7 +2643,7 @@ select { appearance: none; cursor: pointer; }
 .services-filters button { min-width: 0; min-height: 46px; border: 1px solid var(--border); border-radius: 12px; padding: 6px 8px; background: var(--surface); color: var(--muted); font: 600 13px/1.25 var(--sans); overflow-wrap: anywhere; cursor: pointer; }
 .services-filters button:hover { color: var(--ink); border-color: color-mix(in srgb, var(--muted) 55%, var(--border)); }
 .services-filters button span { margin-inline-start: 3px; opacity: .6; }
-.services-filters button.active { border-color: var(--ember); background: var(--ember); color: var(--ember-ink); font-weight: 750; }
+.services-filters button.active { border-color: var(--mint); background: var(--ember-soft); color: var(--ink); font-weight: 600; }
 .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .service-card { position: relative; display: flex; min-width: 0; min-height: 260px; flex-direction: column; overflow: hidden; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: transform .16s ease, border-color .16s ease, background .16s ease; }
 .service-card::after { content: ""; position: absolute; width: 170px; height: 170px; right: -105px; top: -105px; border-radius: 50%; background: var(--ember-soft); filter: blur(6px); }
@@ -3086,7 +3086,7 @@ input.mono, .host-token { font-size: 16px; }
   inset-inline-end: 12px; bottom: 12px;
   font-size: 12px; font-weight: 600;
   color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--surface);   /* opaque: it sits over the framed (always dark) live view */
   border: 1px solid var(--border);
   padding: 6px 11px; border-radius: 999px;
   text-decoration: none; backdrop-filter: blur(6px);
@@ -3627,7 +3627,7 @@ body.reduced-effects .appear { animation-duration: 0.12s; }
   /* Every page centred its own column at a different width (820 / 920 / 1080),
      so moving down the rail slid the whole layout sideways by ~110px. One
      column; a page that wants to be narrower does it on its inner content. */
-  .services-page { width: min(1080px, calc(100% - 28px)); }
+  .services-page { width: min(1048px, calc(100% - 28px)); }   /* the wallet column's content width: no sideways jump between tabs */
   .control-page, .mining-page, .explorer-page, .services-page { max-width: 1080px; }
 
   /* The connection chip is ~110px of content; `flex: 1 1 0` grew it to 795px. */
@@ -4176,3 +4176,8 @@ button { font-family: inherit; }
 :lang(ja) :is(.card h2, .eyebrow, .balance-label), :lang(zh) :is(.card h2, .eyebrow, .balance-label), :lang(ko) :is(.card h2, .eyebrow, .balance-label) {
   letter-spacing: 0;
 }
+
+/* Top line on a phone: the wallet chip keeps its name whole ("Кошелёк 1" broke after the
+   word when both chips took equal halves); the connection chip takes what is left. */
+.walletbar { flex: 0 1 auto; }
+.walletbar-name { overflow-wrap: break-word; }
