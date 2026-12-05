@@ -947,7 +947,9 @@ select { appearance: none; cursor: pointer; }
 /* A disabled PRIMARY button must not look like one: mint at half opacity still read as
    "tap me" ("Confirm & open wallet" before every word was picked). Flat and grey instead. */
 .btn:not(.ghost):not(.danger):disabled { opacity: 1; background: var(--surface-2); color: var(--muted); border: 1px dashed var(--border-2); box-shadow: none; }
-.btn.ghost:disabled { opacity: 1; color: var(--dim); border-style: dashed; }
+/* --muted, not --dim: a disabled button still has to be legible (the dashed border says it is off); --dim
+   measured 4.14:1 on the App lock card ("Speichern", phase 6 audit). */
+.btn.ghost:disabled { opacity: 1; color: var(--muted); border-style: dashed; }
 .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--ink); box-shadow: none; }
 .btn.ghost:hover { border-color: var(--ember); background: var(--ember-soft); box-shadow: none; }
 /* Destructive confirm ("Remove wallet", "Turn off & erase"): it must NOT read as
