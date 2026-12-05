@@ -580,6 +580,29 @@ memory; a cold wallet takes seconds to load. The service is best effort with no 
 need guarantees, run `zkas-walletd` yourself: it is the same binary (see *Run the daemon on
 the device* and *Test, then ship*).
 
+**From a browser extension:** call the daemon from the extension's service worker or its own
+pages, and list `https://wallet.zkas.info/*` in the manifest's `host_permissions`. Chrome then
+skips CORS for those requests: no preflight, readable responses, no origin to allow-list. A
+content script counts as the web page it runs in and is blocked; without `host_permissions`
+every request is blocked, because the daemon allows only its own web origin. (Measured on
+Chromium 151 with an MV3 extension, 5 Dec 2026.)
+
+**The engine in a browser instead of the hosted daemon** ("Run in this browser" in the reference
+wallet) is part of that wallet, not a published package. Measured with the reference wallet
+(rc32 web build, Chromium 151). The peak is the whole browser, sampled until 45 s after sync, so
+it includes the proving-key build:
+
+| Scenario | Peak memory (tab / whole browser) | Sync time, 1 thread | Sync time, threads on |
+|---|---|---|---|
+| New wallet, birthday at the tip | ~290 MB / ~690 MB | under 1 s | under 1 s |
+| Wallet restored 30 days back | ~400-450 MB / ~740-780 MB | ~7.6 min | 1.5 min (12 cores), 4 min (2 cores) |
+
+Single-threaded sync uses one core, so a 2-core machine syncs as fast as a 12-core one. Threads
+need the page served with COOP/COEP headers. The one-time proving-key build takes 3.1 s on
+one thread and 1.3-2.1 s with threads, and adds ~115-150 MB. Local storage after a 30-day sync is
+under 1 MB. A payment proof itself was not measured here; earlier measurements put it at
+7-11 s on one thread and 2.2 s with threads. Plan for at least 1 GB of free memory for the browser.
+
 ---
 
 ## Versions, pins and bug reports
