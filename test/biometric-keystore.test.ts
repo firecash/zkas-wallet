@@ -157,6 +157,39 @@ describe("fingerprint unlock keeps the secret behind an authenticated key", () =
     expect(await bio.isBiometricAvailable()).toBe(false);
   });
 
+  it("a cancelled RE-link keeps the working binding (the native store swaps keys only on success)", async () => {
+    const { bio } = await lockedDevice();
+    expect(await bio.enableBiometricUnlock(PIN)).toBe(true);
+    bioKey.store.mockImplementation(async () => {
+      throw Object.assign(new Error("cancel"), { code: "13" });
+    });
+    expect(await bio.enableBiometricUnlock(PIN)).toBe(false);
+    expect(bio.isBiometricConfigured()).toBe(true);
+    expect(bioKey.clear).not.toHaveBeenCalled();
+  });
+
+  it("native: re-link under a second alias, swapped in one commit after the prompt; a cancel deletes only the new key", () => {
+    const java = readFileSync("android/app/src/main/java/com/firecash/wallet/BiometricKeyPlugin.java", "utf8");
+    const store = java.slice(java.indexOf("public void store("), java.indexOf("public void unlock("));
+    // Nothing deletes the live key before the prompt.
+    const beforePrompt = store.slice(0, store.indexOf("prompt(call"));
+    expect(beforePrompt).not.toMatch(/deleteKey\(oldAlias\)|deleteKey\(\)|clearAll\(\)/);
+    expect(beforePrompt).toContain("createKey(newAlias)");
+    expect(store).toMatch(/putString\("alias", newAlias\)[\s\S]*\.commit\(\)[\s\S]*deleteKey\(oldAlias\)/);
+    expect(store).toMatch(/new Runnable\(\)[\s\S]*deleteKey\(newAlias\)/);
+  });
+
+  it("native: a ciphertext that fails its tag is an invalidated binding; strong biometrics only", () => {
+    const java = readFileSync("android/app/src/main/java/com/firecash/wallet/BiometricKeyPlugin.java", "utf8");
+    const unlock = java.slice(java.indexOf("public void unlock("), java.indexOf("public void clear("));
+    expect(unlock).toMatch(/catch \(AEADBadTagException e\) \{[\s\S]*clearAll\(\);[\s\S]*"invalidated"/);
+    expect(java).toContain("canAuthenticate(STRONG)");
+    expect(java).toContain(".setAllowedAuthenticators(STRONG)");
+    expect(java).toContain("BiometricManager.Authenticators.BIOMETRIC_STRONG");
+    expect(java).not.toMatch(/canAuthenticate\(\)/);
+    expect(readFileSync("android/app/build.gradle", "utf8")).toContain('"androidx.biometric:biometric:1.1.0"');
+  });
+
   it("native: the key needs a fingerprint and is used only through the prompt's CryptoObject", () => {
     const java = readFileSync("android/app/src/main/java/com/firecash/wallet/BiometricKeyPlugin.java", "utf8");
     expect(java).toContain(".setUserAuthenticationRequired(true)");

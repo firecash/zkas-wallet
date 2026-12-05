@@ -20,6 +20,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.concurrent.atomic.AtomicBoolean;
+import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -43,10 +44,29 @@ import javax.crypto.spec.GCMParameterSpec;
  *
  * The ciphertext lives in this app's private SharedPreferences; without the key it is
  * useless, and the key never leaves the Keystore.
+ *
+ * Re-linking (store) never touches the working binding until the new one exists: the new key
+ * is generated under the OTHER of two aliases, and the prefs switch to it (ciphertext, IV and
+ * alias in one commit) only after the prompt succeeded and the encrypt went through. A cancel
+ * or a failure deletes the new key and leaves the old binding exactly as it was. (The previous
+ * code deleted the key before the prompt, so a cancel left a ciphertext whose key no longer
+ * existed: every later unlock prompted and then failed.)
+ *
+ * Strong biometrics only (androidx.biometric 1.1.0): availability is
+ * canAuthenticate(BIOMETRIC_STRONG) and the prompt allows only BIOMETRIC_STRONG. A key with
+ * setUserAuthenticationRequired and no validity window can only be unlocked by a Class 3
+ * (strong) biometric anyway; asking 1.0.1's no-argument check, which also accepts weak
+ * sensors such as most face unlock, reported "available" on face-only phones whose prompt
+ * could then never release the key, and the fingerprint option silently stopped working.
  */
 @CapacitorPlugin(name = "BiometricKey")
 public class BiometricKeyPlugin extends Plugin {
     private static final String KEY_ALIAS = "zkas_applock_biometric_v1";
+    /** The second alias store() alternates to, so a new key never replaces the working one
+     *  before it has been used once. Which alias is current is in the prefs ("alias"); absent
+     *  means KEY_ALIAS (every binding written before the alternation existed). */
+    private static final String KEY_ALIAS_B = "zkas_applock_biometric_v1b";
+    private static final int STRONG = BiometricManager.Authenticators.BIOMETRIC_STRONG;
     private static final String PREFS = "zkas_biometric_key";
     private static final String TRANSFORM = "AES/GCM/NoPadding";
 
@@ -58,7 +78,7 @@ public class BiometricKeyPlugin extends Plugin {
     @PluginMethod
     public void isAvailable(PluginCall call) {
         JSObject ret = new JSObject();
-        int r = BiometricManager.from(getContext()).canAuthenticate();
+        int r = BiometricManager.from(getContext()).canAuthenticate(STRONG);
         ret.put("isAvailable", r == BiometricManager.BIOMETRIC_SUCCESS);
         ret.put("code", r);
         call.resolve(ret);
@@ -80,13 +100,16 @@ public class BiometricKeyPlugin extends Plugin {
             call.reject("no secret", "bad-input");
             return;
         }
+        final String oldAlias = activeAlias();
+        final String newAlias = KEY_ALIAS.equals(oldAlias) ? KEY_ALIAS_B : KEY_ALIAS;
         final Cipher cipher;
         try {
-            deleteKey();
-            SecretKey key = createKey();
+            deleteKey(newAlias); // a leftover from an interrupted earlier attempt, never the live one
+            SecretKey key = createKey(newAlias);
             cipher = Cipher.getInstance(TRANSFORM);
             cipher.init(Cipher.ENCRYPT_MODE, key);
         } catch (Exception e) {
+            deleteKey(newAlias);
             call.reject("could not create the key: " + e.getClass().getSimpleName(), "keystore");
             return;
         }
@@ -95,11 +118,22 @@ public class BiometricKeyPlugin extends Plugin {
             public void run(Cipher c) throws Exception {
                 byte[] ct = c.doFinal(secret.getBytes(StandardCharsets.UTF_8));
                 byte[] iv = c.getIV();
-                prefs().edit()
+                // One commit switches ciphertext, IV and alias together; only then does the old
+                // key go.
+                boolean ok = prefs().edit()
                     .putString("ct", Base64.encodeToString(ct, Base64.NO_WRAP))
                     .putString("iv", Base64.encodeToString(iv, Base64.NO_WRAP))
+                    .putString("alias", newAlias)
                     .commit();
+                if (!ok) throw new IllegalStateException("prefs not written");
+                deleteKey(oldAlias);
                 call.resolve();
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                // Cancelled or failed: the new key is dropped, the old binding still works.
+                deleteKey(newAlias);
             }
         });
     }
@@ -120,7 +154,7 @@ public class BiometricKeyPlugin extends Plugin {
             byte[] iv = Base64.decode(ivB64, Base64.NO_WRAP);
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
-            SecretKey key = (SecretKey) ks.getKey(KEY_ALIAS, null);
+            SecretKey key = (SecretKey) ks.getKey(activeAlias(), null);
             if (key == null) throw new KeyPermanentlyInvalidatedException();
             cipher = Cipher.getInstance(TRANSFORM);
             cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv));
@@ -137,12 +171,23 @@ public class BiometricKeyPlugin extends Plugin {
         prompt(call, cipher, new Done() {
             @Override
             public void run(Cipher c) throws Exception {
-                byte[] pt = c.doFinal(ct);
+                byte[] pt;
+                try {
+                    pt = c.doFinal(ct);
+                } catch (AEADBadTagException e) {
+                    // The key opens but the stored ciphertext does not match it (a binding left
+                    // half-written by an older build, or a key replaced underneath it). It can
+                    // never open again: drop it, so the next unlock asks for the PIN instead of
+                    // prompting for a fingerprint that cannot succeed.
+                    clearAll();
+                    call.reject("stored secret does not match the key", "invalidated");
+                    return;
+                }
                 JSObject ret = new JSObject();
                 ret.put("secret", new String(pt, StandardCharsets.UTF_8));
                 call.resolve(ret);
             }
-        });
+        }, null);
     }
 
     /** Forget the stored secret and the key. Safe to call when nothing is stored. */
@@ -156,13 +201,15 @@ public class BiometricKeyPlugin extends Plugin {
         void run(Cipher c) throws Exception;
     }
 
-    private void prompt(final PluginCall call, final Cipher cipher, final Done done) {
+    /** Runs the prompt; `onFail` (may be null) runs once when it ends in anything but success. */
+    private void prompt(final PluginCall call, final Cipher cipher, final Done done, final Runnable onFail) {
         final String title = call.getString("title", "ZKas");
         final String subtitle = call.getString("subtitle", "");
         final String description = call.getString("description", "");
         final String negative = call.getString("negativeText", "Cancel");
         final FragmentActivity activity = getActivity();
         if (activity == null) {
+            if (onFail != null) onFail.run();
             call.reject("no activity", "unavailable");
             return;
         }
@@ -176,12 +223,14 @@ public class BiometricKeyPlugin extends Plugin {
                     BiometricPrompt.CryptoObject co = result.getCryptoObject();
                     Cipher c = co == null ? null : co.getCipher();
                     if (c == null) {
+                        if (onFail != null) onFail.run();
                         call.reject("the prompt returned no key", "keystore");
                         return;
                     }
                     try {
                         done.run(c);
                     } catch (Exception e) {
+                        if (onFail != null) onFail.run();
                         call.reject("decryption failed: " + e.getClass().getSimpleName(), "keystore");
                     }
                 }
@@ -189,12 +238,14 @@ public class BiometricKeyPlugin extends Plugin {
                 @Override
                 public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                     if (!settled.compareAndSet(false, true)) return;
+                    if (onFail != null) onFail.run();
                     call.reject(errString.toString(), String.valueOf(errorCode));
                 }
                 // onAuthenticationFailed: one finger not recognised; the prompt stays up.
             });
             BiometricPrompt.PromptInfo.Builder b = new BiometricPrompt.PromptInfo.Builder()
                 .setTitle(title)
+                .setAllowedAuthenticators(STRONG)
                 .setNegativeButtonText(negative);
             if (!subtitle.isEmpty()) b.setSubtitle(subtitle);
             if (!description.isEmpty()) b.setDescription(description);
@@ -202,8 +253,14 @@ public class BiometricKeyPlugin extends Plugin {
         });
     }
 
-    private SecretKey createKey() throws Exception {
-        KeyGenParameterSpec.Builder spec = new KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+    /** The alias of the current binding's key. */
+    private String activeAlias() {
+        String a = prefs().getString("alias", KEY_ALIAS);
+        return KEY_ALIAS_B.equals(a) ? KEY_ALIAS_B : KEY_ALIAS;
+    }
+
+    private SecretKey createKey(String alias) throws Exception {
+        KeyGenParameterSpec.Builder spec = new KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
@@ -215,11 +272,11 @@ public class BiometricKeyPlugin extends Plugin {
         return kg.generateKey();
     }
 
-    private void deleteKey() {
+    private void deleteKey(String alias) {
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
-            if (ks.containsAlias(KEY_ALIAS)) ks.deleteEntry(KEY_ALIAS);
+            if (ks.containsAlias(alias)) ks.deleteEntry(alias);
         } catch (Exception ignored) {
             // nothing to delete
         }
@@ -227,6 +284,7 @@ public class BiometricKeyPlugin extends Plugin {
 
     private void clearAll() {
         prefs().edit().clear().commit();
-        deleteKey();
+        deleteKey(KEY_ALIAS);
+        deleteKey(KEY_ALIAS_B);
     }
 }
