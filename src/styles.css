@@ -595,6 +595,16 @@ a { color: var(--ember-text); }
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 .action-sheet-close:hover { color: var(--ink); border-color: var(--ember); }
+/* Send's Review button rides the bottom edge of the sheet, and above the on-screen
+   keyboard (--kb, set while the keyboard is up), so it is never out of reach. */
+.send-cta {
+  position: sticky; bottom: var(--kb, 0px); z-index: 2;
+  margin: 18px -16px calc(-22px - env(safe-area-inset-bottom));
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--bg) 14px);
+}
+.send-cta .btn { margin-top: 0; }
+.feeexact { margin: 8px 0; color: var(--ink); }
 /* The Send/Receive card inside the sheet has no card chrome of its own — the sheet
    IS the surface. Flatten it so it fills the sheet cleanly. */
 .action-sheet-body > .card {

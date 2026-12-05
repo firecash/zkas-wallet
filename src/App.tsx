@@ -6914,6 +6914,35 @@ function SendStillGoing({ marker, error, onDone }: { marker: SendMarker; error?:
   );
 }
 
+/// A fee for reading at a glance: four decimals, rounded UP so the figure never understates
+/// what the payment can cost.
+function feeRoundUp(fc: number): string {
+  return formatAmount(Math.ceil(fc * 1e4 - 1e-9) / 1e4);
+}
+
+/// The height the on-screen keyboard covers, as `--kb` on the open sheet. Phone browsers
+/// shrink the visual viewport, not the layout one, so a control pinned to the bottom of the
+/// sheet sat under the keyboard; `.send-cta` lifts itself by this much.
+function useKeyboardInset() {
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!vv) return;
+    const sheet = () => document.querySelector<HTMLElement>(".action-sheet");
+    const update = () => {
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      sheet()?.style.setProperty("--kb", covered > 80 ? `${Math.round(covered)}px` : "0px");
+    };
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    update();
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      sheet()?.style.removeProperty("--kb");
+    };
+  }, []);
+}
+
 function Send({
   status,
   onSent,
@@ -7159,6 +7188,9 @@ function Send({
   /// refusing. Read from the same source the reserve uses.
   const feeFloorFc = feeReserveSompi(1) / 1e8;
   const feeShown = feeCustomSet ? feeCustom : feeReserve;
+  /// One fee, not a range ("+ 0.018554–0.018554 fee", test wallet, 2 Nov).
+  const feeIsExact = Number(feeFloorFc.toFixed(8)) === Number(feeShown.toFixed(8));
+  useKeyboardInset();
   // A CUSTOM fee larger than the payment itself.
   //
   // The floor is guarded carefully on the confirm screen — a custom fee below the node's
@@ -7794,12 +7826,23 @@ function Send({
       >
         <span className="feerow-label">{t("send.networkFee")}</span>
         <span className="feerow-value">
-          {feeCustomSet ? t("send.zkasAmount", { amount: feeCustom }) : t("send.automatic")}
+          {/* One number, rounded up so it never understates; the exact figure (or range,
+              which depends on how many coins the payment combines) is one tap away. */}
+          {feeCustomSet
+            ? t("send.feeCustomShort", { fee: feeRoundUp(feeCustom) })
+            : feeIsExact
+              ? t("send.feeAbout", { fee: feeRoundUp(feeShown) })
+              : t("send.feeUpToShort", { fee: feeRoundUp(feeShown) })}
           <span className={"feerow-chev" + (showFeeCfg ? " open" : "")} aria-hidden="true" />
         </span>
       </button>
       {showFeeCfg && (
         <div id="fee-config">
+          <div className="fieldhint feeexact">
+            {feeIsExact || feeCustomSet
+              ? t("send.feeExactLine", { fee: Number(feeShown.toFixed(8)) })
+              : t("send.feeRangeLine", { min: Number(feeFloorFc.toFixed(8)), max: Number(feeShown.toFixed(8)) })}
+          </div>
           <input
             value={customFee}
             onChange={(e) => setCustomFee(typedAmount(e.target.value))}
@@ -7843,14 +7886,6 @@ function Send({
           {t("send.notEnough", { spendable: formatAmount(spendable), need: formatAmount((amt + feeReserve)), maxFee: formatAmount(feeReserve) })}
         </div>
       )}
-      {amtValid && !overspend && (
-        <div className="fieldhint muted">
-          {/* A range only when there is one: "+ 0.018554–0.018554 fee" (test wallet, 2 Nov). */}
-          {Number(feeFloorFc.toFixed(8)) === Number(feeShown.toFixed(8))
-            ? t("send.feeSummaryExact", { fee: Number(feeShown.toFixed(8)), total: Number((amt + feeShown).toFixed(8)) })
-            : t("send.feeSummary", { min: Number(feeFloorFc.toFixed(8)), max: Number(feeShown.toFixed(8)), total: Number((amt + feeShown).toFixed(8)) })}
-        </div>
-      )}
 
       {!walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network }) && (
         <div className="msg warn small">
@@ -7892,19 +7927,23 @@ function Send({
         </>
       )}
 
-      <button className="btn" disabled={!canProceed} onClick={() => { setError(""); setConfirming(true); }}>
-        {t("send.reviewSend")}
-      </button>
-      {/* A bad address, a bad amount and an overspend each already say so above.
-          The one way this button goes dead in silence is the wallet not being
-          spend-ready yet: the form is filled in correctly, nothing is marked, and
-          tapping does nothing. On touch there is not even a cursor change to
-          suggest why. */}
-      {!canProceed && addrOk && amtValid && !overspend && (
-        <div className="muted small" style={{ marginTop: 8, textAlign: "center" }}>
-          {t("send.waitingForSync")}
-        </div>
-      )}
+      {/* Pinned to the bottom of the sheet, and above the on-screen keyboard (see
+          useKeyboardInset), so Review is never hidden behind the keyboard on a phone. */}
+      <div className="send-cta">
+        <button className="btn" disabled={!canProceed} onClick={() => { setError(""); setConfirming(true); }}>
+          {t("send.reviewSend")}
+        </button>
+        {/* A bad address, a bad amount and an overspend each already say so above.
+            The one way this button goes dead in silence is the wallet not being
+            spend-ready yet: the form is filled in correctly, nothing is marked, and
+            tapping does nothing. On touch there is not even a cursor change to
+            suggest why. */}
+        {!canProceed && addrOk && amtValid && !overspend && (
+          <div className="muted small" style={{ marginTop: 8, textAlign: "center" }}>
+            {t("send.waitingForSync")}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
