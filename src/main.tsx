@@ -103,6 +103,8 @@ import { internalRouteFromLink, queuePaymentLink } from "./paymentlinks";
 import "./styles.css";
 import "./styles.boot.css";
 import { readLocal } from "./lib/safestore";
+import { reloadWhenSafe, trackTyping } from "./lib/safereload";
+import { sendInProgress } from "./lib/sendjob";
 
 // Every tool page used to ship in the first JavaScript download, including QR,
 // explorer, service-directory and mining code a user may never open. Load a
@@ -687,13 +689,17 @@ async function boot() {
     // one on activate), reload ONCE to drop any poisoned chunks the dead page
     // was holding — this is what unsticks the "__wbindgen_is_object requires a
     // callable" reports after a bad release. Guarded so a first-ever install
-    // (no prior controller) never triggers a reload.
+    // (no prior controller) never triggers a reload. Not on the spot: a reload then wiped a
+    // half-typed PIN on the lock screen, so it waits for a moment that loses nothing
+    // (lib/safereload.ts: nothing typed on screen, no send going out, and while the lock is
+    // open in this page, until the page is hidden or a stale chunk fails to load).
     const hadController = !!navigator.serviceWorker.controller;
     let reloaded = false;
+    trackTyping();
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (hadController && !reloaded) {
         reloaded = true;
-        location.reload();
+        reloadWhenSafe({ reload: () => location.reload(), busy: sendInProgress, lockOpen: () => isLockEnabled() && isUnlocked() });
       }
     });
     void navigator.serviceWorker.register("/sw.js").catch(() => {});
