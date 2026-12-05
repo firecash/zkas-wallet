@@ -40,7 +40,7 @@ import { estimateDuration, recordDuration, remainingLabel } from "./timing";
 import { forgetReceipts, loadBaseline, recordArrival, saveBaseline } from "./receipts";
 import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./history";
 import { foldVoteRows, pollByPrefix, voteOf } from "./voteActivity";
-import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivity";
+import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, sanitizeAmountInput, shortAddr, trimTrailingZeros } from "./lib/utils";
 import { readLocal, writeLocal } from "./lib/safestore";
