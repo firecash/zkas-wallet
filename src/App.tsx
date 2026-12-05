@@ -5,7 +5,8 @@ import { markInteractive, observePollFailure, observeStatus, useScreenLog } from
 import { NodeUpdateNotice } from "./components/NodeUpdateNotice";
 import { BridgeUpdateNotice } from "./components/BridgeUpdateNotice";
 import i18n, { formatAmount, formatDate } from "./i18n";
-import { LanguagePicker, LanguageInline, LanguageNotice, LanguageButton } from "./LanguagePicker";
+import { LanguagePicker, LanguageButton } from "./LanguagePicker";
+import { TopNotice } from "./TopNotice";
 import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment } from "react";
 import { createPortal } from "react-dom";
@@ -45,7 +46,7 @@ import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
 import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendMarker } from "./lib/sendjob";
 import { readLocal, writeLocal } from "./lib/safestore";
-import { iosStandalone, isIosBrowser, safariMayEraseStorage } from "./lib/iosweb";
+import { safariMayEraseStorage } from "./lib/iosweb";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
@@ -56,7 +57,6 @@ const WalletTools = lazy(() => import("./pages/WalletTools").then((m) => ({ defa
 import { exportFile, exportMessage } from "./exportfile";
 import {
   backupWallet,
-  checkForDesktopUpdate,
   initDesktop,
   isDesktop,
   forgetWallet,
@@ -69,7 +69,6 @@ import {
   vaultStatus,
   writeBackupFile,
   type DesktopConfig,
-  type DesktopUpdate,
 } from "./desktop";
 import { makeBackup, readBackup } from "./backup";
 import { listWallets as listAllWallets } from "./wallets";
@@ -128,7 +127,7 @@ import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from ".
 import { OrbotHelp } from "./OrbotHelp";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowUpRight, ChevronDown, Eye, EyeOff, Server, Settings, ShieldAlert, Trash2, WalletCards } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, Eye, EyeOff, MessageCircle, Server, Settings, Trash2, WalletCards } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -631,6 +630,12 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     const onVisible = () => { if (!document.hidden) setChatUnreadTick((n) => n + 1); };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+  // Settings opens chat (or its consent sheet) through this event: the overlay lives here.
+  useEffect(() => {
+    const open = () => (chatEnabled() ? setShowChat(true) : setShowChatConsent(true));
+    window.addEventListener("zkas:open-chat", open);
+    return () => window.removeEventListener("zkas:open-chat", open);
   }, []);
   const [reachable, setReachable] = useState<boolean | null>(() => (loadStatusCache() ? true : null));
   const [reachError, setReachError] = useState<string | null>(null);
@@ -1727,12 +1732,23 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             the corner to be noticed or missed — it is the thing being decided, and
             it belongs in the disclosure on the screen that decides it. */}
         {status?.has_wallet && <ConnectionButton />}
+        {/* Chat is a place you go, not part of the wallet: once turned on it is a small
+            button up here, and turning it on lives in Settings. It used to be a full-width
+            row under Send that pushed the history down on every phone. */}
+        {status?.has_wallet && chatEnabled() && (
+          <button
+            type="button"
+            className="chat-chip"
+            onClick={() => setShowChat(true)}
+            aria-label={chatUnread > 0 ? t("app.chatUnreadAria", { n: chatUnread }) : t("app.chatAria")}
+            title={t("app.chat")}
+          >
+            <MessageCircle size={19} aria-hidden="true" />
+            {chatUnread > 0 && <span className="chat-chip-badge">{chatUnread > 99 ? "99+" : chatUnread}</span>}
+          </button>
+        )}
         <LanguageButton compact />
-        <HostedNotice />
-        <LanguageNotice />
-        {status?.has_wallet && <SafariEraseNotice />}
-        {status && <IosInstallNotice hasWallet={!!status.has_wallet} />}
-        <DesktopUpdateNotice />
+        <TopNotice hasWallet={!!status?.has_wallet} statusKnown={!!status} />
       </div>
       {/* First-ever open (nothing cached yet): a designed connecting state while the
           first status call is in flight, never a stretch of empty page. A shield
@@ -1752,6 +1768,27 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             <span className="connect-pill">{t("app.connectPillSync")}</span>
           </div>
         </div>
+      )}
+      {(showChatConsent || showChat) && (
+        <Suspense fallback={null}>
+          {showChatConsent && (
+            <ChatConsent
+              onEnable={() => { setShowChatConsent(false); setShowChat(true); }}
+              onClose={() => setShowChatConsent(false)}
+            />
+          )}
+          {showChat && (
+            <ChatScreen
+              onClose={() => { setShowChat(false); setChatUnreadTick((n) => n + 1); }}
+              // Tipping hands off to the normal send flow, prefilled. Chat
+              // never touches the spend path itself.
+              onTip={(addr) => onSendAnother(addr)}
+              // So "publish an address so people can pay me" is one tap
+              // instead of a trip to Receive and a paste.
+              myAddress={status?.address ?? undefined}
+            />
+          )}
+        </Suspense>
       )}
       {reachable === false && <Setup error={reachError} tokenRejected={reachAuth} />}
       {/* Seed backup takes priority and stays until dismissed — independent of has_wallet. */}
@@ -1884,23 +1921,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 <ArrowUpRight className="qa-icon" aria-hidden="true" size={19} strokeWidth={2.2} />
                 <span className="qa-label">{t("app.send")}</span>
               </button>}
-              {/* Chat sits beside Notes rather than in the tab bar: it is a
-                  place you go, not a view of your wallet. A viewer gets it too —
-                  chatting needs no spend authority. */}
-              <button
-                className="qa qa-chat"
-                onClick={() => (chatEnabled() ? setShowChat(true) : setShowChatConsent(true))}
-                aria-label={t("app.chatAria")}
-              >
-                <span className="qa-label">{t("app.chat")}</span>
-                <span className="qa-detail">
-                  {!chatEnabled()
-                    ? t("app.chatOff")
-                    : chatUnread > 0
-                      ? t("app.chatUnread", { n: chatUnread })
-                      : t("app.chatOpen")}
-                </span>
-              </button>
               {viewOnly && (
                 <div className="qa qa-viewonly" aria-live="polite">
                   <span className="qa-label">{t("app.viewOnly")}</span>
@@ -1908,27 +1928,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 </div>
               )}
             </div>
-            {(showChatConsent || showChat) && (
-              <Suspense fallback={null}>
-                {showChatConsent && (
-                  <ChatConsent
-                    onEnable={() => { setShowChatConsent(false); setShowChat(true); }}
-                    onClose={() => setShowChatConsent(false)}
-                  />
-                )}
-                {showChat && (
-                  <ChatScreen
-                    onClose={() => { setShowChat(false); setChatUnreadTick((n) => n + 1); }}
-                    // Tipping hands off to the normal send flow, prefilled. Chat
-                    // never touches the spend path itself.
-                    onTip={(addr) => onSendAnother(addr)}
-                    // So "publish an address so people can pay me" is one tap
-                    // instead of a trip to Receive and a paste.
-                    myAddress={status?.address ?? undefined}
-                  />
-                )}
-              </Suspense>
-            )}
             {showConsolidate && (
               <ConsolidateDialog
                 status={status}
@@ -2114,158 +2113,6 @@ export function bootStatus(): Status | null {
   const c = loadStatusCache();
   if (!c || !browserModeChosen()) return c;
   return { ...c, synced: !!c.synced && !!c.address && browserMayResumeSynced(c.address), spend_ready: false };
-}
-
-function HostedNotice() {
-  // Installed builds already are the safer recommendation. Repeating that fact on
-  // every screen spends scarce phone space and made the Tauri app look like a web
-  // wallet, so only the actual browser gets this note.
-  if (isDesktop() || isNative()) return null;
-  // Web: one calm line, one recommendation. Whatever goes here is parked permanently
-  // above the balance, so anything beyond a single sentence pushes the actual wallet
-  // below the fold — which is what a multi-line version of this used to do.
-  return (
-    <div className="warnbar" role="note">
-      <ShieldAlert className="warnbar-icon" aria-hidden="true" size={17} strokeWidth={2.2} />
-      <div>
-        {/* Say which is safer, and WHY — the difference is real and specific, and stating
-            it plainly is worth more than a vague "strongest setup".
-
-            A browser re-downloads the code that touches your seed on EVERY visit, so this
-            page can only ever be as trustworthy as the server that served it and the
-            connection that carried it. An installed app ships that code once, signed. Same
-            keys, same protocol; different amount of trust required per use.
-
-            Not alarmist, because the seed genuinely never leaves the device either way —
-            but a user choosing where to keep real money deserves to know the difference
-            rather than discover it. */}
-        {/* One recommendation, not a menu.
-            This had grown into a list — app, paper wallet, self-host — and a banner that
-            offers three options gives none of them any weight. Self-hosting is for a
-            handful of people and its links already live in the Daemon card; a paper
-            wallet answers a different question entirely. The one thing worth saying to
-            somebody holding real money in a browser tab is: the app is safer, go get it. */}
-        {/* Deliberately does NOT claim the seed never leaves this device.
-            It said that until a user pointed out the sentence contradicted itself: if the
-            page re-downloads the code that touches the seed from a server on every visit,
-            then a compromised server can make that promise false. It is a guarantee only
-            the signed app can make, so only the app makes it. Saying it here would be
-            exactly the kind of assurance somebody relies on and later regrets. */}
-        <Trans
-          i18nKey="hostedNotice.browserWallet"
-          components={{ b: <b />, a: <a href="https://zkas.info/downloads/wallet/" target="_blank" rel="noreferrer" /> }}
-        />
-      </div>
-    </div>
-  );
-}
-
-/// Desktop: a newer release exists. The desktop app has no updater, and the only
-/// pointer to the releases page is shown when NOT on desktop — so a desktop user
-/// never learned a new version existed. One line, one link, dismissable per version.
-function DesktopUpdateNotice() {
-  const { t } = useTranslation();
-  const [update, setUpdate] = useState<DesktopUpdate | null>(null);
-  const [dismissed, setDismissed] = useState("");
-  useEffect(() => {
-    if (!isDesktop()) return;
-    let live = true;
-    try {
-      setDismissed(localStorage.getItem("desktop_update_dismissed") ?? "");
-    } catch {
-      /* per-device convenience only */
-    }
-    void checkForDesktopUpdate(APP_VERSION).then((u) => {
-      if (live) setUpdate(u);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (!update || dismissed === update.version) return null;
-  const dismiss = () => {
-    try {
-      localStorage.setItem("desktop_update_dismissed", update.version);
-    } catch {
-      /* best effort */
-    }
-    setDismissed(update.version);
-  };
-  return (
-    <div className="warnbar" role="note">
-      <ShieldAlert className="warnbar-icon" aria-hidden="true" size={17} strokeWidth={2.2} />
-      <div>
-        {t("desktopUpdateNotice.available", { version: update.version, current: APP_VERSION })}{" "}
-        <b>
-          <a href={update.url} target="_blank" rel="noreferrer">
-            {t("desktopUpdateNotice.download")}
-          </a>
-        </b>{" "}
-        <button className="linkbtn" onClick={dismiss}>
-          {t("desktopUpdateNotice.later")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/// "Run in this browser" in a Safari tab on iPhone/iPad: Safari may erase this site's storage —
-/// the seed, the wallet list and the scan checkpoint — after 7 days without a visit. Said on the
-/// wallet screen for as long as that holds, in one line: back up the phrase; a Home Screen web
-/// app (exempt) or the app avoids it. Never blocks anything.
-function SafariEraseNotice() {
-  const { t } = useTranslation();
-  if (isDesktop() || isNative() || !browserModeChosen() || !safariMayEraseStorage()) return null;
-  return (
-    <div className="warnbar" role="note">
-      <ShieldAlert className="warnbar-icon" aria-hidden="true" size={17} strokeWidth={2.2} />
-      <div>{t("safariEraseNotice.text")}</div>
-    </div>
-  );
-}
-
-const IOS_INSTALL_NOTICE_KEY = "ios_install_notice_dismissed";
-
-/// iPhone: "Add to Home Screen" is the channel index.html promotes, but iOS gives
-/// the installed copy its OWN storage — and the seed, token and wallet list live in
-/// localStorage. So the installed app opened empty, and nothing said why. Say it
-/// on both sides of the move: in Safari with a wallet (back up first, restore
-/// there), and in the installed copy with none (your Safari wallet is not here).
-function IosInstallNotice({ hasWallet }: { hasWallet: boolean }) {
-  const { t } = useTranslation();
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return localStorage.getItem(IOS_INSTALL_NOTICE_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
-  if (isDesktop() || isNative() || !isIosBrowser() || dismissed) return null;
-  const standalone = iosStandalone();
-  // Safari with a wallet: warn BEFORE the install, not after the empty open.
-  // Installed copy with no wallet: the phrase is the only way across.
-  if (standalone === hasWallet) return null;
-  const dismiss = () => {
-    try {
-      localStorage.setItem(IOS_INSTALL_NOTICE_KEY, "1");
-    } catch {
-      /* per-device convenience only */
-    }
-    setDismissed(true);
-  };
-  return (
-    <div className="warnbar" role="note">
-      <ShieldAlert className="warnbar-icon" aria-hidden="true" size={17} strokeWidth={2.2} />
-      <div>
-        {standalone
-          ? t("iosInstallNotice.installedCopy")
-          : t("iosInstallNotice.beforeInstall")}{" "}
-        <button className="linkbtn" onClick={dismiss}>
-          {t("iosInstallNotice.gotIt")}
-        </button>
-      </div>
-    </div>
-  );
 }
 
 /// Which wallet you are looking at — on the main screen, not buried in settings.
@@ -3521,6 +3368,9 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
     warmingEtaSeconds: status.warming_eta_secs ?? null,
   });
   const pendingCount = txs.filter((t) => t.pending).length;
+  const offline = view.phase === "offline";
+  // A daemon fault (not a progress note it happens to put in the same field).
+  const problem = !!status.error && !isTransientNote(status.error);
   // The change owed back by our own in-flight send is part of the headline: the
   // daemon already debited the whole input note, so leaving it out reads as the
   // money being gone for the seconds until the send is mined — the "balance goes
@@ -3570,6 +3420,12 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           {snap ? formatAmount(snap.balanceFc) : "—"}
           <span className="unit"> ZKAS</span>
         </div>
+        {offline ? (
+          // The same calm offline line as the settled card: no spinner, no bar pretending to move.
+          <div className="sub">
+            <span className="status-stale"><span className="status-dot off" aria-hidden="true" />{view.label}</span>
+          </div>
+        ) : (
         <div className="sub">
           {snap ? t("balanceHero.lastConfirmed") : ""}
           <span className="spin" style={{ width: 11, height: 11 }} />{" "}
@@ -3578,7 +3434,8 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           {view.label}
           {view.pctFine ? ` · ${view.pctFine}` : ""}
         </div>
-        <div
+        )}
+        {!offline && <div
           className="syncbar"
           role="progressbar"
           aria-valuenow={pct}
@@ -3587,7 +3444,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           aria-label={firstScan ? t("balanceHero.ariaScanning") : t("balanceHero.ariaRebuilding")}
         >
           <div className="syncbar-fill" style={{ width: `${Math.max(2, pct)}%` }} />
-        </div>
+        </div>}
         <div className="sub" style={{ marginTop: 8, fontSize: 12 }}>
           {resumeFrom
             ? t("balanceHero.resuming", { block: resumeFrom.scanned_blocks.toLocaleString() })
@@ -3605,9 +3462,21 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
             </>
           )}
         </div>
-        <div className="sub" style={{ marginTop: 6, fontSize: 12 }}>
-          {view.detail} {t("balanceHero.keepsGoing")}
-        </div>
+        {offline || problem ? (
+          <div className="msg calm">
+            {offline ? view.detail : friendlyDaemonError(status.error ?? "")}
+            {problem && (
+              <details className="setup-advanced" style={{ marginTop: 6 }}>
+                <summary>{t("daemonError.details")}</summary>
+                <code style={{ fontSize: 12, overflowWrap: "anywhere" }}>{status.error}</code>
+              </details>
+            )}
+          </div>
+        ) : (
+          <div className="sub" style={{ marginTop: 6, fontSize: 12 }}>
+            {view.detail} {t("balanceHero.keepsGoing")}
+          </div>
+        )}
         {status.missing_history && (
           <div className="msg warn">
             {status.history_from_daa != null ? (
@@ -3669,7 +3538,15 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
         {/* Note count is OUR unit, not the user's — they have an amount, not
             "notes". It stays only where it explains something (fees, why a big
             payment needs splitting), not in the headline. */}
-        {view.tone === "busy" ? (
+        {offline || problem ? (
+          // One status model: a problem is never shown beside "Up to date" or a green dot.
+          // Offline is said calmly (no spinner pretending to work); the note below says the
+          // money is safe and what to do.
+          <span className="status-stale">
+            <span className="status-dot off" aria-hidden="true" />
+            {offline ? view.label : t("status.problemLabel")}
+          </span>
+        ) : view.tone === "busy" ? (
           <>
             <span className="spin" style={{ width: 11, height: 11 }} /> {view.label}
             {view.pctFine ? ` ${view.pctFine}` : ""}
@@ -3781,7 +3658,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           ""
         )}
       </div>
-      {syncing && (
+      {syncing && !offline && !problem && (
         <>
           <div
             className="syncbar"
@@ -3823,13 +3700,15 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           one version away from doing that to somebody again: a lower-case message
           ending in an ellipsis is a progress note, not a failure, and the status line
           above already says what the wallet is doing. */}
-      {status.error && !isTransientNote(status.error) && (
-        <div className="msg err">
-          {friendlyDaemonError(status.error)}
+      {(offline || problem) && (
+        <div className="msg calm">
+          {offline ? view.detail : friendlyDaemonError(status.error ?? "")}
+          {problem && (
           <details className="setup-advanced" style={{ marginTop: 6 }}>
             <summary>{t("daemonError.details")}</summary>
             <code style={{ fontSize: 12, overflowWrap: "anywhere" }}>{status.error}</code>
           </details>
+          )}
         </div>
       )}
     </div>
@@ -5883,6 +5762,15 @@ function SettingsPane({ status }: { status: Status }) {
       {!viewOnly && !isNative() && <SettingsLink className="phone-only" title={t("walletTools.eyebrow")} to="tools" />}
       {/* Coin-holder polls: a page of its own, on every platform. A view-only wallet cannot sign a ballot. */}
       {!viewOnly && <SettingsLink title={t("vote.title")} to="/vote" />}
+      <div className="card setrow">
+        <button type="button" className="setrow-head" onClick={() => window.dispatchEvent(new Event("zkas:open-chat"))}>
+          <span className="setrow-title">{t("app.chat")}</span>
+          <span className="setrow-right">
+            <span className="setrow-summary">{chatEnabled() ? t("settingsPane.on") : t("app.chatSetUp")}</span>
+            <ChevronDown className="setrow-chev setrow-chev-go" size={18} aria-hidden="true" />
+          </span>
+        </button>
+      </div>
       {/* Desktop keeps node-source controls (it runs its own daemon). Web/mobile talk
           to the hosted service and do not need — and should not offer — a raw
           daemon-URL override in Settings: it confused users and did not work for the

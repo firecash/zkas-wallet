@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { LANGUAGES, currentLanguage, hasChosenLanguage, languageName, setLanguage } from "./i18n";
+import { LANGUAGES, currentLanguage, setLanguage } from "./i18n";
 
 const flagOf = (code: string) => LANGUAGES.find((l) => l.code === code)?.flag ?? "🌐";
 
@@ -45,35 +45,6 @@ export function LanguageInline() {
     <div className="lang-inline">
       <span className="lang-flag" aria-hidden="true">{flagOf(currentLanguage())}</span>
       <LanguageSelect label={t("languagePicker.label")} />
-    </div>
-  );
-}
-
-/// Existing users after the update, and anyone whose device language we guessed: a
-/// one-time bar saying which language the app picked, with the switcher right there.
-/// "OK" records the current language as chosen, so the bar never returns; picking
-/// another language records that one. English users see nothing — there was no guess.
-export function LanguageNotice() {
-  const { t } = useTranslation();
-  const [gone, setGone] = useState(false);
-  const current = currentLanguage();
-  if (gone || current === "en" || hasChosenLanguage()) return null;
-  return (
-    <div className="warnbar lang-notice" role="note">
-      <span className="warnbar-icon lang-flag" aria-hidden="true">{flagOf(current)}</span>
-      <div className="lang-notice-body">
-        <span>{t("languagePicker.autoNotice", { name: languageName(current) })}</span>
-        <LanguageSelect label={t("languagePicker.label")} />
-        <button
-          className="linkbtn"
-          onClick={() => {
-            void setLanguage(current);
-            setGone(true);
-          }}
-        >
-          {t("languagePicker.keep")}
-        </button>
-      </div>
     </div>
   );
 }

@@ -980,6 +980,7 @@ select { appearance: none; cursor: pointer; }
 /* Coral is danger, amber a warning, mint a success: the same three as the sites. */
 .msg.err { background: color-mix(in srgb, var(--bad) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--border)); color: var(--bad-text); }
 .msg.ok { background: color-mix(in srgb, var(--ember) 8%, var(--surface)); border: 1px solid var(--ember-line); color: var(--ink); }
+.msg.calm { border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); }
 .msg.warn { background: color-mix(in srgb, var(--warn) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border)); color: var(--warn); }
 
 .qr { display: flex; justify-content: center; margin: 16px 0; }
@@ -1044,6 +1045,17 @@ select { appearance: none; cursor: pointer; }
 .wallet-topline > * { min-width: 0; }
 /* The hosted warning takes its own full-width line under the two chips. */
 .wallet-topline .warnbar { flex: 1 1 100%; min-width: 0; }
+/* The one notice line: calm, no card, one dismiss. */
+.topnotice { display: flex; flex: 1 1 100%; min-width: 0; align-items: center; gap: 6px; padding: 2px 0 2px 12px; border-inline-start: 2px solid var(--ember-line); color: var(--muted); font-size: 13px; line-height: 1.45; }
+.topnotice-text { min-width: 0; flex: 1 1 auto; }
+.topnotice-text b { color: var(--ink); font-weight: 600; }
+.topnotice a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ember-text); text-decoration: underline; text-underline-offset: 2px; }
+.topnotice-x { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--dim); cursor: pointer; }
+.topnotice-x:hover { color: var(--ink); background: var(--surface-2); }
+/* Chat, once on: a small round button beside the language flag. */
+.chat-chip { position: relative; display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.chat-chip:hover { border-color: var(--ember-line); }
+.chat-chip-badge { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--ember); color: var(--ember-ink); font: 700 12px/20px var(--sans); text-align: center; }
 /* Wallet name = quiet, compact; wallet service = prominent, takes the rest of the row;
    the language button keeps its natural width. A wrapping flex row places items by
    their flex-basis, not by what they can shrink to — with `auto` the service chip's
@@ -2218,6 +2230,8 @@ select { appearance: none; cursor: pointer; }
   color: var(--muted);
   font-style: italic;
 }
+.status-dot.off { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
+.status-stale:has(.status-dot.off) { font-style: normal; }
 .status-dot {
   width: 7px;
   height: 7px;
@@ -3231,17 +3245,7 @@ body.reduced-effects .appear { animation-duration: 0.12s; }
    quote bar and the sheet text on the wrong side in those languages, so a
    translated chat would still read as broken. */
 /* ── Chat ───────────────────────────────────────────────────────────────── */
-/* The entry point sits in the quick-action grid. Full width, like Notes, so the
-   row keeps its shape in view-only mode where Notes is not rendered. */
-.qa-chat {
-  grid-column: 1 / -1;
-  min-height: 44px;
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--border);
-  font-size: 14px;
-}
-.qa-chat:hover:not(:disabled) { background: var(--ember-soft); border-color: var(--ember); }
+
 
 .chat-consent-list {
   margin: 0 0 14px;

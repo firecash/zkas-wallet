@@ -128,6 +128,43 @@ describe("the wallet a user actually touches", () => {
     expect(screen.getByText(/coins are safe on the network/)).toBeInTheDocument();
   });
 
+  // Phase 5: one status model. An offline wallet says so calmly, says the money is safe and
+  // what to do, and never shows "Up to date", a green dot or a red alarm beside it.
+  it("reads calm when offline: no 'up to date', no spinner, money safe, what to do", async () => {
+    // Settled before (a confirmed balance on record), then the node goes away.
+    localStorage.setItem("last_known_testtoken", JSON.stringify({ balanceFc: 5, ts: Date.now() }));
+    statusOverride = { node_connected: false, synced: false, error: "node unreachable" };
+    const view = await mountApp();
+    // "Offline" when the daemon says its node is gone, "Not updating" when it reports the
+    // fault only as an error: either way one calm line, never a spinner or "Up to date".
+    expect(await screen.findByText(/^(Offline|Not updating)$/)).toBeInTheDocument();
+    expect(screen.getByText(/Your money is safe on the network/)).toBeInTheDocument();
+    expect(screen.queryByText(/Balances appear as the wallet scans/)).toBeNull();
+    expect(screen.queryByText(/Up to date|^Ready$/)).toBeNull();
+    expect(view.container.querySelector(".balance .msg.err")).toBeNull();
+    expect(view.container.querySelector(".balance-status .spin")).toBeNull();
+    expect(view.container.querySelector(".balance .syncbar")).toBeNull();
+  });
+
+  it("never shows a problem beside a green 'ready' line", async () => {
+    statusOverride = { error: "rpc error: something broke" };
+    const view = await mountApp();
+    expect(await screen.findByText("Not updating")).toBeInTheDocument();
+    expect(view.container.querySelector(".balance-status .status-ok")).toBeNull();
+    expect(screen.getByText(/Your money is safe/)).toBeInTheDocument();
+  });
+
+  // Chat left the main column: Receive and Send are the last thing above the history.
+  it("keeps Chat out of the quick actions; Settings has it", async () => {
+    const user = userEvent.setup();
+    await mountApp();
+    await screen.findByRole("button", { name: "Receive ZKAS" });
+    expect(screen.queryByText(/tap to set up/)).toBeNull();
+    expect(document.querySelector(".quick-actions .qa-chat")).toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(await screen.findByText("Off · set up")).toBeInTheDocument();
+  });
+
   it("re-registers from the device seed when the daemon forgets the wallet", async () => {
     // The server is disposable: if the hosted daemon loses/GCs this token's
     // wallet, the app must re-watch from the device seed (with the remembered
@@ -160,7 +197,7 @@ describe("the wallet a user actually touches", () => {
     await mountApp();
     await waitFor(() => expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Send ZKAS" }));
-    expect(await screen.findByText(/Recipient.s private address/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Private address$/)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Settings" }));
     expect(await screen.findByText(/App lock/)).toBeInTheDocument();
   });
