@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#060d0b" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eef2f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#060d0b" />
     <title>ZKas Wallet</title>
     <!-- Installable PWA: on iPhone this is THE app channel (Safari → Share →
          Add to Home Screen gives a full-screen, home-icon wallet; Apple allows
@@ -43,12 +42,9 @@
          no second copy of the splash rendered by React). The boot guards below
          and in main.tsx still find it by .boot and write their message into it. -->
     <style>
-      /* Same ground and mint as zkas.info. Dark by default; light when the device asks for
-         it (Auto), or when a stored choice was stamped on <html> by boot-probe.js. */
+      /* Same ground and mint as zkas.info. Dark for everyone, whatever the device prefers;
+         light only when boot-probe.js stamped the user's own stored choice on <html>. */
       :root { --boot-bg: #060d0b; --boot-mint: 24, 216, 189; --boot-tag: #718a80; --boot-track: rgba(238, 250, 246, 0.08); --boot-ink: #eefaf6; --boot-body: #a6bab2; }
-      @media (prefers-color-scheme: light) {
-        :root:not([data-theme="dark"]) { --boot-bg: #eef2f0; --boot-mint: 10, 139, 124; --boot-tag: #56685f; --boot-track: rgba(15, 29, 23, 0.1); --boot-ink: #0f1d17; --boot-body: #3d564d; }
-      }
       :root[data-theme="light"] { --boot-bg: #eef2f0; --boot-mint: 10, 139, 124; --boot-tag: #56685f; --boot-track: rgba(15, 29, 23, 0.1); --boot-ink: #0f1d17; --boot-body: #3d564d; }
       html, body { background: var(--boot-bg); margin: 0; }
       .boot {

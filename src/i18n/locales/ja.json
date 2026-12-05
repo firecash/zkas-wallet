@@ -367,10 +367,10 @@
   },
   "appearanceCard": {
     "title": "外観",
-    "intro": "端末の設定に合わせるか、ライトまたはダークを選びます。",
-    "themeAuto": "自動",
+    "intro": "標準はダークです。ライトを選ぶか、端末の設定に合わせられます。",
+    "themeDark": "ダーク",
     "themeLight": "ライト",
-    "themeDark": "ダーク"
+    "themeMatch": "端末に合わせる"
   },
   "signatures": {
     "title": "署名",

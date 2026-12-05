@@ -521,10 +521,10 @@
   },
   "appearanceCard": {
     "title": "Görünüm",
-    "intro": "Cihazınızın ayarını izleyin veya açık ya da koyu seçin.",
-    "themeAuto": "Otomatik",
+    "intro": "Varsayılan koyudur. Açık seçin veya cihazınızın ayarını izleyin.",
+    "themeDark": "Koyu",
     "themeLight": "Açık",
-    "themeDark": "Koyu"
+    "themeMatch": "Cihaza uy"
   },
   "signatures": {
     "title": "İmzalar",

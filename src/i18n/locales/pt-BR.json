@@ -524,10 +524,10 @@
   },
   "appearanceCard": {
     "title": "Aparência",
-    "intro": "Siga o dispositivo, ou escolha claro ou escuro.",
-    "themeAuto": "Automático",
+    "intro": "Escuro é o padrão. Escolha claro, ou siga o dispositivo.",
+    "themeDark": "Escuro",
     "themeLight": "Claro",
-    "themeDark": "Escuro"
+    "themeMatch": "Como o dispositivo"
   },
   "signatures": {
     "title": "Assinaturas",

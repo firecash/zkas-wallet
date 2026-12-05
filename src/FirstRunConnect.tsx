@@ -8,7 +8,6 @@
 // and only touches a server when the user TAPS a choice.
 //
 // One tap connects. Public and Tor are single taps; "my own" reveals a field.
-// It also carries the appearance choice (Auto / Light / Dark) up front.
 
 import { useState } from "react";
 import { LanguageButton } from "./LanguagePicker";
@@ -17,7 +16,6 @@ import i18n from "./i18n";
 import { markNodeChoiceMade } from "./FirstRunNode";
 import { findReachableDaemon, setBase, setWalletdBearer, normalizeDaemonInput, isNative } from "./api";
 import { walletdProfiles } from "./connection-profiles";
-import { ThemePicker } from "./components/ThemePicker";
 import { ONION_WALLETD_URL } from "./lib/relay";
 import { OrbotHelp } from "./OrbotHelp";
 import { embeddedAvailable, setEmbeddedChosen, ensureEmbedded, setEmbeddedBackupNode, type FastSync } from "./embedded";
@@ -150,9 +148,6 @@ export function FirstRunConnect({ onDone }: { onDone: () => void }) {
 
         {err && <div className="msg err">{err}</div>}
         {needTor && <OrbotHelp />}
-
-        <span className="eyebrow" style={{ marginTop: 14 }}>{t("appearanceCard.title")}</span>
-        <ThemePicker disabled={!!busy} />
 
         <p className="muted small" style={{ marginTop: 12 }}>
           {t("firstRunConnect.changeLater")}

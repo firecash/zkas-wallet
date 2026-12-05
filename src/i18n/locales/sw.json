@@ -495,10 +495,10 @@
   },
   "appearanceCard": {
     "title": "Mwonekano",
-    "intro": "Fuata kifaa chako, au chagua mwanga au giza.",
-    "themeAuto": "Otomatiki",
+    "intro": "Giza ndiyo chaguo-msingi. Chagua mwanga, au fuata kifaa chako.",
+    "themeDark": "Giza",
     "themeLight": "Mwanga",
-    "themeDark": "Giza"
+    "themeMatch": "Fuata kifaa"
   },
   "signatures": {
     "title": "Sahihi",

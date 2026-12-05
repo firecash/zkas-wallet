@@ -521,10 +521,10 @@
   },
   "appearanceCard": {
     "title": "Giao diện",
-    "intro": "Theo thiết bị, hoặc chọn sáng hay tối.",
-    "themeAuto": "Tự động",
+    "intro": "Mặc định là tối. Chọn sáng, hoặc theo thiết bị.",
+    "themeDark": "Tối",
     "themeLight": "Sáng",
-    "themeDark": "Tối"
+    "themeMatch": "Theo thiết bị"
   },
   "signatures": {
     "title": "Chữ ký",

@@ -2,7 +2,7 @@
    One accent (mint) on a green-black ground in dark, its own darker mint on a pale
    green-grey ground in light. Coral is for danger only, amber for warnings.
    The palette is chosen by data-theme on <html>, which theme.ts always stamps with the
-   resolved choice (Auto follows the device; Light and Dark are explicit). */
+   resolved choice (Dark unless the user chose Light or Match device in Settings). */
 
 /* Typefaces, shipped INSIDE the bundle (never a CDN: a webfont request would tell a third
  * party the user's IP from a wallet whose point is that nobody watches).

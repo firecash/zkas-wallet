@@ -544,7 +544,7 @@ async function boot() {
   // features once via a "what's new" popup instead.
   const whatsNew = shouldShowWhatsNew(hasWalletHistory);
 
-  // Auto (follow the device), Light or Dark: the stored choice is kept as the user made it.
+  // Dark unless the user chose Light or Match device: the stored choice is kept as made.
   applyStoredTheme();
   // Renderers that composite blur/backdrop-filter without the GPU get a lighter
   // skin: WebKitGTK (the Linux desktop app) is software-rendered on most setups,

@@ -1,15 +1,15 @@
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 
-// Theme choice: Auto (follow the device), Light or Dark.
+// Theme choice: Dark (the default), Light, or Match device.
 //
-// The wallet uses the same palette as zkas.info, explorer.zkas.info and services.zkas.info:
-// one mint accent on a green-black ground in dark, and its own darker mint on a pale
-// green-grey ground in light. Auto is the default and stores nothing; an explicit Light or
-// Dark is remembered and wins over the device.
+// The wallet's identity is dark: the same green-black ground and mint accent as zkas.info,
+// explorer.zkas.info and services.zkas.info. Nothing stored means Dark, on every install and
+// every device. Light (its own darker mint on a pale green-grey ground) and Match device are
+// explicit choices made in Settings > Appearance; each is stored and kept.
 //
 // The resolved palette is always stamped on <html> as data-theme="dark" | "light", so the
-// stylesheet has one switch to read. Before this script runs (the boot splash in index.html),
-// a prefers-color-scheme media query paints the same choice Auto would make.
+// stylesheet has one switch to read. Before this script runs, the boot splash in index.html
+// is dark unless boot-probe.js stamped a stored Light or Match device.
 export type Theme = "dark" | "light" | "system";
 
 const KEY = "theme";
@@ -39,14 +39,14 @@ function dropLegacyAccent(): void {
 
 export function currentTheme(): Theme {
   // Guarded: with site storage blocked the accessor throws, and this runs on the boot path
-  // before React mounts. Auto is the right answer then.
+  // before React mounts. Dark is the answer then, as it is for anything not chosen.
   let v: string | null = null;
   try {
     v = readLocal(KEY);
   } catch {
-    /* storage unavailable: follow the device */
+    /* storage unavailable: dark */
   }
-  return v === "light" || v === "dark" ? v : "system";
+  return v === "light" || v === "system" ? v : "dark";
 }
 
 /// The concrete palette to paint right now: "system" resolves against the device.
@@ -59,43 +59,26 @@ export function resolveTheme(t: Theme): "dark" | "light" {
   }
 }
 
-/// Installs from before the theme choice (rc32 and older) were dark-only and stored no theme.
-/// Read as Auto, every such user on a light-mode device would wake up to a light wallet they
-/// never chose. So once, on the first boot of a build with the choice: an install that already
-/// holds wallet data and has no stored theme gets Dark written; a fresh install stores nothing
-/// and follows the device. The marker makes it once: a later switch to Auto (which stores no
-/// theme) is not undone on the next boot.
-const SEEN_KEY = "theme_choice_seen";
-/// Keys only an install that has been used holds (a wallet, a lock, a cached status).
-const EXISTING_INSTALL_KEYS = ["wallets_v1", "wallet_token", "device_mnemonic", "app_lock_v2"];
-const EXISTING_INSTALL_PREFIXES = ["device_seed_", "app_lock_v1_", "status_cache_", "watch_fvk_", "local_txs_"];
+/// Unreleased development builds followed the device by default and stored nothing for that
+/// choice ("Auto"), leaving only this marker behind. An install that carries the marker and no
+/// stored theme is read as having chosen Auto, so it becomes a stored Match device, once; the
+/// marker is then dropped. Released builds never wrote the marker, so they get Dark.
+/// boot-probe.js reads the same pair for the first paint of that one boot.
+const LEGACY_SEEN_KEY = "theme_choice_seen";
 
-function looksLikeExistingInstall(): boolean {
+function migrateLegacyAuto(): void {
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k) continue;
-      if (EXISTING_INSTALL_KEYS.includes(k) || EXISTING_INSTALL_PREFIXES.some((p) => k.startsWith(p))) return true;
-    }
+    if (readLocal(LEGACY_SEEN_KEY) === null) return;
+    if (readLocal(KEY) === null) writeLocal(KEY, "system");
+    removeLocal(LEGACY_SEEN_KEY);
   } catch {
-    /* storage blocked: nothing installed here to keep */
-  }
-  return false;
-}
-
-export function keepDarkForExistingInstall(): void {
-  try {
-    if (readLocal(SEEN_KEY)) return;
-    if (readLocal(KEY) === null && looksLikeExistingInstall()) writeLocal(KEY, "dark");
-    writeLocal(SEEN_KEY, "1");
-  } catch {
-    /* storage blocked: follow the device */
+    /* storage blocked: dark */
   }
 }
 
 export function applyStoredTheme(): void {
   dropLegacyAccent();
-  keepDarkForExistingInstall();
+  migrateLegacyAuto();
   apply(currentTheme());
   installSystemThemeWatcher();
 }
@@ -106,11 +89,10 @@ export function setTheme(t: Theme): void {
   // Through safestore in both directions, so the choice holds for this session even when it
   // cannot be persisted.
   apply(t);
-  if (t === "system") removeLocal(KEY);
-  else writeLocal(KEY, t);
+  writeLocal(KEY, t);
 }
 
-/// Follow device palette changes live while the choice is Auto. Installed once.
+/// Follow device palette changes live while the choice is Match device. Installed once.
 let watcherInstalled = false;
 function installSystemThemeWatcher(): void {
   if (watcherInstalled) return;
@@ -137,8 +119,7 @@ function apply(t: Theme): void {
   const resolved = resolveTheme(t);
   root.setAttribute("data-theme", resolved);
   const chrome = CHROME[resolved];
-  // index.html ships one theme-color per device scheme (for the first paint); once the
-  // choice is known they all carry the resolved one.
+  // index.html ships the dark theme-color (boot-probe.js swaps it for a stored light choice).
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", chrome.color));
   document
     .querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-status-bar-style"]')

@@ -521,10 +521,10 @@
   },
   "appearanceCard": {
     "title": "Darstellung",
-    "intro": "Folge deinem Gerät, oder wähle hell oder dunkel.",
-    "themeAuto": "Auto",
+    "intro": "Dunkel ist der Standard. Wähle hell, oder folge deinem Gerät.",
+    "themeDark": "Dunkel",
     "themeLight": "Hell",
-    "themeDark": "Dunkel"
+    "themeMatch": "Wie Gerät"
   },
   "signatures": {
     "title": "Signaturen",

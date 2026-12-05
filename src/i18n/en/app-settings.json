@@ -103,10 +103,10 @@
   },
   "appearanceCard": {
     "title": "Appearance",
-    "intro": "Follow your device, or choose light or dark.",
-    "themeAuto": "Auto",
+    "intro": "Dark is the default. Choose light, or match your device.",
+    "themeDark": "Dark",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeMatch": "Match device"
   },
   "signatures": {
     "title": "Signatures",

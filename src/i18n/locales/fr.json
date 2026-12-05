@@ -576,10 +576,10 @@
   },
   "appearanceCard": {
     "title": "Apparence",
-    "intro": "Suivez votre appareil, ou choisissez clair ou sombre.",
-    "themeAuto": "Auto",
+    "intro": "Sombre par défaut. Choisissez clair, ou suivez votre appareil.",
+    "themeDark": "Sombre",
     "themeLight": "Clair",
-    "themeDark": "Sombre"
+    "themeMatch": "Selon l’appareil"
   },
   "signatures": {
     "title": "Signatures",

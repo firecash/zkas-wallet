@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentTheme, setTheme, type Theme } from "../theme";
 
-/// Auto / Light / Dark, as one segmented control. Applied live; Auto follows the device.
+/// Dark / Light / Match device, as one segmented control. Applied live. Dark is the default.
 export function ThemePicker({ disabled = false }: { disabled?: boolean }) {
   const { t } = useTranslation();
   const [theme, setT] = useState<Theme>(currentTheme());
@@ -11,9 +11,9 @@ export function ThemePicker({ disabled = false }: { disabled?: boolean }) {
     setT(next);
   };
   const opts: Array<[Theme, string]> = [
-    ["system", t("appearanceCard.themeAuto")],
-    ["light", t("appearanceCard.themeLight")],
     ["dark", t("appearanceCard.themeDark")],
+    ["light", t("appearanceCard.themeLight")],
+    ["system", t("appearanceCard.themeMatch")],
   ];
   return (
     <div className="theme-picker" role="radiogroup" aria-label={t("appearanceCard.title")}>

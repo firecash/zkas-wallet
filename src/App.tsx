@@ -5899,7 +5899,7 @@ function SettingsPane({ status }: { status: Status }) {
       <SettingsSection label={t("settingsPane.sectionPreferences")} />
       <Collapsible
         title={t("settingsPane.appearance")}
-        summary={t(currentTheme() === "light" ? "appearanceCard.themeLight" : currentTheme() === "dark" ? "appearanceCard.themeDark" : "appearanceCard.themeAuto")}
+        summary={t(currentTheme() === "light" ? "appearanceCard.themeLight" : currentTheme() === "dark" ? "appearanceCard.themeDark" : "appearanceCard.themeMatch")}
       >
         <AppearanceCard />
         <LanguagePicker />
@@ -5965,8 +5965,7 @@ function SettingsPane({ status }: { status: Status }) {
   );
 }
 
-/// Auto / Light / Dark. Auto follows the device, which is what most people expect and nobody
-/// has to discover.
+/// Dark (the default) / Light / Match device. The wallet is dark unless the user says otherwise.
 function AppearanceCard() {
   const { t } = useTranslation();
   return (

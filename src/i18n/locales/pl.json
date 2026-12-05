@@ -588,10 +588,10 @@
   },
   "appearanceCard": {
     "title": "Wygląd",
-    "intro": "Zgodnie z urządzeniem albo wybierz jasny lub ciemny.",
-    "themeAuto": "Auto",
+    "intro": "Domyślnie ciemny. Wybierz jasny albo zgodnie z urządzeniem.",
+    "themeDark": "Ciemny",
     "themeLight": "Jasny",
-    "themeDark": "Ciemny"
+    "themeMatch": "Jak urządzenie"
   },
   "signatures": {
     "title": "Podpisy",

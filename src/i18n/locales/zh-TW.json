@@ -521,10 +521,10 @@
   },
   "appearanceCard": {
     "title": "外觀",
-    "intro": "跟隨裝置，或選擇淺色或深色。",
-    "themeAuto": "自動",
+    "intro": "預設為深色。可選擇淺色，或跟隨裝置。",
+    "themeDark": "深色",
     "themeLight": "淺色",
-    "themeDark": "深色"
+    "themeMatch": "跟隨裝置"
   },
   "signatures": {
     "title": "簽名",

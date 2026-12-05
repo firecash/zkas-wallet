@@ -2,13 +2,26 @@
 // missing, replaces the splash with what to do. Served from the page's own origin, so the CSP
 // needs no inline hash for it — an inline copy drifted from its hash and was silently blocked.
 (function () {
-  // Paint the stored theme choice (Light or Dark) before the first frame, so the splash
-  // matches the app. Auto stores nothing and the splash follows prefers-color-scheme.
+  // The splash is dark unless the user chose otherwise in Settings: a stored Light, or a stored
+  // Match device on a light-mode device, is stamped before the first frame so the splash
+  // matches the app. Nothing stored means dark, whatever the device prefers.
   try {
     var th = window.localStorage.getItem("theme");
-    if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th);
+    // Development builds stored nothing for "Auto" and left this marker; theme.ts turns that
+    // pair into a stored Match device on this same boot.
+    if (th === null && window.localStorage.getItem("theme_choice_seen") !== null) th = "system";
+    var light =
+      th === "light" ||
+      (th === "system" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+    if (light) {
+      document.documentElement.setAttribute("data-theme", "light");
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute("content", "#eef2f0");
+      var sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (sb) sb.setAttribute("content", "default");
+    }
   } catch (e) {
-    /* storage blocked: follow the device */
+    /* storage blocked: dark */
   }
   var ok = false;
   try {

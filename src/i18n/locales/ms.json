@@ -431,10 +431,10 @@
   },
   "appearanceCard": {
     "title": "Penampilan",
-    "intro": "Ikut peranti anda, atau pilih cerah atau gelap.",
-    "themeAuto": "Auto",
+    "intro": "Gelap ialah lalai. Pilih cerah, atau ikut peranti anda.",
+    "themeDark": "Gelap",
     "themeLight": "Cerah",
-    "themeDark": "Gelap"
+    "themeMatch": "Ikut peranti"
   },
   "signatures": {
     "title": "Tandatangan",

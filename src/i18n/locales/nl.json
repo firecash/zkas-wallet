@@ -495,10 +495,10 @@
   },
   "appearanceCard": {
     "title": "Weergave",
-    "intro": "Volg je apparaat, of kies licht of donker.",
-    "themeAuto": "Auto",
+    "intro": "Donker is standaard. Kies licht, of volg je apparaat.",
+    "themeDark": "Donker",
     "themeLight": "Licht",
-    "themeDark": "Donker"
+    "themeMatch": "Volg apparaat"
   },
   "signatures": {
     "title": "Handtekeningen",

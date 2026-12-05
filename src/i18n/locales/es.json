@@ -432,10 +432,10 @@
   },
   "appearanceCard": {
     "title": "Apariencia",
-    "intro": "Sigue a tu dispositivo, o elige claro u oscuro.",
-    "themeAuto": "Auto",
+    "intro": "Oscuro es el predeterminado. Elige claro, o sigue a tu dispositivo.",
+    "themeDark": "Oscuro",
     "themeLight": "Claro",
-    "themeDark": "Oscuro"
+    "themeMatch": "Según dispositivo"
   },
   "signatures": {
     "title": "Firmas",

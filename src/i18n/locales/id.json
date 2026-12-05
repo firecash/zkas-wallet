@@ -495,10 +495,10 @@
   },
   "appearanceCard": {
     "title": "Tampilan",
-    "intro": "Ikuti perangkat Anda, atau pilih terang atau gelap.",
-    "themeAuto": "Otomatis",
+    "intro": "Gelap adalah bawaan. Pilih terang, atau ikuti perangkat Anda.",
+    "themeDark": "Gelap",
     "themeLight": "Terang",
-    "themeDark": "Gelap"
+    "themeMatch": "Ikuti perangkat"
   },
   "signatures": {
     "title": "Tanda tangan",
