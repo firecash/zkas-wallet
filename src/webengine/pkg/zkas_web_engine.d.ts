@@ -1,6 +1,32 @@
 /* tslint:disable */
 /* eslint-disable */
-export function warm_prover(): void;
+/**
+ * Does a downloaded segment match its manifest entry (size and SHA-256)?
+ */
+export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
+/**
+ * [`Engine::prepare_pool_ballot`] without a synced wallet (see [`pool_weight_with_key`]).
+ */
+export function pool_ballot_with_key(sk_hex: string, poll_hex: string, records_hex: string, choice: number, positions_json: string): string;
+/**
+ * [`Engine::pool_weight`] without a synced wallet: a vote from a roll's pool needs the seed (for
+ * the vote key), the poll and the pool's records, and nothing of the wallet's chain state. A
+ * wallet that reads the chain through a wallet service builds its private votes with this, on
+ * the device, so the service never sees the vote key.
+ */
+export function pool_weight_with_key(sk_hex: string, poll_hex: string, records_hex: string, exclude_json: string): string;
+export function page_cursor(bytes: Uint8Array): string;
+export function address_of_fvk(fvk_hex: string): string;
+/**
+ * The pool notes a registration of `value_sompi` (a decimal string) is split into when the
+ * wallet hides its amount: standard sizes first, the remainder last
+ * (`vote_roll::standard_parts`). JSON array of decimal strings.
+ */
+export function registration_parts(value_sompi: string, max_notes: number): string;
+/**
+ * The page's entry point for [`verify_manifest_str`].
+ */
+export function verify_manifest(json: string): string;
 /**
  * A delegation: a transfer of this wallet's pool notes on a roll (up to four, the largest, each
  * to a note of its own size) to another holder's vote address (`to_hex`, 43 bytes: what their wallet shows as its vote address
@@ -15,23 +41,7 @@ export function warm_prover(): void;
  * with them its votes on the roll. A vote service's relay posts it.
  */
 export function pool_transfer_with_key(sk_hex: string, roll_hex: string, records_hex: string, to_hex: string, exclude_json: string): string;
-/**
- * The pool notes a registration of `value_sompi` (a decimal string) is split into when the
- * wallet hides its amount: standard sizes first, the remainder last
- * (`vote_roll::standard_parts`). JSON array of decimal strings.
- */
-export function registration_parts(value_sompi: string, max_notes: number): string;
-/**
- * [`Engine::prepare_pool_ballot`] without a synced wallet (see [`pool_weight_with_key`]).
- */
-export function pool_ballot_with_key(sk_hex: string, poll_hex: string, records_hex: string, choice: number, positions_json: string): string;
-/**
- * [`Engine::pool_weight`] without a synced wallet: a vote from a roll's pool needs the seed (for
- * the vote key), the poll and the pool's records, and nothing of the wallet's chain state. A
- * wallet that reads the chain through a wallet service builds its private votes with this, on
- * the device, so the service never sees the vote key.
- */
-export function pool_weight_with_key(sk_hex: string, poll_hex: string, records_hex: string, exclude_json: string): string;
+export function warm_prover(): void;
 /**
  * The page's entry point for [`verify_light_manifest_str`].
  */
@@ -49,16 +59,6 @@ export function verify_details_manifest(json: string): string;
  * The index of block `hash_hex` in a gateway page, or -1.
  */
 export function page_index_of(bytes: Uint8Array, hash_hex: string): number;
-export function address_of_fvk(fvk_hex: string): string;
-export function page_cursor(bytes: Uint8Array): string;
-/**
- * The page's entry point for [`verify_manifest_str`].
- */
-export function verify_manifest(json: string): string;
-/**
- * Does a downloaded segment match its manifest entry (size and SHA-256)?
- */
-export function segment_matches(bytes: Uint8Array, sha256_hex: string, size: bigint): boolean;
 /**
  * Configuration for the WASM32 bindings runtime interface.
  * @see {@link IWASM32BindingsConfig}
