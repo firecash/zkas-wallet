@@ -6,7 +6,7 @@
   "wallet": "محفظة",
   "wallet service": "خدمة المحفظة",
   "node": "عقدة",
-  "shielded": "محمي",
+  "private": "خاص",
   "note": "عملة",
   "sync / syncing / synced": "مزامنة / جارٍ المزامنة / تمت المزامنة",
   "scan / rescan": "مسح / إعادة مسح",
@@ -34,7 +34,12 @@
   "app lock": "قفل التطبيق",
   "mining": "تعدين",
   "explorer": "مستكشف",
-  "chain source": "مصدر السلسلة"
+  "network source": "مصدر الشبكة",
+  "network": "الشبكة",
+  "view-only key": "مفتاح العرض فقط",
+  "block reward": "مكافأة الكتلة",
+  "reward drop": "خفض المكافأة",
+  "recovery code": "رمز الاسترداد"
  },
  "ur": {
   "recovery phrase": "بازیابی کا جملہ",
@@ -43,7 +48,7 @@
   "wallet": "والٹ",
   "wallet service": "والٹ سروس",
   "node": "نوڈ",
-  "shielded": "شیلڈڈ",
+  "private": "نجی",
   "note": "سکہ",
   "sync / syncing / synced": "مطابقت / مطابقت ہو رہی ہے / مطابقت شدہ",
   "scan / rescan": "اسکین / دوبارہ اسکین",
@@ -71,7 +76,12 @@
   "app lock": "ایپ لاک",
   "mining": "مائننگ",
   "explorer": "ایکسپلورر",
-  "chain source": "چین سورس"
+  "network source": "نیٹ ورک سورس",
+  "network": "نیٹ ورک",
+  "view-only key": "صرف دیکھنے کی کلید",
+  "block reward": "بلاک انعام",
+  "reward drop": "انعام میں کمی",
+  "recovery code": "بازیابی کوڈ"
  },
  "id": {
   "recovery phrase": "frasa pemulihan",
@@ -80,7 +90,7 @@
   "wallet": "dompet",
   "wallet service": "layanan dompet",
   "node": "node",
-  "shielded": "terlindungi",
+  "private": "privat (alamat privat, saldo privat, pembayaran privat)",
   "note": "koin",
   "sync / syncing / synced": "sinkron / menyinkronkan / tersinkron",
   "scan / rescan": "pindai / pindai ulang",
@@ -108,7 +118,12 @@
   "app lock": "kunci aplikasi",
   "mining": "penambangan",
   "explorer": "penjelajah",
-  "chain source": "sumber rantai"
+  "network source": "sumber jaringan",
+  "network": "jaringan",
+  "view-only key": "kunci lihat",
+  "block reward": "hadiah blok",
+  "reward drop": "penurunan hadiah (Penurunan hadiah berikutnya)",
+  "recovery code": "kode pemulihan"
  },
  "de": {
   "recovery phrase": "Wiederherstellungsphrase",
@@ -117,7 +132,7 @@
   "wallet": "Wallet",
   "wallet service": "Wallet-Dienst",
   "node": "Node",
-  "shielded": "abgeschirmt",
+  "private": "privat",
   "note": "Münze",
   "sync / syncing / synced": "Synchronisieren / Synchronisierung / synchronisiert",
   "scan / rescan": "Scannen / Erneut scannen",
@@ -145,7 +160,12 @@
   "app lock": "App-Sperre",
   "mining": "Mining",
   "explorer": "Explorer",
-  "chain source": "Chain-Quelle"
+  "network source": "Netzwerkquelle",
+  "network": "Netzwerk",
+  "view-only key": "Ansichtsschlüssel",
+  "block reward": "Blockbelohnung",
+  "reward drop": "Belohnungssenkung",
+  "recovery code": "Wiederherstellungscode"
  },
  "vi": {
   "recovery phrase": "cụm từ khôi phục",
@@ -154,7 +174,7 @@
   "wallet": "ví",
   "wallet service": "dịch vụ ví",
   "node": "nút",
-  "shielded": "ẩn danh",
+  "private": "riêng tư",
   "note": "đồng",
   "sync / syncing / synced": "đồng bộ / đang đồng bộ / đã đồng bộ",
   "scan / rescan": "quét / quét lại",
@@ -182,7 +202,12 @@
   "app lock": "khóa ứng dụng",
   "mining": "đào",
   "explorer": "trình khám phá",
-  "chain source": "nguồn chuỗi"
+  "network source": "nguồn mạng",
+  "network": "mạng",
+  "view-only key": "khóa chỉ xem",
+  "block reward": "phần thưởng khối",
+  "reward drop": "giảm thưởng",
+  "recovery code": "mã khôi phục"
  },
  "th": {
   "recovery phrase": "วลีกู้คืน",
@@ -191,7 +216,7 @@
   "wallet": "กระเป๋า",
   "wallet service": "บริการกระเป๋า",
   "node": "โหนด",
-  "shielded": "ป้องกัน",
+  "private": "ส่วนตัว",
   "note": "เหรียญ",
   "sync / syncing / synced": "ซิงค์ / กำลังซิงค์ / ซิงค์แล้ว",
   "scan / rescan": "สแกน / สแกนใหม่",
@@ -219,7 +244,12 @@
   "app lock": "ล็อกแอป",
   "mining": "การขุด",
   "explorer": "ตัวสำรวจ",
-  "chain source": "แหล่งที่มาของเชน"
+  "network source": "แหล่งเครือข่าย",
+  "network": "เครือข่าย",
+  "view-only key": "คีย์ดูอย่างเดียว",
+  "block reward": "รางวัลบล็อก",
+  "reward drop": "การลดรางวัล",
+  "recovery code": "รหัสกู้คืน"
  },
  "fa": {
   "recovery phrase": "عبارت بازیابی",
@@ -228,7 +258,7 @@
   "wallet": "کیف پول",
   "wallet service": "سرویس کیف پول",
   "node": "نود",
-  "shielded": "محافظت‌شده",
+  "private": "خصوصی",
   "note": "سکه",
   "sync / syncing / synced": "همگام‌سازی / در حال همگام‌سازی / همگام‌سازی شده",
   "scan / rescan": "اسکن / اسکن مجدد",
@@ -256,7 +286,12 @@
   "app lock": "قفل برنامه",
   "mining": "استخراج",
   "explorer": "مرورگر",
-  "chain source": "منبع زنجیره"
+  "network source": "منبع شبکه",
+  "network": "شبکه",
+  "view-only key": "کلید فقط‌مشاهده",
+  "block reward": "پاداش بلاک",
+  "reward drop": "کاهش پاداش",
+  "recovery code": "کد بازیابی"
  },
  "nl": {
   "recovery phrase": "herstelzin",
@@ -265,7 +300,7 @@
   "wallet": "wallet",
   "wallet service": "walletservice",
   "node": "node",
-  "shielded": "afgeschermd",
+  "private": "privé",
   "note": "munt",
   "sync / syncing / synced": "synchroniseren / synchroniseren / gesynchroniseerd",
   "scan / rescan": "scannen / opnieuw scannen",
@@ -293,7 +328,12 @@
   "app lock": "appvergrendeling",
   "mining": "mining",
   "explorer": "verkenner",
-  "chain source": "ketenbron"
+  "network source": "netwerkbron",
+  "network": "netwerk",
+  "view-only key": "kijksleutel",
+  "block reward": "blokbeloning",
+  "reward drop": "beloningsverlaging",
+  "recovery code": "herstelcode"
  },
  "ms": {
   "recovery phrase": "frasa pemulihan",
@@ -302,7 +342,7 @@
   "wallet": "dompet",
   "wallet service": "perkhidmatan dompet",
   "node": "nod",
-  "shielded": "terlindung",
+  "private": "peribadi (alamat peribadi, baki peribadi, pembayaran peribadi)",
   "note": "syiling",
   "sync / syncing / synced": "segerak / menyegerak / disegerakkan",
   "scan / rescan": "imbas / imbas semula",
@@ -330,7 +370,12 @@
   "app lock": "kunci aplikasi",
   "mining": "perlombongan",
   "explorer": "penjelajah",
-  "chain source": "sumber rantaian"
+  "network source": "sumber rangkaian",
+  "network": "rangkaian",
+  "view-only key": "kunci lihat",
+  "block reward": "ganjaran blok",
+  "reward drop": "penurunan ganjaran (Penurunan ganjaran seterusnya)",
+  "recovery code": "kod pemulihan"
  },
  "sw": {
   "recovery phrase": "maneno ya kurejesha",
@@ -339,7 +384,7 @@
   "wallet": "pochi",
   "wallet service": "huduma ya pochi",
   "node": "nodi",
-  "shielded": "iliyofichwa",
+  "private": "faragha (anwani ya faragha, salio la faragha)",
   "note": "sarafu",
   "sync / syncing / synced": "sawazisha / inasawazisha / imesawazishwa",
   "scan / rescan": "chunguza / chunguza tena",
@@ -367,16 +412,20 @@
   "app lock": "kufuli ya programu",
   "mining": "uchimbaji",
   "explorer": "kichunguzi",
-  "chain source": "chanzo cha mnyororo"
+  "network source": "chanzo cha mtandao",
+  "network": "mtandao",
+  "view-only key": "ufunguo wa kutazama tu",
+  "block reward": "zawadi ya bloku",
+  "reward drop": "upunguzaji wa zawadi"
  },
  "hi": {
-  "recovery phrase": "रिकवरी फ्रेज़",
+  "recovery phrase": "रिकवरी फ़्रेज़",
   "viewing key": "व्यूइंग की",
   "passphrase": "पासवर्ड",
   "wallet": "वॉलेट",
   "wallet service": "वॉलेट सेवा",
   "node": "नोड",
-  "shielded": "शील्डेड",
+  "private": "निजी",
   "note": "सिक्का",
   "sync / syncing / synced": "सिंक / सिंक हो रहा है / सिंक्ड",
   "scan / rescan": "स्कैन / रीस्कैन",
@@ -404,7 +453,11 @@
   "app lock": "ऐप लॉक",
   "mining": "माइनिंग",
   "explorer": "एक्सप्लोरर",
-  "chain source": "चेन स्रोत"
+  "network source": "नेटवर्क स्रोत",
+  "network": "नेटवर्क",
+  "view-only key": "केवल-देखने वाली की",
+  "block reward": "ब्लॉक रिवॉर्ड",
+  "reward drop": "रिवॉर्ड कटौती"
  },
  "ru": {
   "recovery phrase": "секретная фраза",
@@ -413,7 +466,7 @@
   "wallet": "кошелёк",
   "wallet service": "сервис кошелька",
   "node": "нода",
-  "shielded": "защищённый",
+  "private": "приватный",
   "note": "монета",
   "sync / syncing / synced": "синхронизация / синхронизируется / синхронизирован",
   "scan / rescan": "сканировать / пересканировать",
@@ -441,7 +494,12 @@
   "app lock": "блокировка приложения",
   "mining": "майнинг",
   "explorer": "обозреватель",
-  "chain source": "источник цепочки"
+  "network source": "источник сети",
+  "network": "сеть",
+  "view-only key": "ключ просмотра",
+  "block reward": "награда за блок",
+  "reward drop": "снижение награды",
+  "recovery code": "код восстановления"
  },
  "tr": {
   "recovery phrase": "kurtarma ifadesi",
@@ -450,7 +508,7 @@
   "wallet": "cüzdan",
   "wallet service": "cüzdan hizmeti",
   "node": "düğüm",
-  "shielded": "korumalı",
+  "private": "özel",
   "note": "jeton",
   "sync / syncing / synced": "eşitle / eşitleniyor / eşitlendi",
   "scan / rescan": "tara / yeniden tara",
@@ -478,7 +536,12 @@
   "app lock": "uygulama kilidi",
   "mining": "madencilik",
   "explorer": "gezgin",
-  "chain source": "zincir kaynağı"
+  "network source": "ağ kaynağı",
+  "network": "ağ",
+  "view-only key": "görüntüleme anahtarı",
+  "block reward": "blok ödülü",
+  "reward drop": "ödül düşüşü",
+  "recovery code": "kurtarma kodu"
  },
  "it": {
   "recovery phrase": "frase di recupero",
@@ -487,7 +550,7 @@
   "wallet": "portafoglio",
   "wallet service": "servizio portafoglio",
   "node": "nodo",
-  "shielded": "schermato",
+  "private": "privato / privata",
   "note": "moneta",
   "sync / syncing / synced": "sincronizza / sincronizzazione / sincronizzato",
   "scan / rescan": "scansiona / riscansione",
@@ -515,7 +578,12 @@
   "app lock": "blocco app",
   "mining": "mining",
   "explorer": "esploratore",
-  "chain source": "sorgente catena"
+  "network source": "sorgente di rete",
+  "network": "rete",
+  "view-only key": "chiave di sola lettura",
+  "block reward": "ricompensa del blocco",
+  "reward drop": "riduzione ricompensa",
+  "recovery code": "codice di recupero"
  },
  "uk": {
   "recovery phrase": "фраза відновлення",
@@ -524,7 +592,7 @@
   "wallet": "гаманець",
   "wallet service": "сервіс гаманця",
   "node": "вузол",
-  "shielded": "захищений",
+  "private": "приватний",
   "note": "монета",
   "sync / syncing / synced": "синхронізація / синхронізується / синхронізовано",
   "scan / rescan": "сканувати / пересканувати",
@@ -552,7 +620,12 @@
   "app lock": "блокування додатка",
   "mining": "майнінг",
   "explorer": "провідник",
-  "chain source": "джерело ланцюга"
+  "network source": "джерело мережі",
+  "network": "мережа",
+  "view-only key": "ключ перегляду",
+  "block reward": "винагорода за блок",
+  "reward drop": "зниження винагороди",
+  "recovery code": "код відновлення"
  },
  "bn": {
   "recovery phrase": "পুনরুদ্ধার বাক্যাংশ",
@@ -561,7 +634,7 @@
   "wallet": "ওয়ালেট",
   "wallet service": "ওয়ালেট পরিষেবা",
   "node": "নোড",
-  "shielded": "শিল্ডেড",
+  "private": "প্রাইভেট",
   "note": "কয়েন",
   "sync / syncing / synced": "সিঙ্ক / সিঙ্ক হচ্ছে / সিঙ্ক হয়েছে",
   "scan / rescan": "স্ক্যান / পুনরায় স্ক্যান",
@@ -589,7 +662,11 @@
   "app lock": "অ্যাপ লক",
   "mining": "মাইনিং",
   "explorer": "এক্সপ্লোরার",
-  "chain source": "চেইন সোর্স"
+  "network source": "নেটওয়ার্ক সোর্স",
+  "network": "নেটওয়ার্ক",
+  "view-only key": "শুধু-দেখার কী",
+  "block reward": "ব্লক পুরস্কার",
+  "reward drop": "পুরস্কার হ্রাস"
  },
  "pl": {
   "recovery phrase": "fraza odzyskiwania",
@@ -598,7 +675,7 @@
   "wallet": "portfel",
   "wallet service": "usługa portfela",
   "node": "węzeł",
-  "shielded": "chroniony",
+  "private": "prywatny",
   "note": "moneta",
   "sync / syncing / synced": "synchronizuj / synchronizowanie / zsynchronizowany",
   "scan / rescan": "skanuj / przeskanuj ponownie",
@@ -626,7 +703,12 @@
   "app lock": "blokada aplikacji",
   "mining": "kopanie",
   "explorer": "eksplorator",
-  "chain source": "źródło łańcucha"
+  "network source": "źródło sieci",
+  "network": "sieć",
+  "view-only key": "klucz podglądu",
+  "block reward": "nagroda za blok",
+  "reward drop": "obniżka nagrody",
+  "recovery code": "kod odzyskiwania"
  },
  "zh-TW": {
   "recovery phrase": "恢復短語",
@@ -635,7 +717,7 @@
   "wallet": "錢包",
   "wallet service": "錢包服務",
   "node": "節點",
-  "shielded": "屏蔽",
+  "private": "隱私",
   "note": "幣",
   "sync / syncing / synced": "同步 / 同步中 / 已同步",
   "scan / rescan": "掃描 / 重新掃描",
@@ -663,7 +745,12 @@
   "app lock": "應用程式鎖定",
   "mining": "挖礦",
   "explorer": "瀏覽器",
-  "chain source": "鏈來源"
+  "network source": "網路來源",
+  "network": "網路",
+  "view-only key": "僅查看金鑰",
+  "block reward": "區塊獎勵",
+  "reward drop": "獎勵下調",
+  "recovery code": "恢復碼"
  },
  "pt-BR": {
   "recovery phrase": "frase de recuperação",
@@ -672,7 +759,7 @@
   "wallet": "carteira",
   "wallet service": "serviço de carteira",
   "node": "nó",
-  "shielded": "blindado",
+  "private": "privado / privada (endereço privado, saldo privado, pagamento privado)",
   "note": "moeda",
   "sync / syncing / synced": "sincronizar / sincronizando / sincronizado",
   "scan / rescan": "escanear / reescanear",
@@ -700,7 +787,12 @@
   "app lock": "bloqueio do app",
   "mining": "mineração",
   "explorer": "explorador",
-  "chain source": "fonte da cadeia"
+  "network source": "fonte da rede",
+  "network": "rede",
+  "view-only key": "chave de visualização",
+  "block reward": "recompensa do bloco",
+  "reward drop": "redução da recompensa (Próxima redução da recompensa)",
+  "recovery code": "código de recuperação"
  },
  "ja": {
   "recovery phrase": "リカバリーフレーズ",
@@ -709,7 +801,7 @@
   "wallet": "ウォレット",
   "wallet service": "ウォレットサービス",
   "node": "ノード",
-  "shielded": "シールド",
+  "private": "プライベート",
   "note": "コイン",
   "sync / syncing / synced": "同期 / 同期中 / 同期済み",
   "scan / rescan": "スキャン / 再スキャン",
@@ -737,7 +829,12 @@
   "app lock": "アプリロック",
   "mining": "マイニング",
   "explorer": "エクスプローラー",
-  "chain source": "チェーンソース"
+  "network source": "ネットワークソース",
+  "network": "ネットワーク",
+  "view-only key": "閲覧専用キー",
+  "block reward": "ブロック報酬",
+  "reward drop": "報酬引き下げ",
+  "recovery code": "リカバリーコード"
  },
  "ko": {
   "recovery phrase": "복구 구문",
@@ -746,7 +843,7 @@
   "wallet": "지갑",
   "wallet service": "지갑 서비스",
   "node": "노드",
-  "shielded": "쉴드",
+  "private": "비공개",
   "note": "코인",
   "sync / syncing / synced": "동기화 / 동기화 중 / 동기화 완료",
   "scan / rescan": "스캔 / 재스캔",
@@ -774,7 +871,12 @@
   "app lock": "앱 잠금",
   "mining": "채굴",
   "explorer": "탐색기",
-  "chain source": "체인 소스"
+  "network source": "네트워크 소스",
+  "network": "네트워크",
+  "view-only key": "보기 전용 키",
+  "block reward": "블록 보상",
+  "reward drop": "보상 감소",
+  "recovery code": "복구 코드"
  },
  "fr": {
   "recovery phrase": "phrase de récupération",
@@ -783,7 +885,7 @@
   "wallet": "portefeuille",
   "wallet service": "service de portefeuille",
   "node": "nœud",
-  "shielded": "protégé",
+  "private": "privé / privée",
   "note": "pièce",
   "sync / syncing / synced": "synchroniser / synchronisation en cours / synchronisé",
   "scan / rescan": "analyser / réanalyser",
@@ -811,7 +913,12 @@
   "app lock": "verrouillage de l'application",
   "mining": "minage",
   "explorer": "explorateur",
-  "chain source": "source de la chaîne"
+  "network source": "source réseau",
+  "network": "réseau",
+  "view-only key": "clé de lecture seule",
+  "block reward": "récompense de bloc",
+  "reward drop": "baisse de récompense",
+  "recovery code": "code de récupération"
  },
  "es": {
   "recovery phrase": "frase de recuperación",
@@ -820,7 +927,7 @@
   "wallet": "billetera",
   "wallet service": "servicio de billetera",
   "node": "nodo",
-  "shielded": "blindado",
+  "private": "privado / privada",
   "note": "moneda",
   "sync / syncing / synced": "sincronizar / sincronizando / sincronizado",
   "scan / rescan": "escanear / reescanear",
@@ -848,7 +955,12 @@
   "app lock": "bloqueo de app",
   "mining": "minería",
   "explorer": "explorador",
-  "chain source": "fuente de la cadena"
+  "network source": "fuente de red",
+  "network": "red",
+  "view-only key": "clave de solo lectura",
+  "block reward": "recompensa de bloque",
+  "reward drop": "reducción de recompensa",
+  "recovery code": "código de recuperación"
  },
  "zh-CN": {
   "recovery phrase": "助记词",
@@ -857,7 +969,7 @@
   "wallet": "钱包",
   "wallet service": "钱包服务",
   "node": "节点",
-  "shielded": "屏蔽",
+  "private": "隐私",
   "note": "币",
   "sync / syncing / synced": "同步 / 同步中 / 已同步",
   "scan / rescan": "扫描 / 重新扫描",
@@ -885,6 +997,11 @@
   "app lock": "应用锁",
   "mining": "挖矿",
   "explorer": "浏览器",
-  "chain source": "链源"
+  "network source": "网络来源",
+  "network": "网络",
+  "view-only key": "仅查看密钥",
+  "block reward": "区块奖励",
+  "reward drop": "奖励下调",
+  "recovery code": "恢复码"
  }
 }
