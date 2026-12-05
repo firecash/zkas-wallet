@@ -2503,5 +2503,8 @@
     "openPoll": "Otwórz ankietę",
     "openVote": "Otwórz Głosowanie",
     "privacy": "W łańcuchu to transakcja chroniona: nikt nie wie, który portfel ją wysłał."
+  },
+  "lockWait": {
+    "tryAgainIn": "Zbyt wiele błędnych prób. Spróbuj ponownie za {{time}}."
   }
 }

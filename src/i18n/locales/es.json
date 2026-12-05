@@ -2488,5 +2488,8 @@
     "openPoll": "Abrir la encuesta",
     "openVote": "Abrir Votar",
     "privacy": "En la cadena es una transacción protegida: nadie puede saber qué billetera la envió."
+  },
+  "lockWait": {
+    "tryAgainIn": "Demasiados intentos fallidos. Vuelve a intentarlo en {{time}}."
   }
 }

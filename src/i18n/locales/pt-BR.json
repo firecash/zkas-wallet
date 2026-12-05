@@ -2488,5 +2488,8 @@
     "openPoll": "Abrir a enquete",
     "openVote": "Abrir Votar",
     "privacy": "Na blockchain esta é uma transação blindada: ninguém sabe qual carteira a enviou."
+  },
+  "lockWait": {
+    "tryAgainIn": "Muitas tentativas erradas. Tente de novo em {{time}}."
   }
 }

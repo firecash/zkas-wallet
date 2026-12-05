@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { bgSyncForget } from "./bgsync";
 import { LanguageButton } from "./LanguagePicker";
 import { useTranslation, Trans } from "react-i18next";
-import { lockKind, unlock } from "./applock";
+import { LockThrottled, lockKind, unlock } from "./applock";
+import { LockWaitNotice, useLockWait } from "./LockWait";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured, unlockWithBiometric } from "./biometric";
 import { listWallets } from "./wallets";
 import { wipeWalletState } from "./walletstate";
@@ -79,6 +80,9 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   // for one screen while we ask). Holds the just-verified secret to bind without re-entry.
   const [showOffer, setShowOffer] = useState(false);
   const verifiedSecret = useRef<string | null>(null);
+  // Re-read the wrong-secret wait after every attempt (the hook ticks on its own while one is owed).
+  const [tries, setTries] = useState(0);
+  const wait = useLockWait(tries);
   const kind = lockKind();
   const label = kind === "pin" ? t("appLockScreen.pin") : t("appLockScreen.passphrase");
   // The in-sentence form ("pin" / "passphrase"): a separate catalogue entry rather
@@ -95,6 +99,7 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       // A cancel or failure is silent: the passphrase field is right there.
     } finally {
       setBusy(false);
+      setTries((n) => n + 1);
     }
   };
 
@@ -152,12 +157,16 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           }
         }
       } else {
-        // Deliberately not "wrong PIN, 3 tries left": there is no lockout to
-        // count down to. The seal is the protection, and it does not weaken.
+        // No "3 tries left": after the free tries a wait applies (see
+        // `unlock`), never a wipe, and the countdown appears on its own.
         setError(t("appLockScreen.wrongSecret", { secret: secretWord }));
       }
+    } catch (e) {
+      // A wait is owed; `unlock` checked nothing. The countdown below says how long.
+      if (!(e instanceof LockThrottled)) throw e;
     } finally {
       setBusy(false);
+      setTries((n) => n + 1);
     }
   };
 
@@ -235,12 +244,13 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           onChange={(e) => setSecret(e.target.value)}
           placeholder={kind === "pin" ? t("appLockScreen.yourPin") : t("appLockScreen.yourPassphrase")}
         />
-        {error && <div className="msg err">{error}</div>}
-        <button className="btn" type="submit" disabled={busy || !secret}>
+        {error && wait <= 0 && <div className="msg err">{error}</div>}
+        <LockWaitNotice waitMs={wait} />
+        <button className="btn" type="submit" disabled={busy || !secret || wait > 0}>
           {busy ? t("appLockScreen.unlocking") : t("appLockScreen.unlock")}
         </button>
         {bioReady && (
-          <button type="button" className="btn ghost" style={{ marginTop: 8 }} onClick={tryBiometric} disabled={busy}>
+          <button type="button" className="btn ghost" style={{ marginTop: 8 }} onClick={tryBiometric} disabled={busy || wait > 0}>
             {t("appLockScreen.useFingerprint")}
           </button>
         )}
@@ -267,6 +277,7 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
                   // store refused, and a raw remove leaves that copy — so a key the user
                   // just erased would still answer reads for the rest of the session.
                   removeLocal("app_lock_v2");
+                  removeLocal("app_lock_v2_attempts");
                   // The master phrase, its plaintext-fallback flag, the wallet
                   // registry and the account counter are device-wide, not per
                   // wallet, so the per-wallet sweep above leaves them behind —

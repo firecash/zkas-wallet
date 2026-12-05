@@ -2473,5 +2473,8 @@
     "openPoll": "Mở cuộc thăm dò",
     "openVote": "Mở Bỏ phiếu",
     "privacy": "Trên chuỗi đây là giao dịch được che chắn: không ai biết ví nào đã gửi."
+  },
+  "lockWait": {
+    "tryAgainIn": "Nhập sai quá nhiều lần. Hãy thử lại sau {{time}}."
   }
 }

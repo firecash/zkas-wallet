@@ -204,5 +204,8 @@
     "saved": "Saved. Used the next time the wallet runs on this phone.",
     "failed": "Could not apply it: {{error}}",
     "useDefault": "Use the default address"
+  },
+  "lockWait": {
+    "tryAgainIn": "Too many wrong tries. Try again in {{time}}."
   }
 }

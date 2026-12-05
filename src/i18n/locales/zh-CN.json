@@ -2473,5 +2473,8 @@
     "openPoll": "打开投票",
     "openVote": "打开投票页",
     "privacy": "在链上这是一笔屏蔽交易:没人知道是哪个钱包发送的。"
+  },
+  "lockWait": {
+    "tryAgainIn": "错误次数过多。请在 {{time}} 后重试。"
   }
 }

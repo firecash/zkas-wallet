@@ -2473,5 +2473,8 @@
     "openPoll": "Fungua kura ya maoni",
     "openVote": "Fungua Kura",
     "privacy": "Kwenye mnyororo huu ni muamala uliolindwa: hakuna anayejua pochi ipi iliutuma."
+  },
+  "lockWait": {
+    "tryAgainIn": "Majaribio mengi yasiyo sahihi. Jaribu tena baada ya {{time}}."
   }
 }

@@ -2473,5 +2473,8 @@
     "openPoll": "開啟投票",
     "openVote": "開啟投票頁",
     "privacy": "在鏈上這是一筆屏蔽交易:沒人知道是哪個錢包送出的。"
+  },
+  "lockWait": {
+    "tryAgainIn": "錯誤次數過多。請在 {{time}} 後重試。"
   }
 }

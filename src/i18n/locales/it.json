@@ -2488,5 +2488,8 @@
     "openPoll": "Apri il sondaggio",
     "openVote": "Apri Vota",
     "privacy": "Sulla chain è una transazione schermata: nessuno può sapere quale wallet l'ha inviata."
+  },
+  "lockWait": {
+    "tryAgainIn": "Troppi tentativi errati. Riprova tra {{time}}."
   }
 }

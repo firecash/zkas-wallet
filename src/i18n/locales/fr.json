@@ -2488,5 +2488,8 @@
     "openPoll": "Ouvrir le sondage",
     "openVote": "Ouvrir Voter",
     "privacy": "Sur la chaîne, c'est une transaction protégée : personne ne peut savoir quel portefeuille l'a envoyée."
+  },
+  "lockWait": {
+    "tryAgainIn": "Trop d'essais incorrects. Réessayez dans {{time}}."
   }
 }

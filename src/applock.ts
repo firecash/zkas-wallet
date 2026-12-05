@@ -304,6 +304,7 @@ export async function enableLock(secret: string, kind: "pin" | "passphrase"): Pr
   const rec: LockRecord = { version: 2, kind, wallets };
   if (phrase) rec.mnemonic = await seal(phrase, secret);
   write(rec);
+  writeAttempts(null); // a new secret starts with a clean count
   for (const token of Object.keys(seeds)) {
     localStorage.removeItem(`device_seed_${token}`);
     localStorage.removeItem(`seed_unsealed_${token}`); // sealed properly now — the fallback flag must not outlive it
@@ -316,8 +317,128 @@ export async function enableLock(secret: string, kind: "pin" | "passphrase"): Pr
   sessionSecret = secret;
 }
 
-/** Verify `secret` and hold every wallet's seed in memory for this session. */
+// ---------------------------------------------------------------------------
+// Wrong-secret throttle.
+//
+// The seal makes a wrong PIN fail, but nothing made it SLOW: anyone holding an
+// unlocked-then-locked phone could type PINs as fast as PBKDF2 allows, and a
+// 6-digit PIN is a million guesses. Every check of a typed (or released) secret
+// goes through `unlock()`, so the throttle lives there, not in any screen: a gate
+// that forgot to show the countdown still cannot be used to guess faster.
+//
+// The counter is persisted, so a restart does not give fresh guesses, and it is
+// counted BEFORE the check runs and cleared only on success, so killing the app
+// while PBKDF2 runs does not either. It sits in its own key next to the lock
+// record rather than inside it: the record holds every sealed seed, its writes
+// are deliberately unguarded, and other tabs lock themselves when it changes
+// (main.tsx), so rewriting it on every wrong PIN would be both a torn-write risk
+// for the seeds and a way to lock every open window by mistyping.
+//
+// This is a device-theft deterrent. It does nothing against someone who copies
+// the sealed record off the device and guesses offline; only a longer secret
+// helps there, which is why Settings offers a passphrase.
+const ATTEMPTS_KEY = "app_lock_v2_attempts";
+/** Wrong entries allowed before any wait. */
+export const FREE_ATTEMPTS = 5;
+/** The first wait, after the FREE_ATTEMPTS-th failure; doubles per further failure. */
+const FIRST_WAIT_MS = 30_000;
+/** The longest wait. */
+const MAX_WAIT_MS = 3_600_000;
+
+interface Attempts {
+  failures: number;
+  /** Wall-clock ms of the last counted attempt. */
+  at: number;
+}
+
+/** The wait owed after `failures` wrong entries: none for the first 4, then 30 s, 60 s, … up to an hour. Pure. */
+export function lockDelayMs(failures: number): number {
+  if (failures < FREE_ATTEMPTS) return 0;
+  return Math.min(FIRST_WAIT_MS * 2 ** Math.min(failures - FREE_ATTEMPTS, 20), MAX_WAIT_MS);
+}
+
+function readAttempts(): Attempts {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(ATTEMPTS_KEY);
+  } catch {
+    return { failures: 0, at: 0 }; // storage refused: no lock record can be stored here either
+  }
+  if (!raw) return { failures: 0, at: 0 };
+  try {
+    const a = JSON.parse(raw) as Partial<Attempts>;
+    if (typeof a !== "object" || a === null) throw new Error("bad");
+    const failures = Number.isFinite(a.failures) && (a.failures as number) > 0 ? Math.floor(a.failures as number) : 0;
+    const at = Number.isFinite(a.at) ? (a.at as number) : 0;
+    return { failures, at };
+  } catch {
+    // An unreadable counter is not a reset: editing it into garbage must not buy
+    // guesses. Rewrite it as the first wait starting now, so it still expires.
+    const fresh = { failures: FREE_ATTEMPTS, at: Date.now() };
+    writeAttempts(fresh);
+    return fresh;
+  }
+}
+
+function writeAttempts(a: Attempts | null): void {
+  try {
+    if (a === null) localStorage.removeItem(ATTEMPTS_KEY);
+    else localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(a));
+  } catch {
+    /* storage refused: nothing persists on this device, the lock record included */
+  }
+}
+
+/** Wrong entries counted so far (0 after a success). */
+export function lockFailures(): number {
+  return readAttempts().failures;
+}
+
+/** How long until the next secret may be tried, in ms (0 = now). */
+export function lockWaitMs(now: number = Date.now()): number {
+  const a = readAttempts();
+  const delay = lockDelayMs(a.failures);
+  if (delay === 0) return 0;
+  if (now < a.at) {
+    // The clock went backwards (or was set back to dodge the wait). Restart the
+    // wait from now rather than either skipping it or stretching it to wherever
+    // the old timestamp points.
+    writeAttempts({ failures: a.failures, at: now });
+    return delay;
+  }
+  return Math.max(0, a.at + delay - now);
+}
+
+/** Thrown by `unlock()` while a wait is owed; nothing was checked. */
+export class LockThrottled extends Error {
+  readonly waitMs: number;
+  constructor(waitMs: number) {
+    super("lock-throttled");
+    this.name = "LockThrottled";
+    this.waitMs = waitMs;
+  }
+}
+
+/**
+ * Verify `secret` and hold every wallet's seed in memory for this session.
+ *
+ * Throws `LockThrottled` (without checking anything) while a wrong-secret wait
+ * is owed. Every wrong answer counts; a right one clears the count.
+ */
 export async function unlock(secret: string): Promise<boolean> {
+  const guarded = isLockEnabled();
+  if (guarded) {
+    const wait = lockWaitMs();
+    if (wait > 0) throw new LockThrottled(wait);
+    // Counted up front: see the throttle notes above.
+    writeAttempts({ failures: readAttempts().failures + 1, at: Date.now() });
+  }
+  const ok = await unlockChecked(secret);
+  if (guarded && ok) writeAttempts(null);
+  return ok;
+}
+
+async function unlockChecked(secret: string): Promise<boolean> {
   const rec = record();
   if (rec) {
     const out: Record<string, string> = {};
@@ -407,6 +528,7 @@ export async function disableLock(secret: string): Promise<boolean> {
   }
   if (sessionMnemonic) localStorage.setItem(MNEMONIC_KEY, sessionMnemonic);
   localStorage.removeItem(LOCK_KEY);
+  writeAttempts(null);
   sessionSecret = null;
   return true;
 }
@@ -427,6 +549,7 @@ export async function disableLock(secret: string): Promise<boolean> {
 function dropIfEmpty(rec: LockRecord): void {
   if (Object.keys(rec.wallets).length === 0 && !rec.mnemonic) {
     localStorage.removeItem(LOCK_KEY);
+    writeAttempts(null);
     unlocked = null;
     sessionSecret = null;
     sessionMnemonic = null;

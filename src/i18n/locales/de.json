@@ -2473,5 +2473,8 @@
     "openPoll": "Umfrage öffnen",
     "openVote": "Abstimmen öffnen",
     "privacy": "On-chain ist dies eine geschützte Transaktion: Niemand kann erkennen, welche Wallet sie gesendet hat."
+  },
+  "lockWait": {
+    "tryAgainIn": "Zu viele falsche Versuche. Versuche es in {{time}} erneut."
   }
 }

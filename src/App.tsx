@@ -100,7 +100,8 @@ import {
   updateContact,
   type Contact,
 } from "./contacts";
-import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lockKind, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting, DEFAULT_LOCK_AFTER_S, MAX_LOCK_AFTER_S } from "./applock";
+import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lockKind, LockThrottled, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting, DEFAULT_LOCK_AFTER_S, MAX_LOCK_AFTER_S } from "./applock";
+import { LockWaitNotice, useLockWait } from "./LockWait";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
 import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
 import { startPrewarm, stopPrewarm } from "./prewarm";
@@ -6529,6 +6530,8 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
   const [copied, setCopied] = useState(false);
   const locked = isLockEnabled();
   const pin = lockKind() === "pin";
+  const [tries, setTries] = useState(0);
+  const wait = useLockWait(tries);
 
   const reveal = async () => {
     setBusy(true);
@@ -6549,13 +6552,17 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
       setStep("shown");
       setPass("");
     } catch (e) {
-      setError(
-        (e as Error).message === SEED_REQUIRED
-          ? t("revealSeedCard.noKey")
-          : (e as Error).message,
-      );
+      // LockThrottled: nothing was checked; the countdown under the field says how long.
+      if (!(e instanceof LockThrottled)) {
+        setError(
+          (e as Error).message === SEED_REQUIRED
+            ? t("revealSeedCard.noKey")
+            : (e as Error).message,
+        );
+      }
     } finally {
       setBusy(false);
+      setTries((n) => n + 1);
     }
   };
 
@@ -6591,7 +6598,7 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
           ? t("revealSeedCard.introPhrase")
           : t("revealSeedCard.introSeed")}
       </p>
-      {error && <div className="msg err">{error}</div>}
+      {error && !(step === "gate" && locked && wait > 0) && <div className="msg err">{error}</div>}
       {step === "idle" && (
         <button
           className="btn ghost small"
@@ -6614,12 +6621,13 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
                 autoComplete="off"
                 value={pass}
                 onChange={(e) => setPass(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && !busy && pass && reveal()}
+                onKeyDown={(e) => e.key === "Enter" && !busy && pass && wait <= 0 && reveal()}
               />
-              <button className="btn small" style={{ flex: "0 0 auto" }} disabled={busy || !pass} onClick={reveal}>
+              <button className="btn small" style={{ flex: "0 0 auto" }} disabled={busy || !pass || wait > 0} onClick={reveal}>
                 {busy ? <span className="spin" /> : t("revealSeedCard.reveal")}
               </button>
             </div>
+            <LockWaitNotice waitMs={wait} />
             <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => setStep("idle")}>
               {t("revealSeedCard.cancel")}
             </button>
@@ -9048,6 +9056,8 @@ function BiometricToggle() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const pin = lockKind() === "pin";
+  const [tries, setTries] = useState(0);
+  const wait = useLockWait(tries);
 
   useEffect(() => {
     let alive = true;
@@ -9073,8 +9083,11 @@ function BiometricToggle() {
       } else {
         setErr(pin ? t("biometricToggle.wrongPin") : t("biometricToggle.wrongPassphrase"));
       }
+    } catch (e) {
+      if (!(e instanceof LockThrottled)) setErr(failureText(e));
     } finally {
       setBusy(false);
+      setTries((n) => n + 1);
     }
   };
 
@@ -9102,9 +9115,10 @@ function BiometricToggle() {
             onChange={(e) => setSecret(e.target.value)}
             placeholder={pin ? t("biometricToggle.currentPin") : t("biometricToggle.currentPassphrase")}
           />
-          {err && <div className="msg err">{err}</div>}
+          {err && wait <= 0 && <div className="msg err">{err}</div>}
+          <LockWaitNotice waitMs={wait} />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="btn" onClick={enable} disabled={busy || !secret}>
+            <button className="btn" onClick={enable} disabled={busy || !secret || wait > 0}>
               {busy ? t("biometricToggle.linking") : t("biometricToggle.enable")}
             </button>
             <button
@@ -9169,6 +9183,8 @@ function AppLockSetting() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [mode, setMode] = useState<"idle" | "enable" | "disable">("idle");
+  const [tries, setTries] = useState(0);
+  const wait = useLockWait(tries);
   // Offer "also enable fingerprint" in the same step as setting the PIN, when the device
   // has usable biometric hardware — so a new user opts in once instead of hunting Settings.
   const [bioAvail, setBioAvail] = useState(false);
@@ -9229,9 +9245,10 @@ function AppLockSetting() {
       setMode("idle");
       setSecret("");
     } catch (e) {
-      setErr((e as Error).message);
+      if (!(e instanceof LockThrottled)) setErr((e as Error).message);
     } finally {
       setBusy(false);
+      setTries((n) => n + 1);
     }
   };
 
@@ -9306,9 +9323,10 @@ function AppLockSetting() {
             onChange={(e) => setSecret(e.target.value)}
             placeholder={lockKind() === "pin" ? t("appLockSetting.currentPin") : t("appLockSetting.currentPassphrase")}
           />
-          {err && <div className="msg err">{err}</div>}
+          {err && wait <= 0 && <div className="msg err">{err}</div>}
+          <LockWaitNotice waitMs={wait} />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="btn ghost" onClick={disable} disabled={busy || !secret}>
+            <button className="btn ghost" onClick={disable} disabled={busy || !secret || wait > 0}>
               {busy ? t("appLockSetting.removing") : t("appLockSetting.turnOff")}
             </button>
             <button className="btn ghost" onClick={() => setMode("idle")} disabled={busy}>

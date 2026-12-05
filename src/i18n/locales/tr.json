@@ -2473,5 +2473,8 @@
     "openPoll": "Anketi aç",
     "openVote": "Oylamayı aç",
     "privacy": "Zincirde bu korumalı bir işlemdir: hangi cüzdanın gönderdiğini kimse bilemez."
+  },
+  "lockWait": {
+    "tryAgainIn": "Çok fazla yanlış deneme. {{time}} sonra tekrar deneyin."
   }
 }

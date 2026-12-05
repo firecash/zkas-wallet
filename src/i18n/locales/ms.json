@@ -2473,5 +2473,8 @@
     "openPoll": "Buka undian",
     "openVote": "Buka Undi",
     "privacy": "Di rantai ini transaksi terlindung: tiada siapa tahu dompet mana yang menghantarnya."
+  },
+  "lockWait": {
+    "tryAgainIn": "Terlalu banyak cubaan yang salah. Cuba lagi dalam {{time}}."
   }
 }

@@ -2473,5 +2473,8 @@
     "openPoll": "Peiling openen",
     "openVote": "Stemmen openen",
     "privacy": "On-chain is dit een afgeschermde transactie: niemand kan zien welke wallet hem verstuurde."
+  },
+  "lockWait": {
+    "tryAgainIn": "Te veel foute pogingen. Probeer het over {{time}} opnieuw."
   }
 }

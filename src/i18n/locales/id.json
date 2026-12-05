@@ -2473,5 +2473,8 @@
     "openPoll": "Buka polling",
     "openVote": "Buka Voting",
     "privacy": "Di chain ini transaksi terlindungi: tak ada yang tahu dompet mana yang mengirimnya."
+  },
+  "lockWait": {
+    "tryAgainIn": "Terlalu banyak percobaan yang salah. Coba lagi dalam {{time}}."
   }
 }
