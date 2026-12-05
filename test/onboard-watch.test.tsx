@@ -109,7 +109,7 @@ describe("the welcome screen", () => {
   it("takes a view key and starts watching", async () => {
     await mountApp();
     await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
-    await userEvent.type(screen.getByPlaceholderText(/paste the view key/i), FVK);
+    await userEvent.type(screen.getByPlaceholderText(/paste the view-only key/i), FVK);
     await userEvent.click(screen.getByRole("button", { name: /Watch this wallet/i }));
     expect(adopt).toHaveBeenCalledWith(FVK, 0);
   });
@@ -117,7 +117,7 @@ describe("the welcome screen", () => {
   it("accepts the whole sharing link, with its birthday", async () => {
     await mountApp();
     await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
-    const box = screen.getByPlaceholderText(/paste the view key/i);
+    const box = screen.getByPlaceholderText(/paste the view-only key/i);
     await userEvent.click(box);
     await userEvent.paste(`https://wallet.zkas.info/#/watch?key=${FVK}&b=4242`);
     await userEvent.click(screen.getByRole("button", { name: /Watch this wallet/i }));
@@ -127,9 +127,9 @@ describe("the welcome screen", () => {
   it("refuses a seed instead of a view key, and registers nothing", async () => {
     await mountApp();
     await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
-    await userEvent.type(screen.getByPlaceholderText(/paste the view key/i), SEED);
+    await userEvent.type(screen.getByPlaceholderText(/paste the view-only key/i), SEED);
     await userEvent.click(screen.getByRole("button", { name: /Watch this wallet/i }));
-    expect(await screen.findByText(/not a view key/i)).toBeInTheDocument();
+    expect(await screen.findByText(/not a view-only key/i)).toBeInTheDocument();
     expect(adopt).not.toHaveBeenCalled();
   });
 

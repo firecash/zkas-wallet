@@ -110,7 +110,7 @@ describe("before a wallet exists", () => {
     await mountFresh();
     const line = await screen.findByText(/will sync through/i, {}, { timeout: 8000 });
     expect(line.textContent).toMatch(/balance, your history and where you send/i);
-    expect(line.textContent).toMatch(/never your keys/i);
+    expect(line.textContent).toMatch(/never sees your keys/i);
     expect(line.textContent).toMatch(/cannot spend/i);
   });
 

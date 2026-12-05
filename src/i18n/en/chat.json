@@ -23,7 +23,7 @@
       "error": "no relay",
       "blocked": "Tor on"
     },
-    "empty": "Nothing here yet — say hello.",
+    "empty": "Nothing here yet. Say hello.",
     "connecting": "Connecting to the relay…",
     "anon": "anon",
     "replyingTo": "Replying to {{name}}",
@@ -36,7 +36,7 @@
     "nameTitle": "Pick a name",
     "nameWhy": "Shown next to your messages. You can change it later, and you can skip it and post as anon.",
     "namePlaceholder": "Your name in chat",
-    "namePermanent": "Posts are public and permanent — anyone can read them, and they cannot be deleted.",
+    "namePermanent": "Posts are public and permanent. Anyone can read them, and they cannot be deleted.",
     "nameSave": "Save and send",
     "nameSkip": "Post as anon",
     "readOnly": "This device has no key, so it can read the room but not post.",
@@ -46,7 +46,7 @@
     "yesterday": "Yesterday",
     "jumpLatest": "Go to the latest message",
     "newMessages": "New messages",
-    "failedTap": "Not sent — tap for options",
+    "failedTap": "Not sent. Tap for options",
     "tipAddrLabel": "Your ZKAS address (optional)",
     "tipAddrWhy": "Publishing an address is what puts a working Send ZKAS button on your profile. It links this chat name to a payment destination, so leave it empty to stay unlinkable.",
     "rooms": {
@@ -96,7 +96,7 @@
     "muted": {
       "title": "Muted people",
       "none": "You have not muted anyone.",
-      "note": "Muting only affects this wallet. Unmuting brings their messages back everywhere you are signed in with this seed."
+      "note": "Muting only affects this wallet. Unmuting brings their messages back everywhere you are signed in with this recovery phrase."
     },
     "profileTitle": "Your profile",
     "profileSave": "Save",

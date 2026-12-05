@@ -1,17 +1,17 @@
 {
   "sendScene": {
     "warmEta": "about {{n}} min left",
-    "warmingCaption": "Preparing: locating your coins in the chain{{details}} — done once, never again",
-    "signingCaption": "Signing on your device — your key never leaves it",
-    "broadcastingCaption": "Sealed and shielded — broadcasting to the network",
-    "slowCaption": "Locating your coins in the chain — this can take a minute or two",
-    "provingCaption": "Building your zero-knowledge proof — nobody will see amount or recipient",
+    "warmingCaption": "Preparing: locating your coins on the network{{details}}. Done once, never again",
+    "signingCaption": "Signing on your device. Your key never leaves it",
+    "broadcastingCaption": "Sealed and private. Sending to the network",
+    "slowCaption": "Locating your coins on the network. This can take a minute or two",
+    "provingCaption": "Building your zero-knowledge proof. Nobody will see the amount or recipient",
     "stepProve": "Prove",
     "stepSign": "Sign",
     "stepSend": "Send",
     "elapsedSecs": "{{s}}s",
     "elapsedMinSecs": "{{m}}m {{s}}s",
-    "reassure": "Nothing has been sent yet and nothing can be lost — keep this open."
+    "reassure": "Nothing has been sent yet and nothing can be lost. Keep this open."
   },
   "txDetail": {
     "kindConsolidation": "Consolidation",
@@ -23,13 +23,13 @@
     "confirmations_one": "{{count}} confirmation",
     "confirmations_other": "{{count}} confirmations",
     "awaitingConfirmation": "Broadcast · awaiting confirmation",
-    "confirmedOnChain": "Confirmed on-chain",
+    "confirmedOnChain": "Confirmed on the network",
     "privateLabel": "Private label",
     "labelPlaceholder": "Order, customer, purpose…",
     "labelSaved": "Saved on this device",
     "save": "Save",
     "when": "When",
-    "daa": "DAA {{daa}}",
+    "daa": "Block {{daa}}",
     "networkFee": "Network fee",
     "zkasAmount": "{{amount}} ZKAS",
     "mergedInto": "Merged into",
@@ -42,7 +42,7 @@
     "saveAsContact": "Save as contact",
     "sendAgain": "Send again",
     "viewOnExplorer": "View on explorer",
-    "explorerNote": "The explorer shows only that a shielded transaction happened — never its details.",
+    "explorerNote": "The explorer shows only that a private payment happened, never its details.",
     "close": "Close",
     "provePayment": "Prove payment"
   },
@@ -56,19 +56,19 @@
   },
   "watchOnAnotherDevice": {
     "noKey": "This device does not hold the key for this wallet.",
-    "intro": "Your view key lets another device or tool watch this wallet — balance, history and where you send, read-only. It can never send.",
-    "warn": "Anyone with this key sees every amount and memo this wallet has ever had, and everything it receives from now on — you can't undo that without moving your coins.",
+    "intro": "Your view-only key lets another device or tool watch this wallet: balance, history and where you send, read-only. It can never send.",
+    "warn": "Anyone with this key sees every amount and memo this wallet has ever had, and everything it receives from now on. You can't undo that without moving your coins.",
     "preparing": "Preparing…",
-    "showViewKey": "Show view key",
-    "qrAlt": "View key QR",
+    "showViewKey": "Show view-only key",
+    "qrAlt": "View-only key QR",
     "copied": "Copied ✓",
-    "copyViewKey": "Copy view key",
+    "copyViewKey": "Copy view-only key",
     "otherDevice": "On the other device: open the wallet → <b>Watch a wallet</b>, then paste this key (or scan the QR)."
   },
   "stopWatching": {
-    "intro": "This device holds a view key and no spending key, so it can show the balance and history — including where this wallet sent — and cannot send. Nothing here can move coins.",
+    "intro": "This device holds a view-only key and no spending key, so it can show the balance and history, including where this wallet sent, and cannot send. Nothing here can move coins.",
     "stopWatching": "Stop watching",
-    "warn": "Removes the view key from this browser. Anyone else holding the link keeps their view — that can only be ended by moving the coins.",
+    "warn": "Removes the view-only key from this browser. Anyone else holding the link keeps their view; only moving the coins can end it.",
     "removeIt": "Remove it",
     "cancel": "Cancel"
   },
@@ -80,7 +80,7 @@
     "off": "Off",
     "viewOnlyWallet": "View-only wallet",
     "noSpendingKey": "No spending key",
-    "recoverySeed": "Recovery seed",
+    "recoverySeed": "Recovery phrase",
     "backUp": "Back up",
     "sectionWallet": "Wallet",
     "wallets": "Wallets",
@@ -88,7 +88,7 @@
     "securityBackup": "Security & backup",
     "walletNode": "Wallet node",
     "sectionPreferences": "Preferences",
-    "accentColor": "Accent color",
+    "appearance": "Appearance",
     "backgroundSync": "Background sync",
     "autoConsolidation": "Automatic consolidation",
     "networkPrivacy": "Network privacy",
@@ -102,8 +102,11 @@
     "pausedOnPhone": "Paused on this phone"
   },
   "appearanceCard": {
-    "title": "Accent color",
-    "intro": "Balance, buttons and highlights. Teal is the ZKas signature."
+    "title": "Appearance",
+    "intro": "Follow your device, or choose light or dark.",
+    "themeAuto": "Auto",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "signatures": {
     "title": "Signatures",
@@ -116,13 +119,13 @@
     "copied": "Copied",
     "copyVersion": "Copy version",
     "built": "Built {{built}} UTC",
-    "blurb": "ZKas Wallet — every balance and payment shielded by Orchard zero-knowledge proofs. Your spending key is held on this device and never sent anywhere.",
+    "blurb": "ZKas Wallet. Every balance and payment is private, sealed by Orchard zero-knowledge proofs. Your spending key is held on this device and never sent anywhere.",
     "sourceCode": "Source code",
     "explorer": "Explorer"
   },
   "contactPicker": {
     "title": "Choose a contact",
-    "empty": "No contacts yet. Save one after a payment, or from a received address — on a shielded chain the wallet is the only place an address can have a name.",
+    "empty": "No contacts yet. Save one after a payment, or from a received address. On a private network the wallet is the only place an address can have a name.",
     "searchPlaceholder": "Search name or address",
     "noMatch": "Nobody matches that.",
     "close": "Close"
@@ -134,14 +137,14 @@
     "note": "Note (optional)",
     "notePlaceholder": "What this address is for",
     "address": "Address",
-    "storedOnDevice": "Stored only on this device — a list of who you pay is exactly the metadata ZKas exists to protect.",
+    "storedOnDevice": "Stored only on this device. A list of who you pay is exactly the metadata ZKas exists to protect.",
     "savedToast": "Saved {{name}}",
     "save": "Save",
     "cancel": "Cancel"
   },
   "contactsCard": {
     "title": "Contacts",
-    "empty": "Nobody saved yet. Naming an address here is the only way it will ever read as a person — the chain itself knows nothing about who anyone is.",
+    "empty": "Nobody saved yet. Naming an address here is the only way it will ever read as a person. The network itself knows nothing about who anyone is.",
     "edit": "Edit",
     "address": "Address",
     "addressPlaceholder": "zkas:…",
@@ -159,11 +162,11 @@
     "cancel": "Cancel",
     "remove": "Remove",
     "removeTitle": "Remove {{name}}?",
-    "removeBody": "Only the name is forgotten — any payments you made are untouched, and the address itself stays in your history.",
+    "removeBody": "Only the name is forgotten. Any payments you made are untouched, and the address itself stays in your history.",
     "removeConfirm": "Remove"
   },
   "rescanButton": {
-    "rescanning": "Rescanning — this tab updates as it catches up.",
+    "rescanning": "Rescanning. This tab updates as it catches up.",
     "starting": "Starting…",
     "rescan": "↻ Rescan"
   },
@@ -173,11 +176,11 @@
     "memoPlaceholder": "Invoice 1042",
     "qrAlt": "payment request QR",
     "enterAmount": "Enter an amount",
-    "shieldedRequest": "Shielded request",
+    "shieldedRequest": "Private request",
     "copied": "Copied ✓",
     "copyLink": "Copy payment link",
     "share": "Share",
-    "hint": "The payer's wallet fills in the amount and note — they can still change them."
+    "hint": "The payer's wallet fills in the amount and note. They can still change them."
   },
   "receive": {
     "title": "Receive",
@@ -185,34 +188,34 @@
     "modeAddress": "Address",
     "modeRequest": "Request amount",
     "qrAlt": "address QR",
-    "shielded": "Shielded",
-    "yourAddress": "Your shielded address",
+    "shielded": "Private",
+    "yourAddress": "Your private address",
     "tapToCopy": "Tap to copy",
     "copied": "Copied ✓",
     "copyAddress": "Copy address",
     "share": "Share",
-    "sealed": "Amounts, sender, recipient — sealed.",
-    "viewKeyTitle": "Wallet view key",
+    "sealed": "Amounts, sender, recipient: sealed.",
+    "viewKeyTitle": "Wallet view-only key",
     "viewKeySummary": "Read-only",
-    "seedMoved": "Looking for your recovery seed? It moved to <b>Settings → Recovery seed</b>, behind your app lock.",
+    "seedMoved": "Looking for your recovery phrase? It moved to <b>Settings → Recovery phrase</b>, behind your app lock.",
     "qrBuilding": "Preparing your code…"
   },
   "revealSeedCard": {
     "wrongPin": "Wrong PIN.",
     "wrongPassphrase": "Wrong passphrase.",
-    "noKey": "This device doesn't hold this wallet's key — it is never sent to the server. Restore it with your recovery phrase or backup.",
+    "noKey": "This device doesn't hold this wallet's key, and the key is never sent to the server. Restore it with your recovery phrase or backup.",
     "titlePhrase": "Recovery phrase",
-    "titleSeed": "Recovery seed",
+    "titleSeed": "Recovery code",
     "introPhrase": "These words restore this wallet and every account under it. Reveal only somewhere private.",
-    "introSeed": "This seed is the only way to restore this wallet. Reveal only somewhere private.",
+    "introSeed": "This recovery code is the only way to restore this wallet. Reveal it only somewhere private.",
     "revealPhrase": "Reveal recovery phrase…",
-    "revealSeed": "Reveal recovery seed…",
+    "revealSeed": "Reveal recovery code…",
     "enterPin": "Enter your PIN to reveal",
     "enterPassphrase": "Enter your passphrase to reveal",
     "reveal": "Reveal",
     "cancel": "Cancel",
     "privateWarn": "Make sure nobody can see your screen. The next tap puts your spending key on it.",
-    "privateReveal": "I'm somewhere private — reveal",
+    "privateReveal": "I'm somewhere private. Reveal",
     "keepPrivate": "Keep this private. Anyone with it controls your funds.",
     "copied": "Copied ✓",
     "copy": "Copy",
@@ -220,7 +223,7 @@
   },
   "qrScanner": {
     "denied": "Camera permission was denied. Allow camera access, or paste the address instead.",
-    "noCamera": "No camera found on this device — paste the address instead.",
+    "noCamera": "No camera found on this device. Paste the address instead.",
     "failed": "Couldn't start the camera. Paste the address instead.",
     "dialogAria": "Scan address QR code",
     "hint": "Point the camera at the recipient's address QR code",
@@ -252,6 +255,6 @@
     "continue": "Continue",
     "cancel": "Cancel",
     "backupIntro": "A backup file holds your whole wallet. Type your app lock PIN or passphrase first.",
-    "viewKeyIntro": "The viewing key shows every payment this wallet makes or receives. Type your app lock PIN or passphrase first."
+    "viewKeyIntro": "The view-only key shows every payment this wallet makes or receives. Type your app lock PIN or passphrase first."
   }
 }

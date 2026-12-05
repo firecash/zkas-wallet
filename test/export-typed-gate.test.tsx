@@ -61,15 +61,15 @@ describe("typed PIN gate on exports", () => {
     await seedDevice(true);
     const { WatchOnAnotherDevice } = await import("../src/App");
     render(<WatchOnAnotherDevice status={{ address: null } as never} />);
-    fireEvent.click(screen.getByRole("button", { name: "Show view key" }));
-    await screen.findByText(/The viewing key shows every payment/, undefined, SLOW);
-    expect(screen.queryByRole("button", { name: "Show view key" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show view-only key" }));
+    await screen.findByText(/The view-only key shows every payment/, undefined, SLOW);
+    expect(screen.queryByRole("button", { name: "Show view-only key" })).toBeNull();
     fireEvent.change(document.querySelector('input[type="password"]')!, { target: { value: "999999" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByText("Wrong PIN.", undefined, SLOW);
     // Cancel returns to the button without revealing anything.
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("button", { name: "Show view key" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show view-only key" })).toBeTruthy();
   });
 
   it("the gate is the throttled unlock(): during a wait it does not check, and says so", async () => {

@@ -120,49 +120,49 @@ beforeEach(() => {
 describe("the mobile nav, for real", () => {
   it("opens Settings and STAYS there", async () => {
     await mountShell();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
 
     await userEvent.click(screen.getByTestId("nav-settings"));
 
-    expect(await screen.findByText("Recovery seed", {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText("Recovery phrase", {}, { timeout: 8000 })).toBeInTheDocument();
     // The bug: it bounced back to the wallet within a tick.
     await new Promise((r) => setTimeout(r, 80));
-    expect(screen.getByText("Recovery seed")).toBeInTheDocument();
-    expect(screen.queryByText(/Shielded balance/)).not.toBeInTheDocument();
+    expect(screen.getByText("Recovery phrase")).toBeInTheDocument();
+    expect(screen.queryByText(/Private balance/)).not.toBeInTheDocument();
     expect(screen.getByTestId("path")).toHaveTextContent("/settings");
     expect(screen.getByTestId("nav-settings")).toHaveAttribute("aria-current", "page");
   });
 
   it("goes back to the wallet, and Settings can be opened again", async () => {
     await mountShell();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(screen.getByTestId("nav-settings"));
-    await screen.findByText("Recovery seed", {}, { timeout: 8000 });
+    await screen.findByText("Recovery phrase", {}, { timeout: 8000 });
 
     await userEvent.click(screen.getByRole("button", { name: "← Wallet" }));
-    expect(await screen.findByText(/Shielded balance/, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Private balance/, {}, { timeout: 8000 })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/"));
 
     // A stale router would make this second tap do nothing.
     await userEvent.click(screen.getByTestId("nav-settings"));
-    expect(await screen.findByText("Recovery seed", {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText("Recovery phrase", {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
   it("leaves the wallet on the tab the user had open underneath", async () => {
     await mountShell();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(screen.getByTestId("nav-settings"));
-    await screen.findByText("Recovery seed", {}, { timeout: 8000 });
+    await screen.findByText("Recovery phrase", {}, { timeout: 8000 });
     await userEvent.click(screen.getByTestId("nav-wallet"));
     // Settings was never a tab, so nothing about the wallet moved.
-    expect(await screen.findByText(/Shielded balance/, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Private balance/, {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
   it("What's New opens the same screen, through a raw hash write", async () => {
     await mountShell();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     window.location.hash = "#/settings";
-    expect(await screen.findByText("Recovery seed", {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText("Recovery phrase", {}, { timeout: 8000 })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/settings"));
   });
 });

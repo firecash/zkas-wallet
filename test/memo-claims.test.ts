@@ -31,8 +31,9 @@ describe("the memo hint describes who can actually read a memo", () => {
 
   it("keeps the on-chain claim, corrected to readability", () => {
     // The memo is on-chain inside the encrypted note; what holds is that it is not readable.
-    expect(en.send.memoHint).toMatch(/never readable on-chain/i);
-    expect(en.send.memoHint).not.toMatch(/never appears on-chain/i);
+    // Copy says "the network" (the wallet's word for the chain since the site-wording pass).
+    expect(en.send.memoHint).toMatch(/never readable on the network/i);
+    expect(en.send.memoHint).not.toMatch(/never appears/i);
   });
 
   it("still tells the user the memo is encrypted", () => {

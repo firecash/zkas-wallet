@@ -11,7 +11,7 @@ describe("server messages", () => {
     expect(serverText("this wallet's last note merge was prepared but never sent, so another is not started yet; the next one can run in 7 min. Payments are not affected.")).toMatch(/waits 7 min/);
     expect(serverText("insufficient matured funds: have 1, need 2+ (amount 1 + a 3 fee per tx; funds must be ~10 min old to spend)")).toMatch(/about 10 minutes/);
     expect(serverText("spendable balance 0.001 ZKAS is below the 0.03 ZKAS minimum network fee for a transaction, so ...")).toMatch(/minimum network fee/);
-    expect(serverText("recipient is not a shielded Orchard address")).toMatch(/not a valid ZKas shielded address/);
+    expect(serverText("recipient is not a shielded Orchard address")).toMatch(/not a valid ZKas private address/);
     expect(serverText("wallet has not established a matured anchor yet (scanned DAA 5); wait for initial sync")).toMatch(/Still syncing/);
   });
   it("translates the in-browser wallet's and the node's refusals", () => {
@@ -24,6 +24,6 @@ describe("server messages", () => {
     const raw = "failed to prepare payment: something specific";
     expect(serverText(raw)).toBeNull();
     expect(failureText(new Error(raw))).toBe(raw);
-    expect(failureText("recipient is not a shielded Orchard address")).toMatch(/not a valid ZKas shielded address/);
+    expect(failureText("recipient is not a shielded Orchard address")).toMatch(/not a valid ZKas private address/);
   });
 });

@@ -4,7 +4,7 @@
     "openHint": "A complete, on-device record of what the app did: screens, taps, requests, sync speed, errors.",
     "title": "Diagnostics",
     "back": "Back",
-    "intro": "A detailed record of what this app does, kept only on this device. Addresses, transaction IDs and keys are replaced by short pseudonyms, amounts by a rough size, and seeds, phrases, PINs and memos are never recorded. Nothing is sent anywhere unless you export it.",
+    "intro": "A detailed record of what this app does, kept only on this device. Addresses, payment IDs and keys are replaced by short pseudonyms, amounts by a rough size, and recovery phrases, PINs and memos are never recorded. Nothing is sent anywhere unless you export it.",
     "levelLabel": "Diagnostic logging",
     "levelOff": "Off",
     "levelNormal": "Normal",

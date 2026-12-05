@@ -125,7 +125,7 @@ describe("the reconnect screen", () => {
     await mountLost();
     await screen.findByText(/no longer holds the key/i);
     await userEvent.click(screen.getByText(/Just watch this wallet instead/i));
-    await userEvent.type(await screen.findByPlaceholderText(/paste the view key/i), FVK);
+    await userEvent.type(await screen.findByPlaceholderText(/paste the view-only key/i), FVK);
     await userEvent.click(screen.getByRole("button", { name: /Watch it/i }));
     expect(adopt).toHaveBeenCalledWith(FVK, 0);
   });
@@ -134,9 +134,9 @@ describe("the reconnect screen", () => {
     await mountLost();
     await screen.findByText(/no longer holds the key/i);
     await userEvent.click(screen.getByText(/Just watch this wallet instead/i));
-    await userEvent.type(await screen.findByPlaceholderText(/paste the view key/i), "not-a-key");
+    await userEvent.type(await screen.findByPlaceholderText(/paste the view-only key/i), "not-a-key");
     await userEvent.click(screen.getByRole("button", { name: /Watch it/i }));
-    expect(await screen.findByText(/not a view key/i)).toBeInTheDocument();
+    expect(await screen.findByText(/not a view-only key/i)).toBeInTheDocument();
     expect(adopt).not.toHaveBeenCalled();
   });
 });

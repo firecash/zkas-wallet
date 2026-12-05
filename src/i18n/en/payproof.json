@@ -1,7 +1,7 @@
 {
   "paymentProof": {
     "title": "Prove this payment",
-    "intro": "Creates a proof that this transaction paid that address that amount. Anyone can check it against the chain; it says nothing about your balance or your other payments.",
+    "intro": "Creates a proof that this payment sent that amount to that address. Anyone can check it against the network; it says nothing about your balance or your other payments.",
     "create": "Create proof",
     "paid": "Paid",
     "to": "To",
@@ -10,20 +10,20 @@
     "copy": "Copy proof",
     "copied": "Copied ✓",
     "saveFile": "Save as file",
-    "disclosureNote": "Whoever holds this proof learns this one payment — the recipient, the amount, and the note if you included it. Nothing else.",
+    "disclosureNote": "Whoever holds this proof learns this one payment: the recipient, the amount, and the note if you included it. Nothing else.",
     "close": "Close",
     "errNone": "This payment cannot be proven: it was sent before the wallet kept recoverable details.",
     "errNotJson": "That is not a payment proof.",
     "verifyTitle": "Verify a payment",
-    "verifyIntro": "Paste a proof somebody sent you. The chain decides — no trust in them or in us.",
+    "verifyIntro": "Paste a proof somebody sent you. The network decides, with no trust in them or in us.",
     "pastePlaceholder": "Paste the proof here",
     "verify": "Verify",
     "valid": "Valid: {{amount}} ZKAS was paid to {{address}}.",
     "invalid": "Not valid.",
     "confirmations_one": "{{count}} confirmation",
     "confirmations_other": "{{count}} confirmations",
-    "verifyNote": "The proof is checked against the transaction on chain: the disclosed recipient and amount must reproduce the commitment the block recorded.",
+    "verifyNote": "The proof is checked against the payment on the network: the disclosed recipient and amount must reproduce the commitment the block recorded.",
     "undetermined": "This proof could not be checked.",
-    "undeterminedWhy": "The wallet service did not give an answer, so nothing is known about this payment either way. Try again in a moment — this is not evidence that the proof is false."
+    "undeterminedWhy": "The wallet service did not give an answer, so nothing is known about this payment either way. Try again in a moment. This is not evidence that the proof is false."
   }
 }

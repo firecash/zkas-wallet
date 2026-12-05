@@ -113,7 +113,7 @@ describe("a view-only device", () => {
   it("offers no way to send", async () => {
     asViewer();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.queryByRole("button", { name: "Send ZKAS" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Manage wallet notes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Send" })).not.toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("a view-only device", () => {
   it("says plainly that it cannot", async () => {
     asViewer();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.getByText("View only")).toBeInTheDocument();
     expect(screen.getByText(/cannot send/i)).toBeInTheDocument();
   });
@@ -130,7 +130,7 @@ describe("a view-only device", () => {
   it("still shows the balance and can receive", async () => {
     asViewer();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     // Watching is the whole point, and an address is public — receiving is safe.
     expect(screen.getByRole("button", { name: "Receive ZKAS" })).toBeInTheDocument();
   });
@@ -139,21 +139,21 @@ describe("a view-only device", () => {
     asViewer();
     statusOverride = { maturing_sompi: "100000000", spend_ready: true, synced: true };
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.queryByText(/ready to spend/i)).not.toBeInTheDocument();
   });
 
   it("offers no seed to reveal, since there is none", async () => {
     asViewer();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
     expect(await screen.findByText("View-only wallet")).toBeInTheDocument();
-    expect(screen.queryByText("Recovery seed")).not.toBeInTheDocument();
-    // The view-key export lives on Receive now, titled "Wallet view key", and is
+    expect(screen.queryByText("Recovery phrase")).not.toBeInTheDocument();
+    // The view-key export lives on Receive now, titled "Wallet view-only key", and is
     // rendered only when this device is NOT watch-only. Either way a viewer must
     // not be offered it, which is what this asserts.
-    expect(screen.queryByText("Wallet view key")).not.toBeInTheDocument();
+    expect(screen.queryByText("Wallet view-only key")).not.toBeInTheDocument();
   });
 });
 
@@ -161,7 +161,7 @@ describe("the version, where a user can find it", () => {
   it("appears in Settings with the platform, copyable", async () => {
     asOwner();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
     await userEvent.click(await screen.findByText("About ZKas"));
     const pkg = (await import("../package.json")).default as { version: string };
@@ -179,7 +179,7 @@ describe("a device that holds the seed", () => {
     asOwner();
     statusOverride = { note_count: 3 };
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Manage wallet notes" })).toBeInTheDocument();
     expect(screen.queryByText("View only")).not.toBeInTheDocument();
@@ -189,7 +189,7 @@ describe("a device that holds the seed", () => {
     asOwner();
     statusOverride = { note_count: 1 };
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Manage wallet notes" })).not.toBeInTheDocument();
   });
@@ -197,16 +197,16 @@ describe("a device that holds the seed", () => {
   it("exports the view key itself, not only a link", async () => {
     asOwner();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
-    // The export moved from Settings to Receive, under "Wallet view key", and the
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
+    // The export moved from Settings to Receive, under "Wallet view-only key", and the
     // intermediate "Show the link" step is gone — a watch LINK is no longer
     // offered, only the key itself. This test asserted both of those and so was
     // asserting a UI that no longer exists.
     await userEvent.click(await screen.findByRole("button", { name: "Receive ZKAS" }));
-    await userEvent.click(await screen.findByText("Wallet view key"));
-    await userEvent.click(await screen.findByRole("button", { name: /Show view key/i }));
+    await userEvent.click(await screen.findByText("Wallet view-only key"));
+    await userEvent.click(await screen.findByRole("button", { name: /Show view-only key/i }));
     // The bare key is what another tool needs, so copying it must be one tap.
-    expect(await screen.findByRole("button", { name: /Copy view key/i }, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Copy view-only key/i }, { timeout: 8000 })).toBeInTheDocument();
     // And the key itself must be ON SCREEN, not merely copyable: a tool being
     // configured by hand needs to read it. Asserted as "a long hex blob" rather
     // than an exact length — the old test pinned 192 chars, which is not a
@@ -220,11 +220,11 @@ describe("a device that holds the seed", () => {
   it("can share a view of itself", async () => {
     asOwner();
     await mountApp();
-    await screen.findByText(/Shielded balance/, {}, { timeout: 8000 });
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(await screen.findByRole("button", { name: "Receive ZKAS" }));
-    expect(await screen.findByText("Wallet view key")).toBeInTheDocument();
+    expect(await screen.findByText("Wallet view-only key")).toBeInTheDocument();
     // And the seed is still revealable from Settings, where it belongs.
     await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
-    await waitFor(() => expect(screen.getByText("Recovery seed")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Recovery phrase")).toBeInTheDocument());
   });
 });

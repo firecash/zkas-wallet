@@ -68,7 +68,7 @@ describe("managed node", () => {
     // The mode is NOT hardcoded to Mining any more (5b73561, #3): it opens on the
     // mode the node last ran in, so a wallet user does not re-pick "Shielded
     // history" on every launch. This mock's config says "shielded".
-    expect(screen.getByRole("radio", { name: /Shielded history/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /Private history/ })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("radio", { name: /Mining/ })).toHaveAttribute("aria-checked", "false");
     expect(screen.getByText("No firewall changes needed")).toBeInTheDocument();
 

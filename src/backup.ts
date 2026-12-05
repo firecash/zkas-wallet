@@ -103,7 +103,7 @@ export async function readBackup(
     throw new Error("That file is not a ZKas wallet backup.");
   }
   if (doc?.magic !== MAGIC) throw new Error("That file is not a ZKas wallet backup.");
-  if (doc.version > VERSION) throw new Error("This backup was written by a newer wallet — update the app first.");
+  if (doc.version > VERSION) throw new Error("This backup was written by a newer wallet. Update the app first.");
   const key = await deriveKey(passphrase, unb64(doc.saltB64));
   let plain: ArrayBuffer;
   try {
