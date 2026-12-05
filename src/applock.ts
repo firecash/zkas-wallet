@@ -21,7 +21,7 @@
 // Biometrics fit on top unchanged: a fingerprint would release this passphrase
 // from the OS keystore, and the seeds would still be sealed with it at rest.
 
-import { seal, unseal, type Sealed } from "./backup";
+import { deriveRecordKey, newRecordSaltB64, recordSalt, sealWithRecordKey, unseal, unsealWithRecordKey, type Sealed } from "./backup";
 import { readLocal } from "./lib/safestore";
 import { elapsedSince } from "./lib/elapsed";
 import { sendInProgress } from "./lib/sendjob";
@@ -42,6 +42,11 @@ interface LockRecord {
    * device still yield every account's spend key. Optional: absent on records
    * written before this field existed and on devices with no phrase. */
   mnemonic?: Sealed;
+  /** Salt of the RECORD key: the passphrase stretched once (PBKDF2-SHA256 600k), from which
+   * every entry marked `kdf: "hkdf1"` derives its own key (see backup.ts). Absent on records
+   * written before it, whose entries each carry their own PBKDF2; those are re-sealed in the
+   * new form on the next successful unlock. */
+  kdfSaltB64?: string;
 }
 
 /** Unsealed seeds by token, in memory only — never written back to storage. */
@@ -64,6 +69,31 @@ const MNEMONIC_UNSEALED_FLAG = "mnemonic_unsealed";
  * never written anywhere.
  */
 let sessionSecret: string | null = null;
+/** The record key for this session (see `kdfSaltB64`), and the salt and secret it came from,
+ * so sealing a new entry costs no second PBKDF2. In memory only; cleared with the secret. */
+let sessionKey: { saltB64: string; secret: string; key: CryptoKey } | null = null;
+
+/** The record key for `rec` under `secret`, giving `rec` a salt if it has none (the caller
+ * writes `rec` afterwards). Reuses this session's key when salt and secret match. */
+async function recordKeyFor(rec: LockRecord, secret: string): Promise<CryptoKey> {
+  if (!rec.kdfSaltB64) rec.kdfSaltB64 = newRecordSaltB64();
+  const salt = rec.kdfSaltB64;
+  if (sessionKey && sessionKey.saltB64 === salt && sessionKey.secret === secret) return sessionKey.key;
+  const key = await deriveRecordKey(secret, recordSalt(salt));
+  sessionKey = { saltB64: salt, secret, key };
+  return key;
+}
+
+/** Seal one entry of `rec` (a seed or the phrase) under `secret`, in the record-key form. */
+async function sealEntry(rec: LockRecord, secret: string, plaintext: string): Promise<Sealed> {
+  return sealWithRecordKey(plaintext, await recordKeyFor(rec, secret));
+}
+
+/** Open one entry: the record-key form with `recordKey`, an older entry with its own PBKDF2. */
+function openEntry(sealed: Sealed, secret: string, recordKey: CryptoKey | null): Promise<string | null> {
+  if (sealed.kdf === "hkdf1") return recordKey ? unsealWithRecordKey(sealed, recordKey) : Promise.resolve(null);
+  return unseal(sealed, secret);
+}
 
 function record(): LockRecord | null {
   try {
@@ -185,7 +215,7 @@ export async function sealNewSeed(token: string, seedHex: string, secret?: strin
   const rec = record();
   const key = secret ?? sessionSecret;
   if (!rec || !unlocked || !key) return false;
-  rec.wallets[token] = await seal(seedHex, key);
+  rec.wallets[token] = await sealEntry(rec, key, seedHex);
   write(rec);
   unlocked[token] = seedHex;
   return true;
@@ -198,7 +228,7 @@ export async function sealNewMnemonic(phrase: string, secret?: string): Promise<
   const rec = record();
   const key = secret ?? sessionSecret;
   if (!rec || unlocked === null || !key) return false;
-  rec.mnemonic = await seal(phrase, key);
+  rec.mnemonic = await sealEntry(rec, key, phrase);
   write(rec);
   sessionMnemonic = phrase;
   return true;
@@ -243,7 +273,7 @@ async function resealFallbacks(secret: string): Promise<void> {
     const token = flag.slice("seed_unsealed_".length);
     const seedHex = localStorage.getItem(`device_seed_${token}`);
     if (seedHex) {
-      rec.wallets[token] = await seal(seedHex, secret);
+      rec.wallets[token] = await sealEntry(rec, secret, seedHex);
       if (unlocked) unlocked[token] = seedHex;
       sealedSeeds.push(token);
       changed = true;
@@ -256,7 +286,7 @@ async function resealFallbacks(secret: string): Promise<void> {
   if (localStorage.getItem(MNEMONIC_UNSEALED_FLAG)) {
     const phrase = localStorage.getItem(MNEMONIC_KEY);
     if (phrase) {
-      rec.mnemonic = await seal(phrase, secret);
+      rec.mnemonic = await sealEntry(rec, secret, phrase);
       sessionMnemonic = phrase;
       sealedMnemonic = true;
       changed = true;
@@ -299,11 +329,12 @@ export async function enableLock(secret: string, kind: "pin" | "passphrase"): Pr
   // was the one writer that bypassed it.
   const phraseToSeal = sessionMnemonic ?? localStorage.getItem(MNEMONIC_KEY) ?? "";
   if (Object.keys(seeds).length === 0 && !phraseToSeal) throw new NothingToLock();
-  const wallets: Record<string, Sealed> = {};
-  for (const [token, seedHex] of Object.entries(seeds)) wallets[token] = await seal(seedHex, secret);
+  // A new secret, a new record key: one PBKDF2 for the whole record (see `kdfSaltB64`).
+  const rec: LockRecord = { version: 2, kind, wallets: {}, kdfSaltB64: newRecordSaltB64() };
+  sessionKey = null;
+  for (const [token, seedHex] of Object.entries(seeds)) rec.wallets[token] = await sealEntry(rec, secret, seedHex);
   const phrase = sessionMnemonic ?? localStorage.getItem(MNEMONIC_KEY) ?? "";
-  const rec: LockRecord = { version: 2, kind, wallets };
-  if (phrase) rec.mnemonic = await seal(phrase, secret);
+  if (phrase) rec.mnemonic = await sealEntry(rec, secret, phrase);
   write(rec);
   writeAttempts(null); // a new secret starts with a clean count
   for (const token of Object.keys(seeds)) {
@@ -442,7 +473,15 @@ export async function unlock(secret: string): Promise<boolean> {
 async function unlockChecked(secret: string): Promise<boolean> {
   const rec = record();
   if (rec) {
+    // ONE PBKDF2 for every entry in the record-key form (see `kdfSaltB64`); an entry sealed
+    // before it still runs its own. The derived key is not trusted until an entry opens with it.
+    const anyNewForm = Object.values(rec.wallets).some((e) => e.kdf === "hkdf1") || rec.mnemonic?.kdf === "hkdf1";
+    const recordKey = rec.kdfSaltB64 && anyNewForm ? await deriveRecordKey(secret, recordSalt(rec.kdfSaltB64)) : null;
     const out: Record<string, string> = {};
+    /** Entries that opened in the old per-entry form: re-sealed below, now the secret is known. */
+    const oldForm: string[] = [];
+    let phraseOldForm = false;
+    let phrase: string | null = null;
     // A wrong passphrase fails EVERY entry (they were all sealed under the same
     // secret). One entry failing while others open is not a wrong passphrase —
     // it is a corrupt blob (a torn write), and it used to lock the user out of
@@ -452,32 +491,51 @@ async function unlockChecked(secret: string): Promise<boolean> {
     let anyOk = false;
     let anyFail = false;
     for (const [token, sealed] of Object.entries(rec.wallets)) {
-      const seed = await unseal(sealed, secret);
+      const seed = await openEntry(sealed, secret, recordKey);
       if (seed === null) {
         anyFail = true;
         continue;
       }
       out[token] = seed;
+      if (sealed.kdf !== "hkdf1") oldForm.push(token);
       anyOk = true;
     }
     if (rec.mnemonic) {
-      const phrase = await unseal(rec.mnemonic, secret);
+      phrase = await openEntry(rec.mnemonic, secret, recordKey);
       if (phrase === null) {
         anyFail = true;
       } else {
-        sessionMnemonic = phrase;
+        phraseOldForm = rec.mnemonic.kdf !== "hkdf1";
         anyOk = true;
       }
     }
     const nothingToVerify = Object.keys(rec.wallets).length === 0 && !rec.mnemonic;
     if (!anyOk && !nothingToVerify) return false; // every entry refused ⇒ wrong passphrase
     if (anyFail) console.warn("app lock: a sealed entry did not open under the verified passphrase — that wallet needs restoring");
+    if (phrase !== null) sessionMnemonic = phrase;
+    // Verified: this session may seal with the record key without stretching the secret again.
+    sessionKey = recordKey && rec.kdfSaltB64 ? { saltB64: rec.kdfSaltB64, secret, key: recordKey } : null;
+    // Migration to the record-key form, transparent and once: everything that opened in the old
+    // form is re-sealed under the record key and written in ONE write (a single setItem, so a
+    // torn state cannot exist). An entry that did not open is left exactly as it was. A failed
+    // write changes nothing: the old form still opens, and the next unlock tries again.
+    if (oldForm.length || phraseOldForm) {
+      try {
+        const next: LockRecord = { ...rec, wallets: { ...rec.wallets } };
+        for (const token of oldForm) next.wallets[token] = await sealEntry(next, secret, out[token]);
+        if (phraseOldForm && phrase !== null) next.mnemonic = await sealEntry(next, secret, phrase);
+        write(next);
+        Object.assign(rec, next);
+      } catch {
+        /* the old form still opens; migrated on a later unlock */
+      }
+    }
     if (!rec.mnemonic) {
       // Migration: a phrase set before this field existed still sits in the
       // clear. Seal it under the now-verified secret and remove the plaintext.
       const legacyPhrase = localStorage.getItem(MNEMONIC_KEY);
       if (legacyPhrase) {
-        rec.mnemonic = await seal(legacyPhrase, secret);
+        rec.mnemonic = await sealEntry(rec, secret, legacyPhrase);
         write(rec);
         localStorage.removeItem(MNEMONIC_KEY);
         localStorage.removeItem(MNEMONIC_UNSEALED_FLAG);
@@ -502,9 +560,10 @@ async function unlockChecked(secret: string): Promise<boolean> {
     if (seed === null) return false;
     out[token] = seed;
   }
-  const wallets: Record<string, Sealed> = {};
-  for (const [token, seedHex] of Object.entries(out)) wallets[token] = await seal(seedHex, secret);
-  write({ version: 2, kind: Object.values(legacy)[0]?.kind ?? "pin", wallets });
+  const migrated: LockRecord = { version: 2, kind: Object.values(legacy)[0]?.kind ?? "pin", wallets: {}, kdfSaltB64: newRecordSaltB64() };
+  sessionKey = null;
+  for (const [token, seedHex] of Object.entries(out)) migrated.wallets[token] = await sealEntry(migrated, secret, seedHex);
+  write(migrated);
   for (const token of Object.keys(legacy)) localStorage.removeItem(LEGACY_PREFIX + token);
   unlocked = out;
   sessionSecret = secret;
@@ -516,6 +575,7 @@ export function lock(): void {
   unlocked = null;
   sessionMnemonic = null;
   sessionSecret = null;
+  sessionKey = null;
 }
 
 /**
@@ -531,6 +591,7 @@ export async function disableLock(secret: string): Promise<boolean> {
   localStorage.removeItem(LOCK_KEY);
   writeAttempts(null);
   sessionSecret = null;
+  sessionKey = null;
   return true;
 }
 
@@ -554,6 +615,7 @@ function dropIfEmpty(rec: LockRecord): void {
     unlocked = null;
     sessionSecret = null;
     sessionMnemonic = null;
+    sessionKey = null;
     return;
   }
   write(rec);

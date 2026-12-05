@@ -147,6 +147,11 @@ export interface Sealed {
   saltB64: string;
   ivB64: string;
   ciphertextB64: string;
+  /// How this entry's key was made. Absent: PBKDF2-SHA256 600k over the passphrase with this
+  /// entry's own salt (`seal`). "hkdf1": HKDF-SHA256 from a record key (`sealWithRecordKey`),
+  /// with this entry's salt and a fixed label; the record key is PBKDF2-SHA256 600k over the
+  /// passphrase with the RECORD's salt, so a guess still costs one full PBKDF2 run.
+  kdf?: "hkdf1";
 }
 
 export async function seal(plaintext: string, passphrase: string): Promise<Sealed> {
@@ -170,6 +175,72 @@ export async function unseal(sealed: Sealed, passphrase: string): Promise<string
       key,
       unb64(sealed.ciphertextB64),
     );
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}
+
+// --- One PBKDF2 per record, not per entry -------------------------------------------------
+//
+// The app lock seals one entry per wallet plus the recovery phrase under the same passphrase.
+// Each entry used to run its own PBKDF2 (600k), serially, on every unlock: 2.7 s in Chromium and
+// 10-13 s in WebKit for a device with a few wallets (measured 5 Dec). The work an attacker pays
+// per guess was one PBKDF2 all along (any one entry verifies a guess), so the user paid N times
+// for protection worth one. Now the passphrase is stretched ONCE, with the same 600k PBKDF2, into
+// a record key, and each entry's AES key is HKDF-derived from it with the entry's own random
+// salt. A guess still costs one full PBKDF2; the honest unlock pays it once.
+
+const RECORD_KEY_INFO = new TextEncoder().encode("zkas app-lock entry v1");
+
+/** The record key: PBKDF2-SHA256 600k over `passphrase` with the record's salt, held only as a
+ *  non-extractable HKDF key (the stretched bits are dropped once imported). */
+export async function deriveRecordKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt as BufferSource, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, material, 256),
+  );
+  try {
+    return await crypto.subtle.importKey("raw", bits as BufferSource, "HKDF", false, ["deriveKey"]);
+  } finally {
+    bits.fill(0);
+  }
+}
+
+/** A fresh random salt for a record key, base64. */
+export function newRecordSaltB64(): string {
+  return b64(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+export function recordSalt(saltB64: string): Uint8Array {
+  return unb64(saltB64);
+}
+
+function entryKey(recordKey: CryptoKey, salt: Uint8Array): Promise<CryptoKey> {
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt: salt as BufferSource, info: RECORD_KEY_INFO as BufferSource },
+    recordKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+/** Seal under a record key (see `deriveRecordKey`): AES-256-GCM with an HKDF-derived key. */
+export async function sealWithRecordKey(plaintext: string, recordKey: CryptoKey): Promise<Sealed> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await entryKey(recordKey, salt);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv as BufferSource }, key, new TextEncoder().encode(plaintext));
+  return { saltB64: b64(salt), ivB64: b64(iv), ciphertextB64: b64(ct), kdf: "hkdf1" };
+}
+
+/** Open an entry sealed by `sealWithRecordKey`. Null on a wrong key (GCM tag) or another format. */
+export async function unsealWithRecordKey(sealed: Sealed, recordKey: CryptoKey): Promise<string | null> {
+  if (sealed.kdf !== "hkdf1") return null;
+  try {
+    const key = await entryKey(recordKey, unb64(sealed.saltB64));
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(sealed.ivB64) as BufferSource }, key, unb64(sealed.ciphertextB64));
     return new TextDecoder().decode(plain);
   } catch {
     return null;
