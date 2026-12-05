@@ -109,6 +109,7 @@ import { TypedLockGate, typedGateRequired } from "./TypedLockGate";
 import { PinPaymentsSetting } from "./PinPaymentsSetting";
 import { DisplayCurrencySetting } from "./DisplayCurrencySetting";
 import { useConcealWhenAway, useSecureScreen } from "./screenprivacy";
+import { SecretTextarea } from "./components/SecretTextarea";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
 import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
 import { startPrewarm, stopPrewarm } from "./prewarm";
@@ -3091,7 +3092,7 @@ function ConsolidateDialog({
             {needSeed && (
               <>
                 <label>{t("consolidateDialog.seedLabel")}</label>
-                <textarea value={seedInput} onChange={(event) => setSeedInput(event.target.value)} placeholder={t("consolidateDialog.seedPlaceholder")} />
+                <SecretTextarea value={seedInput} onChange={(event) => setSeedInput(event.target.value)} placeholder={t("consolidateDialog.seedPlaceholder")} />
               </>
             )}
             {busy && <SendScene stage={stage ?? undefined} estimateMs={passEstimateMs} />}
@@ -4036,8 +4037,8 @@ function SeedBackup({
   const { t } = useTranslation();
   // The phrase is on screen: no screenshots or switcher thumbnail (Android), and
   // blurred while the window is away (everywhere). See screenprivacy.ts.
-  useSecureScreen(true);
-  const away = useConcealWhenAway();
+  const secureReady = useSecureScreen(true);
+  const away = useConcealWhenAway() || !secureReady;
   // Where the background registration stands. The phrase never waits for it; opening does.
   const [reg, setReg] = useState<"pending" | "ok" | { error: string }>(registration ? "pending" : "ok");
   /// The user asked to open while it was still running: open the moment it lands.
@@ -4413,13 +4414,10 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
         </>
       )}
       <label>{t("recoverWallet.seedLabel")}</label>
-      <textarea
+      <SecretTextarea
         value={seed}
         onChange={(e) => setSeed(e.target.value)}
         placeholder={t("recoverWallet.seedPlaceholder")}
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
       />
       {!known && (
         <details style={{ marginTop: 8 }}>
@@ -4970,7 +4968,7 @@ function Onboard({
       <div className="card">
         <h2>{t("onboard.importTitle")}</h2>
         <label>{t("onboard.seedLabel")}</label>
-        <textarea value={importHex} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setImportHex(e.target.value)} placeholder={t("onboard.importPlaceholder")} />
+        <SecretTextarea value={importHex} onChange={(e) => setImportHex(e.target.value)} placeholder={t("onboard.importPlaceholder")} />
         {phraseHint() && <div className="muted small" style={{ marginTop: -4, marginBottom: 6 }}>{phraseHint()}</div>}
         <label>{t("onboard.createdWhen")}</label>
         <input type="date" value={createdDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setCreatedDate(e.target.value)} />
@@ -5686,8 +5684,8 @@ export function WatchOnAnotherDevice({ status }: { status: Status }) {
   // The typed app-lock secret first, when there is a lock: this key discloses every
   // amount and memo for good, so an open app (or a fingerprint) is not enough.
   const [gate, setGate] = useState(false);
-  useSecureScreen(!!key);
-  const away = useConcealWhenAway();
+  const secureReady = useSecureScreen(!!key);
+  const away = useConcealWhenAway() || !secureReady;
 
   const reveal = async () => {
     setBusy(true);
@@ -6683,8 +6681,8 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
   const pin = lockKind() === "pin";
   const [tries, setTries] = useState(0);
   const wait = useLockWait(tries);
-  useSecureScreen(step === "shown");
-  const away = useConcealWhenAway();
+  const secureReady = useSecureScreen(step === "shown");
+  const away = useConcealWhenAway() || !secureReady;
 
   const reveal = async () => {
     setBusy(true);
@@ -7775,7 +7773,7 @@ function Send({
         {needSeed && (
           <>
             <label>{t("send.unlockLabel")}</label>
-            <textarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
+            <SecretTextarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
           </>
         )}
         {busy ? (
@@ -8076,7 +8074,7 @@ function Send({
       {needSeed && (
         <>
           <label>{t("send.unlockLabel")}</label>
-          <textarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
+          <SecretTextarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
         </>
       )}
 

@@ -82,6 +82,58 @@ describe("screen privacy", () => {
     expect(readFileSync("src/styles.css", "utf8")).toContain(".secret-concealed");
   });
 
+  it("a secret is not drawn until the native call that sets FLAG_SECURE has resolved", async () => {
+    let done!: () => void;
+    setSecure.mockImplementationOnce(() => new Promise<void>((r) => (done = r)));
+    const { useSecureScreen, secureScreenHolders } = await import("../src/screenprivacy");
+    function Secret() {
+      const ready = useSecureScreen(true);
+      return <div data-testid="s">{ready ? "words" : ""}</div>;
+    }
+    const r = render(<Secret />);
+    expect(secureScreenHolders()).toBe(1);
+    expect(setSecure).toHaveBeenCalledWith({ secure: true });
+    expect(r.getByTestId("s").textContent, "first frame: nothing secret").toBe("");
+    await act(async () => {
+      done();
+      await Promise.resolve();
+    });
+    expect(r.getByTestId("s").textContent).toBe("words");
+    r.unmount();
+    expect(secureScreenHolders()).toBe(0);
+  });
+
+  it("a field a phrase is typed into holds FLAG_SECURE and blurs while away", async () => {
+    const { secureScreenHolders } = await import("../src/screenprivacy");
+    const { SecretTextarea } = await import("../src/components/SecretTextarea");
+    let focused = true;
+    const spy = vi.spyOn(document, "hasFocus").mockImplementation(() => focused);
+    const r = render(<SecretTextarea data-testid="t" value="abandon" onChange={() => {}} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(secureScreenHolders()).toBe(1);
+    const ta = r.getByTestId("t") as HTMLTextAreaElement;
+    expect(ta.className).toBe("");
+    expect(ta.getAttribute("spellcheck")).toBe("false");
+    expect(ta.getAttribute("autocomplete")).toBe("off");
+    focused = false;
+    act(() => {
+      window.dispatchEvent(new Event("blur"));
+    });
+    expect(ta.className).toBe("secret-concealed");
+    r.unmount();
+    expect(secureScreenHolders()).toBe(0);
+    spy.mockRestore();
+  });
+
+  it("the phrase fields (import, recover, enter-your-phrase in Send, Sign and Consolidate) are secret fields", () => {
+    const app = readFileSync("src/App.tsx", "utf8");
+    for (const v of ["importHex", "seedInput", "seed"]) expect(app, v).toMatch(new RegExp(`<SecretTextarea\\s+value=\\{${v}\\}`));
+    expect(app.match(/<SecretTextarea value=\{unlock\}/g)?.length, "Send and Sign").toBe(2);
+    expect(app).not.toMatch(/<textarea value=\{(importHex|seedInput|unlock)\}/);
+  });
+
   it("native side: the plugin sets FLAG_SECURE, is registered, and Android 13+ hides the switcher thumbnail", () => {
     const plugin = readFileSync("android/app/src/main/java/com/firecash/wallet/ScreenPrivacyPlugin.java", "utf8");
     const main = readFileSync("android/app/src/main/java/com/firecash/wallet/MainActivity.java", "utf8");
