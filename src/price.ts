@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { clearnetAllowed } from "./lib/privacy";
 import { elapsedSince } from "./lib/elapsed";
+import { currentLanguage } from "./i18n";
 
 const PRICE_URL = "https://mining-pool.zkas.info/api/otc/price";
 const CACHE_KEY = "zkas_price_v1";
@@ -262,5 +263,6 @@ export function fmtFiat(zkas: number, price: ZkasPrice | null, now = Date.now())
   if (v === 0) return "$0.00";
   if (v > 0 && v < 0.01) return "<$0.01";
   if (v < 1) return "$" + v.toFixed(3);
-  return "$" + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Western digits in every language, like the ZKAS amount it sits beside.
+  return "$" + v.toLocaleString(currentLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" } as Intl.NumberFormatOptions);
 }

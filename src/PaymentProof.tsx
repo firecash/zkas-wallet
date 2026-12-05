@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatAmount } from "./i18n";
 import { BadgeCheck, ShieldCheck, ShieldX } from "lucide-react";
 import { api, type ChainHistoryRow, type PaymentProof as Proof, type ProofVerdict } from "./api";
 import { exportFile, exportMessage } from "./exportfile";
@@ -11,7 +12,7 @@ function ProofFacts({ p }: { p: Proof }) {
     <>
       <div className="detail-row">
         <span className="k">{t("paymentProof.paid")}</span>
-        <span className="v">{p.amountZkas ?? p.value / 1e8} ZKAS</span>
+        <span className="v">{formatAmount(p.amountZkas ?? p.value / 1e8)} ZKAS</span>
       </div>
       <div className="detail-row">
         <span className="k">{t("paymentProof.to")}</span>

@@ -4,7 +4,7 @@ import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARG
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
 import { NodeUpdateNotice } from "./components/NodeUpdateNotice";
 import { BridgeUpdateNotice } from "./components/BridgeUpdateNotice";
-import i18n, { formatDate } from "./i18n";
+import i18n, { formatAmount, formatDate } from "./i18n";
 import { LanguagePicker, LanguageInline, LanguageNotice, LanguageButton } from "./LanguagePicker";
 import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment } from "react";
@@ -1248,7 +1248,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           pingedAt.current = Date.now();
           successFeedback();
           playSound("received");
-          showFx("received", trimFc((pin - prev).toFixed(8)));
+          showFx("received", formatAmount((pin - prev)));
         }
       } else if (!s.has_wallet) {
         lastPendingIn.current = null;
@@ -1272,7 +1272,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         const whileAway = firstFinalRead.current;
         firstFinalRead.current = false;
         if (gained !== null) {
-          const amount = trimFc(gained.toFixed(8));
+          const amount = formatAmount(gained);
           // Write it down before announcing it: the on-device record of arrivals is
           // what lets a notification be corroborated even before the chain scan has
           // written the matching history row.
@@ -1523,7 +1523,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       successFeedback();
       playSound("sent");
       const paid = sent.reduce((a, x) => a + (Number.isFinite(x.amountFc) ? x.amountFc : 0), 0);
-      showFx("sent", paid > 0 ? trimFc(paid.toFixed(8)) : undefined);
+      showFx("sent", paid > 0 ? formatAmount(paid) : undefined);
       refresh();
       // Land at the top of History (the "Sent" banner) on every width — the tab
       // effect's scrollToPane is mobile-only and would leave a desktop window
@@ -3188,7 +3188,7 @@ function ConsolidateDialog({
         {result ? (
           <>
             <div className="msg ok">{t("consolidateDialog.done")}</div>
-            <p className="muted small">{t("consolidateDialog.fee", { fee: trimFc(result.fee.toFixed(8)) })}</p>
+            <p className="muted small">{t("consolidateDialog.fee", { fee: formatAmount(result.fee) })}</p>
             {/* Saying "done" while the wallet is still too fragmented to pay is how
                 a user ends up repeating this by hand and never being told why. */}
             {result.more && (
@@ -3556,7 +3556,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
   /// in accent colour — so the eye toggle hid `12.70` on one line and a bright
   /// "+12.70 arriving" appeared on the next. The notice still says what happened;
   /// only the number goes.
-  const noticeAmt = (v: number) => (hide ? MASK : trimFc(v.toFixed(8)));
+  const noticeAmt = (v: number) => (hide ? MASK : formatAmount(v));
 
   if (rebuilding) {
     return (
@@ -3567,7 +3567,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           {t("balanceHero.label")}
         </div>
         <div className="amt">
-          {snap ? trimFc(snap.balanceFc.toFixed(8)) : "—"}
+          {snap ? formatAmount(snap.balanceFc) : "—"}
           <span className="unit"> ZKAS</span>
         </div>
         <div className="sub">
@@ -3591,7 +3591,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
         <div className="sub" style={{ marginTop: 8, fontSize: 12 }}>
           {resumeFrom
             ? t("balanceHero.resuming", { block: resumeFrom.scanned_blocks.toLocaleString() })
-            : t("balanceHero.foundSoFar", { amount: trimFc(partialFc.toFixed(8)) })}
+            : t("balanceHero.foundSoFar", { amount: formatAmount(partialFc) })}
           {!resumeFrom && view.eta ? ` · ${view.eta}` : ""}
           {/* A block count that moves on EVERY poll. Even at one decimal the percent
               can hold still for seconds on a million-block chain, and a figure that
@@ -3637,7 +3637,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
         {t("balanceHero.label")}
       </div>
       <div className="amt">
-        {hide ? <span className="amt-hidden">{MASK}</span> : animBal.toFixed(balanceDp)}
+        {hide ? <span className="amt-hidden">{MASK}</span> : formatAmount(animBal, balanceDp)}
         <span className="unit"> ZKAS</span>
       </div>
       {/* Always rendered, so hiding the balance cannot move the page.
@@ -3737,10 +3737,10 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
             // longest string in the card, so it wrapped to a second line and was the
             // thing that made the box change size. "Confirmed" is the whole message.
             outConfirmed
-            ? t("balanceHero.sentConfirmed", { amount: trimFc(outNotice.amount.toFixed(8)) })
+            ? t("balanceHero.sentConfirmed", { amount: formatAmount(outNotice.amount) })
             : pendingCount > 1
-              ? t("balanceHero.sentOnWayMany", { amount: trimFc(outNotice.amount.toFixed(8)), n: pendingCount })
-              : t("balanceHero.sentOnWay", { amount: trimFc(outNotice.amount.toFixed(8)) })
+              ? t("balanceHero.sentOnWayMany", { amount: formatAmount(outNotice.amount), n: pendingCount })
+              : t("balanceHero.sentOnWay", { amount: formatAmount(outNotice.amount) })
           : ""}
       </div>
       <div className="sub notice-slot">
@@ -5368,7 +5368,7 @@ function TxDetail({
       <VoteDetail
         row={row as VoteRow}
         address={loadStatusCache()?.address ?? undefined}
-        f={{ time: when, fee: trimFc((row.feeSompi / 1e8).toFixed(8)), hidden: hide }}
+        f={{ time: when, fee: formatAmount((row.feeSompi / 1e8)), hidden: hide }}
         onClose={onClose}
         onOpenPoll={(id) => {
           onClose();
@@ -5383,7 +5383,7 @@ function TxDetail({
       <div className="card modalcard wide" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{kind}</h2>
         <div className="amt" style={{ fontSize: 30, marginBottom: !hide && fmtFiat(row.amountZkas, price) ? 2 : 10 }}>
-          {hide ? MASK : `${sign} ${trimFc((row.voteAction ? row.feeSompi / 1e8 : row.amountZkas).toFixed(8))}`}
+          {hide ? MASK : `${sign} ${formatAmount((row.voteAction ? row.feeSompi / 1e8 : row.amountZkas))}`}
           <span className="unit"> ZKAS</span>
         </div>
         {!hide && fmtFiat(row.amountZkas, price) && (
@@ -5441,7 +5441,7 @@ function TxDetail({
         {row.feeSompi > 0 && (
           <div className="detail-row">
             <span className="k">{t("txDetail.networkFee")}</span>
-            <span className="v mono">{hide ? MASK : t("txDetail.zkasAmount", { amount: trimFc((row.feeSompi / 1e8).toFixed(8)) })}</span>
+            <span className="v mono">{hide ? MASK : t("txDetail.zkasAmount", { amount: formatAmount((row.feeSompi / 1e8)) })}</span>
           </div>
         )}
         {row.recipient && (
@@ -7002,7 +7002,7 @@ function SendStillGoing({ marker, error, onDone }: { marker: SendMarker; error?:
   return (
     <div className="card">
       <h2>{view === "sent" ? t("send.inFlightSentTitle") : t("send.inFlightTitle")}</h2>
-      <p className="muted small">{t("send.inFlightBody", { amount: trimFc(marker.amountFc.toFixed(8)), to: shortAddr(marker.to) })}</p>
+      <p className="muted small">{t("send.inFlightBody", { amount: formatAmount(marker.amountFc), to: shortAddr(marker.to) })}</p>
       {error && view !== "sent" && <div className="msg err">{error}</div>}
       <div className={"msg small " + (view === "sent" ? "ok" : "warn")}>
         {view === "checking" && t("send.inFlightChecking")}
@@ -7572,8 +7572,8 @@ function Send({
         saveSendDraft(payingFrom ?? "", { to: to.trim(), amount: remainingField, memo });
         setError((jobError = t("send.partialRecorded", {
           message: failureText(e),
-          sent: trimFc(sentFc.toFixed(8)),
-          remaining: trimFc(remaining.toFixed(8)),
+          sent: formatAmount(sentFc),
+          remaining: formatAmount(remaining),
         })));
         setConfirming(false);
       } else {
@@ -7605,7 +7605,7 @@ function Send({
       <div className="card">
         <h2>{t("send.inFlightTitle")}</h2>
         <p className="muted small">
-          {job.kind === "batch" ? t("batchSend.inFlight") : t("send.inFlightBody", { amount: trimFc(job.amountFc.toFixed(8)), to: shortAddr(job.to) })}
+          {job.kind === "batch" ? t("batchSend.inFlight") : t("send.inFlightBody", { amount: formatAmount(job.amountFc), to: shortAddr(job.to) })}
         </p>
         <SendScene stage={job.stage ?? undefined} estimateMs={sendEstimateMs} progress={job.progress} />
       </div>
@@ -7642,7 +7642,7 @@ function Send({
         <h2>{t("send.confirmTitle")}</h2>
         <div className="confirm-row">
           <span className="muted">{t("send.amount")}</span>
-          <span className="mono">{t("send.zkasAmount", { amount: trimFc(amountRead.kind === "ok" ? amountRead.value : amount) })}{fmtFiat(amt, price) ? ` · ${fmtFiat(amt, price)}` : ""}</span>
+          <span className="mono">{t("send.zkasAmount", { amount: formatAmount(amountRead.kind === "ok" ? amountRead.value : amount) })}{fmtFiat(amt, price) ? ` · ${fmtFiat(amt, price)}` : ""}</span>
         </div>
         <div className="confirm-row">
           <span className="muted">{t("send.networkFee")}</span>
@@ -7656,13 +7656,13 @@ function Send({
             {feeCustomSet && feeCustom >= feeFloorFc
               ? t("send.feeCustom", { fee: feeCustom })
               : Number(Math.max(feeCustomSet ? feeCustom : 0, feeFloorFc).toFixed(8)) === Number(feeReserve.toFixed(8))
-                ? t("send.feeExact", { fee: Number(feeReserve.toFixed(8)) })
-                : t("send.feeRange", { min: Number(Math.max(feeCustomSet ? feeCustom : 0, feeFloorFc).toFixed(8)), max: Number(feeReserve.toFixed(8)) })}
+                ? t("send.feeExact", { fee: formatAmount(feeReserve) })
+                : t("send.feeRange", { min: formatAmount(Math.max(feeCustomSet ? feeCustom : 0, feeFloorFc)), max: formatAmount(feeReserve) })}
           </span>
         </div>
         {feeExceedsAmount && (
           <p className="muted small" style={{ margin: "6px 0 0" }}>
-            ⚠ {t("send.feeExceedsAmount", { fee: Number(feeCustom.toFixed(8)), amount: Number(amt.toFixed(8)) })}
+            ⚠ {t("send.feeExceedsAmount", { fee: formatAmount(feeCustom), amount: formatAmount(amt) })}
           </p>
         )}
         <div className="confirm-row total">
@@ -7767,7 +7767,7 @@ function Send({
         )}
         {busy && sendProgress && sendProgress.parts > 1 && (
           <p className="muted small" style={{ marginTop: 8 }}>
-            {t("send.splitProgress", { parts: sendProgress.parts, sent: trimFc(sendProgress.sentFc.toFixed(8)), total: trimFc(sendProgress.totalFc.toFixed(8)) })}
+            {t("send.splitProgress", { parts: sendProgress.parts, sent: formatAmount(sendProgress.sentFc), total: formatAmount(sendProgress.totalFc) })}
           </p>
         )}
       </div>
@@ -7778,7 +7778,7 @@ function Send({
     <div className="card">
       <div className="sendhead">
         <h2 style={{ margin: 0 }}>{t("send.title")}</h2>
-        <span className="muted small">{t("send.spendable", { amount: hide ? MASK : trimFc(Math.max(0, spendable).toFixed(8)) })}{!hide && fmtFiat(spendable, price) ? ` · ${fmtFiat(spendable, price)}` : ""}</span>
+        <span className="muted small">{t("send.spendable", { amount: hide ? MASK : formatAmount(Math.max(0, spendable)) })}{!hide && fmtFiat(spendable, price) ? ` · ${fmtFiat(spendable, price)}` : ""}</span>
       </div>
       {/* The spendable figure includes coins kept for votes (src/reserve.ts): said here, so the
           refusal at Confirm is not a surprise. */}
@@ -7946,12 +7946,12 @@ function Send({
       )}
       {overspend && blockedByMaturing && (
         <div className="fieldhint bad">
-          {t("send.maturingHint", { spendable: trimFc(spendable.toFixed(8)), maturing: trimFc(maturing.toFixed(8)) })}
+          {t("send.maturingHint", { spendable: formatAmount(spendable), maturing: formatAmount(maturing) })}
         </div>
       )}
       {overspend && !blockedByMaturing && (
         <div className="fieldhint bad">
-          {t("send.notEnough", { spendable: trimFc(spendable.toFixed(8)), need: trimFc((amt + feeReserve).toFixed(8)), maxFee: Number(feeReserve.toFixed(8)) })}
+          {t("send.notEnough", { spendable: formatAmount(spendable), need: formatAmount((amt + feeReserve)), maxFee: formatAmount(feeReserve) })}
         </div>
       )}
       {amtValid && !overspend && (
@@ -8193,7 +8193,7 @@ function ArrivingRow({ amount }: { amount: number }) {
   return (
     <div className="history-arriving appear" role="status">
       <span className="status-dot busy" aria-hidden="true" />
-      <span>{t("history.arrivingRow", { amount: trimFc(amount.toFixed(8)) })}</span>
+      <span>{t("history.arrivingRow", { amount: formatAmount(amount) })}</span>
     </div>
   );
 }
@@ -8579,7 +8579,7 @@ const History = memo(function History({
                   onClick={() => setDetail(localTxToRow(tx))}
                 >
                   <div className="txrow-main">
-                    <span className="txrow-amt neg">{hide ? MASK : <>{t("history.minusZkas", { amount: trimFc(tx.amountFc.toFixed(8)) })}{fmtFiat(tx.amountFc, price) ? <span className="fiat-sub small"> · {fmtFiat(tx.amountFc, price)}</span> : null}</>}</span>
+                    <span className="txrow-amt neg">{hide ? MASK : <>{t("history.minusZkas", { amount: formatAmount(tx.amountFc) })}{fmtFiat(tx.amountFc, price) ? <span className="fiat-sub small"> · {fmtFiat(tx.amountFc, price)}</span> : null}</>}</span>
                     <span className={"txrow-badge " + ((tx.confs ?? 0) >= 1 ? "done" : "pending")}>{confBadge(tx)}</span>
                   </div>
                   <div className="txrow-sub">
@@ -8608,7 +8608,7 @@ const History = memo(function History({
                   <VoteRowContent
                     row={r as VoteRow}
                     address={loadStatusCache()?.address ?? undefined}
-                    f={{ time: when, fee: trimFc((r.feeSompi / 1e8).toFixed(8)), hidden: hide }}
+                    f={{ time: when, fee: formatAmount((r.feeSompi / 1e8)), hidden: hide }}
                   />
                 ) : (<>
                 <div className="txrow-main">
@@ -8618,8 +8618,8 @@ const History = memo(function History({
                         the wallet is the fee, not the merged total. A normal send shows
                         the amount sent, unchanged. */}
                     {r.kind === "sent"
-                      ? t("history.minusZkas", { amount: trimFc((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas).toFixed(8)) })
-                      : t("history.plusZkas", { amount: trimFc((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas).toFixed(8)) })}
+                      ? t("history.minusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })
+                      : t("history.plusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })}
                     {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
                       <span className="fiat-sub small"> · {fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
                     ) : null}
@@ -8697,7 +8697,7 @@ const History = memo(function History({
         <p className="muted small" style={{ marginTop: 14 }}>
           {/* Every row above this reads `••••••` when the eye is on; this line was
               printing the exact figure held in flight. */}
-          {t("history.held", { count: heldTxids, amount: hide ? MASK : trimFc(heldZkas.toFixed(8)) })}
+          {t("history.held", { count: heldTxids, amount: hide ? MASK : formatAmount(heldZkas) })}
         </p>
       )}
       <RescanButton label={t("history.somethingMissing")} hint={t("history.rescanHint")} daaScore={daaScore} />
@@ -10522,7 +10522,7 @@ function Setup({ error: requestError, tokenRejected }: { error?: string | null; 
       {lastSeen?.balance_fc && (
         <div className="setup-lastbalance">
           <span className="muted small">{t("setup.lastBalance")}</span>
-          <strong>{trimFc(lastSeen.balance_fc)} ZKAS</strong>{/* i18n-ignore: ticker */}
+          <strong>{formatAmount(lastSeen.balance_fc)} ZKAS</strong>{/* i18n-ignore: ticker */}
         </div>
       )}
       <div className="msg warn">{t("setup.safeOnChain")}</div>

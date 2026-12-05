@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { formatAmount } from "../i18n";
 import type { TFunction } from "i18next";
 import { choicesVoted } from "../voteActivity";
 import { api, type Status } from "../api";
@@ -89,7 +90,7 @@ function ShareLink({ id }: { id: string }) {
 function zkas(sompi: bigint, decimals = 2): string {
   const whole = sompi / 100_000_000n;
   const fraction = (sompi % 100_000_000n).toString().padStart(8, "0").slice(0, decimals).replace(/0+$/, "");
-  return `${whole.toLocaleString("en-US")}${fraction ? `.${fraction}` : ""}`;
+  return formatAmount(`${whole}${fraction ? `.${fraction}` : ""}`);
 }
 
 /** After the close, how long (DAA, ~1 h on mainnet) a count may still move: late ballots mined just

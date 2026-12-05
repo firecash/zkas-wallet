@@ -187,6 +187,52 @@ export function languageName(code: string): string {
 export function formatNumber(n: number, opts?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(currentLanguage(), opts).format(n);
 }
+/// An amount for DISPLAY: grouped and separated the way the UI language writes numbers
+/// ("125,000.5" in English, "125.000,5" in German, "125 000,5" in Russian), always with
+/// Western digits so it reads the same as the address next to it, including in Arabic,
+/// Persian and Urdu. Exact: a decimal string is regrouped digit by digit, never through a
+/// float. Trailing fraction zeros are dropped unless `fixed` asks for that many places.
+///
+/// Display only. What a user TYPES is read by the strict parser in lib/utils (parseAmountText),
+/// and a value written back into a field goes through amountForField, never through this.
+export function formatAmount(v: number | string, fixed?: number): string {
+  let s: string;
+  if (typeof v === "number") {
+    if (!Number.isFinite(v)) return String(v);
+    s = v.toFixed(fixed ?? 8);
+  } else {
+    s = v.trim();
+  }
+  const m = /^([-+]?)(\d+)(?:\.(\d*))?$/.exec(s);
+  if (!m) return s;
+  const [, sign, whole, rawFrac = ""] = m;
+  let frac = fixed === undefined ? rawFrac.replace(/0+$/, "") : rawFrac.padEnd(fixed, "0").slice(0, fixed);
+  if (fixed === undefined && frac.length > 8) frac = frac.slice(0, 8).replace(/0+$/, "");
+  const nf = amountFormat();
+  const negZero = sign === "-" && /^0*$/.test(whole) && /^0*$/.test(frac);
+  return (negZero ? "" : sign) + nf.whole.format(BigInt(whole)) + (frac ? nf.decimal + frac : "");
+}
+
+let amountFmtCache: { lang: string; whole: Intl.NumberFormat; decimal: string } | null = null;
+function amountFormat(): { whole: Intl.NumberFormat; decimal: string } {
+  const lang = currentLanguage();
+  if (amountFmtCache?.lang === lang) return amountFmtCache;
+  let whole: Intl.NumberFormat;
+  try {
+    whole = new Intl.NumberFormat(lang, { numberingSystem: "latn", maximumFractionDigits: 0 });
+  } catch {
+    whole = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
+  }
+  let decimal = ".";
+  try {
+    decimal = new Intl.NumberFormat(lang, { numberingSystem: "latn" }).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ".";
+  } catch {
+    /* "." */
+  }
+  amountFmtCache = { lang, whole, decimal };
+  return amountFmtCache;
+}
+
 export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" }): string {
   return new Intl.DateTimeFormat(currentLanguage(), opts).format(d);
 }

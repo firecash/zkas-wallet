@@ -5,6 +5,7 @@ import { exclusiveMerge } from "../useMaintenance";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
+import { formatAmount } from "../i18n";
 import { api, type Status } from "../api";
 import { browserConsolidate, browserModeChosen, browserSendMany } from "../webengine";
 import { resolveDeviceSeed } from "../lib/deviceseed";
@@ -28,7 +29,7 @@ function parseSompi(value: string): bigint | null {
 function formatSompi(value: bigint): string {
   const whole = value / 100_000_000n;
   const fraction = (value % 100_000_000n).toString().padStart(8, "0").replace(/0+$/, "");
-  return `${whole}${fraction ? `.${fraction}` : ""}`;
+  return formatAmount(`${whole}${fraction ? `.${fraction}` : ""}`);
 }
 
 function BatchSend({ status, onRefresh }: { status: Status | null; onRefresh: () => void }) {
