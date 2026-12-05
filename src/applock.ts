@@ -21,7 +21,18 @@
 // Biometrics fit on top unchanged: a fingerprint would release this passphrase
 // from the OS keystore, and the seeds would still be sealed with it at rest.
 
-import { deriveRecordKey, newRecordSaltB64, recordSalt, sealWithRecordKey, unseal, unsealWithRecordKey, type Sealed } from "./backup";
+import {
+  deriveEntryKey,
+  deriveRecordKey,
+  newEntrySaltB64,
+  recordSalt,
+  sealWithEntryKey,
+  unsealWithEntryKey,
+  unsealWithRecordKey,
+  sealWithRecordKey,
+  unseal,
+  type Sealed,
+} from "./backup";
 import { readLocal } from "./lib/safestore";
 import { elapsedSince } from "./lib/elapsed";
 import { sendInProgress } from "./lib/sendjob";
@@ -30,8 +41,47 @@ const LOCK_KEY = "app_lock_v2";
 /** Legacy per-wallet records, migrated on unlock. */
 const LEGACY_PREFIX = "app_lock_v1_";
 
+// ---------------------------------------------------------------------------
+// On-disk format: what this release reads and what it writes (December 2026).
+//
+// rc32 and every release before it read `app_lock_v2` entry by entry with `unseal` (PBKDF2 600k
+// over the PIN with the entry's own salt, then AES-GCM) and treat an entry that does not open as
+// a wrong PIN. A development build of this release re-sealed records into the record-key form
+// (`kdf: "hkdf1"`, one PBKDF2 per record); rc32 cannot open that form, so going back to rc32, or
+// an rc32 tab left open during the upgrade, said "wrong PIN" to the right PIN and offered only
+// "erase this device".
+//
+// So THIS release:
+//   - READS both forms: per-entry entries with their own PBKDF2, "hkdf1" entries with the record
+//     key (records already migrated by development builds keep opening);
+//   - WRITES only the per-entry form, which rc32 reads, and never re-seals an existing entry;
+//   - keeps one PBKDF2 per unlock where the per-entry form allows it: the form does not require
+//     a distinct salt per entry, so everything this release seals shares ONE salt (the record
+//     written by `enableLock`, and new wallets added later reuse the salt of an entry that
+//     already opened). One PBKDF2 then opens them all. A record written by rc32 has a distinct
+//     salt per entry and still costs one PBKDF2 per entry; those run concurrently (WebCrypto
+//     runs PBKDF2 off the main thread; Chromium in parallel, WebKit may serialise them). That
+//     cost is accepted for this release rather than rewriting a record rc32 must still read.
+//   - stores the PIN-policy record in its own key (`app_lock_view_v1`), which rc32 never reads,
+//     never sweeps (no per-wallet prefix matches it) and never mirrors. If rc32 turns the lock
+//     off or sets a new PIN, the view record no longer opens and this release drops it on the
+//     next typed unlock (`openViewAfterTypedUnlock`), which turns the policy off cleanly.
+//
+// PLAN FOR THE NEXT RELEASE (the format switch):
+//   1. Ship it only once this release is the oldest one users can roll back to.
+//   2. On a successful unlock, re-seal every per-entry entry into the "hkdf1" form under one
+//      record key (`kdfSaltB64`) in ONE write, and set `version: 3` on the record.
+//   3. Keep reading the per-entry form (records written by this release and by rc32 still exist).
+//   4. This release already opens "hkdf1" entries and ignores the version number, so a rollback
+//      from the next release to this one keeps working; a rollback to rc32 or older will not,
+//      which is why step 1 matters. A record with version > 3 should be refused with "update
+//      the app", not read as a wrong PIN.
+// ---------------------------------------------------------------------------
+
 interface LockRecord {
-  version: 2;
+  /** 2 for every record this release writes. A record marked 3 (the next release's form) is read
+   *  the same way: the entries say how they were sealed. */
+  version: 2 | 3;
   /** "pin" | "passphrase" — only affects what the UI asks for. */
   kind: "pin" | "passphrase";
   /** wallet token → that wallet's sealed seed. */
@@ -42,10 +92,8 @@ interface LockRecord {
    * device still yield every account's spend key. Optional: absent on records
    * written before this field existed and on devices with no phrase. */
   mnemonic?: Sealed;
-  /** Salt of the RECORD key: the passphrase stretched once (PBKDF2-SHA256 600k), from which
-   * every entry marked `kdf: "hkdf1"` derives its own key (see backup.ts). Absent on records
-   * written before it, whose entries each carry their own PBKDF2; those are re-sealed in the
-   * new form on the next successful unlock. */
+  /** Salt of the RECORD key, present only on records a development build migrated to the
+   * "hkdf1" form (see the format notes above). Read, never created by this release. */
   kdfSaltB64?: string;
 }
 
@@ -69,30 +117,72 @@ const MNEMONIC_UNSEALED_FLAG = "mnemonic_unsealed";
  * never written anywhere.
  */
 let sessionSecret: string | null = null;
-/** The record key for this session (see `kdfSaltB64`), and the salt and secret it came from,
- * so sealing a new entry costs no second PBKDF2. In memory only; cleared with the secret. */
-let sessionKey: { saltB64: string; secret: string; key: CryptoKey } | null = null;
+/** Stretched keys for this session, so sealing a new entry costs no second PBKDF2. In memory
+ *  only; cleared with the secret.
+ *   - `entry`: per-entry-form keys by salt (PBKDF2 of `secret` with that salt);
+ *   - `sealSalt`: the salt new entries are sealed with (shared, see the format notes);
+ *   - `record`: the "hkdf1" record key, only for records a development build migrated. */
+let sessionKey: { secret: string; entry: Map<string, CryptoKey>; sealSalt: string | null; record: { saltB64: string; key: CryptoKey } | null } | null = null;
 
-/** The record key for `rec` under `secret`, giving `rec` a salt if it has none (the caller
- * writes `rec` afterwards). Reuses this session's key when salt and secret match. */
-async function recordKeyFor(rec: LockRecord, secret: string): Promise<CryptoKey> {
-  if (!rec.kdfSaltB64) rec.kdfSaltB64 = newRecordSaltB64();
-  const salt = rec.kdfSaltB64;
-  if (sessionKey && sessionKey.saltB64 === salt && sessionKey.secret === secret) return sessionKey.key;
-  const key = await deriveRecordKey(secret, recordSalt(salt));
-  sessionKey = { saltB64: salt, secret, key };
+function keysFor(secret: string): NonNullable<typeof sessionKey> {
+  if (!sessionKey || sessionKey.secret !== secret) sessionKey = { secret, entry: new Map(), sealSalt: null, record: null };
+  return sessionKey;
+}
+
+/** The per-entry-form key for `saltB64` under `secret`; one PBKDF2 per salt per session. */
+async function entryKeyFor(secret: string, saltB64: string): Promise<CryptoKey> {
+  const ks = keysFor(secret);
+  const hit = ks.entry.get(saltB64);
+  if (hit) return hit;
+  const key = await deriveEntryKey(secret, saltB64);
+  ks.entry.set(saltB64, key);
   return key;
 }
 
-/** Seal one entry of `rec` (a seed or the phrase) under `secret`, in the record-key form. */
-async function sealEntry(rec: LockRecord, secret: string, plaintext: string): Promise<Sealed> {
-  return sealWithRecordKey(plaintext, await recordKeyFor(rec, secret));
+/** The salt new entries share: the session's, else the most used per-entry salt in `rec`, else a
+ *  fresh one. Reusing a salt whose key this session already derived makes the seal free. */
+function sealSaltFor(rec: LockRecord | null, secret: string): string {
+  const ks = keysFor(secret);
+  if (ks.sealSalt) return ks.sealSalt;
+  const counts = new Map<string, number>();
+  for (const e of [...Object.values(rec?.wallets ?? {}), ...(rec?.mnemonic ? [rec.mnemonic] : [])]) {
+    if (!e.kdf && ks.entry.has(e.saltB64)) counts.set(e.saltB64, (counts.get(e.saltB64) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  for (const [salt, n] of counts) if (best === null || n > (counts.get(best) ?? 0)) best = salt;
+  ks.sealSalt = best ?? newEntrySaltB64();
+  return ks.sealSalt;
 }
 
-/** Open one entry: the record-key form with `recordKey`, an older entry with its own PBKDF2. */
-function openEntry(sealed: Sealed, secret: string, recordKey: CryptoKey | null): Promise<string | null> {
-  if (sealed.kdf === "hkdf1") return recordKey ? unsealWithRecordKey(sealed, recordKey) : Promise.resolve(null);
-  return unseal(sealed, secret);
+/** The "hkdf1" record key of `rec` (development-build records only), or null when it has none. */
+async function recordKeyFor(rec: LockRecord, secret: string): Promise<CryptoKey | null> {
+  if (!rec.kdfSaltB64) return null;
+  const ks = keysFor(secret);
+  if (ks.record && ks.record.saltB64 === rec.kdfSaltB64) return ks.record.key;
+  const key = await deriveRecordKey(secret, recordSalt(rec.kdfSaltB64));
+  ks.record = { saltB64: rec.kdfSaltB64, key };
+  return key;
+}
+
+/** Seal one entry of `rec` (a seed, the phrase or the view key) under `secret`, in the per-entry
+ *  form every release reads, with the shared salt. */
+async function sealEntry(rec: LockRecord | null, secret: string, plaintext: string): Promise<Sealed> {
+  const salt = sealSaltFor(rec, secret);
+  return sealWithEntryKey(plaintext, await entryKeyFor(secret, salt), salt);
+}
+
+/** Open one entry in either form. */
+async function openEntry(sealed: Sealed, rec: LockRecord, secret: string): Promise<string | null> {
+  try {
+    if (sealed.kdf === "hkdf1") {
+      const rk = await recordKeyFor(rec, secret);
+      return rk ? await unsealWithRecordKey(sealed, rk) : null;
+    }
+    if (sealed.kdf) return null; // a form this release does not know
+    return await unsealWithEntryKey(sealed, await entryKeyFor(secret, sealed.saltB64));
+  } catch {
+    return null;
+  }
 }
 
 function record(): LockRecord | null {
@@ -338,8 +428,9 @@ export async function enableLock(secret: string, kind: "pin" | "passphrase"): Pr
   // was the one writer that bypassed it.
   const phraseToSeal = sessionMnemonic ?? localStorage.getItem(MNEMONIC_KEY) ?? "";
   if (Object.keys(seeds).length === 0 && !phraseToSeal) throw new NothingToLock();
-  // A new secret, a new record key: one PBKDF2 for the whole record (see `kdfSaltB64`).
-  const rec: LockRecord = { version: 2, kind, wallets: {}, kdfSaltB64: newRecordSaltB64() };
+  // A new secret, one shared salt: one PBKDF2 seals (and later opens) the whole record, in the
+  // per-entry form every release reads (see the format notes at the top).
+  const rec: LockRecord = { version: 2, kind, wallets: {} };
   sessionKey = null;
   for (const [token, seedHex] of Object.entries(seeds)) rec.wallets[token] = await sealEntry(rec, secret, seedHex);
   const phrase = sessionMnemonic ?? localStorage.getItem(MNEMONIC_KEY) ?? "";
@@ -493,14 +584,22 @@ export async function unlock(secret: string, opts: { ticket?: boolean; quiet?: b
 async function unlockChecked(secret: string): Promise<boolean> {
   const rec = record();
   if (rec) {
-    // ONE PBKDF2 for every entry in the record-key form (see `kdfSaltB64`); an entry sealed
-    // before it still runs its own. The derived key is not trusted until an entry opens with it.
-    const anyNewForm = Object.values(rec.wallets).some((e) => e.kdf === "hkdf1") || rec.mnemonic?.kdf === "hkdf1";
-    const recordKey = rec.kdfSaltB64 && anyNewForm ? await deriveRecordKey(secret, recordSalt(rec.kdfSaltB64)) : null;
+    // One PBKDF2 per distinct salt, all started at once, then every entry opened with the cached
+    // keys. Entries sealed by this release share a salt, so that is one PBKDF2; "hkdf1" entries
+    // share the record key. Nothing is re-sealed or rewritten: see the format notes at the top.
+    sessionKey = null;
+    const ks = keysFor(secret);
+    const pending = new Map<string, Promise<CryptoKey>>();
+    for (const e of [...Object.values(rec.wallets), ...(rec.mnemonic ? [rec.mnemonic] : [])]) {
+      if (!e.kdf && !pending.has(e.saltB64)) pending.set(e.saltB64, deriveEntryKey(secret, e.saltB64));
+    }
+    const anyHkdf = Object.values(rec.wallets).some((e) => e.kdf === "hkdf1") || rec.mnemonic?.kdf === "hkdf1";
+    const [derived] = await Promise.all([
+      Promise.all([...pending.entries()].map(async ([salt, p]) => [salt, await p.catch(() => null)] as const)),
+      anyHkdf ? recordKeyFor(rec, secret).catch(() => null) : null,
+    ]);
+    for (const [salt, key] of derived) if (key) ks.entry.set(salt, key);
     const out: Record<string, string> = {};
-    /** Entries that opened in the old per-entry form: re-sealed below, now the secret is known. */
-    const oldForm: string[] = [];
-    let phraseOldForm = false;
     let phrase: string | null = null;
     // A wrong passphrase fails EVERY entry (they were all sealed under the same
     // secret). One entry failing while others open is not a wrong passphrase —
@@ -510,46 +609,33 @@ async function unlockChecked(secret: string): Promise<boolean> {
     // is left without a key (it hits SEED_REQUIRED and asks to be restored).
     let anyOk = false;
     let anyFail = false;
-    for (const [token, sealed] of Object.entries(rec.wallets)) {
-      const seed = await openEntry(sealed, secret, recordKey);
+    const opened = await Promise.all(Object.entries(rec.wallets).map(async ([token, sealed]) => [token, await openEntry(sealed, rec, secret)] as const));
+    for (const [token, seed] of opened) {
       if (seed === null) {
         anyFail = true;
         continue;
       }
       out[token] = seed;
-      if (sealed.kdf !== "hkdf1") oldForm.push(token);
       anyOk = true;
     }
     if (rec.mnemonic) {
-      phrase = await openEntry(rec.mnemonic, secret, recordKey);
-      if (phrase === null) {
-        anyFail = true;
-      } else {
-        phraseOldForm = rec.mnemonic.kdf !== "hkdf1";
-        anyOk = true;
-      }
+      phrase = await openEntry(rec.mnemonic, rec, secret);
+      if (phrase === null) anyFail = true;
+      else anyOk = true;
     }
     const nothingToVerify = Object.keys(rec.wallets).length === 0 && !rec.mnemonic;
-    if (!anyOk && !nothingToVerify) return false; // every entry refused ⇒ wrong passphrase
+    if (!anyOk && !nothingToVerify) {
+      sessionKey = null; // keys stretched from a wrong secret are worth nothing
+      return false; // every entry refused ⇒ wrong passphrase
+    }
     if (anyFail) console.warn("app lock: a sealed entry did not open under the verified passphrase — that wallet needs restoring");
     if (phrase !== null) sessionMnemonic = phrase;
-    // Verified: this session may seal with the record key without stretching the secret again.
-    sessionKey = recordKey && rec.kdfSaltB64 ? { saltB64: rec.kdfSaltB64, secret, key: recordKey } : null;
-    // Migration to the record-key form, transparent and once: everything that opened in the old
-    // form is re-sealed under the record key and written in ONE write (a single setItem, so a
-    // torn state cannot exist). An entry that did not open is left exactly as it was. A failed
-    // write changes nothing: the old form still opens, and the next unlock tries again.
-    if (oldForm.length || phraseOldForm) {
-      try {
-        const next: LockRecord = { ...rec, wallets: { ...rec.wallets } };
-        for (const token of oldForm) next.wallets[token] = await sealEntry(next, secret, out[token]);
-        if (phraseOldForm && phrase !== null) next.mnemonic = await sealEntry(next, secret, phrase);
-        write(next);
-        Object.assign(rec, next);
-      } catch {
-        /* the old form still opens; migrated on a later unlock */
-      }
+    // Keys whose entries did not open are not this secret's (a corrupt entry): never seal with them.
+    const good = new Set<string>();
+    for (const e of [...Object.entries(rec.wallets).filter(([t]) => t in out).map(([, e]) => e), ...(phrase !== null && rec.mnemonic ? [rec.mnemonic] : [])]) {
+      if (!e.kdf) good.add(e.saltB64);
     }
+    for (const salt of [...ks.entry.keys()]) if (!good.has(salt)) ks.entry.delete(salt);
     if (!rec.mnemonic) {
       // Migration: a phrase set before this field existed still sits in the
       // clear. Seal it under the now-verified secret and remove the plaintext.
@@ -580,7 +666,7 @@ async function unlockChecked(secret: string): Promise<boolean> {
     if (seed === null) return false;
     out[token] = seed;
   }
-  const migrated: LockRecord = { version: 2, kind: Object.values(legacy)[0]?.kind ?? "pin", wallets: {}, kdfSaltB64: newRecordSaltB64() };
+  const migrated: LockRecord = { version: 2, kind: Object.values(legacy)[0]?.kind ?? "pin", wallets: {} };
   sessionKey = null;
   for (const [token, seedHex] of Object.entries(out)) migrated.wallets[token] = await sealEntry(migrated, secret, seedHex);
   write(migrated);
@@ -713,7 +799,8 @@ export interface ViewPolicy {
 
 interface ViewRecord {
   version: 1;
-  /** The view key (base64), sealed under the PIN record key. */
+  /** The view key (base64), sealed like a lock entry under the PIN (the per-entry form with the
+   *  lock's shared salt; "hkdf1" with the record key on records from development builds). */
   vk: Sealed;
   /** A fixed text sealed under the view key, so a released key can be checked on its own. */
   check: Sealed;
@@ -863,16 +950,16 @@ function allowanceOn(p: ViewPolicy): boolean {
   return !!p.allowUnderSompi && !!p.allowDaySompi;
 }
 
-/** After a typed unlock with the policy on: open the view key with the PIN record key, add views
+/** After a typed unlock with the policy on: open the view key with the PIN's key, add views
  *  for wallets that have none, refresh the allowance copy, and hold the view session. */
 async function openViewAfterTypedUnlock(secret: string): Promise<void> {
   const v = viewRecord();
   const rec = record();
   if (!v || !rec) return;
-  const hadSalt = !!rec.kdfSaltB64;
-  const rk = await recordKeyFor(rec, secret);
-  if (!hadSalt) write(rec);
-  const vkB64 = await unsealWithRecordKey(v.vk, rk);
+  // The view key is sealed like a lock entry, with the lock's shared salt, so the key this unlock
+  // already stretched opens it (no second PBKDF2). One sealed by a development build in the
+  // "hkdf1" form opens with the record key.
+  const vkB64 = await openEntry(v.vk, rec, secret);
   const key = vkB64 ? await viewCryptoKey(vkB64) : null;
   if (!key) {
     // The view record does not open under the verified secret: it is stale or damaged. Drop
@@ -918,11 +1005,8 @@ export async function enableViewPolicy(secret: string, policy: ViewPolicy): Prom
   const vkB64 = b64(vkBytes);
   const key = await viewCryptoKey(vkB64);
   if (!key) return null;
-  const hadSalt = !!rec.kdfSaltB64;
-  const rk = await recordKeyFor(rec, secret);
-  if (!hadSalt) write(rec);
   const clean = cleanPolicy(policy);
-  const v: ViewRecord = { version: 1, vk: await sealWithRecordKey(vkB64, rk), check: await sealWithRecordKey(VIEW_CHECK, key), wallets: {}, policy: clean };
+  const v: ViewRecord = { version: 1, vk: await sealEntry(rec, secret, vkB64), check: await sealWithRecordKey(VIEW_CHECK, key), wallets: {}, policy: clean };
   if (allowanceOn(clean)) v.spend = await sealWithRecordKey(spendPayload(), key);
   writeViewRecord(v);
   viewSession = { key, views: {} };
@@ -970,9 +1054,7 @@ export async function viewKeyForBiometric(secret: string): Promise<string | null
   const v = viewRecord();
   const rec = record();
   if (!v || !rec || !(await unlock(secret, { quiet: true }))) return null;
-  const fresh = record() ?? rec;
-  const rk = await recordKeyFor(fresh, secret);
-  const vk = await unsealWithRecordKey(v.vk, rk);
+  const vk = await openEntry(v.vk, record() ?? rec, secret);
   typedUnlockHook?.(false);
   return vk;
 }

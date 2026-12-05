@@ -181,6 +181,45 @@ export async function unseal(sealed: Sealed, passphrase: string): Promise<string
   }
 }
 
+// --- The per-entry (v2) form with a key already stretched ----------------------------------
+//
+// An entry in the per-entry form is AES-256-GCM under PBKDF2-SHA256 600k over the passphrase
+// with the salt stored IN that entry. Nothing in the form says the salt must be unique per
+// entry, so entries written with the same salt share one stretched key: whoever holds that key
+// (this session, after one PBKDF2) seals and opens them with no further stretching, and any
+// reader of the form, including every older release, still opens each entry with its own
+// `unseal`. The IV stays random per entry, so a shared key never repeats a (key, IV) pair in
+// practice (96-bit random IVs, a handful of entries).
+
+/** The AES key of a per-entry seal for `saltB64` (one PBKDF2 run). */
+export function deriveEntryKey(passphrase: string, saltB64: string): Promise<CryptoKey> {
+  return deriveKey(passphrase, unb64(saltB64));
+}
+
+/** A fresh random entry salt, base64. */
+export function newEntrySaltB64(): string {
+  return b64(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+/** Seal in the per-entry form with a key from `deriveEntryKey(passphrase, saltB64)`. The result
+ *  is byte-for-byte what `seal` would write had it drawn this salt, so `unseal` opens it. */
+export async function sealWithEntryKey(plaintext: string, key: CryptoKey, saltB64: string): Promise<Sealed> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv as BufferSource }, key, new TextEncoder().encode(plaintext));
+  return { saltB64, ivB64: b64(iv), ciphertextB64: b64(ct) };
+}
+
+/** Open a per-entry seal with its already-derived key. Null on a wrong key or another format. */
+export async function unsealWithEntryKey(sealed: Sealed, key: CryptoKey): Promise<string | null> {
+  if (sealed.kdf) return null;
+  try {
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(sealed.ivB64) as BufferSource }, key, unb64(sealed.ciphertextB64));
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}
+
 // --- One PBKDF2 per record, not per entry -------------------------------------------------
 //
 // The app lock seals one entry per wallet plus the recovery phrase under the same passphrase.
