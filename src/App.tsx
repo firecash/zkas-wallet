@@ -5079,7 +5079,7 @@ function Onboard({
       {/* The three ways to bring an EXISTING wallet, grouped under one heading and
           demoted to secondary — so the primary decision (create) stands alone, and
           "restore" is one button, not two identical ones split by platform. */}
-      <div className="settings-section" style={{ textAlign: "center", margin: "18px 0 4px" }}>
+      <div className="settings-section" style={{ textAlign: "center", margin: "14px 0 2px" }}>
         {t("onboard.alreadyHave")}
       </div>
       {/* Compact, so the whole screen fits above a phone's bottom bar (it covered "Import a
@@ -6968,7 +6968,7 @@ function useKeyboardInset() {
   useEffect(() => {
     const vv = typeof window !== "undefined" ? window.visualViewport : null;
     if (!vv) return;
-    const sheet = () => document.querySelector<HTMLElement>(".action-sheet");
+    const sheet = () => document.querySelector(".action-sheet") as HTMLElement | null;
     const update = () => {
       const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       sheet()?.style.setProperty("--kb", covered > 80 ? `${Math.round(covered)}px` : "0px");
