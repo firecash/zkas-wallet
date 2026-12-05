@@ -7144,6 +7144,10 @@ function Send({
   /// "Is this the same payment as before?": an older payment of this figure to this address whose
   /// outcome was never learned (noncustodial.ts retryStanding). Asked at Review.
   const [sameAsk, setSameAsk] = useState<{ intent: string; at: number } | null>(null);
+  const sameRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (sameAsk) sameRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [sameAsk]);
   const [needSeed, setNeedSeed] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -8097,7 +8101,7 @@ function Send({
       )}
 
       {sameAsk && (
-        <div className="msg warn same-payment" role="alertdialog" aria-labelledby="same-payment-title">
+        <div className="msg warn same-payment" role="alertdialog" aria-labelledby="same-payment-title" ref={sameRef}>
           <b id="same-payment-title">{t("send.samePaymentTitle")}</b>
           <p>{t("send.samePaymentBody", { amount: formatAmount(amt), to: shortAddr(to.trim()), when: new Date(sameAsk.at).toLocaleString(i18n.language) })}</p>
           <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
@@ -8126,9 +8130,13 @@ function Send({
       {/* Pinned to the bottom of the sheet, and above the on-screen keyboard (see
           useKeyboardInset), so Review is never hidden behind the keyboard on a phone. */}
       <div className="send-cta">
-        <button className="btn" disabled={!canProceed} onClick={() => void review()}>
-          {t("send.reviewSend")}
-        </button>
+        {/* While "Is this the same payment as before?" is open, its own two buttons are the way
+            on; Review pinned here would cover them and only ask again. */}
+        {!sameAsk && (
+          <button className="btn" disabled={!canProceed} onClick={() => void review()}>
+            {t("send.reviewSend")}
+          </button>
+        )}
         {/* A bad address, a bad amount and an overspend each already say so above.
             The one way this button goes dead in silence is the wallet not being
             spend-ready yet: the form is filled in correctly, nothing is marked, and
