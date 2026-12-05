@@ -21,7 +21,7 @@ class SilentWorker {
   addEventListener() {}
 }
 
-import { browserServiceStatus, setBrowserWalletResolver, stopBrowserEngine } from "../src/webengine";
+import { browserMayResumeSynced, browserServiceStatus, setBrowserWalletResolver, stopBrowserEngine } from "../src/webengine";
 
 const ADDR = "zkas:test";
 const last = (phase: string, ageMs: number) => {
@@ -75,5 +75,20 @@ describe("a reloaded browser wallet", () => {
     last("synced", 3_000);
     localStorage.setItem(`browser_last_status:${ADDR}`, JSON.stringify({ phase: "tip", scanned: 8_497_598, tip: 8_497_700, birthday: 8_497_615, balanceSompi: "5", notes: 1, at: Date.now() }));
     expect((await browserServiceStatus()).synced).toBe(true);
+  });
+
+  // The status the app opens on, before its first poll (App.tsx bootStatus): the same rule.
+  it("lets the app open on 'up to date' only where the engine would resume synced", () => {
+    last("synced", 2_000);
+    expect(browserMayResumeSynced(ADDR)).toBe(true);
+    // A rescan drops both reports: the cached "up to date" must not show (WebKit/Chromium runs).
+    localStorage.removeItem(`browser_last_status:${ADDR}`);
+    localStorage.removeItem(`browser_last_synced:${ADDR}`);
+    expect(browserMayResumeSynced(ADDR)).toBe(false);
+    last("synced", 11 * 60_000);
+    expect(browserMayResumeSynced(ADDR)).toBe(false);
+    last("files", 1_000);
+    localStorage.removeItem(`browser_last_synced:${ADDR}`);
+    expect(browserMayResumeSynced(ADDR)).toBe(false);
   });
 });

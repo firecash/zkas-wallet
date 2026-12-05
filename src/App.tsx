@@ -114,7 +114,7 @@ import { rotatePublicNode, setEmbeddedBackupNode, type FastSync } from "./embedd
 import { RunOnPhoneOption } from "./RunOnPhoneOption";
 import { RunInBrowserOption } from "./RunInBrowserOption";
 import { FastSyncSettings, fastSyncSummary } from "./FastSyncSettings";
-import { browserModeChosen, browserPrepareAhead, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
+import { browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSaveNow, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
 import { isWatchOnly, clearWatchKey, isViewKey, watchKey } from "./lib/watchonly";
 import { showAccessTokenField, setShowAccessTokenField } from "./lib/accesstoken";
 import { adoptViewKey } from "./lib/watchadopt";
@@ -585,7 +585,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // Boot from the cached last-known status: the whole UI (balance, address, QR)
   // renders in the first frame instead of trickling in as network calls land —
   // the 1s poll then corrects anything stale within a second.
-  const [status, setStatus] = useState<Status | null>(() => loadStatusCache());
+  const [status, setStatus] = useState<Status | null>(() => bootStatus());
   const [showConsolidate, setShowConsolidate] = useState(false);
   // Chat is a separate surface, not a tab: it opens full-screen over the wallet
   // and is only reachable once the user has accepted what it costs them.
@@ -1637,6 +1637,12 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     // on the next open, which read as "progress went back to 0". keepalive lets the
     // request complete even as the page is being backgrounded. Best-effort.
     const onHidden = () => {
+      // "Run in this browser": the engine is the worker in this page. iOS suspends a hidden
+      // Safari tab within seconds and may kill it later, so its checkpoint is written now.
+      if (browserModeChosen()) {
+        browserSaveNow("hidden");
+        return;
+      }
       if (!embeddedChosen()) return;
       try {
         // Shell-aware: keepalive fetch on web/mobile, through Rust on desktop, where a
@@ -1675,13 +1681,20 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       if (!e.newValue || e.newValue === bootToken.current) return;
       location.reload();
     };
+    // Leaving the page (closed, navigated away, or put in the back-forward cache) — Safari does
+    // not always fire visibilitychange first.
+    const onPageHide = () => {
+      if (browserModeChosen()) browserSaveNow("pagehide");
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("focus", onResume);
     window.addEventListener("storage", onOtherTabSwitch);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("focus", onResume);
       window.removeEventListener("storage", onOtherTabSwitch);
+      window.removeEventListener("pagehide", onPageHide);
     };
   }, [refresh]);
 
@@ -2047,6 +2060,20 @@ export { setDeviceSeed };
 /// destructive behaviour — which is the version every screen in the app actually
 /// ran, since this module shadowed the import.
 export { SEED_REQUIRED, resolveDeviceSeed };
+
+/// The status the app opens on: the last one it saw (see `loadStatusCache`). In browser mode the
+/// engine starts with the page, and the cached "up to date" may no longer hold: a rescan may be
+/// pending, the checkpoint gone. Opening on it showed "Up to date" for a second over a wallet
+/// about to scan 30 days (WebKit and Chromium runs, 5 Dec) — the poll that corrects it waits for
+/// the engine to start. So the cache keeps its balance and address, but says "synced" only when
+/// the engine's own resume rule would (`browserMayResumeSynced`: its last synced report, recent,
+/// at the position its checkpoint restarts from); otherwise the engine's first status decides.
+/// Never spend-ready: only the running engine knows that.
+export function bootStatus(): Status | null {
+  const c = loadStatusCache();
+  if (!c || !browserModeChosen()) return c;
+  return { ...c, synced: !!c.synced && !!c.address && browserMayResumeSynced(c.address), spend_ready: false };
+}
 
 function HostedNotice() {
   // Installed builds already are the safer recommendation. Repeating that fact on

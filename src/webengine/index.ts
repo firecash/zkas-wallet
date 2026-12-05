@@ -61,6 +61,19 @@ export async function startBrowserEngine(
   worker = w;
 }
 
+/** The page is being hidden or unloaded: ask the engine to write its checkpoint now, so a tab the
+ *  browser then suspends or kills (iOS Safari does both) resumes from here. Returns whether an
+ *  engine was asked. The worker saves only at a consistent boundary, once at a time. */
+export function browserSaveNow(reason: string): boolean {
+  if (!worker) return false;
+  try {
+    worker.postMessage({ type: "save", reason });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function stopBrowserEngine(): void {
   if (!worker) return;
   worker.postMessage({ type: "stop" });
@@ -454,6 +467,16 @@ function lastReported(address: string): (BrowserSyncStatus & { at?: number }) | 
   } catch {
     return null;
   }
+}
+
+/** Would the engine, restarting now from its checkpoint, still be up to date? Its last report
+ *  was synced, recently, at the position it restarts from, and no rescan was asked for since
+ *  (a rescan drops both reports). The same rule `browserServiceStatus` applies while the engine
+ *  starts; the app uses it for the status it opens on, before the first poll. */
+export function browserMayResumeSynced(address: string, now = Date.now()): boolean {
+  const was = lastSynced(address);
+  const last = lastReported(address);
+  return !!was && !!last && last.scanned >= was.scanned && now - was.at < RESUME_FRESH_MS;
 }
 
 async function startFor(w: BrowserWallet): Promise<void> {
