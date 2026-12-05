@@ -23,6 +23,9 @@ public class MainActivity extends BridgeActivity {
     // FLAG_SECURE while a secret is on screen (recovery phrase, backup, viewing key,
     // unlock screen); toggled from src/screenprivacy.ts.
     registerPlugin(ScreenPrivacyPlugin.class);
+    // Fingerprint unlock whose stored secret needs a real fingerprint to decrypt (the
+    // Keystore enforces it); replaces capacitor-native-biometric's store, see biometric.ts.
+    registerPlugin(BiometricKeyPlugin.class);
     super.onCreate(savedInstanceState);
     // The app switcher card of every other screen shows the balance and history. On
     // Android 13+ hide that thumbnail without blocking screenshots; older versions only

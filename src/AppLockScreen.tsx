@@ -11,7 +11,7 @@ import { useTranslation, Trans } from "react-i18next";
 import { LockThrottled, lockKind, unlock } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
 import { useSecureScreen } from "./screenprivacy";
-import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured, unlockWithBiometric } from "./biometric";
+import { disableBiometricUnlock, dropLegacyBiometric, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured, unlockWithBiometric } from "./biometric";
 import { listWallets } from "./wallets";
 import { wipeWalletState } from "./walletstate";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
@@ -136,10 +136,14 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     setBusy(true);
     try {
       if (await unlock(secret)) {
+        // A fingerprint secret still in the old store (readable without a fingerprint,
+        // see biometric.ts) is deleted now, and the link is offered again through the
+        // authenticated store, the same one-tap offer as below.
+        const relink = (await dropLegacyBiometric()) && (await isBiometricAvailable());
         // Existing user, fingerprint-capable but not set up: offer it in one tap using
         // the secret they JUST proved, so upgrading costs no Settings trip and no
         // re-typing. Otherwise go straight in.
-        if (bioOfferable) {
+        if (bioOfferable || relink) {
           verifiedSecret.current = secret;
           setSecret("");
           setShowOffer(true);

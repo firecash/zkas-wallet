@@ -4,107 +4,218 @@
 // holds it only in memory between unlock and lock. Biometrics change nothing about that
 // seal: they are just a second way to release that same secret. A fingerprint proves the
 // device owner is present, the OS hands back the stored secret, and `unlock(secret)` runs
-// exactly as if it had been typed. The seeds stay sealed under the secret at rest, so a
-// stolen device with no live fingerprint still holds nothing that can spend.
+// exactly as if it had been typed. The seeds stay sealed under the secret at rest.
 //
 // The passphrase path is NEVER removed: biometric hardware can be absent, unenrolled, or
 // locked out after too many failures, and a wallet must never become unspendable because a
 // sensor said no. Everything here degrades to "fall back to typing the secret".
 //
-// Security note: `setCredentials` stores the secret in the platform's encrypted store, and
-// `verifyIdentity` gates retrieval behind a real biometric prompt. This is the plugin's
-// model; the secret is never in web storage and never leaves the device.
+// WHERE THE SECRET IS KEPT, and why it moved (December 2026).
+//
+// It used to be stored with capacitor-native-biometric 4.2.2. On Android that plugin
+// encrypts it with a Keystore key created WITHOUT setUserAuthenticationRequired, and its
+// fingerprint prompt (`verifyIdentity`) is a separate call from `getCredentials`. The
+// prompt was therefore a JavaScript if-statement: anything that called getCredentials got
+// the app-lock secret with no fingerprint at all. On iOS the same plugin writes a plain
+// keychain item with no biometric access control, the same flaw.
+//
+// Now, on Android, the secret is kept by BiometricKeyPlugin.java: an AES-GCM Keystore key
+// with setUserAuthenticationRequired(true) and no validity window, used only through a
+// BiometricPrompt CryptoObject. The Keystore itself refuses to decrypt without a fresh
+// fingerprint, and adding a fingerprint invalidates the key.
+//
+// Existing users: a secret stored the old way (flag "1") is moved on the next unlock. A
+// fingerprint unlock reads the old copy, stores it again through the new prompt (the one
+// prompt the user sees, and it must succeed), then deletes the old copy. A typed-PIN unlock
+// deletes the old copy and offers to link the fingerprint again. Either way the readable
+// copy does not survive the next successful unlock.
+//
+// iOS: no authenticated store exists here yet, so fingerprint/face unlock is not offered
+// there (isBiometricAvailable returns false) and any old copy is deleted on unlock. The
+// iOS app has never shipped.
 
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { NativeBiometric } from "capacitor-native-biometric";
-import { unlock } from "./applock";
+import { lockWaitMs, unlock } from "./applock";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 
-/** Namespaces the stored secret in the OS credential store. */
+/** Namespaces the OLD stored secret in capacitor-native-biometric's store. */
 const SERVER = "info.zkas.wallet.applock";
-/** Set once the user has bound their secret to this device's biometric. */
+/** "2": bound through BiometricKey (auth-bound key). "1": the old, readable store. */
 const FLAG = "biometric_unlock_enabled";
+const BOUND = "2";
+const LEGACY = "1";
+
+interface BiometricKeyPlugin {
+  isAvailable(): Promise<{ isAvailable: boolean; code?: number }>;
+  has(): Promise<{ stored: boolean }>;
+  store(opts: { secret: string; title: string; subtitle?: string; description?: string; negativeText?: string }): Promise<void>;
+  unlock(opts: { title: string; subtitle?: string; description?: string; negativeText?: string }): Promise<{ secret: string }>;
+  clear(): Promise<void>;
+}
+
+const BioKey = registerPlugin<BiometricKeyPlugin>("BiometricKey");
+
+function onAndroid(): boolean {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
 
 /** Has the user turned fingerprint unlock on (a stored secret should exist)? */
 export function isBiometricConfigured(): boolean {
   // readLocal: App.tsx reads this in a useState initialiser, which runs DURING RENDER, so
   // the bare accessor took the app-lock settings row down on a browser with site data
-  // blocked. The sixth and last instance of that shape — the others were bootToken,
-  // loadBaseline, the Receive QR cache, the Mining host and bgSyncEnabled.
-  return readLocal(FLAG) === "1";
+  // blocked.
+  const v = readLocal(FLAG);
+  return v === BOUND || v === LEGACY;
 }
 
-/** Does this device have usable, enrolled biometric hardware right now? */
+/** Is the secret still in the old store that hands it out without a fingerprint? */
+export function legacyBiometricStored(): boolean {
+  return readLocal(FLAG) === LEGACY;
+}
+
+/** Does this device have usable, enrolled biometric hardware AND an authenticated store? */
 export async function isBiometricAvailable(): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
+  if (!onAndroid()) return false;
   try {
-    const r = await NativeBiometric.isAvailable();
+    const r = await BioKey.isAvailable();
     return !!r.isAvailable;
   } catch {
     return false;
   }
 }
 
+async function deleteLegacy(): Promise<void> {
+  try {
+    await NativeBiometric.deleteCredentials({ server: SERVER });
+  } catch {
+    /* nothing was stored, or no plugin on this platform */
+  }
+}
+
+/**
+ * Delete the old, readable copy of the secret and turn fingerprint unlock off, so the
+ * caller can offer to link it again through the authenticated store. Call after the
+ * secret was TYPED correctly. No-op unless the old copy is in use.
+ */
+export async function dropLegacyBiometric(): Promise<boolean> {
+  if (!legacyBiometricStored()) return false;
+  removeLocal(FLAG);
+  await deleteLegacy();
+  return true;
+}
+
 /**
  * Bind the app-lock secret to this device's biometric.
  *
  * Verifies the secret first (via `unlock`) so a wrong secret can never be stored — a
- * fingerprint that unsealed nothing would be worse than useless. Returns false when
- * biometrics are unavailable or the secret is wrong; the caller keeps the toggle off.
+ * fingerprint that unsealed nothing would be worse than useless. The store itself runs
+ * inside a fingerprint prompt (the key cannot encrypt without one), so enabling proves a
+ * finger is present now. Returns false when biometrics are unavailable, the secret is
+ * wrong, or the prompt is cancelled; the caller keeps the toggle off.
  */
 export async function enableBiometricUnlock(secret: string): Promise<boolean> {
   if (!(await isBiometricAvailable())) return false;
   // 1. The secret must be correct — never store one that unseals nothing.
   if (!(await unlock(secret))) return false;
-  // 2. A real fingerprint scan must succeed HERE, at enrol time. This binds unlock to a
-  //    finger that is present now (not just "someone typed the PIN"), and it is the same
-  //    gate that will guard retrieval later — so enabling and using prove the same thing.
+  // 2. Encrypt it under the auth-bound key, inside the prompt.
   try {
-    await NativeBiometric.verifyIdentity({
+    await BioKey.store({
+      secret,
       title: "Enable fingerprint unlock",
       subtitle: "Confirm your fingerprint",
       description: "Link this fingerprint to unlock ZKas",
+      negativeText: "Cancel",
     });
   } catch {
     return false; // no scan, no binding — the PIN stays the only way in
   }
-  await NativeBiometric.setCredentials({ username: "applock", password: secret, server: SERVER });
-  writeLocal(FLAG, "1");
+  writeLocal(FLAG, BOUND);
+  await deleteLegacy(); // re-linking replaces any old copy
   return true;
 }
 
-/** Turn fingerprint unlock off and erase the stored secret. Safe to call redundantly. */
+/** Turn fingerprint unlock off and erase the stored secret (both stores). Safe to call redundantly. */
 export async function disableBiometricUnlock(): Promise<void> {
   removeLocal(FLAG);
-  try {
-    await NativeBiometric.deleteCredentials({ server: SERVER });
-  } catch {
-    /* nothing was stored — fine */
+  if (onAndroid()) {
+    try {
+      await BioKey.clear();
+    } catch {
+      /* nothing was stored — fine */
+    }
   }
+  await deleteLegacy();
 }
+
+const UNLOCK_PROMPT = {
+  title: "Unlock ZKas",
+  subtitle: "Confirm your fingerprint",
+  description: "Unlock your wallet on this device",
+  negativeText: "Cancel",
+};
 
 /**
  * Prompt for a fingerprint, retrieve the secret, and unlock.
  *
- * Returns true only when the app is actually unlocked. Any cancel, failure, or missing
- * credential returns false so the lock screen simply keeps showing the passphrase field.
+ * Returns true only when the app is actually unlocked. Any cancel, failure, missing
+ * credential or wrong-PIN wait returns false so the lock screen keeps showing the field.
  */
 export async function unlockWithBiometric(): Promise<boolean> {
   if (!isBiometricConfigured() || !(await isBiometricAvailable())) return false;
+  // A wrong-PIN wait applies to the fingerprint too (unlock() would refuse anyway); do not
+  // ask for a finger that cannot open anything yet.
+  if (lockWaitMs() > 0) return false;
+  if (legacyBiometricStored()) return migrateLegacy();
+  let secret: string;
   try {
-    await NativeBiometric.verifyIdentity({
-      title: "Unlock ZKas",
-      subtitle: "Confirm your fingerprint",
-      description: "Unlock your wallet on this device",
-    });
-  } catch {
-    return false; // cancelled, failed, or locked out — fall back to the passphrase
-  }
-  try {
-    const creds = await NativeBiometric.getCredentials({ server: SERVER });
-    if (!creds?.password) return false;
-    return await unlock(creds.password);
-  } catch {
+    secret = (await BioKey.unlock(UNLOCK_PROMPT)).secret;
+  } catch (e) {
+    // The key is gone (a fingerprint was added or removed) or nothing is stored: the
+    // binding is dead, so stop offering it. A cancel or a failed scan keeps it.
+    const code = (e as { code?: string })?.code;
+    if (code === "invalidated" || code === "none") removeLocal(FLAG);
     return false;
   }
+  try {
+    return !!secret && (await unlock(secret));
+  } catch {
+    return false; // LockThrottled: a wrong-PIN wait is owed; the lock screen shows it
+  }
+}
+
+/**
+ * The old store hands the secret out without a fingerprint, so it is read here only to
+ * be moved: the authenticated store's own prompt is the fingerprint check, and the secret
+ * is used only after that prompt succeeds.
+ */
+async function migrateLegacy(): Promise<boolean> {
+  let secret: string | null = null;
+  try {
+    secret = (await NativeBiometric.getCredentials({ server: SERVER }))?.password || null;
+  } catch {
+    secret = null;
+  }
+  if (!secret) {
+    await disableBiometricUnlock();
+    return false;
+  }
+  try {
+    await BioKey.store({ secret, ...UNLOCK_PROMPT });
+  } catch {
+    return false; // cancelled: nothing changes; a typed PIN removes the old copy
+  }
+  let ok = false;
+  try {
+    ok = await unlock(secret);
+  } catch {
+    ok = false; // a wait began meanwhile: nothing was checked, so nothing is confirmed
+  }
+  if (!ok) {
+    await disableBiometricUnlock();
+    return false;
+  }
+  writeLocal(FLAG, BOUND);
+  await deleteLegacy();
+  return true;
 }
