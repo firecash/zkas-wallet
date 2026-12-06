@@ -6733,10 +6733,18 @@ function RequestAmount({ address, addressCode }: { address: string; addressCode:
     const qs = p.toString();
     return qs ? `${address}?${qs}` : address;
   }, [address, amount, memo]);
+  // Drawn 150 ms after the last key, not on every key: a 440 px code cost 100+ ms per key on a
+  // mid phone (A3). The first code of the sheet is drawn at once.
+  const qrDrawn = qr !== "";
   useEffect(() => {
     if (!amount.trim()) return;
-    try { setQr(dotQrDataUrl(uri, { size: 440, margin: 2 })); } catch { /* an unencodable URI leaves the previous code up */ }
-  }, [uri, amount]);
+    const draw = () => {
+      try { setQr(dotQrDataUrl(uri, { size: 440, margin: 2 })); } catch { /* an unencodable URI leaves the previous code up */ }
+    };
+    if (!qrDrawn) return draw();
+    const timer = window.setTimeout(draw, 150);
+    return () => window.clearTimeout(timer);
+  }, [uri, amount, qrDrawn]);
   const copy = async () => {
     const ok = await copyText(uri);
     setCopied(ok);
