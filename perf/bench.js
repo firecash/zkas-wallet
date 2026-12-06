@@ -83,6 +83,10 @@ const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length 
     await rep("tab → Explore", 1, tap('[data-diag="nav-explore"]'), null, 2500);
     await rep("Explore: idle 3 s (live frame)", 1, async () => {}, null, 3000);
     await rep("tab → Wallet (from Explore)", 1, tap('[data-diag="nav-wallet"]'), null, 1500);
+    for (let i = 0; i < 2; i++) {
+      await p.locator('[data-diag="nav-explore"]').tap(); await p.waitForTimeout(2500);
+      await rep("tab → Wallet (from Explore, again)", 1, tap('[data-diag="nav-wallet"]'), null, 1500);
+    }
   }
   if (SEC.includes("qr")) {
     await p.locator(".qa-send").tap(); await p.waitForTimeout(800);
