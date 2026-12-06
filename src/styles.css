@@ -4070,3 +4070,170 @@ label input[type="radio"]:checked {
 }
 label input[type="checkbox"]:focus-visible, label input[type="radio"]:focus-visible { outline: 2px solid var(--ember); outline-offset: -12px; }
 label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opacity: 0.5; cursor: default; }
+
+/* ==========================================================================
+   Type, shape and surface, stated once (the layer above set the site tokens;
+   this one sets the wallet's own roles). Three families, three jobs:
+   Clash Display for the balance, amounts and titles; General Sans for words;
+   JetBrains Mono for numbers in rows, addresses and ids. Floor: 12px.
+   ========================================================================== */
+
+/* balance: 44/48 (narrow phones 38/42, the desktop column 56/60). The figure sizes itself
+   down only when its character count would not fit the column. */
+.balance { container-type: inline-size; }
+.balance .amt {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px;
+  min-width: 0;
+  font: 600 44px/48px var(--display);
+  letter-spacing: -0.02em;
+  white-space: normal;
+}
+.balance .amt-num { white-space: nowrap; font-size: min(1em, calc(100cqw / (var(--amt-ch, 8) * 0.6))); }
+.balance .amt-rest { font: 500 16px/1 var(--sans); letter-spacing: 0; color: var(--muted); }
+.balance .amt .unit { font: 500 16px/20px var(--sans); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
+@media (max-width: 374px) { .balance .amt { font-size: 38px; line-height: 42px; } }
+@media (min-width: 1100px) {
+  .wallet-overview .balance .amt { font-size: 56px; line-height: 60px; letter-spacing: -0.02em; white-space: normal; }
+  .wallet-overview .balance .amt .unit { margin: 0; font-size: 16px; }
+}
+.balance-fiat { font: 400 15px/20px var(--sans); letter-spacing: 0; }
+
+/* amount-lg: the figure a screen is about (send field, tx detail). */
+.send-amount, .action-sheet .amt-lg { font: 600 34px/40px var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.action-sheet .amt-lg .unit { font: 500 16px/20px var(--sans); letter-spacing: 0; color: var(--muted); }
+
+/* title: sheet and page titles 22/28; the welcome line and "Sent" are 28/34. */
+.modalcard h2, .action-sheet h2, .sheet-title, .onboard h2, .seed-head h2, .lockcard h2, .control-card h2 {
+  font: 600 22px/28px var(--display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.onboard-welcome .onboard-title { font: 600 28px/34px var(--display); letter-spacing: -0.01em; }
+.control-heading h1 { font: 600 28px/34px var(--display); letter-spacing: -0.01em; }
+
+/* label: section labels are muted caps, never mint. */
+.card h2, .eyebrow, .balance-label, .settings-section, .txday {
+  font: 600 12px/16px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.card.modalcard h2, .action-sheet-body > .card > h2, .action-sheet-body .sendhead h2, .lockcard h2, .control-card h2 {
+  font: 600 22px/28px var(--display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.card h3 { font: 600 12px/16px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* row, body, meta */
+.setrow-title, .contact-name, .txrow-vote { font: 600 15px/20px var(--sans); letter-spacing: 0; }
+.txrow-sub, .setrow-summary, .fieldhint, .txrow-fiat, .qa-detail { font-size: 13px; line-height: 18px; }
+.txrow-fiat { font-size: 12px; line-height: 16px; }
+.small { font-size: 13px; line-height: 18px; }
+.privacy-note, .privacy-terse, .warnbar, .gapnote, .sendscene-cap { font-size: 13px; }
+
+/* mono: amounts in rows 14/20 at 500; addresses and ids 13/20. */
+.txrow-amt { font: 500 14px/20px var(--mono); }
+.addr, .contact-addr, .detail-row .v.mono, .address-line { font: 400 13px/20px var(--mono); }
+.balance .amt, .txrow-amt, .txrow-fiat, .balance-fiat, .fiat-sub, .send-amount, .amt-lg, .notegrid .v, .detail-row .v { font-variant-numeric: tabular-nums; }
+
+/* Scripts the display face does not cover fall to the system face; a heavier weight keeps
+   the hierarchy there. */
+:lang(ru) :is(h1, h2, .sheet-title, .balance .amt), :lang(uk) :is(h1, h2, .sheet-title, .balance .amt),
+:lang(ar) :is(h1, h2, .sheet-title), :lang(fa) :is(h1, h2, .sheet-title), :lang(ur) :is(h1, h2, .sheet-title),
+:lang(hi) :is(h1, h2, .sheet-title), :lang(bn) :is(h1, h2, .sheet-title), :lang(th) :is(h1, h2, .sheet-title),
+:lang(ja) :is(h1, h2, .sheet-title), :lang(ko) :is(h1, h2, .sheet-title), :lang(zh) :is(h1, h2, .sheet-title) { font-weight: 700; }
+[dir="rtl"] :is(.card h2, .eyebrow, .balance-label, .card h3, .settings-section, .txday),
+:lang(ja) :is(.card h2, .card h3, .settings-section, .txday), :lang(zh) :is(.card h2, .card h3, .settings-section, .txday), :lang(ko) :is(.card h2, .card h3, .settings-section, .txday) { letter-spacing: 0; }
+
+/* Radius: 8 for controls, 14 for panels, 20 for sheet tops, 50% for discs and dots. */
+.btn, .qa, .inlinebtn, .chip, input, textarea, select, .addr, .msg, .segmented, .segmented button,
+.theme-picker, .theme-opt, .rcv-toggle, .rcv-seg, .rcv-seg-ind, .lang-button, .lang-item, .connection-button,
+.connection-option, .mode-card, .chat-chip, .balance-eye, .balance-notes, .topnotice-x, .tabs, .tabs button,
+.app-page-links > button, .sentbanner, .conf-pill, .txrow-badge, .connect-pill, .shield-chip, .version-badge,
+.pane-back, .toast, .ss-step, .txrow-votes-n, .vote-mine-chip, .vote-won, .warnbar, .gapnote, .rescanbox {
+  border-radius: var(--r-control);
+}
+.modalcard, .card.modalcard, .qr-frame, .service-card, .control-card, .explorer-live-hero { border-radius: var(--r-panel); }
+.qr-frame img { border-radius: 4px; }
+.qr-corner.tl { border-radius: var(--r-panel) 0 0 0; }
+.qr-corner.tr { border-radius: 0 var(--r-panel) 0 0; }
+.qr-corner.bl { border-radius: 0 0 0 var(--r-panel); }
+.qr-corner.br { border-radius: 0 0 var(--r-panel) 0; }
+
+/* Buttons. Primary: mint fill, 52px on phones, 48 on desktop, no shadow. Secondary: an
+   outline. Text: mint, 600. Danger: coral fill. Disabled: the same shape at 40%. */
+.btn { min-height: 52px; padding: 12px 18px; border-radius: var(--r-control); font: 600 16px/20px var(--sans); box-shadow: none; }
+@media (min-width: 1100px) { .btn { min-height: 48px; } }
+.btn.small, .btn.compact { min-height: 44px; font-size: 14px; }
+.btn.ghost { border: 1px solid var(--border-2); color: var(--ink); background: transparent; }
+.btn.ghost:hover { border-color: var(--ember); background: var(--ember-soft); }
+.btn.danger { background: var(--bad); color: #200907; }
+:root[data-theme="light"] .btn.danger { color: #ffffff; }
+.btn:disabled, .btn:not(.ghost):not(.danger):disabled, .btn.ghost:disabled {
+  opacity: 0.4; cursor: not-allowed; border-style: solid; box-shadow: none;
+}
+.btn:not(.ghost):not(.danger):disabled { background: var(--ember); color: var(--ember-ink); border: none; }
+.btn.ghost:disabled { color: var(--ink); }
+.linkbtn { font: 600 14px/20px var(--sans); color: var(--ember-text); text-decoration: none; }
+.linkbtn:hover { color: var(--ember-hover); text-decoration: none; }
+.qa { min-height: 52px; border-radius: var(--r-control); font: 600 16px/20px var(--sans); letter-spacing: 0; box-shadow: none; }
+.qa-send { background: transparent; border: 1px solid var(--border-2); color: var(--ink); }
+.qa:disabled { opacity: 0.5; }
+/* Icon buttons: 44px, no frame. */
+.balance-eye, .action-sheet-close, .topnotice-x, .poll-home-close {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; background: transparent; color: var(--muted);
+}
+.balance-eye:hover, .action-sheet-close:hover, .topnotice-x:hover, .poll-home-close:hover { color: var(--ink); background: var(--row-press); border: 0; }
+.pane-back { gap: 4px; font: 600 14px/20px var(--sans); }
+
+/* Icons that point along the reading direction turn with it. */
+[dir="rtl"] .dir-icon { transform: scaleX(-1); }
+
+/* Disclosure marks are drawn, not typed. */
+.vote-past > summary::before, .setup-advanced > summary::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 10px;
+  border-inline-end: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+[dir="rtl"] .vote-past > summary::before, [dir="rtl"] .setup-advanced > summary::before { transform: rotate(135deg); }
+.vote-past[open] > summary::before, .setup-advanced[open] > summary::before { transform: rotate(45deg); }
+.privacy-explainer h2::before { content: none; }
+
+/* Flat by default. A filled, bordered box is for an input, a sheet or dialog, the QR tile and
+   the notice line. Everything else is text on the ground, separated by space or a hairline. */
+.wallet-wrap .card:not(.modalcard), .action-sheet .card:not(.modalcard) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin-top: 24px;
+  box-shadow: none;
+}
+.wallet-wrap .card.balance {
+  padding: 8px 0 0;
+  background: var(--hero-glow);
+  border-radius: var(--r-panel);
+  box-shadow: none;
+}
+.wallet-wrap .pane > div > .card:first-child, .wallet-wrap .wallet-overview > .card:first-child { margin-top: 8px; }
+.txlist { gap: 0; }
+.txrow, .wallet-wrap .txrow {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 12px 0;
+}
+.txlist > .txrow:last-child, .txvotes > .txrow:last-child { border-bottom: 0; }
+.txday { margin: 20px 0 4px; }
+.setrow, .wallet-wrap .card.setrow, .action-sheet .card.setrow { margin-top: 0; border-bottom: 1px solid var(--border); border-radius: 0; overflow: visible; }
+.setrow-head { padding: 0; min-height: 52px; }
+.setrow.open .setrow-head { border-bottom: 0; }
+.setrow-body { padding: 4px 0 20px; }
+.settings-section { margin: 28px 0 4px; }
+.tabs { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; box-shadow: none; }
+.skel-rows { display: grid; gap: 8px; }
