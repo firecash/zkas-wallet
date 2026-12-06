@@ -4360,3 +4360,7 @@ html, body { overscroll-behavior-y: contain; }
 :root[data-theme="light"][data-accent="ice"] .wallet-wrap .card.balance { --mint: #6cc8ff; --ember: #6cc8ff; --ember-hover: #9bdaff; --ember-text: #6cc8ff; --good: #6cc8ff; --ember-ink: #04121c; --ember-rgb: 108 200 255; --ember-soft: rgba(108, 200, 255, 0.1); --ember-line: rgba(108, 200, 255, 0.32); }
 :root[data-theme="light"][data-accent="lime"] .wallet-wrap .card.balance { --mint: #a6e35a; --ember: #a6e35a; --ember-hover: #c0ee86; --ember-text: #a6e35a; --good: #a6e35a; --ember-ink: #0b1404; --ember-rgb: 166 227 90; --ember-soft: rgba(166, 227, 90, 0.1); --ember-line: rgba(166, 227, 90, 0.32); }
 :root[data-theme="light"][data-accent="violet"] .wallet-wrap .card.balance { --mint: #b49bff; --ember: #b49bff; --ember-hover: #cbbaff; --ember-text: #b49bff; --good: #b49bff; --ember-ink: #0d0820; --ember-rgb: 180 155 255; --ember-soft: rgba(180, 155, 255, 0.1); --ember-line: rgba(180, 155, 255, 0.32); }
+
+/* The connection chip beside a sentence keeps a readable width: on a phone it drops under
+   the text instead of being squeezed to its icon. */
+.msg .row > .connection-button { flex: 1 1 200px; }
