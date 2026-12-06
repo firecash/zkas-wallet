@@ -142,7 +142,7 @@ import { useBackClose } from "./lib/backclose";
 const ChatConsent = lazy(() => import("./Chat").then((m) => ({ default: m.ChatConsent })));
 const ChatScreen = lazy(() => import("./Chat").then((m) => ({ default: m.ChatScreen })));
 import { chatEnabled, followedRooms, lastSeen, myChatPubkey, seenDmWraps, setChatEnabled } from "./lib/chatprefs";
-import { runMode, runModeSwitching, type Where } from "./runmode";
+import { runMode, runModeSwitching, switchRunMode, type Where } from "./runmode";
 import { MovingSheet, WhereItRuns, placeLabel } from "./WhereItRuns";
 import { displayCurrency } from "./displaycurrency";
 import type { TFunction } from "i18next";
@@ -1758,7 +1758,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     <div className={`wrap wallet-wrap${status?.has_wallet ? " has-wallet" : ""}`}>
       <FxLayer />
       <div className="wallet-topline">
-        <WalletBar />
+        {/* Before a wallet exists there is nothing to switch between (A4 F28), unless this
+            device already holds other wallets to go back to. */}
+        {(status?.has_wallet || listWallets().length > 1) && <WalletBar />}
         {status?.has_wallet ? (
           <>
             {/* Chat is always one tap away. Off: the button opens the question that turns it
@@ -10943,7 +10945,7 @@ function NodeSourceSetting() {
     setBusy(true);
     setErr("");
     try {
-      await setNodeSource("remote");
+      await switchRunMode({ where: "device" }, { timeoutMessage: t("whereRuns.timedOut") });
       location.reload();
     } catch (e) {
       setErr(String(e));
@@ -11044,10 +11046,9 @@ export function DesktopEngineDown({ requestError }: { requestError?: string | nu
             setBusy(true);
             setErr(null);
             try {
-              const url = await findReachableDaemon(HOSTED_WALLETD_URL, "", 20_000);
-              setDesktopRemoteBase(url);
-              setBase(url);
-              setWalletdBearer("");
+              // The one switch (runmode.ts): the scan is asked for on the way out, every key is
+              // put back if the service does not answer.
+              await switchRunMode({ where: "service", tor: false }, { timeoutMessage: t("whereRuns.timedOut") });
               location.reload();
             } catch (e) {
               setErr(String((e as Error)?.message ?? e));

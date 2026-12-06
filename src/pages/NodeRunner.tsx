@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { Archive, Database, Pickaxe, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "../i18n";
-import { initDesktop, isDesktop, setNodeSource } from "../desktop";
+import { initDesktop, isDesktop } from "../desktop";
+import { switchRunMode } from "../runmode";
 import { ServiceLogsDialog } from "../components/ServiceLogsDialog";
 import {
   desktopServices,
@@ -395,10 +396,10 @@ export function NodeRunner() {
         </div>
         <div className="control-actions">
           {walletd?.node_source !== "local" && config?.settings.node_preset !== "mining" && node?.is_synced === true && !fillingHistory && (
-            <button className="btn" disabled={busy !== null} onClick={() => run("attach", () => setNodeSource("local"))}>{busy === "attach" ? t("nodeRunner.connecting") : t("nodeRunner.useThisNode")}</button>
+            <button className="btn" disabled={busy !== null} onClick={() => run("attach", () => switchRunMode({ where: "own", address: "", desktopMode: "local" }, { timeoutMessage: t("whereRuns.timedOut") }))}>{busy === "attach" ? t("nodeRunner.connecting") : t("nodeRunner.useThisNode")}</button>
           )}
           {walletd?.node_source === "local" && (
-            <button className="btn ghost" disabled={busy !== null} onClick={() => run("attach", () => setNodeSource("remote"))}>{t("nodeRunner.usePublicNode")}</button>
+            <button className="btn ghost" disabled={busy !== null} onClick={() => run("attach", () => switchRunMode({ where: "device" }, { timeoutMessage: t("whereRuns.timedOut") }))}>{t("nodeRunner.usePublicNode")}</button>
           )}
           <button className="btn ghost" onClick={() => setLogService("wallet-engine")}>{t("nodeRunner.viewWalletLogs")}</button>
         </div>
