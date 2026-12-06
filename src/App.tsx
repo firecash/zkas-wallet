@@ -6226,6 +6226,7 @@ function VibrationSetting() {
     <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
       <input
         type="checkbox"
+        role="switch"
         checked={on}
         style={{ marginTop: 3 }}
         onChange={(e) => {
@@ -6247,6 +6248,7 @@ function AnimationSetting() {
     <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
       <input
         type="checkbox"
+        role="switch"
         checked={on}
         style={{ marginTop: 3 }}
         onChange={(e) => {
@@ -6269,6 +6271,7 @@ function SoundSetting() {
     <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
       <input
         type="checkbox"
+        role="switch"
         checked={on}
         style={{ marginTop: 3 }}
         onChange={(e) => {
@@ -6302,6 +6305,7 @@ function NotificationSetting() {
     <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: perm === "default" ? "pointer" : undefined, marginTop: 14 }}>
       <input
         type="checkbox"
+        role="switch"
         checked={perm === "granted"}
         disabled={perm !== "default"}
         style={{ marginTop: 3 }}
