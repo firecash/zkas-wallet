@@ -9024,16 +9024,18 @@ const History = memo(function History({
   // Deferred: the field answers each key at once and the list follows when the main thread is
   // free (a key cost 300 ms at 500 rows on a mid phone while the filter ran inside it).
   const needle = useDeferredValue(q).trim().toLowerCase();
-  // What each row can be found by, lowercased once per list rather than once per row per key.
+  // What each row can be found by, lowercased once per list rather than once per row per key,
+  // and only once a search starts.
+  const searching = needle !== "";
   const searchText = useMemo(
     () =>
-      new Map(
+      !searching ? null : new Map(
         allRows.map((r) => {
           const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : r.voteAction ? (pollByPrefix(r.votePoll)?.title ?? "") : "";
           return [r, [who.toLowerCase(), (r.memo ?? "").toLowerCase(), lookups.label(r.txid).toLowerCase(), r.amountZkas.toFixed(8), r.txid.toLowerCase()].join("\n")];
         }),
       ),
-    [allRows, lookups],
+    [allRows, lookups, searching],
   );
   // Memoised on their real inputs so the `merged` sort below only re-runs when
   // rows, filter or search change — not on every status tick.
@@ -9042,7 +9044,7 @@ const History = memo(function History({
       allRows.filter((r) => {
         if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && r.kind !== kindFilter) return false;
         if (!needle) return true;
-        return (searchText.get(r) ?? "").includes(needle);
+        return (searchText?.get(r) ?? "").includes(needle);
       }),
     [allRows, kindFilter, needle, searchText],
   );
