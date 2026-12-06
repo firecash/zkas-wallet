@@ -197,7 +197,7 @@ describe("the wallet a user actually touches", () => {
     await mountApp();
     await waitFor(() => expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Send ZKAS" }));
-    expect(await screen.findByText(/^Private address$/)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^To$/)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Settings" }));
     expect(await screen.findByText(/App lock/)).toBeInTheDocument();
   });

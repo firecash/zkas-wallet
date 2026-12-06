@@ -116,11 +116,11 @@ export function useSendJob(): SendJob | null {
 // A finished payment is handed to whoever records it (App's `onSent`: History, the optimistic
 // balance). The screen that started it may be gone by then, so the hand-off goes to the latest
 // mounted recorder, or waits for the next one to mount.
-type Recorder = (rows: never[], opts?: { stay?: boolean }) => void;
+type Recorder = (rows: never[], opts?: { stay?: boolean; shown?: boolean }) => void;
 const recorders: Recorder[] = [];
-let queued: { rows: unknown[]; opts?: { stay?: boolean } }[] = [];
+let queued: { rows: unknown[]; opts?: { stay?: boolean; shown?: boolean } }[] = [];
 
-export function attachSentRecorder<R>(fn: (rows: R[], opts?: { stay?: boolean }) => void): () => void {
+export function attachSentRecorder<R>(fn: (rows: R[], opts?: { stay?: boolean; shown?: boolean }) => void): () => void {
   const r = fn as unknown as Recorder;
   recorders.push(r);
   const waiting = queued;
@@ -132,7 +132,7 @@ export function attachSentRecorder<R>(fn: (rows: R[], opts?: { stay?: boolean })
   };
 }
 
-export function deliverSent<R>(rows: R[], opts?: { stay?: boolean }): void {
+export function deliverSent<R>(rows: R[], opts?: { stay?: boolean; shown?: boolean }): void {
   const r = recorders[recorders.length - 1];
   if (r) r(rows as never[], opts);
   else queued.push({ rows, opts });

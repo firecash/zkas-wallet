@@ -23,7 +23,7 @@ export function serverText(raw: string): string | null {
   const m = raw.toLowerCase();
   // A view-only session asked for a seed outside a protected action (see deviceseed.ts).
   if (raw === "PIN_REQUIRED") return i18n.t("pinPolicy.needPin");
-  if (m.includes("cannot reach its node")) return i18n.t("serverError.noNode");
+  if (m.includes("cannot reach its node") || m.includes("node unreachable")) return i18n.t("serverError.noNode");
   if (m.includes("still preparing other payments")) return i18n.t("noncustodial.waitingPrevious");
   if (m.includes("being repaired after a reorg") || m.includes("anchor epoch changes")) return i18n.t("serverError.retryShortly");
   if (m.includes("has not established a matured anchor")) return i18n.t("serverError.stillSyncing");

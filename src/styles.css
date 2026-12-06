@@ -4364,3 +4364,139 @@ html, body { overscroll-behavior-y: contain; }
 /* The connection chip beside a sentence keeps a readable width: on a phone it drops under
    the text instead of being squeezed to its icon. */
 .msg .row > .connection-button { flex: 1 1 200px; }
+
+/* ==========================================================================
+   Stage B2: the Send sheet's views, the home screen, Receive, the lock screen.
+   ========================================================================== */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+@media (min-width: 640px) { .narrow-only { display: none !important; } }
+@media (max-width: 639.98px) { .wide-only { display: none !important; } }
+
+/* An address in full: groups of six, wrapping between groups; both ends in full ink. */
+.addr-groups {
+  display: flex; flex-wrap: wrap; gap: 0 6px;
+  font: 400 13px/20px var(--mono); color: var(--muted);
+  direction: ltr; text-align: left; unicode-bidi: isolate;
+  user-select: text; -webkit-user-select: text;
+}
+.addr-groups .ag { white-space: nowrap; }
+.addr-groups .ag.em { color: var(--ink); font-weight: 500; }
+
+/* ---- Send: one sheet, its views ---- */
+.send-view { display: flex; flex-direction: column; min-height: 100%; }
+.action-sheet.full .action-sheet-body { min-height: calc(100% - 20px); display: flex; flex-direction: column; }
+.action-sheet.full .action-sheet-body > .send-view { flex: 1 1 auto; }
+.send-view > label, .send-view .amthead { margin-top: 18px; }
+.send-view > label { display: block; margin-bottom: 6px; font: 500 13px/18px var(--sans); color: var(--muted); letter-spacing: 0; text-transform: none; }
+.send-view .amthead label { font: 500 13px/18px var(--sans); color: var(--muted); letter-spacing: 0; text-transform: none; }
+.send-form .sendhead { flex-direction: column; align-items: flex-start; gap: 2px; }
+.send-form .sendhead > :last-child { margin-inline-start: 0; text-align: start; }
+
+/* The recipient field: Paste inside it while empty, a clear button once filled. */
+.to-field { position: relative; }
+.to-field input { min-height: 52px; padding-inline-end: 84px; }
+.to-field .inlinebtn {
+  position: absolute; inset-block: 4px; inset-inline-end: 4px;
+  max-width: none; min-height: 0; padding: 0 12px;
+  background: transparent; border: 0; color: var(--ember-text);
+  font: 600 14px/20px var(--sans);
+}
+.to-field .inlinebtn.icon { color: var(--muted); padding: 0; width: 44px; display: grid; place-items: center; }
+.to-field .inlinebtn:hover { color: var(--ember-hover); }
+.to-actions { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 2px; }
+.to-actions .linkbtn, .sheet-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.recipient {
+  padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: var(--r-control);
+  background: var(--surface);
+}
+.recipient-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.recipient-head .linkbtn { min-height: 32px; padding-block: 4px; }
+.recipient-name { min-width: 0; overflow-wrap: anywhere; font: 600 15px/20px var(--sans); color: var(--ink); }
+.fieldhint.warnink { color: var(--warn); }
+
+/* The amount: the figure the form is about. 72px field, unit inside it. */
+.amount-field {
+  display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 0 14px;
+  border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-2);
+}
+.amount-field:focus-within { border-color: var(--ember); box-shadow: var(--focus); }
+.amount-field.bad { border-color: var(--bad); }
+.amount-field .send-amount, .amount-field .send-amount:focus {
+  flex: 1 1 auto; width: auto; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; outline: none;
+  text-align: end; font-size: 34px; line-height: 40px;
+}
+.amount-unit { flex: none; font: 500 16px/20px var(--sans); color: var(--muted); }
+.amount-fiat { text-align: end; margin-top: 4px; }
+.send-form .feerow { margin-top: 8px; background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 10px 0; }
+.send-form > .linkbtn { align-self: flex-start; margin-top: 4px; }
+
+/* The button row rides the sheet's bottom edge in every view. */
+.send-view .send-cta, .send-view .send-foot { margin-top: auto; }
+.send-view .send-cta .btn, .send-foot .btn { width: 100%; }
+.cta-note { margin: 0 0 10px; font: 400 13px/18px var(--sans); color: var(--muted); text-align: center; }
+.cta-note.warn, .review-info.warn { color: var(--warn); }
+.send-foot { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 20px; }
+.send-foot > p { margin: 0; text-align: center; }
+.send-foot .linkbtn { align-self: center; }
+.action-sheet.is-panel .send-view { min-height: 0; }
+.action-sheet.is-panel .send-foot, .action-sheet.is-panel .send-view .send-cta { margin-top: 24px; }
+
+/* Review: the amount is the largest thing on the screen. */
+.sheet-edit { align-self: flex-start; margin: -6px 0 0; }
+.review-hero { margin: 8px 0 16px; }
+.review-label { font: 500 13px/18px var(--sans); color: var(--muted); }
+.review-hero .amt-lg { margin-top: 2px; overflow-wrap: anywhere; }
+.review-fiat { font: 400 15px/20px var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+.review-rows { margin: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.review-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 10px 0; }
+.review-row + .review-row { border-top: 1px solid var(--border); }
+.review-row dt { flex: 0 0 auto; font: 400 13px/20px var(--sans); color: var(--muted); }
+.review-row dd { flex: 1 1 60%; min-width: 0; margin: 0; text-align: end; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; }
+.review-row.to dd { flex-basis: 100%; text-align: start; }
+.review-row.to .addr-groups { margin-top: 2px; }
+.review-name { display: block; font: 600 15px/20px var(--sans); }
+.review-row.total dt, .review-row.total dd { font-weight: 600; color: var(--ink); font-size: 15px; }
+.review-info { margin: 14px 0 0; font: 400 13px/18px var(--sans); color: var(--muted); }
+@media (min-width: 640px) {
+  .review-row.to { flex-wrap: nowrap; }
+  .review-row.to dd { flex: 1 1 auto; max-width: 420px; }
+  .review-row.to .addr-groups { justify-content: flex-start; }
+}
+
+/* Progress, Done, Not sent, still sending: centred, one message each. */
+.send-progress, .send-result { text-align: center; align-items: stretch; }
+.send-progress > h2, .send-result > h2 { margin: 12px 0 4px; }
+.send-result .result-title { font: 600 28px/34px var(--display); letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.send-sum { margin: 4px 0 0; font: 500 15px/22px var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+.send-progress .send-sum { margin-top: 20px; }
+.send-progress .sendscene { margin-top: 12px; }
+.send-reason { margin: 12px auto 0; max-width: 360px; font: 400 15px/22px var(--sans); color: var(--muted); overflow-wrap: anywhere; }
+.send-safe { margin: 8px auto 0; max-width: 360px; font: 600 15px/22px var(--sans); color: var(--ink); }
+.send-wait { min-height: 40px; margin: 10px auto 0; max-width: 360px; font: 400 13px/18px var(--sans); color: var(--muted); }
+.send-wait p { margin: 0 0 6px; }
+.result-mark { position: relative; width: 64px; height: 64px; margin: 40px auto 12px; display: grid; place-items: center; }
+.result-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mint); background: var(--ember-soft); animation: result-ring var(--t-base) var(--e-out) both; }
+.result-glyph { position: relative; color: var(--mint); animation: result-stamp var(--t-enter) var(--e-back) 120ms both; }
+.result-mark.refused .result-ring, .result-mark.unknown .result-ring { border-color: var(--warn); background: transparent; }
+.result-mark.refused .result-glyph, .result-mark.unknown .result-glyph { color: var(--warn); }
+.result-q { font: 600 28px/1 var(--display); }
+@keyframes result-ring { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes result-stamp { from { transform: scale(0.5) rotate(22deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .result-ring, .result-glyph { animation: none; } }
+body.reduced-effects .result-ring, body.reduced-effects .result-glyph { animation: none; }
+
+/* The three stages as a line: current in ink, done in mint, next muted. No pills. */
+.send-view .sendscene-steps { gap: 0 10px; align-items: center; }
+.send-view .ss-step { padding: 2px 0; border: 0; background: transparent; text-transform: none; letter-spacing: 0; font: 500 13px/18px var(--sans); color: var(--dim); }
+.send-view .ss-step.on { color: var(--ink); background: transparent; font-weight: 600; }
+.send-view .ss-step.done { color: var(--ember-text); }
+.send-view .ss-step + .ss-step::before { content: ""; display: inline-block; width: 20px; height: 1px; margin-inline-end: 10px; vertical-align: middle; background: var(--border-2); }
+.send-view .sendscene-cap { font-size: 15px; line-height: 22px; max-width: 340px; }
+.send-view .sendscene-elapsed { font: 400 13px/18px var(--mono); }
+.review-warn { padding: 8px 0; border-top: 1px solid var(--border); font: 400 13px/18px var(--sans); color: var(--muted); }
+/* The close button takes no width of its own, so a view lays out to the sheet's full width. */
+.action-sheet-wrap .action-sheet-close { margin-inline-start: -36px; }
+.amount-field .send-amount:focus, .amount-field .send-amount:focus-visible { border: 0 !important; box-shadow: none !important; outline: 0 !important; }

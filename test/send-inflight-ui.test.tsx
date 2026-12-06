@@ -77,8 +77,8 @@ async function startPayment() {
   await user.click(await screen.findByRole("button", { name: "Send ZKAS" }));
   await user.type(await screen.findByPlaceholderText("zkas:…"), OTHER);
   await user.type(screen.getByPlaceholderText("0.00"), "1,5");
-  await user.click(screen.getByRole("button", { name: "Review send" }));
-  await user.click(await screen.findByRole("button", { name: "Confirm & send" }));
+  await user.click(screen.getByRole("button", { name: "Review" }));
+  await user.click(await screen.findByRole("button", { name: "Send 1.5 ZKAS" }));
   await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
   return view;
 }
@@ -109,7 +109,7 @@ describe("a payment in flight survives the Send screen being torn down", () => {
     await user.click(await screen.findByRole("button", { name: "Send ZKAS" }));
     expect(await screen.findByText("A payment is still being sent")).toBeInTheDocument();
     // No editable form, so nothing to send twice.
-    expect(screen.queryByRole("button", { name: "Review send" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Review" })).toBeNull();
     expect(screen.queryByPlaceholderText("0.00")).toBeNull();
 
     await act(async () => {
@@ -137,7 +137,10 @@ describe("a payment in flight survives the Send screen being torn down", () => {
       d.reject(new Error("insufficient matured funds"));
       await d.promise.catch(() => undefined);
     });
-    // The form is back (nothing went out), with the draft and the reason.
+    // Not sent, said plainly, with the reason; nothing went out and the draft is kept.
+    expect(await screen.findByText("Not sent")).toBeInTheDocument();
+    expect(screen.getByText("Your coins are unchanged.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit" }));
     const amount = await screen.findByPlaceholderText("0.00");
     expect(amount).toHaveValue("1,5");
     expect(localStorage.getItem("zkas_send_marker")).toBeNull();
@@ -165,7 +168,7 @@ describe("a payment in flight survives the Send screen being torn down", () => {
     await user.click(await screen.findByRole("button", { name: "Send ZKAS" }));
     expect(await screen.findByText("Payment sent")).toBeInTheDocument();
     expect(requestStatus).toHaveBeenCalledWith("rid-1");
-    expect(screen.queryByRole("button", { name: "Review send" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Review" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(localStorage.getItem("zkas_send_marker")).toBeNull();
     expect(await screen.findByPlaceholderText("0.00")).toHaveValue("");
@@ -180,7 +183,7 @@ describe("a recipient of another network", () => {
     await user.type(await screen.findByPlaceholderText("zkas:…"), OTHER.replace("zkas:", "zkastest:"));
     await user.type(screen.getByPlaceholderText("0.00"), "1");
     expect(await screen.findByText("This is a testnet address. This wallet is on mainnet.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Review send" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Review" })).toBeDisabled();
   });
 
   it("a payment link's amount is filled in and reads back as the same value", async () => {
@@ -191,8 +194,8 @@ describe("a recipient of another network", () => {
     const amount = await screen.findByPlaceholderText("0.00");
     await waitFor(() => expect(amount).toHaveValue("1.234"));
     expect(screen.queryByText("Check the amount")).toBeNull();
-    expect(screen.getByRole("button", { name: "Review send" })).toBeEnabled();
-    await user.click(screen.getByRole("button", { name: "Review send" }));
+    expect(screen.getByRole("button", { name: "Review" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Review" }));
     expect(await screen.findByText(/1\.234 ZKAS/)).toBeInTheDocument();
   });
 });

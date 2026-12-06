@@ -25,7 +25,7 @@ describe("a custom fee bigger than the payment is surfaced before confirming", (
     expect(i).toBeGreaterThan(0);
     // Immediately before the total row, so it is read with the numbers it is about.
     expect(app.slice(i, i + 420)).toContain("send.feeExceedsAmount");
-    expect(app.slice(i, i + 520)).toContain('confirm-row total');
+    expect(app.slice(i, i + 520)).toContain('review-row total');
   });
 
   it("states both numbers, so the typo is visible rather than implied", () => {

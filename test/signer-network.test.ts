@@ -55,7 +55,7 @@ describe("and the screen says which it is", () => {
 
   it("does not call an unsignable network 'catching up'", () => {
     // Waiting never fixes it, so the scanning message would be a lie that never resolves.
-    const i = app.indexOf("send.catchingUp");
+    const i = app.indexOf("send.waitCatchingUp");
     expect(i).toBeGreaterThan(0);
     expect(app.slice(i - 220, i + 220)).toContain("signerCanSign(status?.network)");
   });

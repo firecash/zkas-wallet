@@ -17,6 +17,9 @@ import { parsePairingUri } from "./pairing";
 import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
 import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
 import { animationsOn, FxLayer, setAnimationsOn, showFx } from "./fx";
+import { AddressText } from "./components/AddressText";
+import { ResultMark, SendWait } from "./components/SendParts";
+import { checkAddress, useAddressChecksum } from "./lib/addresscheck";
 import { motionAllowed } from "./lib/motion";
 import { Sheet, WORKSPACE_HOST_ID } from "./components/Sheet";
 import { SkeletonRows } from "./components/Skeleton";
@@ -135,7 +138,7 @@ import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from ".
 import { OrbotHelp } from "./OrbotHelp";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronUp, Eye, EyeOff, Lock, MessageCircle, Server, Settings, Trash2, TriangleAlert, WalletCards, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronUp, Eye, EyeOff, Lock, MessageCircle, ScanLine, Server, Settings, Trash2, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -1498,7 +1501,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     token: activeToken() ?? "default",
     network: networkOf(status),
     // Never compete with something the user is waiting on.
-    busy: showConsolidate || tab === "send" || justSent !== null,
+    busy: showConsolidate || tab === "send" || justSent !== null || sendInProgress(),
     getSeed: () => resolveDeviceSeed(status?.address ?? undefined),
     onMerged: () => void refresh(),
   });
@@ -1536,7 +1539,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // `opts.stay` records the rows WITHOUT the jump to History: a partially-sent
   // payment must keep the Send screen mounted so its error stays visible.
   const onSent = useCallback(
-    (sent: Omit<LocalTx, "pending">[], opts?: { stay?: boolean }) => {
+    (sent: Omit<LocalTx, "pending">[], opts?: { stay?: boolean; shown?: boolean }) => {
       let list = loadTxs();
       for (const tx of sent) list = recordSend(tx);
       setTxs(list);
@@ -1549,12 +1552,15 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // tab scrolls to, and the parts are recorded newest-first above it.
       setJustSent(sent[0]?.txid ?? null);
       if (opts?.stay) return;
-      setTab("history");
       successFeedback();
       playSound("sent");
-      const paid = sent.reduce((a, x) => a + (Number.isFinite(x.amountFc) ? x.amountFc : 0), 0);
-      showFx("sent", paid > 0 ? formatAmount(paid) : undefined);
       refresh();
+      // The Send sheet is up and shows Done itself; closing it lands on the row.
+      if (opts?.shown) return;
+      // The sheet was left while the payment ran: the home screen says how it ended.
+      setTab("history");
+      const paid = sent.reduce((a, x) => a + (Number.isFinite(x.amountFc) ? x.amountFc : 0), 0);
+      toast.show("good", t("txDetail.kindSent"), paid > 0 ? t("send.zkasAmount", { amount: balancesHidden() ? MASK : formatAmount(paid) }) : undefined);
       // Land at the top of History (the "Sent" banner) on every width — the tab
       // effect's scrollToPane is mobile-only and would leave a desktop window
       // scrolled to the bottom where the Send form's send button sat.
@@ -1565,6 +1571,19 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // A payment that finishes while the Send screen is gone (the app was locked mid-send) is
   // recorded here when this wallet view comes back, rather than lost with that screen.
   useEffect(() => attachSentRecorder(onSent), [onSent]);
+  // The Send sheet can be left while a payment runs. One that is then refused says so here,
+  // at once; the sheet shows the reason in full the next time it opens.
+  const sendJob = useSendJob();
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  const toldJob = useRef(0);
+  useEffect(() => {
+    if (!sendJob?.settled || !sendJob.error || sendJob.kind === "batch" || tabRef.current === "send") return;
+    if (toldJob.current === sendJob.startedAt) return;
+    toldJob.current = sendJob.startedAt;
+    errorFeedback();
+    toast.show("bad", t("send.notSentTitle"), sendJob.error);
+  }, [sendJob, toast, t]);
   // Stable identity: History is memoised (it re-rendered on every 1 s status
   // tick during a scan), and an inline arrow here would defeat that.
   const onSendAnother = useCallback((prefill?: string) => {
@@ -2039,15 +2058,14 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       {/* Send & Receive open as a full-screen sheet OVER the wallet — everything for
           the action happens inside it, with its own scroll, so nothing pushes the
           balance/tabs around and there is nothing to scroll past to reach the form.
-          Guarded: it will not close while a send is broadcasting (engineBusy), so an
-          in-flight payment can never be interrupted by a stray backdrop tap. */}
+          It can always be left. A payment being sent does not stop when the sheet closes:
+          it lives outside the screen (lib/sendjob), and the home screen shows it. */}
       {status?.has_wallet && (
         <Sheet
           open={sheetOpen}
           size="full"
           label={tab === "receive" ? t("app.receive") : t("app.send")}
-          canClose={() => !engineBusy()}
-          onClose={() => { if (!engineBusy()) setTab("history"); }}
+          onClose={() => setTab("history")}
         >
               {tab === "receive" && <Receive status={status} />}
               {tab === "send" && !viewOnly && (
@@ -2063,6 +2081,12 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                   // offered an amount the daemon would refuse. Its own doc says
                   // the Send form must validate against the same figure.
                   outflow={Math.max(pendingOutFc(status), pendingTotal(txs))}
+                  onLeave={() => setTab("history")}
+                  onViewTx={(txid) => {
+                    setTab("history");
+                    // After the sheet has let go of the workspace column and the focus.
+                    window.setTimeout(() => window.dispatchEvent(new CustomEvent("zkas-open-tx", { detail: txid })), 260);
+                  }}
                 />
               )}
         </Sheet>
@@ -5184,7 +5208,7 @@ function Onboard({
 /// that make a ZKas payment worth making, shown while the proof builds so the
 /// wait reads as "sealing your payment", not "hanging". The stage drives which
 /// beat is emphasised; the scene loops so a long multi-note send stays alive.
-function SendScene({ stage, estimateMs, progress }: { stage?: SendStage; estimateMs?: number | null; progress?: SendProgress | null }) {
+function SendScene({ stage, estimateMs, progress, reassure = true }: { stage?: SendStage; estimateMs?: number | null; progress?: SendProgress | null; reassure?: boolean }) {
   const { t } = useTranslation();
   const s = stage ?? "proving";
   // Elapsed seconds on the long step. "Proving" is named for the Halo 2 proof, but
@@ -5286,7 +5310,7 @@ function SendScene({ stage, estimateMs, progress }: { stage?: SendStage; estimat
           {remaining && <span className="sendscene-remaining"> · {remaining}</span>}
         </div>
       )}
-      {(slow || s === "warming") && (
+      {reassure && (slow || s === "warming") && (
         <div className="sendscene-cap sendscene-reassure" aria-hidden="true">
           {t("sendScene.reassure")}
         </div>
@@ -7016,8 +7040,9 @@ const EARLY_PROVE_PAUSE_MS = 800;
 /// instead of offering the form, which would build it again. A resend of the same payment
 /// carries the same id anyway (noncustodial.ts keeps it), so walletd would answer "already sent";
 /// this screen is so nobody has to rely on that to find out.
-function SendStillGoing({ marker, error, onDone }: { marker: SendMarker; error?: string; onDone: (sent: boolean) => void }) {
+function SendStillGoing({ marker, error, onDone, onHistory }: { marker: SendMarker; error?: string; onDone: (sent: boolean) => void; onHistory: () => void }) {
   const { t } = useTranslation();
+  const hide = useHideBalances();
   type View = "checking" | "in_progress" | "sent" | "none" | "unknown";
   const [view, setView] = useState<View>(marker.rid ? "checking" : "unknown");
   const check = useCallback(() => {
@@ -7034,27 +7059,50 @@ function SendStillGoing({ marker, error, onDone }: { marker: SendMarker; error?:
   useEffect(() => {
     check();
   }, [check]);
+  const sum = t("send.inFlightBody", { amount: hide ? MASK : formatAmount(marker.amountFc), to: findContact(marker.to)?.name ?? shortAddr(marker.to) });
+  // One title per answer, so the title and the sentence under it never disagree.
+  const title =
+    view === "sent" ? t("send.inFlightSentTitle") : view === "none" ? t("send.notSentTitle") : view === "unknown" ? t("send.notConfirmedTitle") : t("send.inFlightTitle");
   return (
-    <div className="card">
-      <h2>{view === "sent" ? t("send.inFlightSentTitle") : t("send.inFlightTitle")}</h2>
-      <p className="muted small">{t("send.inFlightBody", { amount: formatAmount(marker.amountFc), to: shortAddr(marker.to) })}</p>
-      {error && view !== "sent" && <div className="msg err">{error}</div>}
-      <div className={"msg small " + (view === "sent" ? "ok" : "warn")}>
-        {view === "checking" && t("send.inFlightChecking")}
+    <div className="card send-view send-result">
+      <ResultMark kind={view === "sent" ? "ok" : view === "none" ? "refused" : "unknown"} />
+      <h2 className="result-title">{title}</h2>
+      <p className="send-sum">{sum}</p>
+      <div className="send-reason" role="status">
+        {view === "checking" && (<><span className="spin sm" /> {t("send.inFlightChecking")}</>)}
         {view === "in_progress" && t("send.inFlightPending")}
         {view === "sent" && t("send.inFlightSent")}
         {view === "none" && t("send.inFlightNotSent")}
-        {view === "unknown" && t("send.inFlightUnknown")}
+        {view === "unknown" && (error || t("send.inFlightUnknown"))}
       </div>
-      <div className="row send-confirm-actions">
+      {view === "none" && <p className="send-safe">{t("send.coinsUnchanged")}</p>}
+      {(view === "checking" || view === "in_progress") && <p className="send-safe">{t("send.notTwice")}</p>}
+      <div className="send-foot">
+        {view === "sent" && (
+          <button className="btn" onClick={() => onDone(true)}>
+            {t("send.inFlightDone")}
+          </button>
+        )}
+        {view === "unknown" && (
+          <button className="btn" onClick={onHistory}>
+            {t("send.checkHistory")}
+          </button>
+        )}
+        {view === "none" && (
+          <button className="btn" onClick={() => onDone(false)}>
+            {t("send.inFlightBack")}
+          </button>
+        )}
         {view !== "sent" && (
-          <button className="btn ghost" disabled={view === "checking"} onClick={check}>
+          <button className={view === "unknown" || view === "none" ? "btn ghost" : "btn"} disabled={view === "checking"} onClick={check}>
             {t("send.inFlightCheckAgain")}
           </button>
         )}
-        <button className="btn" disabled={view === "checking" || view === "in_progress"} onClick={() => onDone(view === "sent")}>
-          {view === "sent" ? t("send.inFlightDone") : t("send.inFlightBack")}
-        </button>
+        {view !== "sent" && view !== "none" && (
+          <button className="btn ghost" disabled={view === "checking" || view === "in_progress"} onClick={() => onDone(false)}>
+            {t("send.inFlightBack")}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -7095,9 +7143,15 @@ function Send({
   prefillTo,
   onPrefillConsumed,
   outflow,
+  onLeave,
+  onViewTx,
 }: {
   status: Status | null;
-  onSent: (sent: Omit<LocalTx, "pending">[], opts?: { stay?: boolean }) => void;
+  onSent: (sent: Omit<LocalTx, "pending">[], opts?: { stay?: boolean; shown?: boolean }) => void;
+  /** Close the sheet. A payment in flight keeps going (lib/sendjob); the home screen shows it. */
+  onLeave: () => void;
+  /** Close the sheet and open this payment's details. */
+  onViewTx: (txid: string) => void;
   prefillTo?: string | null;
   onPrefillConsumed?: () => void;
   // Still-pending outgoing value the hero already subtracts from the balance —
@@ -7126,6 +7180,18 @@ function Send({
   // Offered after a successful send to an unknown address — the moment the user
   // actually knows who it was.
   const [saveAddr, setSaveAddr] = useState<string | null>(null);
+  /// How the payment this screen sent ended: the sheet's Done or Not sent view.
+  const [result, setResult] = useState<null | { kind: "done"; amountFc: number; to: string; txid: string } | { kind: "failed"; message: string }>(null);
+  /// Still mounted: a payment that ends after the sheet was left reports through the home screen.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  // The recipient field is open for typing (it folds to the checked address once valid).
+  const [editingTo, setEditingTo] = useState(false);
   // A name SUGGESTED by a scanned QR's `label` — the payee's claim, not a contact.
   // Only ever prefills the save dialog; never auto-saved (that made the wallet
   // vouch for a stranger's address with its own anti-phishing cue).
@@ -7204,8 +7270,11 @@ function Send({
     setAmount(d?.amount ?? "");
     setMemo(clampUtf8Bytes(d?.memo ?? "", MEMO_MAX_BYTES));
     setConfirming(false);
-    setError(job.error ?? "");
-    setMarker(freshSendMarker(activeToken() ?? ""));
+    const left = freshSendMarker(activeToken() ?? "");
+    setMarker(left);
+    // Refused for a known reason: the Not sent view. An unknown outcome is the marker's view.
+    if (job.error && !left) setResult({ kind: "failed", message: job.error });
+    else setError(job.error ?? "");
     acknowledgeSendJob();
   }, [job]);
   const [fragmented, setFragmented] = useState(false);
@@ -7255,6 +7324,7 @@ function Send({
   // send needs. Not on touch devices, where autofocus pops the keyboard over the
   // form before the user has even read it.
   const toRef = useRef<HTMLInputElement>(null);
+  const amountRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!confirming && window.matchMedia("(pointer: fine)").matches) toRef.current?.focus();
   }, [confirming]);
@@ -7281,6 +7351,7 @@ function Send({
   const onScan = useCallback(
     (text: string) => {
       applyRequest(text);
+      setEditingTo(false);
       setScanning(false);
     },
     [applyRequest],
@@ -7304,6 +7375,10 @@ function Send({
   const addrShaped = looksLikeAddress(to);
   const addrOk = recipientOk(to, status?.network);
   const addrNet = addrShaped && !addrOk ? addressNetwork(to) : null;
+  // The checksum, checked on this device (lib/addresscheck): a typo stops at the field.
+  const addrSum = useAddressChecksum(to, addrOk);
+  const addrTypo = addrOk && addrSum === false;
+  const addrGood = addrOk && !addrTypo;
   const amtValid = !Number.isNaN(amt) && amt > 0;
   // Fee actually reserved for validation/Max: the worst automatic case, or the
   // user's custom fee when it's higher (a custom fee below the network minimum
@@ -7367,7 +7442,7 @@ function Send({
   // The same predicate every other spend control uses. Reading `synced` here let the
   // button stay enabled in the one state where the daemon refuses the payment.
   const canProceed =
-    addrOk && amtValid && !feeBad && !overspend && walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network });
+    addrGood && amtValid && !feeBad && !overspend && walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network });
 
   const setMax = () => {
     const max = Math.max(0, spendable - feeReserve);
@@ -7431,6 +7506,9 @@ function Send({
   useEffect(() => setSameAsk(null), [to, amt, memo, feeCustomSet, feeCustom]);
   const review = async (sameAnswered = false) => {
     setError("");
+    setResult(null);
+    // Asked again here: the field's answer may predate the signer loading.
+    if ((await checkAddress(to)) === false) return;
     if (!sameAnswered && !browserModeChosen()) {
       const intent = paymentIntent(to.trim(), amt, feeCustomSet ? Math.round(feeCustom * 1e8) : undefined, memo, false);
       const standing = retryStanding(intent);
@@ -7644,9 +7722,6 @@ function Send({
       // The daemon reports the fee it actually charged (byte-proportional) —
       // record that, not the UI's estimate.
       const paidFeeFc = (r.fee_sompi ?? FEE_FC * 1e8) / 1e8;
-      // The one moment the user certainly knows who they just paid — ask now,
-      // not in an address book they will never open.
-      if (!findContact(toAddr)) setSaveAddr(toAddr);
       // Record ONE ROW PER TRANSACTION. A payment whose notes don't fit a single
       // transaction is broadcast as several, and filing the whole amount under the
       // first txid was wrong twice over: the row claimed a transaction had paid far
@@ -7659,7 +7734,9 @@ function Send({
         : [{ txid: r.txid, amount_sompi: Math.round(amt * 1e8), fee_sompi: Math.round(paidFeeFc * 1e8) }];
       // Through the job store, not the prop: if this screen was torn down mid-payment, the
       // prop belongs to an App that no longer exists and the record would be lost.
-      deliverSent(buildRows(parts, toAddr));
+      // The sheet is still up: it shows Done itself. Left: the home screen says it was sent.
+      deliverSent(buildRows(parts, toAddr), alive.current ? { shown: true } : undefined);
+      setResult({ kind: "done", amountFc: parts.reduce((n, part) => n + part.amount_sompi, 0) / 1e8, to: toAddr, txid: parts[0].txid });
     } catch (e) {
       errorFeedback();
       // A PartialSendError means ≥1 chunk was ALREADY broadcast — real money in
@@ -7702,11 +7779,15 @@ function Send({
         setConfirming(false);
       } else {
         if (e instanceof SubmitUnknownError) jobDefinite = false;
-        setError((jobError =
-        (e as Error)?.message === WALLET_CHANGED
-          ? t("send.walletChanged")
-          : failureText(e)),
-      );
+        jobError = (e as Error)?.message === WALLET_CHANGED ? t("send.walletChanged") : failureText(e);
+        if (jobDefinite) {
+          // Refused before anything could have gone out: the Not sent view says so.
+          setResult({ kind: "failed", message: jobError });
+        } else {
+          // May have gone out: the marker's view asks the wallet service what became of it.
+          setError(jobError);
+          setMarker(freshSendMarker(payingFrom ?? ""));
+        }
         setConfirming(false);
       }
     } finally {
@@ -7719,29 +7800,67 @@ function Send({
     }
   };
 
-  // Up to date but not able to pay yet. With nothing to spend, the wait is not what stands
-  // between them and paying: say that, instead of "a few seconds" for a ten-minute window.
-  const gettingReadyText = noCoinsYet(status) ? t("send.readyToReceiveOnly") : t("send.gettingReady");
-  // A payment started by a screen that is gone (the app was locked mid-send, or the sheet was
-  // closed and reopened): show it, live, instead of a form that could send it a second time.
-  if (job && !job.settled && !ranHere.current) {
+  const canSpendNow = walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready, network: status?.network });
+  // Why Review is not available yet: one line, above the button, and nothing else says it.
+  // "Catching up" is right while the wallet is still scanning, and wrong when this device
+  // cannot sign for the network the service is on (that never resolves by waiting), or when
+  // the wallet is up to date and only its coins are not spendable yet.
+  const notCaughtUp = signerCanSign(status?.network) ? t("send.waitCatchingUp") : t("send.networkNotSignable", { network: status?.network ?? "" });
+  const waitReason = canSpendNow
+    ? null
+    : signerCanSign(status?.network) && status?.synced && status?.spend_ready === false && !status?.warming
+      ? noCoinsYet(status)
+        ? t("send.waitNoCoins")
+        : t("send.waitGettingReady")
+      : notCaughtUp;
+  const sumLine = (a: number, addr: string) => t("send.inFlightBody", { amount: hide ? MASK : formatAmount(a), to: findContact(addr)?.name ?? shortAddr(addr) });
+  const saveDialog = saveAddr && (
+    <SaveContactDialog
+      address={saveAddr}
+      initialName={suggestedName ?? undefined}
+      onClose={() => {
+        setSaveAddr(null);
+        setSuggestedName(null);
+      }}
+    />
+  );
+
+  // A payment being sent: by this screen, or by one that is gone (the app was locked mid-send,
+  // or the sheet was closed and reopened). Shown live, never as a form that could send it a
+  // second time. The sheet can be left at any moment: the payment is not this screen's to stop.
+  if ((job && !job.settled) || busy) {
+    const live = job && !job.settled ? job : null;
+    const startedHere = busy || ranHere.current;
+    const liveStage = live?.stage ?? stage ?? undefined;
+    const liveProgress = live?.progress ?? sendProgress;
     return (
-      <div className="card">
-        <h2>{t("send.inFlightTitle")}</h2>
-        <p className="muted small">
-          {job.kind === "batch" ? t("batchSend.inFlight") : t("send.inFlightBody", { amount: formatAmount(job.amountFc), to: shortAddr(job.to) })}
-        </p>
-        <SendScene stage={job.stage ?? undefined} estimateMs={sendEstimateMs} progress={job.progress} />
+      <div className="card send-view send-progress">
+        {!startedHere && <h2>{t("send.inFlightTitle")}</h2>}
+        <p className="send-sum">{live?.kind === "batch" ? t("batchSend.inFlight") : sumLine(live?.amountFc ?? amt, live?.to ?? to.trim())}</p>
+        <SendScene stage={liveStage} estimateMs={sendEstimateMs} progress={liveProgress} reassure={false} />
+        {liveProgress && liveProgress.parts > 1 && (
+          <p className="muted small">
+            {t("send.splitProgress", { parts: liveProgress.parts, sent: formatAmount(liveProgress.sentFc), total: formatAmount(liveProgress.totalFc) })}
+          </p>
+        )}
+        <SendWait startedAt={live?.startedAt ?? Date.now()} sending={liveStage === "broadcasting"} />
+        <div className="send-foot">
+          <p className="muted small">{t("send.leaveNote")}</p>
+          <button type="button" className="btn ghost" onClick={onLeave}>
+            {t("send.leave")}
+          </button>
+        </div>
       </div>
     );
   }
   // A payment a reload or a killed app left without a known outcome: ask walletd what became of
   // it before offering the form (which would resend it, under the same request id).
-  if (marker && !busy) {
+  if (marker) {
     return (
       <SendStillGoing
         marker={marker}
         error={error}
+        onHistory={onLeave}
         onDone={(sent) => {
           clearSendMarker();
           setMarker(null);
@@ -7757,123 +7876,170 @@ function Send({
     );
   }
 
-  // Confirmation step — show exactly what will happen before the proof is built.
-  // (No separate success screen: a completed send jumps straight to History,
-  // where the new row's confirmations update live.)
-  if (confirming) {
+  // Done: what went, to whom, and the way back. The home screen shows the row on top.
+  if (result?.kind === "done") {
     return (
-      <div className="card">
-        <h2>{t("send.confirmTitle")}</h2>
-        <div className="confirm-row">
-          <span className="muted">{t("send.amount")}</span>
-          <span className="mono">{t("send.zkasAmount", { amount: formatAmount(amountRead.kind === "ok" ? amountRead.value : amount) })}{fmtFiat(amt, price) ? ` · ${withApprox(fmtFiat(amt, price)!)}` : ""}</span>
+      <div className="card send-view send-result" role="status">
+        <ResultMark kind="ok" />
+        <h2 className="result-title">{t("txDetail.kindSent")}</h2>
+        <p className="send-sum">{sumLine(result.amountFc, result.to)}</p>
+        <p className="send-reason">{t("send.sentNext")}</p>
+        <div className="send-foot">
+          <button className="btn" onClick={onLeave}>
+            {t("send.inFlightDone")}
+          </button>
+          <button className="btn ghost" onClick={() => onViewTx(result.txid)}>
+            {t("send.viewDetails")}
+          </button>
+          {!findContact(result.to) && (
+            <button type="button" className="linkbtn" onClick={() => setSaveAddr(result.to)}>
+              {t("send.saveAsContact")}
+            </button>
+          )}
         </div>
-        <div className="confirm-row">
-          <span className="muted">{t("send.networkFee")}</span>
-          <span className="mono">
-            {/* A custom fee BELOW the node's floor is not what gets charged — the
-                node applies its own minimum regardless of what the caller asks,
-                which is why doSend passes the custom value only as a floor. So
-                presenting it as the exact fee understated the cost by up to
-                0.2448 ZKAS on a 38-note wallet, and History then recorded the
-                real figure, leaving two screens disagreeing about one payment. */}
-            {feeCustomSet && feeCustom >= feeFloorFc
-              ? t("send.feeCustom", { fee: feeCustom })
-              : Number(Math.max(feeCustomSet ? feeCustom : 0, feeFloorFc).toFixed(8)) === Number(feeReserve.toFixed(8))
-                ? t("send.feeExact", { fee: formatAmount(feeReserve) })
-                : t("send.feeRange", { min: formatAmount(Math.max(feeCustomSet ? feeCustom : 0, feeFloorFc)), max: formatAmount(feeReserve) })}
-          </span>
+        {saveDialog}
+      </div>
+    );
+  }
+  // Not sent: says so, says the coins are where they were, and offers the way on.
+  if (result?.kind === "failed") {
+    return (
+      <div className="card send-view send-result" role="alert">
+        <ResultMark kind="refused" />
+        <h2 className="result-title">{t("send.notSentTitle")}</h2>
+        <p className="send-reason">{result.message}</p>
+        <p className="send-safe">{t("send.coinsUnchanged")}</p>
+        <div className="send-foot">
+          <button
+            className="btn"
+            onClick={() => {
+              setResult(null);
+              if (canProceed) void review();
+            }}
+          >
+            {t("send.tryAgain")}
+          </button>
+          <button className="btn ghost" onClick={() => setResult(null)}>
+            {t("send.edit")}
+          </button>
+          <button type="button" className="linkbtn" onClick={onLeave}>
+            {t("app.close")}
+          </button>
         </div>
-        {feeExceedsAmount && (
-          <p className="muted small" style={{ margin: "6px 0 0" }}>
-            <TriangleAlert size={14} aria-hidden="true" style={{ verticalAlign: "-2px", color: "var(--warn)" }} /> {t("send.feeExceedsAmount", { fee: formatAmount(feeCustom), amount: formatAmount(amt) })}
-          </p>
-        )}
-        <div className="confirm-row total">
-          <span>{t("send.total")}</span>
-          <span className="mono">
-            {feeCustomSet && feeCustom >= feeFloorFc
-              ? t("send.totalExact", { total: Number((amt + feeCustom).toFixed(8)) })
-              : t("send.totalUpTo", { total: Number((amt + feeReserve).toFixed(8)) })}
-          </span>
+      </div>
+    );
+  }
+
+  // Review: exactly what will happen, before the proof is built. One number format on the
+  // whole screen: every figure goes through the language's own formatter.
+  if (confirming) {
+    const amountText = formatAmount(amountRead.kind === "ok" ? amountRead.value : amount);
+    // A custom fee BELOW the node's floor is not what gets charged: the node applies its own
+    // minimum, so it is shown as "up to", never as the exact fee.
+    const feeIsCustom = feeCustomSet && feeCustom >= feeFloorFc;
+    const feeCeil = Math.ceil(feeReserve * 1e4 - 1e-9) / 1e4;
+    const estimateSecs = sendEstimateMs ? Math.max(5, Math.round(sendEstimateMs / 5000) * 5) : 20;
+    return (
+      <div className="card send-view send-review">
+        <button
+          type="button"
+          className="linkbtn sheet-edit"
+          onClick={() => {
+            setConfirming(false);
+            setReservedHit(false);
+            setError("");
+          }}
+        >
+          <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
+          {t("send.edit")}
+        </button>
+        <h2 className="sr-only">{t("send.confirmTitle")}</h2>
+        <div className="review-hero">
+          <div className="review-label">{t("send.youSend")}</div>
+          <div className="amt-lg">
+            <bdi dir="ltr">{amountText}<span className="unit"> ZKAS</span></bdi>
+          </div>
+          <div className="review-fiat">{fmtFiat(amt, price) ? withApprox(fmtFiat(amt, price)!) : " "}</div>
         </div>
+        <dl className="review-rows">
+          <div className="review-row to">
+            <dt>{t("send.to")}</dt>
+            <dd>
+              {contact && <b className="review-name">{contact.name}</b>}
+              <AddressText address={to.trim()} />
+            </dd>
+          </div>
+          {memo.trim() && (
+            <div className="review-row">
+              <dt>{t("send.privateNote")}</dt>
+              <dd className="review-note">{t("history.memoQuoted", { memo: memo.trim() })}</dd>
+            </div>
+          )}
+          <div className="review-row">
+            <dt>{t("send.networkFee")}</dt>
+            <dd className="mono">
+              {feeIsCustom
+                ? t("send.feeCustomShort", { fee: formatAmount(feeCustom) })
+                : Number(Math.max(feeCustomSet ? feeCustom : 0, feeFloorFc).toFixed(8)) === Number(feeReserve.toFixed(8))
+                  ? t("send.feeAbout", { fee: formatAmount(feeReserve) })
+                  : t("send.feeUpToShort", { fee: formatAmount(feeCeil) })}
+            </dd>
+          </div>
+          {feeExceedsAmount && (
+            <div className="review-warn">
+              <TriangleAlert size={14} aria-hidden="true" style={{ verticalAlign: "-2px", color: "var(--warn)" }} /> {t("send.feeExceedsAmount", { fee: formatAmount(feeCustom), amount: formatAmount(amt) })}
+            </div>
+          )}
+          <div className="review-row total">
+            <dt>{t("send.total")}</dt>
+            <dd className="mono">
+              {feeIsCustom
+                ? t("send.feeAbout", { fee: formatAmount(Number((amt + feeCustom).toFixed(8))) })
+                : Number(feeFloorFc.toFixed(8)) === Number(feeReserve.toFixed(8)) && !feeCustomSet
+                  ? t("send.feeAbout", { fee: formatAmount(Number((amt + feeReserve).toFixed(8))) })
+                  : t("send.feeUpToShort", { fee: formatAmount(Number((amt + feeCeil).toFixed(8))) })}
+            </dd>
+          </div>
+        </dl>
         {/* Normal payments are atomic at the transaction boundary. If this many
             notes cannot fit, prepare stops before signing and offers a choice. */}
         {(status?.note_count ?? 0) > MAX_NOTES_PER_TX && !feeCustomSet && (
-          <div className="muted small" style={{ marginTop: 2 }}>
+          <div className="muted small" style={{ marginTop: 8 }}>
             {t("send.manyNotes", { n: status!.note_count })}
           </div>
         )}
-        <label>{t("send.to")}</label>
-        {contact && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <div className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>
-              {initials(contact.name)}
-            </div>
-            <b>{contact.name}</b>
-          </div>
-        )}
-        <div className="addr">{to.trim()}</div>
-        {memo.trim() && (
-          <>
-            <label>{t("send.privateNote")}</label>
-            <div className="msg small" style={{ background: "transparent", border: "1px solid var(--border)" }}>
-              {t("send.memoSealed", { memo: memo.trim() })}
-            </div>
-          </>
-        )}
         {needSeed && (
           <>
-            <label>{t("send.unlockLabel")}</label>
-            <SecretTextarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
+            <label htmlFor="send-unlock-review">{t("send.unlockLabel")}</label>
+            <SecretTextarea value={unlock} id="send-unlock-review" onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
           </>
         )}
-        {busy ? (
-          <SendScene stage={stage ?? undefined} estimateMs={sendEstimateMs} progress={sendProgress} />
-        ) : status?.warming ? (
-          <div className="msg warn small">
-            <Trans i18nKey="send.warmingNote" components={{ b: <b /> }} />
-          </div>
-        ) : (
-          <div className="msg ok small">
-            <Trans i18nKey="send.signedOnDevice" components={{ b: <b /> }} />
-          </div>
-        )}
-        {error && <div className="msg err">{error}</div>}
+        {error && <div className="msg err" role="alert">{error}</div>}
         {fragmented && (
           <div className="msg warn small">
             <Trans i18nKey="send.chooseSafely" components={{ b: <b /> }} />
           </div>
         )}
-        <div className="row send-confirm-actions">
-          <button className="btn ghost" disabled={busy} onClick={() => { setConfirming(false); setReservedHit(false); setError(""); }}>
-            {t("send.back")}
-          </button>
+        {!error && !fragmented && (
+          status?.warming ? (
+            <p className="review-info warn">{t("send.firstPaymentSlow")}</p>
+          ) : (
+            <>
+              <p className="review-info narrow-only">{t("send.signedShort", { n: estimateSecs })}</p>
+              <p className="review-info wide-only">
+                <Trans i18nKey="send.signedOnDevice" components={{ b: <b /> }} />
+              </p>
+            </>
+          )
+        )}
+        <div className="send-cta">
           {fragmented && (
-            <button className="btn" disabled={busy} onClick={() => setShowConsolidate(true)}>
+            <button className="btn" style={{ marginBottom: 10 }} onClick={() => setShowConsolidate(true)}>
               {t("send.consolidateFirst")}
             </button>
           )}
-          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" disabled={busy} onClick={() => void doSend(fragmented, reservedHit)}>
-            {busy ? (
-              <>
-                <span className="spin" />{" "}
-                {stage === "warming"
-                  ? typeof sendProgress?.warmingPct === "number"
-                    ? t("send.preparingPct", { pct: sendProgress.warmingPct.toFixed(0) })
-                    : t("send.preparing")
-                  : stage === "signing"
-                    ? t("send.signingOnDevice")
-                    : stage === "broadcasting"
-                      ? t("send.broadcasting")
-                      : t("send.buildingProof")}
-                {/* A multi-transaction payment can run for minutes; without the part
-                    counter a healthy send is indistinguishable from a hung one. */}
-                {sendProgress && sendProgress.parts > 1 && ` ${t("send.partOf", { part: sendProgress.part, parts: sendProgress.parts })}`}
-              </>
-            ) : (
-              fragmented ? t("send.sendInParts") : reservedHit ? t("send.sendDropVotes") : t("send.confirmSend")
-            )}
+          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" onClick={() => void doSend(fragmented, reservedHit)}>
+            {fragmented ? t("send.sendInParts") : reservedHit ? t("send.sendDropVotes") : t("send.sendAmount", { amount: amountText })}
           </button>
         </div>
         {showConsolidate && status && (
@@ -7889,137 +8055,182 @@ function Send({
             }}
           />
         )}
-        {busy && sendProgress && sendProgress.parts > 1 && (
-          <p className="muted small" style={{ marginTop: 8 }}>
-            {t("send.splitProgress", { parts: sendProgress.parts, sent: formatAmount(sendProgress.sentFc), total: formatAmount(sendProgress.totalFc) })}
-          </p>
-        )}
       </div>
     );
   }
 
+  const paste = async () => {
+    const r = await pasteText();
+    if (r.ok) {
+      applyRequest(r.text);
+      setEditingTo(false);
+      // A paste fills the address; the amount is next.
+      if (window.matchMedia("(pointer: fine)").matches) amountRef.current?.focus();
+      return;
+    }
+    // Never fail silently. Focusing the field is the useful part: the OS
+    // paste gesture always works even where programmatic read does not, so
+    // put the cursor where they need it and tell them to use it.
+    toRef.current?.focus();
+    if (r.reason === "empty") toast.show("info", t("send.clipboardEmptyTitle"), t("send.clipboardEmptyBody"));
+    else toast.show("bad", t("send.clipboardBlockedTitle"), t("send.clipboardBlockedBody"));
+  };
+  // A valid address folds into a block that shows all of it, grouped, so its start and its end
+  // can be read. "Change" opens the field again.
+  const toFolded = addrGood && !editingTo;
+  const toError = to && !addrShaped ? t("send.badAddress") : addrNet ? t("send.wrongNetworkAddress", { network: addrNet, wallet: walletNetworkName(status?.network) }) : addrTypo ? t("send.addressTypo") : "";
+  const amountError = amountBad
+    ? t("send.checkAmount")
+    : overspend && blockedByMaturing
+      ? t("send.maturingHint", { spendable: formatAmount(spendable), maturing: formatAmount(maturing) })
+      : overspend
+        ? t("send.notEnough", { spendable: formatAmount(spendable), need: formatAmount(amt + feeReserve), maxFee: formatAmount(feeReserve) })
+        : "";
+
   return (
-    <div className="card">
+    <form
+      className="card send-view send-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (canProceed && !sameAsk) void review();
+      }}
+    >
       <div className="sendhead">
         <h2 style={{ margin: 0 }}>{t("send.title")}</h2>
-        <span className="muted small">{t("send.spendable", { amount: hide ? MASK : formatAmount(Math.max(0, spendable)) })}{!hide && fmtFiat(spendable, price) ? ` · ${withApprox(fmtFiat(spendable, price)!)}` : ""}</span>
+        <span className="muted small">
+          {t("balanceHero.readyOnly", { spendable: hide ? MASK : `${formatAmount(Math.max(0, spendable))} ZKAS` })}
+          {!hide && fmtFiat(spendable, price) ? ` · ${withApprox(fmtFiat(spendable, price)!)}` : ""}
+        </span>
       </div>
       {/* The spendable figure includes coins kept for votes (src/reserve.ts): said here, so the
           refusal at Confirm is not a surprise. */}
       {!!status?.address && reservations(status.address).length > 0 && <p className="muted small" style={{ marginTop: 4 }}>{t("send.keptForVotes")}</p>}
 
-      <label>{t("send.recipientLabel")}</label>
-      <div className="inputwrap">
-        <input
-          ref={toRef}
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-          placeholder={t("send.addrPlaceholder")}
-          className="mono"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          style={to && !addrOk ? { borderColor: "var(--bad)" } : addrOk ? { borderColor: "var(--good)" } : undefined}
-        />
-        <button type="button" className="inlinebtn" aria-label={t("send.scanAria")} onClick={() => setScanning(true)}>
-          {t("send.scan")}
-        </button>
-        <button
-          type="button"
-          className="inlinebtn"
-          onClick={async () => {
-            const r = await pasteText();
-            if (r.ok) {
-              applyRequest(r.text);
-              return;
-            }
-            // Never fail silently. Focusing the field is the useful part: the OS
-            // paste gesture always works even where programmatic read does not, so
-            // put the cursor where they need it and tell them to use it.
-            toRef.current?.focus();
-            if (r.reason === "empty") {
-              toast.show("info", t("send.clipboardEmptyTitle"), t("send.clipboardEmptyBody"));
-            } else {
-              toast.show(
-                "bad",
-                t("send.clipboardBlockedTitle"),
-                t("send.clipboardBlockedBody"),
-              );
-            }
-          }}
-        >
-          {t("send.paste")}
-        </button>
-      </div>
-      {to && !addrShaped && <div className="fieldhint bad">{t("send.badAddress")}</div>}
-      {addrNet && <div className="fieldhint bad">{t("send.wrongNetworkAddress", { network: addrNet, wallet: walletNetworkName(status?.network) })}</div>}
-      {contact && (
-        <div className="fieldhint" style={{ color: "var(--good)" }}>
-          <Trans i18nKey="send.payingContact" values={{ name: contact.name }} components={{ b: <b /> }} />
+      <label htmlFor="send-to">{t("send.to")}</label>
+      {toFolded ? (
+        <div className="recipient">
+          <div className="recipient-head">
+            <span className="recipient-name">{contact ? contact.name : t("send.newAddress")}</span>
+            <button
+              type="button"
+              className="linkbtn"
+              onClick={() => {
+                setEditingTo(true);
+                requestAnimationFrame(() => toRef.current?.focus());
+              }}
+            >
+              {t("send.change")}
+            </button>
+          </div>
+          <AddressText address={to.trim()} id="send-to" />
         </div>
+      ) : (
+        <>
+          <div className="inputwrap to-field">
+            <input
+              id="send-to"
+              ref={toRef}
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              // Folds to the checked address once the field is left, never under the cursor:
+              // losing focus mid-tap is what dismisses a phone's paste bubble.
+              onFocus={() => setEditingTo(true)}
+              onBlur={() => setEditingTo(false)}
+              placeholder={t("send.addrPlaceholder")}
+              className="mono"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-invalid={toError ? true : undefined}
+              aria-describedby={toError ? "send-to-error" : undefined}
+            />
+            {to ? (
+              <button type="button" className="inlinebtn icon" aria-label={t("send.clear")} title={t("send.clear")} onMouseDown={(e) => e.preventDefault()} onClick={() => { setTo(""); toRef.current?.focus(); }}>
+                <X size={18} aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="button" className="inlinebtn" onClick={() => void paste()}>
+                {t("send.paste")}
+              </button>
+            )}
+          </div>
+          {toError && <div className="fieldhint bad" id="send-to-error" role="alert">{toError}</div>}
+          <div className="to-actions">
+            <button type="button" className="linkbtn" aria-label={t("send.scanAria")} onClick={() => setScanning(true)}>
+              <ScanLine size={18} aria-hidden="true" />
+              {t("send.scan")}
+            </button>
+            <button type="button" className="linkbtn" onClick={() => setPickContact(true)}>
+              <UserRound size={18} aria-hidden="true" />
+              {t("send.chooseContact")}
+            </button>
+          </div>
+        </>
       )}
-      {isSelf && (
-        <div className="fieldhint" style={{ color: "var(--ember)" }}>
-          {t("send.selfAddress")}
-        </div>
-      )}
-      <div style={{ display: "flex", gap: 12, marginTop: 6, flexWrap: "wrap" }}>
-        <button type="button" className="linkbtn" onClick={() => setPickContact(true)}>
-          {t("send.chooseContact")}
-        </button>
-        {addrOk && !contact && (
-          <button type="button" className="linkbtn" onClick={() => setSaveAddr(to.trim())}>
-            {t("send.saveAsContact")}
-          </button>
-        )}
-      </div>
+      {isSelf && <div className="fieldhint warnink">{t("send.selfAddress")}</div>}
       {pickContact && (
         <ContactPicker
           onPick={(c) => {
             setTo(c.address);
+            setEditingTo(false);
             setPickContact(false);
           }}
           onClose={() => setPickContact(false)}
         />
       )}
-      {saveAddr && (
-        <SaveContactDialog
-          address={saveAddr}
-          initialName={suggestedName ?? undefined}
-          onClose={() => {
-            setSaveAddr(null);
-            setSuggestedName(null);
-          }}
-        />
-      )}
       {scanning && <QrScanner onResult={onScan} onClose={() => setScanning(false)} />}
 
       <div className="amthead">
-        <label style={{ margin: 0 }}>{t("send.amountLabel")}</label>
+        <label htmlFor="send-amount" style={{ margin: 0 }}>{t("send.amount")}</label>
         <button type="button" className="linkbtn" onClick={setMax}>
           {t("send.max")}
         </button>
       </div>
-      <input
-        className="send-amount"
-        value={amount}
-        onChange={(e) => setAmount(typedAmount(e.target.value))}
-        placeholder="0.00"
-        inputMode="decimal"
-        style={overspend || amountBad ? { borderColor: "var(--bad)" } : undefined}
-      />
-      {amountBad && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
-      {amtValid && fmtFiat(amt, price) && (
-        <div className="fieldhint muted" style={{ textAlign: "center", marginTop: 5, fontSize: 13 }}>{withApprox(fmtFiat(amt, price)!)}</div>
+      <div className={"amount-field" + (amountError ? " bad" : "")}>
+        <input
+          id="send-amount"
+          ref={amountRef}
+          className="send-amount"
+          value={amount}
+          onChange={(e) => setAmount(typedAmount(e.target.value))}
+          placeholder="0.00"
+          inputMode="decimal"
+          enterKeyHint="next"
+          autoComplete="off"
+          aria-invalid={amountError ? true : undefined}
+          aria-describedby={amountError ? "send-amount-error" : "send-amount-fiat"}
+        />
+        <span className="amount-unit" aria-hidden="true">ZKAS</span>
+      </div>
+      {/* The slot is always there, so a value appearing does not move the form. */}
+      <div className="fieldhint muted amount-fiat" id="send-amount-fiat">{amtValid && !amountError && fmtFiat(amt, price) ? withApprox(fmtFiat(amt, price)!) : " "}</div>
+      {amountError && <div className="fieldhint bad" id="send-amount-error" role="alert">{amountError}</div>}
+
+      {!showMemo ? (
+        <button type="button" className="linkbtn" onClick={() => setShowMemo(true)}>
+          {t("send.addMemo")}
+        </button>
+      ) : (
+        <>
+          <label htmlFor="send-memo">{t("send.memoLabel")}</label>
+          <input
+            id="send-memo"
+            value={memo}
+            onChange={(e) => setMemo(clampUtf8Bytes(e.target.value, MEMO_MAX_BYTES))}
+            placeholder={t("send.memoPlaceholder")}
+            aria-describedby="send-memo-hint"
+            autoFocus
+          />
+          <MemoRoom memo={memo} />
+          <div className="fieldhint" id="send-memo-hint">
+            {t("send.memoHint")}
+          </div>
+        </>
       )}
 
-      {/* The fee control used to be a bare gear glyph in a 13px zero-padding link
-          button: no label, a tap target a third of the 44px minimum, and clicking it
-          revealed the fee field further down the form PAST the memo field — so the
-          control and the thing it controlled were nowhere near each other. Reported as:
-          users do not understand they have to click it to set the fee.
-          It now says what it is, shows the current value, is a real touch target, and
-          opens the field directly beneath itself. */}
+      {/* The fee says what it is, shows the current value, is a real touch target, and opens
+          the field directly beneath itself. */}
       <button
         type="button"
         className="feerow"
@@ -8043,90 +8254,35 @@ function Send({
         <div id="fee-config">
           <div className="fieldhint feeexact">
             {feeIsExact || feeCustomSet
-              ? t("send.feeExactLine", { fee: Number(feeShown.toFixed(8)) })
-              : t("send.feeRangeLine", { min: Number(feeFloorFc.toFixed(8)), max: Number(feeShown.toFixed(8)) })}
+              ? t("send.feeExactLine", { fee: formatAmount(Number(feeShown.toFixed(8))) })
+              : t("send.feeRangeLine", { min: formatAmount(Number(feeFloorFc.toFixed(8))), max: formatAmount(Number(feeShown.toFixed(8))) })}
           </div>
           <input
             value={customFee}
             onChange={(e) => setCustomFee(typedAmount(e.target.value))}
-            placeholder={t("send.feePlaceholder", { min: Number(feeFloorFc.toFixed(8)), max: Number(feeReserve.toFixed(8)) })}
+            placeholder={t("send.feePlaceholder", { min: formatAmount(Number(feeFloorFc.toFixed(8))), max: formatAmount(Number(feeReserve.toFixed(8))) })}
+            aria-label={t("send.networkFee")}
+            aria-invalid={feeRead.kind === "invalid" ? true : undefined}
             inputMode="decimal"
             autoFocus
           />
-          {feeRead.kind === "invalid" && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
+          {feeRead.kind === "invalid" && <div className="fieldhint bad" role="alert">{t("send.checkAmount")}</div>}
           <div className="fieldhint muted">
             {t("send.feeHint")}
           </div>
         </div>
       )}
 
-      {!showMemo ? (
-        <button type="button" className="linkbtn" style={{ marginTop: 14 }} onClick={() => setShowMemo(true)}>
-          {t("send.addMemo")}
-        </button>
-      ) : (
-        <>
-          <label>{t("send.memoLabel")}</label>
-          <input
-            value={memo}
-            onChange={(e) => setMemo(clampUtf8Bytes(e.target.value, MEMO_MAX_BYTES))}
-            placeholder={t("send.memoPlaceholder")}
-            autoFocus
-          />
-          <MemoRoom memo={memo} />
-          <div className="fieldhint">
-            {t("send.memoHint")}
-          </div>
-        </>
-      )}
-      {overspend && blockedByMaturing && (
-        <div className="fieldhint bad">
-          {t("send.maturingHint", { spendable: formatAmount(spendable), maturing: formatAmount(maturing) })}
-        </div>
-      )}
-      {overspend && !blockedByMaturing && (
-        <div className="fieldhint bad">
-          {t("send.notEnough", { spendable: formatAmount(spendable), need: formatAmount((amt + feeReserve)), maxFee: formatAmount(feeReserve) })}
-        </div>
-      )}
-
-      {!walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network }) && (
-        <div className="msg warn small">
-          {/* "Catching up" is right while the wallet is still scanning, and wrong when this
-                device simply cannot sign for the network the daemon is on — that never
-                resolves by waiting. See signerCanSign. */}
-            {/* Synced but not spend-ready is NOT catching up: it said "still catching up" for two
-                minutes on a wallet shown "Up to date" (browser mode, 3 Nov). */}
-            {signerCanSign(status?.network)
-              ? status?.synced && status?.spend_ready === false && !status?.warming
-                ? gettingReadyText
-                : t("send.catchingUp")
-              : t("send.networkNotSignable", { network: status?.network ?? "" })}
-        </div>
-      )}
-      {status?.synced && status?.warming && (
-        <div className="msg warn warmbanner">
-          <Trans
-            i18nKey="send.warmBanner"
-            components={{
-              b: <b />,
-              br: <br />,
-            }}
-          />
-          </div>
-      )}
-      {error && <div className="msg err">{error}</div>}
+      {error && <div className="msg err" role="alert">{error}</div>}
 
       {/* The unlock field has to be HERE as well as on the review step.
           A device that holds no seed fails inside doSend, which sets needSeed
           AND clears `confirming` — dropping the user back to this form with
-          "enter your recovery phrase once" and nowhere on screen to enter it.
-          The only way forward was to guess that pressing Review again would
-          reveal the field. */}
+          "enter your recovery phrase once" and nowhere on screen to enter it. */}
       {needSeed && (
         <>
-          <label>{t("send.unlockLabel")}</label>
-          <SecretTextarea value={unlock} onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
+          <label htmlFor="send-unlock">{t("send.unlockLabel")}</label>
+          <SecretTextarea value={unlock} id="send-unlock" onChange={(e) => setUnlock(e.target.value)} placeholder={t("send.unlockPlaceholder")} />
         </>
       )}
 
@@ -8136,6 +8292,7 @@ function Send({
           <p>{t("send.samePaymentBody", { amount: formatAmount(amt), to: shortAddr(to.trim()), when: new Date(sameAsk.at).toLocaleString(i18n.language) })}</p>
           <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
             <button
+              type="button"
               className="btn small"
               onClick={() => {
                 answerSamePayment(sameAsk.intent, true);
@@ -8145,6 +8302,7 @@ function Send({
               {t("send.samePaymentSame")}
             </button>
             <button
+              type="button"
               className="btn ghost small"
               onClick={() => {
                 answerSamePayment(sameAsk.intent, false);
@@ -8160,25 +8318,22 @@ function Send({
       {/* Pinned to the bottom of the sheet, and above the on-screen keyboard (see
           useKeyboardInset), so Review is never hidden behind the keyboard on a phone. */}
       <div className="send-cta">
+        {/* One line says why the wallet cannot pay yet; the first-payment note shows only
+            when Review can be pressed. Never both, never three. */}
+        {waitReason ? (
+          <p className="cta-note warn" role="status">{waitReason}</p>
+        ) : status?.synced && status?.warming ? (
+          <p className="cta-note warn">{t("send.firstPaymentSlow")}</p>
+        ) : null}
         {/* While "Is this the same payment as before?" is open, its own two buttons are the way
             on; Review pinned here would cover them and only ask again. */}
         {!sameAsk && (
-          <button className="btn" disabled={!canProceed} onClick={() => void review()}>
-            {t("send.reviewSend")}
+          <button type="submit" className="btn" disabled={!canProceed}>
+            {t("send.review")}
           </button>
         )}
-        {/* A bad address, a bad amount and an overspend each already say so above.
-            The one way this button goes dead in silence is the wallet not being
-            spend-ready yet: the form is filled in correctly, nothing is marked, and
-            tapping does nothing. On touch there is not even a cursor change to
-            suggest why. */}
-        {!canProceed && addrOk && amtValid && !overspend && (
-          <div className="muted small" style={{ marginTop: 8, textAlign: "center" }}>
-            {t("send.waitingForSync")}
-          </div>
-        )}
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -8429,6 +8584,16 @@ const History = memo(function History({
   const [askRecover, setAskRecover] = useState(false);
   const [err, setErr] = useState("");
   const [detail, setDetail] = useState<(ChainHistoryRow & { confs?: number }) | null>(null);
+  // "View details" on the Send sheet's Done view: open the payment this device just recorded.
+  useEffect(() => {
+    const open = (e: Event) => {
+      const txid = (e as CustomEvent<string>).detail;
+      const tx = loadTxs().find((x) => x.txid === txid);
+      if (tx) setDetail(localTxToRow(tx));
+    };
+    window.addEventListener("zkas-open-tx", open);
+    return () => window.removeEventListener("zkas-open-tx", open);
+  }, []);
   const [q, setQ] = useState("");
   const [kindFilter, setKindFilter] = useState<"all" | "received" | "sent" | "coinbase">("all");
   // Days whose folded "Votes" row is open.
