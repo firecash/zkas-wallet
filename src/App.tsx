@@ -3535,11 +3535,20 @@ function BalanceHero({
   }, []);
   // The scan percent as shown: it never goes down while one scan runs, and it never reads 100
   // before the wallet says it is synced. One decimal under 10%, whole numbers above.
+  // The scan and the first-payment preparation are two runs, each with its own ratchet: the
+  // preparation runs after the scan is synced, so a reset on `synced` alone left it unguarded.
   const pctSeen = useRef<{ key: string; max: number }>({ key: "", max: 0 });
-  const pctKey = `${activeToken() ?? ""}:${scanFrom ?? 0}`;
-  if (status.synced || pctSeen.current.key !== pctKey) pctSeen.current = { key: pctKey, max: 0 };
   const warmPct = view.phase === "almost-ready" && view.pct != null ? view.pct : null;
-  const rawPct = warmPct ?? (view.pctFine ? parseFloat(view.pctFine) : null);
+  const pctKey = `${activeToken() ?? ""}:${scanFrom ?? 0}:${warmPct != null ? "warm" : "scan"}`;
+  if ((status.synced && warmPct == null) || pctSeen.current.key !== pctKey) pctSeen.current = { key: pctKey, max: 0 };
+  // The last stretch of a scan (under SHORT_GAP_BLOCKS) has no percent of its own, so a run that
+  // has been showing one would drop its number and its bar at 90% and sit on a bare "Catching up".
+  // A run already under way keeps counting to the end instead.
+  const tailPct =
+    warmPct == null && !view.pctFine && view.phase === "catching-up" && !status.synced && pctSeen.current.max > 0
+      ? (scanFraction(shownScanned, shownChainLen, scanFrom) ?? 0) * 100
+      : null;
+  const rawPct = warmPct ?? (view.pctFine ? parseFloat(view.pctFine) : tailPct);
   if (rawPct != null && Number.isFinite(rawPct)) pctSeen.current.max = Math.max(pctSeen.current.max, Math.min(rawPct, 99.9));
   const pctNow = rawPct == null ? null : pctSeen.current.max;
   const pctStr = pctNow == null ? null : pctNow < 10 ? `${formatAmount((Math.floor(pctNow * 10) / 10).toFixed(1))}%` : `${Math.min(99, Math.floor(pctNow))}%`;
