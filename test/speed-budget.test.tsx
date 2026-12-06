@@ -6,6 +6,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HistoryList, HISTORY_WINDOW, type HistoryFormat, type HistoryListRow } from "../src/HistoryList";
 import type { LocalTx } from "../src/localtx";
+import { MASK, setBalancesHidden } from "../src/hidebal";
 
 const FMT: HistoryFormat = {
   confBadge: () => "",
@@ -76,13 +77,19 @@ describe("History rows (A3 budget: Show all with 5,000 rows under 3,000 DOM node
     let rowRenders = 0;
     const fmt: HistoryFormat = { ...FMT, fmtClock: (ms) => (rowRenders++, FMT.fmtClock(ms)) };
     const list = rows(500);
-    const { rerender } = render(<Host list={list} limit={50} onRender={() => {}} fmt={fmt} />);
+    const { container, rerender } = render(<Host list={list} limit={50} onRender={() => {}} fmt={fmt} />);
     expect(rowRenders).toBe(50);
     act(() => (globalThis as { __openDetail?: (v: unknown) => void }).__openDetail?.({ txid: "x" }));
     expect(rowRenders).toBe(50);
-    // The eye changes every row: all of them render once, nothing else does.
+    // The eye masks every row's amount without rendering the rows: only their amount, who, memo
+    // and label parts follow it (A3: 152 ms for the eye with 50 rows at 4x, 2,848 ms at 5,000).
+    act(() => setBalancesHidden(true));
     rerender(<Host list={list} limit={50} hide onRender={() => {}} fmt={fmt} />);
-    expect(rowRenders).toBe(100);
+    expect(rowRenders).toBe(50);
+    expect(container.querySelectorAll(".txrow-amt")[0].textContent).toBe(MASK);
+    expect(container.textContent).not.toContain("+ 1");
+    act(() => setBalancesHidden(false));
+    expect(container.querySelectorAll(".txrow-amt")[0].textContent).not.toBe(MASK);
   });
 
   it("keeps row keys when a new row arrives on top, so the list is not remounted", () => {

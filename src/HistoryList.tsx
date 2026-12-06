@@ -4,7 +4,8 @@
 // the eye, a filter) rendered every row again, and "Show all" mounted every row at once: 1.3 s
 // frozen at 500 rows, 17 s and 72,000 DOM nodes at 5,000. Here each row is its own memoised
 // component, the day grouping is computed once per list, and "Show all" mounts WINDOW rows and
-// adds the next WINDOW as the end of the list nears the screen.
+// adds the next WINDOW as the end of the list nears the screen. The eye re-renders only the
+// parts of a row that it changes (amount, fiat, who, memo, label), not the rows themselves.
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -12,7 +13,7 @@ import { ArrowDownLeft, ArrowUpRight, ChevronDown, Combine, Pickaxe, SquareCheck
 import type { ChainHistoryRow } from "./api";
 import { loadStatusCache } from "./api";
 import { formatAmount } from "./i18n";
-import { MASK } from "./hidebal";
+import { MASK, useHideBalances } from "./hidebal";
 import { fmtFiat, type ZkasPrice } from "./price";
 import { isConsolidationRow, usableTime, type VoteAction } from "./history";
 import { groupByDay } from "./historyGroups";
@@ -52,7 +53,6 @@ function rowAddr(a: string): string {
 
 interface RowProps {
   item: HistoryListRow;
-  hide: boolean;
   price: ZkasPrice | null;
   fresh: boolean;
   lookups: HistoryLookups;
@@ -62,7 +62,8 @@ interface RowProps {
   onOpen: (row: HistoryDetailRow) => void;
 }
 
-function AmountCol({ neg, zkas, hide, price, t }: { neg: boolean; zkas: number; hide: boolean; price: ZkasPrice | null; t: TFunction }) {
+function AmountCol({ neg, zkas, price, t }: { neg: boolean; zkas: number; price: ZkasPrice | null; t: TFunction }) {
+  const hide = useHideBalances();
   const fiat = hide ? null : fmtFiat(zkas, price);
   return (
     <span className="txrow-amtcol">
@@ -77,7 +78,14 @@ function AmountCol({ neg, zkas, hide, price, t }: { neg: boolean; zkas: number; 
   );
 }
 
-function MetaLine({ state, when, memo, hide, t }: { state: string; when: string; memo?: string | null; hide: boolean; t: TFunction }) {
+/// With amounts sealed, a row also keeps who and why to itself.
+function SentTitle({ to, lookups, t }: { to: string | null | undefined; lookups: HistoryLookups; t: TFunction }) {
+  const hide = useHideBalances();
+  return <>{hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) })}</>;
+}
+
+function MetaLine({ state, when, memo, t }: { state: string; when: string; memo?: string | null; t: TFunction }) {
+  const hide = useHideBalances();
   return (
     <span className="tx-meta">
       {state && <span className="tx-state">{state}</span>}
@@ -88,25 +96,32 @@ function MetaLine({ state, when, memo, hide, t }: { state: string; when: string;
   );
 }
 
-/** One History row. Memoised: it renders again only when its own row, the eye, the price, the language or the labels change. */
-export const HistoryRow = memo(function HistoryRow({ item, hide, price, fresh, lookups, fmt, t, voteAddress, onOpen }: RowProps) {
-  // With amounts sealed, a row also keeps who and why to itself.
-  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) }));
+function RowLabel({ label }: { label: string }) {
+  const hide = useHideBalances();
+  return label && !hide ? <span className="txrow-label">{label}</span> : null;
+}
+
+function VoteBody({ row, address, when }: { row: VoteRow; address: string | undefined; when: string }) {
+  const hide = useHideBalances();
+  return <VoteRowContent row={row} address={address} f={{ time: when, fee: formatAmount(row.feeSompi / 1e8), hidden: hide }} />;
+}
+
+/** One History row. Memoised: it renders again only when its own row, the price, the language or the labels change. */
+export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups, fmt, t, voteAddress, onOpen }: RowProps) {
   if (item.t === "device") {
     const tx = item.tx;
     const confs = tx.confs ?? 0;
     // "Confirming" until the network has settled it; a payment not yet in a block says so.
     const state = confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : fmt.confBadge(tx);
-    const label = lookups.label(tx.txid);
     return (
       <button type="button" className={"txrow" + (fresh ? " fresh" : "")} onClick={() => onOpen(fmt.localTxToRow(tx))}>
         <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
         <span className="tx-body">
-          <span className="tx-title">{sentTitle(tx.to)}</span>
-          <MetaLine state={state} when={fmt.fmtClock(tx.ts)} memo={tx.memo} hide={hide} t={t} />
-          {label && !hide && <span className="txrow-label">{label}</span>}
+          <span className="tx-title"><SentTitle to={tx.to} lookups={lookups} t={t} /></span>
+          <MetaLine state={state} when={fmt.fmtClock(tx.ts)} memo={tx.memo} t={t} />
+          <RowLabel label={lookups.label(tx.txid)} />
         </span>
-        <AmountCol neg zkas={tx.amountFc} hide={hide} price={price} t={t} />
+        <AmountCol neg zkas={tx.amountFc} price={price} t={t} />
       </button>
     );
   }
@@ -117,7 +132,7 @@ export const HistoryRow = memo(function HistoryRow({ item, hide, price, fresh, l
       <button type="button" className="txrow txrow-vote-row" onClick={() => onOpen(r)}>
         <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
         <span className="tx-body">
-          <VoteRowContent row={r as VoteRow} address={voteAddress} f={{ time: when, fee: formatAmount(r.feeSompi / 1e8), hidden: hide }} />
+          <VoteBody row={r as VoteRow} address={voteAddress} when={when} />
         </span>
       </button>
     );
@@ -126,7 +141,6 @@ export const HistoryRow = memo(function HistoryRow({ item, hide, price, fresh, l
   // A consolidation moves value to yourself, so what actually LEFT the wallet is the fee.
   const zkas = merge ? r.feeSompi / 1e8 : r.amountZkas;
   const neg = r.kind === "sent";
-  const label = lookups.label(r.txid);
   return (
     <button type="button" className="txrow" onClick={() => onOpen(r)}>
       <span className={"tx-ico " + (merge ? "merge" : r.kind === "coinbase" ? "mined" : neg ? "sent" : "recv")} aria-hidden="true">
@@ -134,12 +148,12 @@ export const HistoryRow = memo(function HistoryRow({ item, hide, price, fresh, l
       </span>
       <span className="tx-body">
         <span className="tx-title">
-          {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? sentTitle(r.recipient) : t("txDetail.kindReceived")}
+          {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? <SentTitle to={r.recipient} lookups={lookups} t={t} /> : t("txDetail.kindReceived")}
         </span>
-        <MetaLine state="" when={when} memo={merge ? null : r.memo} hide={hide} t={t} />
-        {label && !hide && <span className="txrow-label">{label}</span>}
+        <MetaLine state="" when={when} memo={merge ? null : r.memo} t={t} />
+        <RowLabel label={lookups.label(r.txid)} />
       </span>
-      <AmountCol neg={neg} zkas={zkas} hide={hide} price={price} t={t} />
+      <AmountCol neg={neg} zkas={zkas} price={price} t={t} />
     </button>
   );
 });
@@ -224,7 +238,6 @@ export const HistoryList = memo(function HistoryList({
     <HistoryRow
       key={keys[index]}
       item={item}
-      hide={hide}
       price={price}
       fresh={item.t === "device" && item.tx.txid === justSent}
       lookups={lookups}
