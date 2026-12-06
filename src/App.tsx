@@ -9178,7 +9178,9 @@ const History = memo(function History({
   const rowAddr = (a: string) => {
     const s = a.trim();
     const c = s.indexOf(":") + 1;
-    return s.length > c + 14 ? `${s.slice(0, c + 6)}…${s.slice(-5)}` : s;
+    // Word joiners keep the shortened address one piece when the title wraps (Russian at a large
+    // font broke it after the ellipsis, leaving "dltsh" alone on the next line).
+    return s.length > c + 14 ? `${s.slice(0, c + 6)}\u2060…\u2060${s.slice(-5)}` : s;
   };
   const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) }));
   const metaLine = (state: string, when: string, memo?: string | null) => (
