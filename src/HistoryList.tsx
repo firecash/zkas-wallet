@@ -3,8 +3,8 @@
 // Measured on a mid phone (4x CPU, A3 6 Dec): every History state change (opening a payment,
 // the eye, a filter) rendered every row again, and "Show all" mounted every row at once: 1.3 s
 // frozen at 500 rows, 17 s and 72,000 DOM nodes at 5,000. Here each row is its own memoised
-// component, the day grouping is computed once per list, and "Show all" mounts WINDOW rows and
-// adds the next WINDOW as the end of the list nears the screen. The eye re-renders only the
+// component, the day grouping is computed once per list, and "Show all" mounts HISTORY_WINDOW rows
+// and adds the next HISTORY_WINDOW as the end of the list nears the screen. The eye re-renders only the
 // parts of a row that it changes (amount, fiat, who, memo, label), not the rows themselves.
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,7 +40,7 @@ export interface HistoryFormat {
 }
 
 /** Rows mounted per step once "Show all" is on. */
-export const HISTORY_WINDOW = 100;
+export const HISTORY_WINDOW = 60;
 
 // A row is for recognising a payment, not verifying one: prefix, six characters, five.
 function rowAddr(a: string): string {
