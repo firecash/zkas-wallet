@@ -115,11 +115,19 @@ function startDeriveWorker(): Promise<Worker | null> {
         if (e.data.error !== undefined) p.reject(e.data.error);
         else p.resolve(e.data.value ?? "");
       };
-      await new Promise<string>((resolve, reject) => {
-        const id = ++deriveSeq;
-        derivePending.set(id, { resolve, reject });
-        w.postMessage({ id, type: "init", b64: WASM_B64 });
-      });
+      // A worker that never answers (a shell that loads module workers but cannot run this one)
+      // must not hold a payment: after 15 s it is dropped and the work runs here.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await new Promise<string>((resolve, reject) => {
+          const id = ++deriveSeq;
+          derivePending.set(id, { resolve, reject });
+          timer = setTimeout(() => broken(), 15_000);
+          w.postMessage({ id, type: "init", b64: WASM_B64 });
+        });
+      } finally {
+        clearTimeout(timer);
+      }
       return w;
     } catch {
       deriveWorker = Promise.resolve(null);
