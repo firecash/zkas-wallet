@@ -233,6 +233,14 @@ function amountFormat(): { whole: Intl.NumberFormat; decimal: string } {
   return amountFmtCache;
 }
 
+/// A figure placed inside a translated sentence, isolated from the words around it: the plain-
+/// text form of `<bdi>` (U+2068 FIRST STRONG ISOLATE … U+2069). In Arabic, Persian and Urdu a
+/// Western-digit number next to Latin text ("ZKAS") is otherwise reordered by the bidi algorithm
+/// ("ZKAS · 3 0.3947"). Left-to-right languages get the text unchanged.
+export function isolate(s: string): string {
+  return LANGUAGES.find((l) => l.code === currentLanguage())?.rtl ? `⁨${s}⁩` : s;
+}
+
 export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" }): string {
   return new Intl.DateTimeFormat(currentLanguage(), opts).format(d);
 }

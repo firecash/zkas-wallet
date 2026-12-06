@@ -11,6 +11,8 @@ import type { ChainHistoryRow } from "./api";
 import { voteActionOf, type VoteAction } from "./history";
 import { castRecord } from "./vote";
 import { readLocal, writeLocal } from "./lib/safestore";
+import { safeText } from "./lib/safetext";
+import { formatAmount } from "./i18n";
 
 /** What the engine reports for a vote transaction (`history` rows' `vote`): the message kind and
  *  the first 8 bytes of the poll or roll id it is for, from the memo's raw bytes. */
@@ -28,6 +30,8 @@ export type VoteFolded<R> = R & {
   votePoll?: string;
   /** The transactions folded into this row, newest first (the row's own included). */
   voteTxids?: string[];
+  /** The rows folded into this one, as they were (the CSV lists each transaction). */
+  voteParts?: R[];
 };
 
 /** The vote action and poll prefix of a row: from the engine when it says, else from the memo
@@ -52,7 +56,7 @@ const FOLD_MS = 60 * 60_000;
  * and poll, within [`FOLD_MS`], joins it (fees added, txids kept). Rows of different polls, or
  * with anything else between them, stay apart. Other rows pass through unchanged.
  */
-export function foldVoteRows<R extends ChainHistoryRow & { voteAction?: VoteAction; votePoll?: string; voteTxids?: string[] }>(rows: R[]): R[] {
+export function foldVoteRows<R extends ChainHistoryRow & { voteAction?: VoteAction; votePoll?: string; voteTxids?: string[]; voteParts?: R[] }>(rows: R[]): R[] {
   const out: R[] = [];
   for (const r of rows) {
     const prev = out[out.length - 1];
@@ -67,10 +71,11 @@ export function foldVoteRows<R extends ChainHistoryRow & { voteAction?: VoteActi
         ...prev,
         feeSompi: prev.feeSompi + r.feeSompi,
         voteTxids: [...(prev.voteTxids ?? [prev.txid]), r.txid],
+        voteParts: [...(prev.voteParts ?? [prev]), r],
       };
       continue;
     }
-    out.push(r.voteAction ? { ...r, voteTxids: [r.txid] } : r);
+    out.push(r.voteAction ? { ...r, voteTxids: [r.txid], voteParts: [r] } : r);
   }
   return out;
 }
@@ -94,7 +99,9 @@ export function rememberTitles(items: { id: string; info: { title: string; choic
   for (const it of items) {
     const id = it.id.toLowerCase();
     if (!/^[0-9a-f]{64}$/.test(id) || !it.info?.title) continue;
-    const next: Named = { t: it.info.title, ...(it.info.choices ? { c: it.info.choices } : {}) };
+    // A stranger's text, cleaned before it is kept: History and the home card read it from here
+    // (bidi overrides and invisible characters would reorder what is shown around it).
+    const next: Named = { t: safeText(it.info.title), ...(it.info.choices ? { c: it.info.choices.map((c) => safeText(c)) } : {}) };
     if (JSON.stringify(now[id]) !== JSON.stringify(next)) {
       now[id] = next;
       changed = true;
@@ -136,9 +143,26 @@ export function choicesVoted(address: string | undefined, pollId: string, choice
   return [...picked].sort((a, b) => a - b).map((c) => choices?.[c] ?? String(c + 1));
 }
 
-/** A fee for the row: at most 4 decimals (the sheet shows it exactly). */
+/**
+ * The choices one History row voted: the ballots of this device whose transaction is one of the
+ * row's. A poll that takes a new vote over an earlier one keeps both rows, and each names what it
+ * carried (the per-poll answer named the newest choice on every row). A row none of whose
+ * transactions this device recorded falls back to the poll's record only when that holds a
+ * single choice; otherwise the choice is unknown and the row says so.
+ */
+export function choicesForRow(address: string | undefined, pollId: string, choices: string[] | null, txids: string[]): string[] {
+  if (!address) return [];
+  const record = castRecord(address, pollId);
+  const ids = new Set(txids);
+  const hit = record.filter((b) => (b.txid && ids.has(b.txid)) || (b.carrier && ids.has(b.carrier.txid)));
+  const picked = new Set((hit.length ? hit : record.filter((b) => !!b.txid || !!b.carrier || !!b.elsewhere)).map((b) => b.choice));
+  if (!hit.length && picked.size !== 1) return [];
+  return [...picked].sort((a, b) => a - b).map((c) => choices?.[c] ?? String(c + 1));
+}
+
+/** A fee for a row or a sheet: at most 4 decimals, grouped the way the language writes numbers. */
 export function shortFee(sompi: number): string {
   const v = sompi / 1e8;
-  if (v > 0 && v < 0.0001) return "<0.0001";
-  return v.toFixed(4).replace(/\.?0+$/, "");
+  if (v > 0 && v < 0.0001) return `<${formatAmount("0.0001")}`;
+  return formatAmount(v.toFixed(4));
 }

@@ -73,7 +73,7 @@ export function PinPromptHost() {
   return (
     <Sheet open={ask !== null} onClose={() => finish(false)} canClose={() => !checking.current} className="pin-prompt" labelledBy="pin-prompt-title" top closeButton={false}>
       <h2 id="pin-prompt-title" className="sheet-title" style={{ marginTop: 0 }}>{title(shownAsk)}</h2>
-      {ask !== null && <TypedLockGate intro={isBiometricConfigured() ? t("pinPolicy.explain") : ""} autoFocus busyRef={checking} onVerified={() => finish(true)} onCancel={() => finish(false)} />}
+      {ask !== null && <TypedLockGate intro={ask === "vote" ? t("pinPolicy.explainVote") : isBiometricConfigured() ? t("pinPolicy.explain") : ""} autoFocus busyRef={checking} onVerified={() => finish(true)} onCancel={() => finish(false)} />}
     </Sheet>
   );
 }

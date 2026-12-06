@@ -871,10 +871,14 @@ export interface CastResult {
   stopped?: string;
 }
 
-/** Thrown when nothing was posted. `reason` says why; a ballot finished before the failure is
- *  saved on this device and posted as it is on the next press. */
+/** Thrown when nothing was posted. `reason` says why. `saved`: a finished ballot is kept on this
+ *  device and posted as it is on the next press (false when the failure came before any ballot
+ *  was built, and there is nothing to keep). */
 export class NotPosted extends Error {
-  constructor(readonly reason: Error) {
+  constructor(
+    readonly reason: Error,
+    readonly saved = false,
+  ) {
     super(reason.message);
   }
 }
@@ -936,7 +940,10 @@ export async function castVote(
   // Stop here: report what went out, or throw when nothing did.
   const stop = (i: number, e: unknown): CastResult => {
     saveRecord(address, approved.id, record);
-    if (out.posted === 0 && out.alreadyVoted === 0) throw new NotPosted(e as Error);
+    if (out.posted === 0 && out.alreadyVoted === 0) {
+      const saved = record.some((b) => !!b.ballot_hex && !isDone(b) && !b.replaced && b.choice === choice);
+      throw new NotPosted(e as Error, saved);
+    }
     out.remaining += groups.length - i;
     out.stopped = (e as Error)?.message ?? String(e);
     return out;

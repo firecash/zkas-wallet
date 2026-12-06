@@ -41,6 +41,15 @@ export function placeLabel(t: (k: string) => string, where: Where, tor = false):
   return tor ? `${base} · Tor` : base;
 }
 
+/** "Move your wallet to this browser?": one whole sentence per place, so every language can
+ *  build it grammatically (a place name dropped into one sentence read "Move your wallet to In
+ *  this browser?"). */
+export function moveTitle(t: (k: string) => string, where: Where): string {
+  if (where === "service") return t("whereRuns.moveToService");
+  if (where === "own") return t("whereRuns.moveToOwn");
+  return isDesktop() ? t("whereRuns.moveToComputer") : embeddedAvailable() ? t("whereRuns.moveToPhone") : t("whereRuns.moveToBrowser");
+}
+
 /** The web wallet's own onion address (the site, not its /daemon). */
 export const WALLET_ONION_SITE = ONION_WALLETD_URL.replace(/\/daemon\/?$/, "/");
 
@@ -53,8 +62,12 @@ export function WhereItRuns({
   scanner,
   advanced,
   background,
+  titled = true,
 }: {
   firstRun?: boolean;
+  /** Show its own heading. Off on the Settings page, whose header already names it: the page
+   *  read "Where it runs" then "Where your wallet runs". */
+  titled?: boolean;
   /** Ask "Move your wallet to …?" before a switch (not before a wallet exists). */
   confirm?: boolean;
   /** First run: called once the choice is applied. Elsewhere: after a switch that needs no reload. */
@@ -139,7 +152,7 @@ export function WhereItRuns({
       void run(target);
       return;
     }
-    setPending({ target, title: t("whereRuns.moveTitle", { place: placeLabel(t, where) }), body: where === "device" ? t("whereRuns.deviceShares") : t("whereRuns.serviceShares") });
+    setPending({ target, title: moveTitle(t, where), body: where === "device" ? t("whereRuns.deviceShares") : t("whereRuns.serviceShares") });
   };
 
   const connectOwn = (raw: string, token: string, name?: string) => {
@@ -148,7 +161,13 @@ export function WhereItRuns({
       setErr(t("whereRuns.enterAddress"));
       return;
     }
-    void run({ where: "own", address: entered, bearer: token, name: name ?? hostOf(entered) });
+    const target: RunTarget = { where: "own", address: entered, bearer: token, name: name ?? hostOf(entered) };
+    // Moving a wallet that exists away from where it runs asks first, as the other two places do.
+    if (confirm && !firstRun && current !== "own") {
+      setPending({ target, title: moveTitle(t, "own"), body: t("whereRuns.ownShares") });
+      return;
+    }
+    void run(target);
   };
 
   const toggleTor = (on: boolean) => {
@@ -274,7 +293,7 @@ export function WhereItRuns({
 
   return (
     <div className="where">
-      <h2 className="where-title">{t("whereRuns.title")}</h2>
+      {titled && <h2 className="where-title">{t("whereRuns.title")}</h2>}
       <p className="where-intro">{t("whereRuns.keysStay")}</p>
       <div className="where-cards" role="radiogroup" aria-label={t("whereRuns.title")}>
         {(deviceOk || deviceBlocked) &&

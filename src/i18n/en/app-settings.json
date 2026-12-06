@@ -23,7 +23,6 @@
     "confirmations_one": "{{count}} confirmation",
     "confirmations_other": "{{count}} confirmations",
     "awaitingConfirmation": "Broadcast · awaiting confirmation",
-    "confirmedOnChain": "Confirmed on the network",
     "privateLabel": "Private label",
     "labelPlaceholder": "Order, customer, purpose…",
     "labelSaved": "Saved on this device",
@@ -295,7 +294,8 @@
       "vote": "Type your PIN to vote",
       "keys": "Type your PIN to show your keys",
       "other": "Type your PIN to continue"
-    }
+    },
+    "explainVote": "Voting signs with your wallet's keys, so it asks for your PIN. Your coins stay in your wallet."
   },
   "displayCurrency": {
     "title": "Display currency",

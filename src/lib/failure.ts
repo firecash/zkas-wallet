@@ -52,5 +52,42 @@ export function serverText(raw: string): string | null {
   if (m.includes("there is no wallet in this browser")) return i18n.t("serverError.browserNoWallet");
   if (m.includes("refused to store the setting")) return i18n.t("serverError.browserStorage");
   if (m.includes("needs clearnet access")) return i18n.t("serverError.browserClearnet");
+  for (const [said, text] of VOTE_ERRORS) if (m.includes(said)) return text();
+  if (/^vote service answered \d+$/.test(m)) return i18n.t("voteError.serviceDown");
   return null;
 }
+
+/// What voting code (vote.ts, the wallet service's and the engine's vote routes) throws, in
+/// English for the code that reads it, said here as a sentence in the person's language. Matched
+/// on lower-case text; the first match wins.
+const VOTE_ERRORS: [string, () => string][] = [
+  ["vote-service-unavailable-on-tor", () => i18n.t("vote.torOff")],
+  ["vote service answered something that is not a list", () => i18n.t("voteError.serviceDown")],
+  ["not a poll id", () => i18n.t("voteError.notPollId")],
+  ["the service answered for another poll", () => i18n.t("voteError.serviceOtherPoll")],
+  ["the wallet answered for a different poll", () => i18n.t("voteError.walletOtherPoll")],
+  ["the wallet answered for a different roll", () => i18n.t("voteError.walletOtherRoll")],
+  ["a poll voted from a roll closes", () => i18n.t("voteError.rollNeedsClose")],
+  ["the quorum is not an amount of zkas", () => i18n.t("voteError.quorumAmount")],
+  ["connection dropped while the poll was being announced", () => i18n.t("voteError.lostAnnounce")],
+  ["connection dropped while the text was being published", () => i18n.t("voteError.lostText")],
+  ["connection dropped while the ballot was being posted", () => i18n.t("voteError.lostBallot")],
+  ["connection dropped while the reveal was being posted", () => i18n.t("voteError.lostReveal")],
+  ["connection dropped while the registration was being posted", () => i18n.t("voteError.lostRegistration")],
+  ["this poll belongs to another network", () => i18n.t("voteError.otherNetwork")],
+  ["the vote was planned for another poll", () => i18n.t("voteError.plannedOther")],
+  ["the poll has no such choice", () => i18n.t("voteError.noSuchChoice")],
+  ["this wallet holds no coins from the poll's snapshot", () => i18n.t("vote.noCoins")],
+  ["your coins changed since you confirmed", () => i18n.t("voteError.coinsChanged")],
+  ["the wallet built a different vote", () => i18n.t("voteError.builtOther")],
+  ["the wallet service prepared a different vote", () => i18n.t("voteError.preparedOther")],
+  ["the sealed ballot came back without its reveal", () => i18n.t("voteError.noReveal")],
+  ["the ballot's weight differs from the amount you confirmed", () => i18n.t("voteError.weightDiffers")],
+  ["nobody posts ballots for this poll right now", () => i18n.t("vote.noRelay")],
+  ["an earlier attempt to post this ballot may still be on its way", () => i18n.t("voteError.earlierOnItsWay")],
+  ["prepared a registration for another roll", () => i18n.t("voteError.registrationOther")],
+  ["the registration's weight differs from the amount shown", () => i18n.t("voteError.registrationWeight")],
+  ["the transfer was built for another roll", () => i18n.t("voteError.transferOther")],
+  ["pool records do not lead to the poll's pool root", () => i18n.t("voteError.poolMismatch")],
+  ["seed_required", () => i18n.t("voteError.noKey")],
+];

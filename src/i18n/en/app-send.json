@@ -210,8 +210,8 @@
     "sentTo": "Sent to {{name}}",
     "confirming": "Confirming",
     "searchAria": "Search payments",
-    "votesCount_one": "{{count}} vote",
-    "votesCount_other": "{{count}} votes",
+    "votesCount_one": "Voting · {{count}}",
+    "votesCount_other": "Voting · {{count}}",
     "showEverything": "Show everything",
     "waitsForConnection": "History shows here when the wallet reconnects."
   },
@@ -492,7 +492,6 @@
     "aPoll": "in a poll",
     "aRoll": "on a voter roll",
     "fee": "fee {{fee}} ZKAS",
-    "feeMany": "fee {{fee}} ZKAS · {{count}} payments",
     "feeHidden": "fee ••••",
     "unknownPoll": "A poll this device has not listed yet",
     "unknownRoll": "A voter roll this device has not listed yet",
@@ -507,10 +506,16 @@
       "text": "You published the full proposal text, so anyone can read it."
     },
     "yourChoice": "Your choice",
-    "feesTotal": "Fees, all transactions",
+    "feesTotal": "Fees, all parts",
     "openPoll": "Open the poll",
     "openVote": "Open Vote",
     "privacy": "On the network this is a private payment: nobody can tell which wallet posted it.",
-    "transactions": "Transactions ({{count}})"
+    "explainVoted": "You voted “{{choice}}”. Your coins stayed in your wallet; you paid only the network fee.",
+    "explainUnknown": "This device does not know which answer this vote was for. Your coins stayed in your wallet; you paid only the network fee.",
+    "feeMany_one": "fee {{fee}} ZKAS · {{n}} part",
+    "feeMany_other": "fee {{fee}} ZKAS · {{n}} parts",
+    "parts_one": "{{n}} part",
+    "parts_other": "{{n}} parts",
+    "copyTx": "Copy transaction id"
   }
 }

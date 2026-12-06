@@ -99,7 +99,7 @@ async function passQuiz(revealFirst = true) {
   if (revealFirst) await userEvent.click(screen.getByRole("button", { name: /Tap to reveal/i }));
   await userEvent.click(screen.getByRole("button", { name: /I wrote them down/i }));
   await screen.findByText(/Check two words/i);
-  const labels = Array.from(document.querySelectorAll("label")).filter((l) => /^Word #\d+/.test(l.textContent ?? ""));
+  const labels = Array.from(document.querySelectorAll("label")).filter((l) => /^Word \d+/.test(l.textContent ?? ""));
   expect(labels).toHaveLength(2);
   for (const l of labels) {
     const n = Number((l.textContent ?? "").match(/\d+/)![0]);

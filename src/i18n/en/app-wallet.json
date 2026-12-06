@@ -118,7 +118,7 @@
     "openWallet": "Open wallet",
     "verifyTitle": "Check two words",
     "verifyIntro": "Pick them from your paper.",
-    "wordN": "Word #{{n}}",
+    "wordN": "Word {{n}}",
     "confirmOpen": "Done",
     "showAgain": "Show me the phrase again",
     "title": "Write down these 12 words",

@@ -2,7 +2,7 @@ import { useTranslation, Trans } from "react-i18next";
 import { elapsedSince } from "./lib/elapsed";
 import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARGIN } from "./lib/syncrate";
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
-import i18n, { currentLanguage, formatAmount, formatDate, languageName } from "./i18n";
+import i18n, { currentLanguage, formatAmount, formatDate, isolate, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
 import { groupByDay, relativeDay } from "./historyGroups";
@@ -44,8 +44,8 @@ import { isMaintenanceEnabled, setMaintenanceEnabled } from "./maintenance";
 import { estimateDuration, recordDuration, remainingLabel } from "./timing";
 import { forgetReceipts, loadBaseline, recordArrival, saveBaseline } from "./receipts";
 import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./history";
-import { foldVoteRows, pollByPrefix, voteOf } from "./voteActivity";
-import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivityView";
+import { foldVoteRows, shortFee, voteOf } from "./voteActivity";
+import { VoteDetail, VoteRowContent, voteRowText, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
 import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendJob, type SendMarker } from "./lib/sendjob";
@@ -3865,7 +3865,7 @@ function SeedBackup({
         </p>
         {quiz.map((w, i) => (
           <div key={w} style={{ marginTop: 14 }}>
-            <label id={`seed-q-${w}`}>{t("seedBackup.wordN", { n: w + 1 })}</label>
+            <label id={`seed-q-${w}`} className="seed-q">{t("seedBackup.wordN", { n: w + 1 })}</label>
             <div className="seed-choices" role="radiogroup" aria-labelledby={`seed-q-${w}`}>
               {options[i].map((opt) => (
                 <button
@@ -5072,7 +5072,7 @@ function TxDetail({
       <VoteDetail
         row={row as VoteRow}
         address={loadStatusCache()?.address ?? undefined}
-        f={{ time: when, fee: formatAmount((row.feeSompi / 1e8)), hidden: hide }}
+        f={{ time: when, fee: formatAmount((row.feeSompi / 1e8)), hidden: hide, fiat: fmtFiat(row.feeSompi / 1e8, price) }}
         onClose={onClose}
         onOpenPoll={(id) => {
           onClose();
@@ -5227,7 +5227,8 @@ function TxDetail({
   );
 }
 
-export function historyCsv(rows: ChainHistoryRow[]): string {
+type CsvRow = ChainHistoryRow & Partial<Pick<VoteRow, "voteAction" | "votePoll" | "voteTxids">> & { voteParts?: CsvRow[] };
+export function historyCsv(rows: CsvRow[]): string {
   // A memo is text from whoever paid you. A cell starting with = + - @ (or a tab / carriage
   // return) is run as a formula by Excel and LibreOffice, so it is prefixed with ' to stay text.
   const esc = (v: string) => {
@@ -5235,15 +5236,19 @@ export function historyCsv(rows: ChainHistoryRow[]): string {
     return `"${safe.replace(/"/g, '""')}"`;
   };
   const head = ["kind", "amount_zkas", "fee_zkas", "time_utc", "daa_score", "counterparty", "memo", "private_label", "txid"];
-  const lines = rows.map((r) =>
+  const address = loadStatusCache()?.address ?? undefined;
+  // One line per transaction: a vote folded into one row on screen is its parts here.
+  const lines = rows.flatMap((r) => r.voteParts ?? [r]).map((r) =>
     [
-      r.kind,
+      // A vote is its own kind, its memo what it did ("Voted · Yes in “…”"): exported as a
+      // payment of 0 to nobody, a spreadsheet read it as a send.
+      r.voteAction ? "vote" : r.kind,
       r.amountZkas.toFixed(8),
       (r.feeSompi / 1e8).toFixed(8),
       r.timestamp > 0 ? new Date(r.timestamp).toISOString() : "",
       String(r.daaScore),
       displayName(r.recipient, r.recipient ?? ""),
-      r.memo ?? "",
+      r.voteAction ? voteRowText(i18n.t, r as VoteRow, address) : (r.memo ?? ""),
       getTxLabel(r.txid),
       r.txid,
     ]
@@ -6063,6 +6068,7 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
     case "runs":
       body = (
         <WhereItRuns
+          titled={false}
           scanner={(onResult, onClose) => <QrScanner onResult={onResult} onClose={onClose} />}
           advanced={() => openSettings("runs-adv")}
           background={bgSyncAvailable() ? <BackgroundSyncRow /> : null}
@@ -8164,6 +8170,12 @@ function Send({
   if (confirming && pinStep) {
     return (
       <div className="card send-view send-pin">
+        {/* Back goes to Review (on a desktop the panel's own link said "History" and left the
+            payment). */}
+        <button type="button" className="linkbtn sheet-edit" onClick={() => setPinStep(null)}>
+          <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
+          {t("send.back")}
+        </button>
         <h2 className="sheet-title">{t("pinPolicy.ask.send")}</h2>
         <p className="send-sum send-pin-sum">{sumLine(amt, to.trim())}</p>
         <TypedLockGate intro={isBiometricConfigured() ? t("pinPolicy.explain") : ""} autoFocus busyRef={pinChecking} onVerified={() => void pinApproved()} onCancel={() => setPinStep(null)} />
@@ -9035,9 +9047,15 @@ const History = memo(function History({
   const chainRows = useMemo(
     () =>
       allRows.filter((r) => {
-        if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && r.kind !== kindFilter) return false;
+        // "Sent" lists payments: a vote is listed under Votes, not as a payment it never was.
+        if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && (r.kind !== kindFilter || !!r.voteAction)) return false;
         if (!needle) return true;
-        const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : r.voteAction ? (pollByPrefix(r.votePoll)?.title ?? "") : "";
+        // A vote is found by what it says (the answer, the poll, "vote") and by its fee.
+        const who = r.recipient
+          ? `${lookups.name(r.recipient, "")} ${r.recipient}`
+          : r.voteAction
+            ? `${voteRowText(t, r as VoteRow, loadStatusCache()?.address ?? undefined)} ${t("history.votes")} ${(r.feeSompi / 1e8).toFixed(8)} ${shortFee(r.feeSompi)}`
+            : "";
         return (
           who.toLowerCase().includes(needle) ||
           (r.memo ?? "").toLowerCase().includes(needle) ||
@@ -9046,7 +9064,7 @@ const History = memo(function History({
           r.txid.toLowerCase().includes(needle)
         );
       }),
-    [allRows, kindFilter, needle, lookups],
+    [allRows, kindFilter, needle, lookups, t],
   );
   // Device-local sends the chain scan hasn't caught up to yet stay on top as
   // 0-conf rows; once the chain reports the same transaction AS A SEND, the chain
@@ -9337,7 +9355,7 @@ const History = memo(function History({
       {/* Wide screens have room for the filter as chips; the same state as the sheet. */}
       {allRows.length > 3 && (
         <div className="segmented history-chips" role="group" aria-label={t("history.filterAria")}>
-          {(["all", "received", "sent", "coinbase"] as const).map((k) => (
+          {(allRows.some((r) => r.voteAction) ? (["all", "received", "sent", "coinbase", "votes"] as const) : (["all", "received", "sent", "coinbase"] as const)).map((k) => (
             <button key={k} type="button" className={kindFilter === k ? "on" : ""} aria-pressed={kindFilter === k} onClick={() => setKindFilter(k)}>
               {kindLabel(k)}
             </button>
@@ -9375,7 +9393,7 @@ const History = memo(function History({
             {g.items.map((it) => {
               if (it.kind === "row") return renderRow(it.item, it.index);
               const open = openVotes.has(g.key);
-              const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0) / 1e8;
+              const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0);
               return (
                 <Fragment key={`votes-${g.key}`}>
                   <button
@@ -9387,7 +9405,7 @@ const History = memo(function History({
                     <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
                     <span className="tx-body">
                       <span className="tx-title">{t("history.votesCount", { count: it.items.length })}</span>
-                      <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : formatAmount(fee) })}</span>
+                      <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : isolate(shortFee(fee)) })}</span>
                     </span>
                     <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
                   </button>

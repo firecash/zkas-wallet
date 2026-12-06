@@ -2719,8 +2719,9 @@ select { appearance: none; cursor: pointer; }
   .app-shell:not(.desktop-shell) .control-page { padding-top: calc(20px + env(safe-area-inset-top)); }
   .control-heading { align-items: center; }
   .control-heading p { display: none; }
-  /* Explore, Services and Mine keep their one line: it is the page's whole explanation. */
-  .explorer-page .control-heading p, .services-page .control-heading p, .mining-page .control-heading p { display: block; font-size: 14px; }
+  /* Explore, Services, Mine and Vote keep their one line: it is the page's whole explanation
+     (on Vote: "Voting spends nothing."). */
+  .explorer-page .control-heading p, .services-page .control-heading p, .mining-page .control-heading p, .vote-page .control-heading p { display: block; font-size: 14px; }
   .install-card { align-items: stretch; flex-direction: column; }
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3826,7 +3827,9 @@ body.reduced-effects .card.balance.fx-in::after { animation: none; opacity: 0.7;
 .vote-more { margin-top: 8px; }
 .vote-more > summary {
   cursor: pointer;
-  padding: 8px 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 12px 0;
   font-weight: 600;
   list-style: revert;
 }
@@ -3836,21 +3839,39 @@ body.reduced-effects .card.balance.fx-in::after { animation: none; opacity: 0.7;
 .memo-room.full { color: var(--ember); }
 
 /* Vote transactions in History (VoteActivity.tsx): what was done, in which poll, at what fee. */
-.txrow-vote { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ink); }
-.txrow-vote-head { min-width: 0; overflow-wrap: anywhere; }
+/* Three stacked lines, each the full width of the row: what was done, the poll, time and fee.
+   Words wrap between words (break-word, never anywhere), so a heading never stands one letter a
+   line. */
+.txrow-vote { display: block; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ink); overflow-wrap: break-word; }
+.txrow-vote-head { overflow-wrap: break-word; }
 .ballot-icon { flex: none; color: var(--ember-text); }
 .txrow-badge.vote { color: var(--ember-text); border: 1px solid var(--ember-line); background: var(--ember-soft); }
-.txrow-vote-poll { min-width: 0; overflow-wrap: anywhere; color: var(--ink); opacity: 0.85; }
-.txrow-vote-fee { flex: none; color: var(--muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.txrow-vote-poll { display: block; min-width: 0; overflow-wrap: break-word; color: var(--ink); opacity: 0.85; font: 400 13px/18px var(--sans); }
+.tx-meta.txrow-vote-meta { white-space: normal; overflow: visible; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
 .vote-detail-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ember-text); }
 .vote-detail-poll { font-size: 17px; font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
-.vote-detail-tx { background: none; border: 0; padding: 0; color: inherit; font-size: 12px; cursor: pointer; text-decoration: underline dotted; }
+.vote-detail-explain { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.vote-detail-txs { align-items: flex-start; }
+.vote-detail-txs .v { display: grid; gap: 4px; justify-items: end; }
+/* A transaction id copies on tap: a full 44 px target with a copy mark, "Copied" after. */
+.vote-detail-tx { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: inherit; font-size: 14px; cursor: pointer; }
+.vote-detail-copy { display: inline-flex; color: var(--muted); font-size: 13px; }
+.vote-detail-fiat { display: block; color: var(--muted); font-size: 13px; }
 
 /* Vote page: state line, your vote, the leading choice, empty and past polls. */
 .vote-state { display: flex; align-items: center; gap: 8px; }
 .vote-state-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
 .vote-state-dot.open { background: var(--good); box-shadow: 0 0 0 3px rgb(var(--good-rgb, 34 197 94) / 0.18); }
-.vote-state-dot.wait { background: var(--ember); }
+.vote-state-dot.wait { background: var(--muted); }
+.vote-state-dot.soon { background: transparent; border: 2px solid var(--muted); }
+.vote-when { margin-top: 2px !important; font-size: 14px; }
+/* A poll's outcome, or what a sealed poll can say before its close: the card's one bold line. */
+.vote-result { margin: 0; color: var(--ink) !important; font-weight: 600; font-size: 15px; }
+.vote-notice { font-size: 14px; }
+.vote-review { padding: 12px; border: 1px solid var(--ember-line); border-radius: var(--r-control); background: var(--ember-soft); }
+.vote-review p { margin: 0; color: var(--ink); }
+.vote-stale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.vote-page input, .vote-page select, .vote-page textarea { font-size: 16px; }
 .vote-mine-chip { display: inline-flex; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ember-text); border: 1px solid var(--ember-line); background: var(--ember-soft); }
 .vote-total.lead .vote-bar div { background: var(--good); }
 .vote-total:not(.lead) .vote-bar div { opacity: 0.55; }
@@ -4929,3 +4950,19 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
 .spage .contact-addr { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .avatar { background-color: var(--ember); }
 .srow-switch input[type="radio"] { flex: none; width: 44px; height: 44px; margin: 0; accent-color: var(--ember); }
+
+/* The send PIN step has its own Back (to Review); the desktop panel's "History" link would leave
+   the payment. */
+.action-sheet.is-panel:has(.send-pin) > .sheet-back { display: none; }
+
+/* Two-word check: "Word 4" at body size, the question each row of choices answers. */
+.seed-q { display: block; margin-bottom: 8px; font: 600 15px/20px var(--sans); color: var(--ink); text-transform: none; letter-spacing: 0; }
+
+/* Secret screens (the recovery phrase and its two-word check): opaque and the whole screen at
+   every width, nothing of the wallet behind or below them. The phrase sheet used to stop short
+   of the bottom on a 360 px phone with History showing under it. */
+.action-sheet-wrap.backup-sheet { background: var(--bg); align-items: stretch; }
+.action-sheet-wrap.backup-sheet > .sheet-scrim { background: var(--bg); animation: none; }
+.action-sheet-wrap.backup-sheet > .action-sheet,
+.action-sheet-wrap.backup-sheet > .action-sheet.full { height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+.action-sheet-wrap.backup-sheet > .action-sheet::before { display: none; }

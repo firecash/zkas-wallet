@@ -28,7 +28,6 @@
     "switch": "Switch",
     "move": "Move",
     "cancel": "Cancel",
-    "moveTitle": "Move your wallet: {{place}}?",
     "thisComputerNode": "This computer's node",
     "nodeAddress": "Node address",
     "serverAddress": "Server address",
@@ -59,7 +58,12 @@
     "shortPhone": "This phone",
     "shortBrowser": "This browser",
     "shortComputer": "This computer",
-    "shortOwn": "My server"
+    "shortOwn": "My server",
+    "moveToBrowser": "Move your wallet to this browser?",
+    "moveToPhone": "Move your wallet to this phone?",
+    "moveToComputer": "Move your wallet to this computer?",
+    "moveToService": "Move your wallet to the ZKas wallet service?",
+    "moveToOwn": "Move your wallet to your own server?"
   },
   "moving": {
     "title": "Moving your wallet",

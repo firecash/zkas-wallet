@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { formatAmount } from "../i18n";
+import { formatAmount, formatDate, isolate } from "../i18n";
 import type { TFunction } from "i18next";
 import { choicesVoted } from "../voteActivity";
 import { api, type Status } from "../api";
-import { resolveDeviceSeed } from "../lib/deviceseed";
+import { PIN_REQUIRED, resolveDeviceSeed } from "../lib/deviceseed";
 import { PinCancelled, protect, withProtected, type Lease } from "../pinpolicy";
 import { failureText } from "../lib/failure";
+import { useToast } from "../toast";
 import { safeText } from "../lib/safetext";
 import { copyText, networkOf } from "../lib/utils";
 import { isWatchOnly } from "../lib/watchonly";
@@ -91,8 +92,15 @@ function ShareLink({ id }: { id: string }) {
 function zkas(sompi: bigint, decimals = 2): string {
   const whole = sompi / 100_000_000n;
   const fraction = (sompi % 100_000_000n).toString().padStart(8, "0").slice(0, decimals).replace(/0+$/, "");
-  return formatAmount(`${whole}${fraction ? `.${fraction}` : ""}`);
+  return isolate(formatAmount(`${whole}${fraction ? `.${fraction}` : ""}`));
 }
+
+/** A count inside a sentence ("412 votes counted"): grouped as the language writes numbers. */
+const num = (n: number) => isolate(formatAmount(String(n)));
+
+/** The network fee of one registration on a voter roll, about (ZKAS): each is a payment of its
+ *  own, like a ballot this wallet posts (they cost about 0.2). Shown before Register. */
+const REGISTRATION_FEE_SOMPI = 21_000_000n;
 
 /** After the close, how long (DAA, ~1 h on mainnet) a count may still move: late ballots mined just
  *  before the close. Past it a poll is shown as finished, whatever the service's flag says. */
@@ -249,7 +257,7 @@ function CreatePoll({ status, rolls, onMade }: { status: Status | null; rolls: R
       if (!fresh) throw new Error(t(got === "preparing" ? "vote.createPreparing" : "vote.createNone"));
       setOffer(fresh);
       const d = Number(days);
-      if (!never && !(d > 0 && d <= 3650)) throw new Error(t("vote.createDays"));
+      if (!never && !(d > 0 && d <= 3650)) throw new Error(t("vote.daysBad", { max: num(3650) }));
       setMade(await draftPoll({ ...draft, choices: choices.split(/\r?\n/), days: never && !roll ? null : d, roll: roll?.id }, fresh, networkOf(status)));
     } catch (e) {
       setError(failureText(e));
@@ -423,11 +431,13 @@ function RevealBox({ poll, status }: { poll: Poll; status: Status | null }) {
  *  browser's engine or by the wallet service (this device signs it); votes are built here. */
 /** Delegation on a roll that allows it, once its pool has formed: this wallet's vote address to
  *  hand out, and a field to pass this wallet's registered weight to someone else's. */
-function Delegate({ roll, status }: { roll: Roll; status: Status | null }) {
+function Delegate({ roll, status, registered }: { roll: Roll; status: Status | null; registered: bigint }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
   const [mine, setMine] = useState("");
   const [to, setTo] = useState("");
+  // The address typed, held for the confirm step: nothing is given away on one tap.
+  const [review, setReview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(delegations(address, roll.id));
@@ -445,6 +455,8 @@ function Delegate({ roll, status }: { roll: Roll; status: Status | null }) {
     }
   };
   const moved = done.reduce((a, d) => a + BigInt(d.weight_sompi), 0n);
+  const left = registered > moved ? registered - moved : 0n;
+  const typed = to.trim().toLowerCase();
   return (
     <div className="vote-mine">
       <strong>{t("vote.delegateTitle")}</strong>
@@ -454,11 +466,19 @@ function Delegate({ roll, status }: { roll: Roll; status: Status | null }) {
       ) : (
         <button className="btn ghost" disabled={busy} onClick={() => void voteGuard(() => run(async (seed) => setMine(await myVoteAddress(seed, roll))))}>{t("vote.delegateShowMine")}</button>
       )}
-      <div className="vote-confirm">
-        <input className="mono" value={to} onChange={(e) => setTo(e.target.value)} placeholder={t("vote.delegateTo")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={90} />
-        <button className="btn" disabled={busy || to.trim().length !== 86} onClick={() => void voteGuard(() => run(async (seed) => { await delegate(seed, address, roll, to); setTo(""); }))}>{t("vote.delegateButton")}</button>
-      </div>
-      {moved > 0n && <div className="msg ok">{t("vote.delegateDone", { amount: zkas(moved, 8) })}</div>}
+      {review ? (
+        <div className="vote-confirm vote-review" role="group" aria-label={t("vote.delegateTitle")}>
+          <p>{t("vote.delegateConfirm", { amount: zkas(left, 8), address: isolate(`${review.slice(0, 10)}…${review.slice(-6)}`) })}</p>
+          <button className="btn" disabled={busy} onClick={() => void voteGuard(() => run(async (seed) => { await delegate(seed, address, roll, review); setTo(""); setReview(""); }))}>{t("vote.delegateButton")}</button>
+          <button className="btn ghost" disabled={busy} onClick={() => setReview("")}>{t("vote.cancel")}</button>
+        </div>
+      ) : (
+        <div className="vote-confirm">
+          <input className="mono" value={to} onChange={(e) => setTo(e.target.value)} placeholder={t("vote.delegateTo")} aria-label={t("vote.delegateTo")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={90} />
+          <button className="btn" disabled={busy || typed.length !== 86 || left === 0n} onClick={() => setReview(typed)}>{t("vote.delegateButton")}</button>
+        </div>
+      )}
+      {moved > 0n && <div className="msg ok">{t("vote.delegateDone", { amount: zkas(moved, 8) })} {t("vote.delegateLeft", { amount: zkas(left, 8) })}</div>}
       {error && <div className="control-error">{error}</div>}
     </div>
   );
@@ -467,10 +487,14 @@ function Delegate({ roll, status }: { roll: Roll; status: Status | null }) {
 function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
-  const [mine, setMine] = useState<Record<string, { registered: bigint; free: bigint; leftover: bigint }>>({});
+  const [mine, setMine] = useState<Record<string, { registered: bigint; free: bigint; leftover: bigint; parts: number }>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
-  // Register in standard sizes (the default): a vote's weight then points at nobody.
+  // A roll's coins are read with the vote key: in a view-only session that waits for the PIN.
+  const [needPin, setNeedPin] = useState(false);
+  // The roll whose Register button was pressed: the confirm step shows the amount and the fee.
+  const [confirming, setConfirming] = useState<string | null>(null);
+  // Register in common sizes (the default): a vote's amount then points at nobody.
   const [hide, setHide] = useState(true);
   // Redraw after a release (the reservation store is not React state).
   const [, setTick] = useState(0);
@@ -478,13 +502,18 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
   const synced = !!status?.synced && !!address;
   const load = useCallback(async () => {
     if (!synced) return;
-    const out: Record<string, { registered: bigint; free: bigint; leftover: bigint }> = {};
+    const out: Record<string, { registered: bigint; free: bigint; leftover: bigint; parts: number }> = {};
+    let pin = false;
     for (const r of rolls) {
-      const st = await rollStanding(address, r).catch(() => null);
+      const st = await rollStanding(address, r).catch((e: unknown) => {
+        if ((e as Error)?.message === PIN_REQUIRED) pin = true;
+        return null;
+      });
       if (!st) continue;
       const cover = await standardCover(st.groups.slice(0, 4)).catch(() => null);
-      out[r.id] = { registered: st.registered, free: st.free, leftover: cover?.leftover ?? 0n };
+      out[r.id] = { registered: st.registered, free: st.free, leftover: cover?.leftover ?? 0n, parts: Math.min(4, st.groups.length) };
     }
+    setNeedPin(pin);
     setMine(out);
   }, [address, rolls, synced]);
   useEffect(() => {
@@ -497,6 +526,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
     try {
       const seed = await resolveDeviceSeed(address);
       await registerOnRoll(seed, address, r, hide ? 4 : 1, 4, networkOf(status));
+      setConfirming(null);
     } catch (e) {
       setError(failureText(e));
     } finally {
@@ -505,8 +535,14 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
     }
   };
   return (
-    <section className="control-card vote-poll">
+    <section className="control-card vote-poll vote-rolls">
       <div className="card-title-row"><div><h2>{t("vote.rollsTitle")}</h2><p>{t("vote.rollIntro")}</p></div></div>
+      {needPin && (
+        <div className="vote-mine">
+          <p className="subtle">{t("vote.pinToSee")}</p>
+          <button className="btn ghost" onClick={() => void voteGuard(load)}>{t("vote.typePin")}</button>
+        </div>
+      )}
       {rolls.map((r) => {
         const m = mine[r.id];
         return (
@@ -528,17 +564,26 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
               </button>
             )}
             {r.registering && m && m.free === 0n && m.registered === 0n && <p className="subtle">{t("vote.rollNothing")}</p>}
+            {r.registering && m && m.free > 0n && isWatchOnly() && <p className="subtle">{t("vote.watchOnly")}</p>}
             {r.registering && m && m.free > 0n && !isWatchOnly() && (
-              <>
-                <label className="vote-choice">
-                  <input type="checkbox" checked={hide} disabled={busy !== null} onChange={(e) => setHide(e.target.checked)} />
-                  <span>{t("vote.rollHide")}</span>
-                </label>
-                <p className="subtle">{hide ? t("vote.rollHideHint", { amount: zkas(m.leftover, 8) }) : t("vote.rollExactHint")}</p>
-                <button className="btn" disabled={busy !== null} onClick={() => void voteGuard(() => register(r))}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
-              </>
+              confirming === r.id ? (
+                <div className="vote-confirm vote-review" role="group" aria-label={t("vote.rollsTitle")}>
+                  <p>{t("vote.rollConfirm", { amount: zkas(m.free, 8), fee: zkas(REGISTRATION_FEE_SOMPI * BigInt(Math.max(1, m.parts))) })}</p>
+                  <button className="btn" disabled={busy !== null} onClick={() => void voteGuard(() => register(r))}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
+                  <button className="btn ghost" disabled={busy !== null} onClick={() => setConfirming(null)}>{t("vote.cancel")}</button>
+                </div>
+              ) : (
+                <>
+                  <label className="vote-choice">
+                    <input type="checkbox" checked={hide} disabled={busy !== null} onChange={(e) => setHide(e.target.checked)} />
+                    <span>{t("vote.rollHide")}</span>
+                  </label>
+                  <p className="subtle">{hide ? t("vote.rollHideHint", { amount: zkas(m.leftover, 8) }) : t("vote.rollExactHint")}</p>
+                  <button className="btn" disabled={busy !== null} onClick={() => setConfirming(r.id)}>{t("vote.rollRegisterButton", { amount: zkas(m.free, 8) })}</button>
+                </>
+              )
             )}
-            <Delegate roll={r} status={status} />
+            <Delegate roll={r} status={status} registered={m?.registered ?? 0n} />
           </div>
         );
       })}
@@ -580,12 +625,22 @@ function Totals({ poll }: { poll: Poll }) {
   const { t } = useTranslation();
   const totals = poll.totals_sompi.map((v) => BigInt(v));
   const sum = totals.reduce((a, b) => a + b, 0n);
-  // Counted and still-sealed weight as a share of every coin that existed at the snapshot, to two
-  // places. The service's figure is its word, like the count itself; anyone can recompute both.
+  let sealedSompi = 0n;
+  try {
+    sealedSompi = BigInt(poll.sealed_sompi ?? "0");
+  } catch {
+    sealedSompi = 0n;
+  }
+  // Counted and still-sealed weight as a share of every coin that existed at the snapshot. The
+  // service's figure is its word, like the count itself; anyone can recompute both. A share under
+  // 0.01% reads "under 0.01%", never "0.00%" beside coins that did vote.
   let turnout: string | null = null;
   try {
     const supply = BigInt(poll.supply_sompi ?? "0");
-    if (supply > 0n) turnout = (Number(((sum + BigInt(poll.sealed_sompi ?? "0")) * 1_000_000n) / supply) / 10_000).toFixed(2);
+    if (supply > 0n) {
+      const share = Number(((sum + sealedSompi) * 1_000_000n) / supply) / 10_000;
+      turnout = sum + sealedSompi > 0n && share < 0.01 ? t("vote.turnoutTiny", { percent: isolate(formatAmount("0.01")) }) : t("vote.turnout", { percent: isolate(formatAmount(share.toFixed(2))) });
+    }
   } catch {
     turnout = null;
   }
@@ -596,34 +651,56 @@ function Totals({ poll }: { poll: Poll }) {
   } catch {
     quorum = 0n;
   }
-  const lead = sum > 0n ? totals.reduce((best, v, i) => (v > totals[best] ? i : best), 0) : -1;
   const done = finished(poll);
-  if (sum === 0n && !poll.open && poll.ready && BigInt(poll.sealed_sompi ?? "0") === 0n) {
+  const quorumLine = quorum > 0n && (
+    <p className="subtle">{t("vote.quorumLine", { amount: zkas(quorum) })} {sum >= quorum ? t("vote.quorumMet") : done ? "" : t("vote.quorumNotYet")}</p>
+  );
+  // A sealed poll that is still open: every answer reads 0 until the close, so bars and per-answer
+  // figures would show a count that does not exist. Said as what is known: how much has voted.
+  if (poll.info.sealed && !done && (poll.open || poll.tip_daa < poll.info.close_daa)) {
+    return (
+      <div className="vote-totals">
+        <p className="vote-result">{sealedSompi > 0n ? t("vote.sealedSoFar", { amount: zkas(sealedSompi) }) : t("vote.sealedNone")}</p>
+        {turnout !== null && sealedSompi > 0n && <p className="subtle">{turnout}</p>}
+        {quorumLine}
+      </div>
+    );
+  }
+  if (sum === 0n && !poll.open && poll.ready && sealedSompi === 0n) {
     return (
       <div className="vote-totals">
         <p className="vote-empty">{done ? t("vote.noBallotsFinal") : t("vote.noBallotsYet")}</p>
       </div>
     );
   }
+  const top = totals.reduce((best, v) => (v > best ? v : best), 0n);
+  const tied = sum > 0n && totals.filter((v) => v === top).length > 1;
+  // A result exists only when the poll is over, something was counted, its quorum (if any) was
+  // met and one answer leads alone. "Won" is never shown beside a poll that, by its own rule,
+  // has no result.
+  const noQuorum = quorum > 0n && sum < quorum;
+  const lead = sum > 0n && !tied ? totals.indexOf(top) : -1;
   return (
     <div className="vote-totals">
+      {done && noQuorum && <p className="vote-result">{t("vote.noResultQuorum")}</p>}
+      {done && !noQuorum && tied && <p className="vote-result">{t("vote.tie")}</p>}
       {poll.info.choices.map((choice, i) => {
         const percent = sum > 0n ? Number((totals[i] * 1000n) / sum) / 10 : 0;
-        const leading = i === lead && totals.filter((v) => v === totals[lead]).length === 1;
+        const leading = i === lead;
         return (
-          <div className={"vote-total" + (leading ? " lead" : "")} key={i}>
+          <div className={"vote-total" + (leading && !(done && noQuorum) ? " lead" : "")} key={i}>
             <div className="vote-total-head">
-              <strong dir="auto">{choice}{leading && done && <span className="vote-won">{t("vote.won")}</span>}</strong>
-              <span>{t("vote.choiceLine", { amount: zkas(totals[i]), percent })}</span>
+              <strong dir="auto">{choice}{leading && done && !noQuorum && <span className="vote-won">{t("vote.won")}</span>}</strong>
+              <span>{t("vote.choiceLine", { amount: zkas(totals[i]), percent: isolate(formatAmount(percent.toFixed(1))) })}</span>
             </div>
             <div className="vote-bar"><div style={{ width: `${percent}%` }} /></div>
           </div>
         );
       })}
-      <p className="subtle">{poll.ready ? t("vote.counted", { count: poll.ballots_counted }) : t("vote.statePreparing")}</p>
-      {poll.info.sealed && BigInt(poll.sealed_sompi ?? "0") > 0n && <p className="subtle">{t("vote.sealedWeight", { amount: zkas(BigInt(poll.sealed_sompi ?? "0")) })}</p>}
-      {turnout !== null && <p className="subtle">{t("vote.turnout", { percent: turnout })}</p>}
-      {quorum > 0n && <p className="subtle">{t("vote.quorumLine", { amount: zkas(quorum) })} {sum >= quorum ? t("vote.quorumMet") : poll.final ? t("vote.quorumFailed") : t("vote.quorumNotYet")}</p>}
+      <p className="subtle">{poll.ready ? t("vote.counted", { count: poll.ballots_counted, n: num(poll.ballots_counted) }) : t("vote.statePreparing")}</p>
+      {poll.info.sealed && sealedSompi > 0n && <p className="subtle">{t("vote.sealedWeight", { amount: zkas(sealedSompi) })}</p>}
+      {turnout !== null && <p className="subtle">{turnout}</p>}
+      {quorumLine}
     </div>
   );
 }
@@ -651,6 +728,17 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  // A private poll reads its pool with the vote key: in a session the fingerprint opened for
+  // viewing only, that key waits for the typed PIN. Asked for by a button, never on load.
+  const [needPin, setNeedPin] = useState(false);
+  const toast = useToast();
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   // Sealed polls: keep the reveal on this device instead of handing it to the relay.
   const [keepReveal, setKeepReveal] = useState(false);
   // Private polls: also vote the odd-sized remainder of a standard-size registration.
@@ -662,6 +750,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     if (!synced) return;
     try {
       const s = await standing(address, poll.info, poll.poll_hex, oddToo);
+      setNeedPin(false);
       setMine(s);
       if (!s.cast.some((b) => b.txid)) return;
       const seen = await ballotOutcomes(poll.id).catch(() => null);
@@ -673,6 +762,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       // Right after a page load the status can say "synced" (from the last session) before the
       // engine in this browser is running: not an error to show, asked again in a moment.
       if (/still starting in this browser/.test(String((e as Error)?.message ?? e))) setRetry((n) => n + 1);
+      else if ((e as Error)?.message === PIN_REQUIRED) setNeedPin(true);
       else setError(failureText(e));
     }
   }, [address, oddToo, poll.current, poll.id, poll.info, poll.poll_hex, synced]);
@@ -686,6 +776,19 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     const timer = window.setTimeout(() => void load(), 3_000);
     return () => clearTimeout(timer);
   }, [retry, load]);
+
+  // A vote being prepared lives in this page: closing the tab or the app stops it. The browser
+  // asks before it unloads; moving to another screen of the wallet lets it finish and says how
+  // it ended in a toast.
+  useEffect(() => {
+    if (!busy) return;
+    const hold = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", hold);
+    return () => window.removeEventListener("beforeunload", hold);
+  }, [busy]);
 
   const review = async () => {
     if (choice === null) return;
@@ -728,18 +831,29 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       const seed = await resolveDeviceSeed(address);
       const r = await castVote(seed, networkOf(status), address, poll.poll_hex, poll.relay, approved, (s, i, total) => setStage({ stage: s, n: i + 1, total }), keepReveal);
       const parts: string[] = [];
-      if (r.posted) parts.push(t("vote.done", { count: r.posted, amount: zkas(r.weightSompi, 8) }));
-      if (r.alreadyVoted) parts.push(t("vote.alreadyVoted", { count: r.alreadyVoted }));
-      if (r.remaining) parts.push(t("vote.remaining", { count: r.remaining }));
+      if (r.posted) parts.push(r.posted === 1 ? t("vote.doneOne", { amount: zkas(r.weightSompi, 8) }) : t("vote.done", { count: r.posted, n: num(r.posted), amount: zkas(r.weightSompi, 8) }));
+      if (r.alreadyVoted) parts.push(t("vote.alreadyVoted", { count: r.alreadyVoted, n: num(r.alreadyVoted) }));
+      if (r.remaining) parts.push(t("vote.remaining", { count: r.remaining, n: num(r.remaining) }));
       setMessage(parts.join(" "));
-      if (r.stopped) setError(r.stopped);
+      if (r.stopped) setError(failureText(r.stopped));
+      if (!mounted.current) toast.show(r.stopped ? "bad" : "good", parts.join(" ") || t("vote.title"), r.stopped ? failureText(r.stopped) : undefined);
       onVoted();
     } catch (e) {
       const cause = e instanceof NotPosted ? e.reason : (e as Error);
       const code = cause instanceof VoteServiceError ? cause.code : undefined;
-      if (code === "not_open") setError(t("vote.notOpen"));
-      else if (e instanceof NotPosted) setError(t("vote.savedNotPosted", { error: code === "no_relay" ? t("vote.noRelay") : failureText(cause) }));
-      else setError(failureText(cause));
+      const said = code === "no_relay" ? t("vote.noRelay") : failureText(cause);
+      // "Saved on this device" only when a finished ballot really is: one that failed before it
+      // was built leaves nothing to keep, and saying otherwise promised a vote that did not exist.
+      const text =
+        code === "not_open"
+          ? t("vote.notOpen")
+          : e instanceof NotPosted && e.saved
+            ? t("vote.savedNotPosted", { error: said })
+            : said === t("serverError.noNode")
+              ? t("vote.notSentNoNode")
+              : t("vote.notSent", { error: said });
+      setError(text);
+      if (!mounted.current) toast.show("bad", text);
     } finally {
       lease?.release();
       setStage(null);
@@ -748,6 +862,14 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   };
 
   if (!synced) return <p className="subtle">{t("vote.notSynced")}</p>;
+  if (!mine && needPin) {
+    return (
+      <div className="vote-mine">
+        <p className="subtle">{t("vote.pinToSee")}</p>
+        <button className="btn ghost" onClick={() => void voteGuard(load)}>{t("vote.typePin")}</button>
+      </div>
+    );
+  }
   if (!mine) return error ? <div className="control-error">{error}</div> : <p className="subtle">{t("vote.checking")}</p>;
   const posted = mine.cast.filter((b) => b.txid);
   const elsewhere = mine.cast.filter((b) => b.elsewhere).reduce((s, b) => s + BigInt(b.weight_sompi), 0n);
@@ -806,7 +928,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       {mine.spentSinceSnapshot && <p className="subtle">{t("vote.spentSince")}</p>}
       {canVote && (
         <>
-          {mine.freeBallots > 0 && <p>{t("vote.yourWeight", { amount: zkas(mine.freeSompi, 8) })}{mine.freeBallots > 1 ? ` ${t("vote.ballotsNeeded", { count: mine.freeBallots })}` : ""}</p>}
+          {mine.freeBallots > 0 && <p>{t("vote.yourWeight", { amount: zkas(mine.freeSompi, 8) })}{mine.freeBallots > 1 ? ` ${t("vote.ballotsNeeded", { count: mine.freeBallots, n: num(mine.freeBallots) })}` : ""}</p>}
           <div className="vote-choices" role="radiogroup">
             {poll.info.choices.map((name, i) => (
               <label key={i} className={choice === i ? "vote-choice active" : "vote-choice"}>
@@ -815,7 +937,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
               </label>
             ))}
           </div>
-          <p className="subtle">
+          <p className="subtle vote-notice">
             {poll.info.roll ? t("vote.privateNotice") : poll.info.sealed ? t("vote.sealedNotice") : poll.info.revote ? t("vote.publicNoticeRevote") : t("vote.publicNotice")}
             {browser || poll.info.roll ? "" : ` ${t("vote.serviceNotice")}`}
           </p>
@@ -837,12 +959,27 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
       {error && <div className="control-error">{error}</div>}
       {message && <div className="msg ok">{message}</div>}
       {canVote && (busy ? (
-        <button className="btn" disabled>{t(stage.stage === "proving" ? "vote.stageProving" : stage.stage === "signing" ? "vote.stageSigning" : "vote.stagePosting", { n: stage.n, total: stage.total })}</button>
+        <div className="vote-confirm" role="status">
+          <button className="btn" disabled>
+            {stage.total === 1
+              ? stage.stage === "proving"
+                ? t("vote.stageProvingOne")
+                : stage.stage === "signing"
+                  ? t("vote.stageSigningOne")
+                  : t("vote.stagePostingOne")
+              : stage.stage === "proving"
+                ? t("vote.stageProving", { count: stage.total, n: num(stage.n), total: num(stage.total) })
+                : stage.stage === "signing"
+                  ? t("vote.stageSigning", { count: stage.total, n: num(stage.n), total: num(stage.total) })
+                  : t("vote.stagePosting", { count: stage.total, n: num(stage.n), total: num(stage.total) })}
+          </button>
+          <p className="subtle">{t("vote.keepOpen")}</p>
+        </div>
       ) : plan && plan.choice === choice && plan.groups.length > 0 ? (
         <div className="vote-confirm">
           <button className="btn" onClick={() => void cast()}>{t("vote.confirm", { choice: poll.info.choices[plan.choice], amount: zkas(plan.weightSompi, 8) })}</button>
           <button className="btn ghost" onClick={() => setPlan(null)}>{t("vote.cancel")}</button>
-          {plan.remaining > 0 && <p className="subtle">{t("vote.remaining", { count: plan.remaining })}</p>}
+          {plan.remaining > 0 && <p className="subtle">{t("vote.remaining", { count: plan.remaining, n: num(plan.remaining) })}</p>}
         </div>
       ) : (
         <button className="btn" disabled={choice === null || !canPost || feeWaits} onClick={() => void review()}>{choice === null ? t("vote.choose") : t("vote.voteButton", { choice: poll.info.choices[choice] })}</button>
@@ -871,6 +1008,8 @@ export function Vote() {
   const [polls, setPolls] = useState<Poll[] | null>(null);
   const [rolls, setRolls] = useState<Roll[]>([]);
   const [failed, setFailed] = useState(false);
+  // When the list on screen was last read: a failed refresh keeps it and says how old it is.
+  const [loadedAt, setLoadedAt] = useState(0);
   const inFlight = useRef(false);
   const reachable = voteServiceBase() !== null;
   useEffect(() => {
@@ -894,6 +1033,7 @@ export function Vote() {
       setPolls(listed);
       setRolls((await listRolls()).map((r) => ({ ...r, info: { ...r.info, title: safeText(r.info.title) } })));
       setFailed(false);
+      setLoadedAt(Date.now());
     } catch {
       // The last list stays on screen through a failed refresh.
       setFailed(true);
@@ -993,10 +1133,14 @@ export function Vote() {
             <div>
               <h2 dir="auto">{poll.info.title}</h2>
               <p className="vote-state">
-                <span className={"vote-state-dot " + (poll.open ? "open" : finished(poll) ? "done" : "wait")} />
+                <span className={"vote-state-dot " + (poll.open ? "open" : finished(poll) ? "done" : poll.tip_daa < poll.info.open_daa ? "soon" : "wait")} />
                 {stateLine(t, poll)}
               </p>
-              {mine.length > 0 && <span className="vote-mine-chip" dir="auto">{t("vote.youVoted", { choice: mine.join(", ") })}</span>}
+              {/* The close as a date and time too: "about 9 hours" alone gives nothing to plan by. */}
+              {poll.open && !poll.info.never_closes && poll.info.close_daa > poll.tip_daa && (
+                <p className="subtle vote-when">{t("vote.closesOn", { date: formatDate(Date.now() + (poll.info.close_daa - poll.tip_daa) * 1000) })}</p>
+              )}
+              {mine.length > 0 && <span className="vote-mine-chip" dir="auto">{t("vote.youVoted", { choice: mine.join(" + ") })}</span>}
             </div>
           </div>
           {poll.unlisted && (
@@ -1011,18 +1155,36 @@ export function Vote() {
           <Totals poll={poll} />
           <OtherCounters poll={poll} />
           {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} />}
+          {poll.open && poll.ready && isWatchOnly() && <p className="subtle vote-mine">{t("vote.watchOnly")}</p>}
           {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}
           {!poll.info.roll && <div className="vote-confirm"><ShareLink id={poll.id} /></div>}
         </section>
     );
   };
-  const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? t("vote.none") : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
+  // Not reached is not empty: "There are no polls right now" over a dead connection told people
+  // there was nothing to vote on.
+  const unreachable = reachable && polls === null && failed;
+  const empty = !reachable ? t("vote.torOff") : polls === null ? (failed ? "" : t("vote.loading")) : polls.length === 0 ? t("vote.none") : "";
   return (
     <main className="control-page vote-page">
       <div className="control-heading"><div><span className="eyebrow">{t("vote.eyebrow")}</span><h1>{t("vote.title")}</h1><p>{t("vote.intro")}</p></div></div>
       {empty && <section className="control-card"><p className="subtle">{empty}</p></section>}
-      <Rolls rolls={rolls} status={status} />
+      {unreachable && (
+        <section className="control-card vote-poll" role="alert">
+          <p>{t("vote.loadFailed")}</p>
+          <div className="vote-confirm"><button className="btn ghost" onClick={() => void refresh()}>{t("vote.createRetry")}</button></div>
+        </section>
+      )}
+      {/* The list on screen, kept through a failed refresh: said to be old, with its age. */}
+      {failed && polls !== null && loadedAt > 0 && (
+        <div className="inline-warning vote-stale" role="status">
+          {t("vote.stale", { time: about(t, Math.max(60, Math.round((Date.now() - loadedAt) / 1000))) })}{" "}
+          <button type="button" className="linkbtn" onClick={() => void refresh()}>{t("vote.createRetry")}</button>
+        </div>
+      )}
       {active.map((poll) => card(poll))}
+      {/* Voter rolls after the open polls: on a phone the rolls used to fill the first screen. */}
+      <Rolls rolls={rolls} status={status} />
       {polls !== null && active.length === 0 && past.length > 0 && (
         <section className="control-card vote-nothing-open"><p>{t("vote.noneOpen")}</p></section>
       )}
@@ -1032,7 +1194,7 @@ export function Vote() {
           {past.map((poll) => card(poll))}
         </details>
       )}
-      {reachable && (
+      {reachable && polls !== null && (
         <section className="control-card vote-poll">
           <details className="vote-more" open={!!openError}>
             <summary>{t("vote.openTitle")}</summary>
@@ -1044,7 +1206,7 @@ export function Vote() {
           {openError && <div className="control-error">{openError}</div>}
         </section>
       )}
-      {reachable && <CreatePoll status={status} rolls={rolls} onMade={() => void refresh()} />}
+      {reachable && polls !== null && <CreatePoll status={status} rolls={rolls} onMade={() => void refresh()} />}
       {/* Who lists and counts the polls, and whom to check that count against: set once by the
           few who care, folded away for everyone else. Open while one is set by hand. */}
       <section className="control-card vote-poll">
