@@ -2,7 +2,7 @@
 // the ZKAS balance, its fiat value, spendable, and history figures — for shoulder
 // surfers. Persisted in localStorage and shared across all mounts so one tap of
 // the eye hides everything at once.
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const KEY = "hide_balances";
 export const MASK = "••••••";
@@ -45,13 +45,10 @@ export function toggleBalancesHidden(): void {
 
 /// Current hidden state, re-rendering the caller whenever the eye is toggled
 /// anywhere in the app.
+///
+/// An external-store subscription: no state, no effect and no catch-up render per caller on
+/// mount. History has five callers per row (the parts of a row the eye changes), so a list of
+/// 100 rows mounted 500 effects and as many state hooks the old way.
 export function useHideBalances(): boolean {
-  const [h, setH] = useState(hidden);
-  useEffect(() => {
-    const on = () => setH(hidden);
-    subs.add(on);
-    on();
-    return () => { subs.delete(on); };
-  }, []);
-  return h;
+  return useSyncExternalStore(onHideBalancesChange, balancesHidden, balancesHidden);
 }
