@@ -7100,38 +7100,17 @@ function QrScanner({ onResult, onClose }: { onResult: (text: string) => void; on
 
   useEffect(() => {
     let stream: MediaStream | null = null;
-    let raf = 0;
     let done = false;
-    // jsQR is 130 KB — 38% of the wallet's main chunk — and the ONLY thing that
-    // uses it is this scanner, which mounts behind a deliberate tap. Loading it
-    // with the camera instead of with the app takes that weight off the landing
-    // screen for everyone who never scans anything.
-    let decode: typeof import("jsqr").default | null = null;
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    // The decoder (BarcodeDetector, else jsQR in a worker, 8 looks a second: see lib/qrscan.ts)
+    // and jsQR's 130 KB load with the camera, not with the app: only this scanner uses them.
+    let stopDecode: (() => void) | null = null;
+    const video = videoRef.current;
 
     const stop = () => {
       done = true;
-      cancelAnimationFrame(raf);
+      stopDecode?.();
       stream?.getTracks().forEach((t) => t.stop());
-    };
-
-    const tick = () => {
-      const v = videoRef.current;
-      if (done || !v || !ctx) return;
-      if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth) {
-        canvas.width = v.videoWidth;
-        canvas.height = v.videoHeight;
-        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-        const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = decode?.(data, width, height, { inversionAttempts: "dontInvert" });
-        if (code?.data) {
-          stop();
-          onResult(code.data);
-          return;
-        }
-      }
-      raf = requestAnimationFrame(tick);
+      if (video) video.srcObject = null;
     };
 
     (async () => {
@@ -7139,11 +7118,10 @@ function QrScanner({ onResult, onClose }: { onResult: (text: string) => void; on
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("no-camera-api");
         // Fetched alongside the permission prompt, so it is ready by the time
         // there are frames to read.
-        const [decoder, cam] = await Promise.all([
-          import("jsqr"),
+        const [scan, cam] = await Promise.all([
+          import("./lib/qrscan"),
           navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }),
         ]);
-        decode = decoder.default;
         stream = cam;
         if (done) { stream.getTracks().forEach((t) => t.stop()); return; }
         const v = videoRef.current;
@@ -7151,7 +7129,11 @@ function QrScanner({ onResult, onClose }: { onResult: (text: string) => void; on
         v.srcObject = stream;
         v.setAttribute("playsinline", "true");
         await v.play();
-        raf = requestAnimationFrame(tick);
+        if (done) return;
+        stopDecode = scan.startQrDecode(v, (text) => {
+          stop();
+          onResult(text);
+        });
       } catch (e) {
         const name = (e as Error).name || (e as Error).message;
         setErr(
