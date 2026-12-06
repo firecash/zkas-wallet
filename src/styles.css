@@ -2408,7 +2408,7 @@ select { appearance: none; cursor: pointer; }
 .service-log-line.error > span { color: #ff9ca1; }
 .service-log-empty { padding: 30px 12px; color: #777b86; text-align: center; }
 .service-console-foot { display: flex; justify-content: space-between; padding: 6px 10px; border-top: 1px solid #292b32; color: #777b86; background: #111218; font: 12px var(--mono); }
-.service-dialog-backdrop { position: fixed; inset: 0; z-index: 230; display: grid; place-items: center; overflow: auto; padding: calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); background: rgba(2, 5, 7, .68); backdrop-filter: blur(6px); }
+.service-dialog-backdrop { position: fixed; inset: 0; z-index: 230; display: grid; place-items: center; overflow: auto; padding: calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); background: rgba(2, 5, 7, .68); }
 .service-dialog { width: min(620px, 100%); max-height: min(92vh, 820px); max-height: min(92dvh, 820px); overflow: auto; border: 1px solid color-mix(in srgb, var(--border) 75%, var(--ember) 25%); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 28px 90px rgba(0, 0, 0, .42); }
 .service-dialog-header { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 94%, var(--ember) 6%); }
 .service-dialog-header > div { min-width: 0; flex: 1 1 auto; }
