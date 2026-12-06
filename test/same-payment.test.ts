@@ -90,14 +90,19 @@ describe("is this the same payment as before?", () => {
     expect(nc.retryStanding(intent).kind).toBe("ask");
   });
 
-  it("the Send screen asks at Review, before the PIN and the Confirm screen", async () => {
+  it("the Send screen asks at Review, before the Confirm screen; the PIN comes after Review", async () => {
     const { readFileSync } = await import("node:fs");
     const app = readFileSync("src/App.tsx", "utf8");
     const i = app.indexOf("const review = async (sameAnswered = false)");
     expect(i).toBeGreaterThan(0);
-    const body = app.slice(i, i + 900);
+    const end = app.indexOf("const approve = async (", i);
+    expect(end).toBeGreaterThan(i);
+    const body = app.slice(i, end);
     expect(body.indexOf("retryStanding(intent)")).toBeGreaterThan(0);
-    expect(body.indexOf("retryStanding(intent)")).toBeLessThan(body.indexOf('protect("send"'));
+    expect(body.indexOf("retryStanding(intent)")).toBeLessThan(body.indexOf("setConfirming(true)"));
+    // B3 (A4 F32): no PIN at Review. Send on the Review screen asks it, on a step naming the payment.
+    expect(body).not.toContain('protect("send"');
+    expect(app.slice(end, end + 1200)).toContain('protect("send"');
     expect(app).toContain("answerSamePayment(sameAsk.intent, true)");
     expect(app).toContain("answerSamePayment(sameAsk.intent, false)");
   });

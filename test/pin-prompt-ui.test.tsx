@@ -40,7 +40,8 @@ describe("PIN sheet", () => {
       done = true;
     });
     await screen.findByText("Type your PIN to send");
-    expect(screen.getByText("Fingerprint opens your wallet. Moving money or revealing keys needs your PIN.")).toBeTruthy();
+    // A4 F32: the fingerprint sentence shows only where a fingerprint is enrolled (none here).
+    expect(screen.queryByText("Fingerprint opens your wallet. Moving money or revealing keys needs your PIN.")).toBeNull();
     expect(screen.getByText("Send form stays here")).toBeTruthy();
     expect(screen.queryByText(/use fingerprint/i)).toBeNull();
 

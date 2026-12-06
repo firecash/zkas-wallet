@@ -88,7 +88,7 @@ import { failureText } from "./lib/failure";
 import { ensureChatEngine } from "./chatclient";
 import { forgetDmsFor } from "./lib/chatstore";
 import { NothingToLock, hasSealedMnemonic, hasSealedSeed, sessionView, viewOnlySession } from "./applock";
-import { PinCancelled, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
+import { PinCancelled, pinWillBeAsked, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
 import { loadSendDraft, saveSendDraft, clearSendDraft } from "./lib/senddraft";
 import { wipeWalletState } from "./walletstate";
 import {
@@ -7394,6 +7394,11 @@ function Send({
   }, [sameAsk]);
   const [needSeed, setNeedSeed] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  /// The PIN step after Review: open while the typed PIN is asked for this payment, holding the
+  /// choice the Send button carried (send in parts, drop vote coins).
+  const [pinStep, setPinStep] = useState<{ allowMultipleTransactions: boolean; spendReserved: boolean } | null>(null);
+  const pinChecking = useRef(false);
+  useSecureScreen(pinStep !== null);
 
   // Persist what is typed, so a tab the phone reclaims does not discard it.
   // Three short strings, written only when they change.
@@ -7653,8 +7658,10 @@ function Send({
     // Only the opening of the screen starts one; the inputs cannot change while it is up.
   }, [confirming]);
 
-  // Review asks for the PIN when the policy wants it (a view-only session), BEFORE the Confirm
-  // screen: what is confirmed there is then signable at once, and the early proof can start.
+  // The PIN is asked AFTER Review (A4 F32): Send on the Review screen opens the PIN step inside
+  // this sheet, which names the amount and the recipient being approved. Nothing is signed before
+  // the typed PIN; the early proof starts only when no PIN is needed (resolveDeviceSeed refuses a
+  // view-only session). The same-payment question stays at Review, before any of it.
   // The question is about the payment on the form when Review was tapped; an edit makes it moot.
   useEffect(() => setSameAsk(null), [to, amt, memo, feeCustomSet, feeCustom]);
   const review = async (sameAnswered = false) => {
@@ -7671,21 +7678,52 @@ function Send({
       }
     }
     setSameAsk(null);
+    setPinStep(null);
+    setConfirming(true);
+  };
+  // Send on Review: the payment's lease first (grace, the small-payment allowance, or the typed
+  // PIN on the PIN step), then the payment. A lease already held (a retry from Review after a
+  // refused attempt) is used as it is.
+  const approve = async (allowMultipleTransactions = false, spendReserved = false) => {
+    if (sendInFlight.current) return;
+    if (!reviewLease.current) {
+      const amountSompi = BigInt(Math.round(amt * 1e8));
+      if (pinWillBeAsked("send", amountSompi)) {
+        setPinStep({ allowMultipleTransactions, spendReserved });
+        return;
+      }
+      try {
+        reviewLease.current = await protect("send", { amountSompi });
+      } catch (e) {
+        if (!(e instanceof PinCancelled)) setError(failureText(e));
+        return;
+      }
+    }
+    void doSend(allowMultipleTransactions, spendReserved);
+  };
+  // The PIN step's check passed (TypedLockGate typed the PIN with a ticket): the ticket is this
+  // payment's lease, so protect() resolves without a second prompt.
+  const pinApproved = async () => {
+    const step = pinStep;
+    if (!step) return;
     let lease: Lease;
     try {
       lease = await protect("send", { amountSompi: BigInt(Math.round(amt * 1e8)) });
     } catch (e) {
+      setPinStep(null);
       if (!(e instanceof PinCancelled)) setError(failureText(e));
       return;
     }
     reviewLease.current?.release();
     reviewLease.current = lease;
-    setConfirming(true);
+    setPinStep(null);
+    void doSend(step.allowMultipleTransactions, step.spendReserved);
   };
   useEffect(() => {
     if (!confirming && !busy) {
       reviewLease.current?.release();
       reviewLease.current = null;
+      setPinStep(null);
     }
   }, [confirming, busy]);
   useEffect(() => () => reviewLease.current?.release(), []);
@@ -8085,6 +8123,18 @@ function Send({
     );
   }
 
+  // The PIN step: the same sheet, after Review, naming what the PIN approves. Cancel (or Back)
+  // returns to Review with nothing sent.
+  if (confirming && pinStep) {
+    return (
+      <div className="card send-view send-pin">
+        <h2 className="sheet-title">{t("pinPolicy.ask.send")}</h2>
+        <p className="send-sum send-pin-sum">{sumLine(amt, to.trim())}</p>
+        <TypedLockGate intro={isBiometricConfigured() ? t("pinPolicy.explain") : ""} autoFocus busyRef={pinChecking} onVerified={() => void pinApproved()} onCancel={() => setPinStep(null)} />
+      </div>
+    );
+  }
+
   // Review: exactly what will happen, before the proof is built. One number format on the
   // whole screen: every figure goes through the language's own formatter.
   if (confirming) {
@@ -8193,7 +8243,7 @@ function Send({
               {t("send.consolidateFirst")}
             </button>
           )}
-          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" onClick={() => void doSend(fragmented, reservedHit)}>
+          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" onClick={() => void approve(fragmented, reservedHit)}>
             {fragmented ? t("send.sendInParts") : reservedHit ? t("send.sendDropVotes") : t("send.sendAmount", { amount: amountText })}
           </button>
         </div>

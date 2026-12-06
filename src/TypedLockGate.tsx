@@ -62,7 +62,7 @@ export function TypedLockGate({ intro, onVerified, onCancel, autoFocus, busyRef 
 
   return (
     <div className="stack">
-      <p className="muted small" style={{ marginTop: 0 }}>{intro}</p>
+      {intro && <p className="muted small" style={{ marginTop: 0 }}>{intro}</p>}
       <label>{pin ? t("typedLockGate.enterPin") : t("typedLockGate.enterPassphrase")}</label>
       <input
         type="password"
