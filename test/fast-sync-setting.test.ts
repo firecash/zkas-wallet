@@ -51,7 +51,11 @@ describe("fast sync address", () => {
   });
 
   it("accepts only http(s) addresses", () => {
-    for (const ok of ["", DEFAULT_CHAIN_FILES_URL, "https://mirror.example/chain", "http://10.0.0.5:8080/files"]) expect(validChainFilesUrl(ok), ok).toBe(true);
+    for (const ok of ["", DEFAULT_CHAIN_FILES_URL, "https://mirror.example/chain"]) expect(validChainFilesUrl(ok), ok).toBe(true);
+    // B3 (A2 defect 3): the message says https, so a NEW http:// address is refused; one already
+    // stored on this device keeps working.
+    expect(validChainFilesUrl("http://10.0.0.5:8080/files", "")).toBe(false);
+    expect(validChainFilesUrl("http://10.0.0.5:8080/files", "http://10.0.0.5:8080/files")).toBe(true);
     for (const bad of ["mirror.example", "ftp://x/y", "https://", "https:// space", "https://a b", "javascript:alert(1)"]) expect(validChainFilesUrl(bad), bad).toBe(false);
   });
 });

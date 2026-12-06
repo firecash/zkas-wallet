@@ -95,41 +95,33 @@ beforeEach(() => {
 });
 
 describe("before a wallet exists", () => {
-  it("says which service the wallet will sync through", async () => {
+  // B3 (A2 3.3): the welcome screen says where the wallet will run in one line, and that line
+  // is the one way to change it. What each place shares is said on the "Where your wallet
+  // runs" screen it opens.
+  it("says where the wallet will run", async () => {
     await mountFresh();
-    expect(await screen.findByText(/will sync through/i, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText(/^Runs on the ZKas wallet service$/, {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
-  it("names the public service by default, on the web too", async () => {
+  it("offers exactly one way to change it, and that opens the one screen", async () => {
     await mountFresh();
-    const line = await screen.findByText(/will sync through/i, {}, { timeout: 8000 });
-    expect(line.textContent).toMatch(/public service|wallet\.zkas\.info/i);
+    await screen.findByText(/^Runs on the ZKas wallet service$/, {}, { timeout: 8000 });
+    const change = screen.getAllByRole("button", { name: "Change" });
+    expect(change).toHaveLength(1);
+    await userEvent.click(change[0]);
+    expect(await screen.findByText("Where your wallet runs")).toBeInTheDocument();
+    // What the service sees, and what it never has.
+    expect(screen.getByText(/The service sees your balance and payments\. It never has your keys and cannot spend\./)).toBeInTheDocument();
   });
 
-  it("says what that service can and cannot do", async () => {
-    await mountFresh();
-    const line = await screen.findByText(/will sync through/i, {}, { timeout: 8000 });
-    expect(line.textContent).toMatch(/balance, your history and where you send/i);
-    expect(line.textContent).toMatch(/never sees your keys/i);
-    expect(line.textContent).toMatch(/cannot spend/i);
-  });
-
-  it("offers exactly one way to change it, on the screen that decides it", async () => {
-    await mountFresh();
-    await screen.findByText(/will sync through/i, {}, { timeout: 8000 });
-    // One control, not a second copy competing with the header chip.
-    expect(screen.getAllByRole("button", { name: /^Connection:/ })).toHaveLength(1);
-  });
-
-  it("names a self-hosted daemon honestly rather than calling it public", async () => {
+  it("names a self-hosted service honestly rather than calling it the ZKas service", async () => {
     await mountFresh("http://127.0.0.1:8501");
-    const line = await screen.findByText(/will sync through/i, {}, { timeout: 8000 });
-    expect(line.textContent).toMatch(/this computer/i);
+    expect(await screen.findByText(/^Runs on your own server$/, {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
-  it("repeats it where a view key is adopted — that registers a key too", async () => {
+  it("repeats it where a view key is adopted (that registers a key too)", async () => {
     await mountFresh();
     await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
-    expect(await screen.findByText(/will sync through/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^Runs on the ZKas wallet service$/)).toBeInTheDocument();
   });
 });

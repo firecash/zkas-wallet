@@ -124,10 +124,10 @@ describe("the mobile nav, for real", () => {
 
     await userEvent.click(screen.getByTestId("nav-settings"));
 
-    expect(await screen.findByText("Recovery phrase", {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText("Look and language", {}, { timeout: 8000 })).toBeInTheDocument();
     // The bug: it bounced back to the wallet within a tick.
     await new Promise((r) => setTimeout(r, 80));
-    expect(screen.getByText("Recovery phrase")).toBeInTheDocument();
+    expect(screen.getByText("Look and language")).toBeInTheDocument();
     expect(screen.queryByText(/Private balance/)).not.toBeInTheDocument();
     expect(screen.getByTestId("path")).toHaveTextContent("/settings");
     expect(screen.getByTestId("nav-settings")).toHaveAttribute("aria-current", "page");
@@ -137,22 +137,23 @@ describe("the mobile nav, for real", () => {
     await mountShell();
     await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(screen.getByTestId("nav-settings"));
-    await screen.findByText("Recovery phrase", {}, { timeout: 8000 });
+    await screen.findByText("Look and language", {}, { timeout: 8000 });
 
-    await userEvent.click(screen.getByRole("button", { name: "Wallet" }));
+    // B3: no "← Wallet" button on Settings; the nav is the way back (A4 F39a).
+    await userEvent.click(screen.getByTestId("nav-wallet"));
     expect(await screen.findByText(/Private balance/, {}, { timeout: 8000 })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/"));
 
     // A stale router would make this second tap do nothing.
     await userEvent.click(screen.getByTestId("nav-settings"));
-    expect(await screen.findByText("Recovery phrase", {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText("Look and language", {}, { timeout: 8000 })).toBeInTheDocument();
   });
 
   it("leaves the wallet on the tab the user had open underneath", async () => {
     await mountShell();
     await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(screen.getByTestId("nav-settings"));
-    await screen.findByText("Recovery phrase", {}, { timeout: 8000 });
+    await screen.findByText("Look and language", {}, { timeout: 8000 });
     await userEvent.click(screen.getByTestId("nav-wallet"));
     // Settings was never a tab, so nothing about the wallet moved.
     expect(await screen.findByText(/Private balance/, {}, { timeout: 8000 })).toBeInTheDocument();
@@ -162,7 +163,7 @@ describe("the mobile nav, for real", () => {
     await mountShell();
     await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     window.location.hash = "#/settings";
-    expect(await screen.findByText("Recovery phrase", {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText("Look and language", {}, { timeout: 8000 })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/settings"));
   });
 });

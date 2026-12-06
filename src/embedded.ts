@@ -309,10 +309,14 @@ export function normalizeChainFilesUrl(url: string): string {
   return u === DEFAULT_CHAIN_FILES_URL ? "" : u;
 }
 
-/** Is this a usable Fast sync address ("" = default, or an http(s) URL)? */
-export function validChainFilesUrl(url: string): boolean {
+/** Is this a usable Fast sync address ("" = default, or an https:// URL)? The field's message
+ *  says https, so a new http:// address is refused (A2 defect 3). An http:// address already
+ *  stored on this device (`kept`) keeps working: an update must not break a saved setting. */
+export function validChainFilesUrl(url: string, kept: string = embeddedChainFilesUrl()): boolean {
   const u = normalizeChainFilesUrl(url);
-  return u === "" || /^https?:\/\/[^\s/]+(\/\S*)?$/.test(u);
+  if (u === "") return true;
+  if (/^https:\/\/[^\s/]+(\/\S*)?$/.test(u)) return true;
+  return /^http:\/\/[^\s/]+(\/\S*)?$/.test(u) && u === normalizeChainFilesUrl(kept);
 }
 
 export interface FastSync {

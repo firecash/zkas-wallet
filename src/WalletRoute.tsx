@@ -18,7 +18,8 @@ export function WalletRoute() {
   const location = useLocation();
   const navigate = useNavigate();
   const sticky = location.pathname === "/settings";
-  const quick = new URLSearchParams(location.search).get("tab");
+  const params = new URLSearchParams(location.search);
+  const quick = params.get("tab");
   const clear = useCallback(() => navigate("/", { replace: true }), [navigate]);
-  return <WalletApp routeTab={sticky ? "settings" : quick} routeSticky={sticky} onClearRoute={clear} />;
+  return <WalletApp routeTab={sticky ? "settings" : quick} routeSticky={sticky} onClearRoute={clear} routePage={sticky ? params.get("p") : null} />;
 }

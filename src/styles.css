@@ -4787,3 +4787,98 @@ body.reduced-effects :is(.pin-dots.working .pin-dot, .lockform.refuse .pin-dots,
 [dir="rtl"] .balance .balance-fiat, [dir="rtl"] .review-hero .amt-lg, [dir="rtl"] .review-fiat, [dir="rtl"] .tx-detail .amt-lg, [dir="rtl"] .tx-detail-fiat { text-align: right; }
 [dir="rtl"] .review-row dd.mono, [dir="rtl"] .detail-rows dd.mono, [dir="rtl"] .amount-fiat { text-align: left; }
 [dir="rtl"] .addr-groups { justify-content: flex-end; }
+
+/* ---- B3: Settings as a list that navigates (A1 2.8, A2 3.1) ----
+   Flat rows, 52 px, a hairline between rows; a group is one block, never a card per row.
+   Values are 13 px muted at the end; one line of help under a label at most. */
+.settings-list, .srows { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.srow {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 2px;
+  border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--ink);
+  font: 400 15px/20px var(--sans); text-align: start;
+}
+button.srow, label.srow { cursor: pointer; }
+button.srow:hover, label.srow:hover { background: var(--row-press); }
+button.srow:focus-visible, label.srow:focus-within { outline: 2px solid var(--ember); outline-offset: -2px; }
+.srow-icon { flex: none; color: var(--muted); }
+.srow-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.srow-label { font-weight: 600; overflow-wrap: break-word; }
+.srow-label.warn { color: var(--warn); }
+.srow-help { font: 400 13px/18px var(--sans); color: var(--muted); overflow-wrap: break-word; }
+.srow-value { flex: 0 1 auto; min-width: 0; max-width: 45%; color: var(--muted); font-size: 13px; text-align: end; overflow-wrap: break-word; }
+.srow-chev { flex: none; color: var(--dim, var(--muted)); }
+.srow-group.on { background: var(--ember-soft); box-shadow: inset 2px 0 0 var(--ember); }
+[dir="rtl"] .srow-group.on { box-shadow: inset -2px 0 0 var(--ember); }
+.srow-switch input[type="checkbox"] { flex: none; width: 44px; height: 26px; margin: 0; accent-color: var(--ember); }
+.srow-block { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 2px; }
+.srow-block > .srow-label { margin-bottom: 2px; }
+.srow-sub { font: 400 13px/18px var(--sans); color: var(--muted); margin-top: 4px; }
+/* The old setting components inside a page: flat, no card chrome, no second heading. */
+.spage-body > .card, .srows > .card, .spage-body > .stack > .card { background: transparent; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
+.spage-body > .card > h2, .srows > .card > h2 { display: none; }
+.srows > label.row { min-height: 52px; margin: 0 !important; padding: 10px 2px; border-bottom: 1px solid var(--border); align-items: center !important; }
+.srows > label.row input[type="checkbox"] { order: 2; margin: 0 0 0 auto !important; width: 22px; height: 22px; accent-color: var(--ember); }
+.spage-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 12px; }
+.spage-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--muted); }
+.spage-title { margin: 0; font: 600 22px/28px var(--display, var(--sans)); overflow-wrap: break-word; }
+.spage-intro { margin: 0 0 12px; color: var(--muted); font: 400 15px/22px var(--sans); }
+.move-steps { margin: 0 0 16px; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 10px; font: 400 15px/22px var(--sans); }
+.settings-two { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 560px); gap: 32px; align-items: start; justify-content: center; }
+.settings-two .settings-nav { position: sticky; top: 16px; }
+@media (min-width: 1100px) {
+  .settings-route { max-width: 960px; }
+}
+
+/* ---- B3: Where your wallet runs (A2 3.2) ---- */
+.where { display: flex; flex-direction: column; gap: 12px; }
+.where-title { margin: 0; font: 600 22px/28px var(--display, var(--sans)); }
+.where-intro { margin: 0; color: var(--muted); font: 400 15px/22px var(--sans); }
+.where-cards { display: flex; flex-direction: column; gap: 8px; }
+.where-card { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.where-card.on { border-color: var(--ember-line); background: var(--ember-soft); }
+.where-card.off { opacity: 0.7; }
+.where-card-main { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px; border: 0; background: transparent; color: var(--ink); text-align: start; font: inherit; cursor: pointer; }
+.where-card-main:disabled { cursor: default; }
+.where-card-main:focus-visible { outline: 2px solid var(--ember); outline-offset: -2px; }
+.where-radio { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: var(--ember-ink); }
+.where-card.on .where-radio { border-color: var(--ember); background: var(--ember); }
+.where-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.where-text b { font: 600 16px/22px var(--sans); }
+.where-text small { font: 400 13px/18px var(--sans); color: var(--muted); overflow-wrap: break-word; }
+.where-text .where-cost { color: var(--ink); opacity: 0.8; }
+.where-inuse { flex: none; align-self: center; font: 600 12px/16px var(--sans); color: var(--ember-text); }
+.where-warn { margin: 0 14px 12px; font: 400 13px/18px var(--sans); color: var(--warn); }
+.where-own { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 14px; }
+.where-own-row { display: flex; align-items: center; gap: 8px; min-height: 48px; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--ink); text-align: start; font: inherit; cursor: pointer; }
+.where-own-row.saved { padding: 0; }
+.where-own-row.saved > button:first-child { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; border: 0; background: transparent; color: inherit; text-align: start; font: inherit; cursor: pointer; }
+.where-own-row span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.where-own-row small { color: var(--muted); overflow-wrap: anywhere; }
+.where-remove { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.where-label { font: 600 13px/18px var(--sans); color: var(--muted); margin-top: 4px; }
+.where-tor { border-top: 1px solid var(--border); padding-top: 8px; }
+.where-switch { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; }
+.where-switch > span, .where-tor-web { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.where-switch small, .where-tor-web small { font: 400 13px/18px var(--sans); color: var(--muted); }
+.where-switch input[type="checkbox"] { flex: none; width: 44px; height: 26px; margin: 0; accent-color: var(--ember); }
+.where-tor-web .linkbtn { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; }
+.where-torcost { margin: 4px 0 0; font: 400 13px/18px var(--sans); color: var(--warn); }
+.where-continue { margin-top: 4px; width: 100%; }
+.where-advanced { align-self: flex-start; }
+.where-confirm-body { margin: 0 0 16px; color: var(--muted); font: 400 15px/22px var(--sans); }
+.where-confirm-actions { display: flex; flex-direction: column; gap: 10px; }
+.runs-on { margin: 12px 0 0; text-align: center; color: var(--muted); font: 400 14px/20px var(--sans); }
+.runs-on .linkbtn { display: inline; min-height: 0; padding: 0; }
+.moving-steps { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.moving-step { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 400 15px/22px var(--sans); }
+.moving-step.now, .moving-step.done { color: var(--ink); }
+.moving-num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; font-size: 13px; }
+.moving-step.done .moving-num { background: var(--ember); border-color: var(--ember); color: var(--ember-ink); }
+.moving-step > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.moving-state { flex: none; font-size: 13px; color: var(--muted); }
+.moving-end { margin: 0 0 16px; font: 500 15px/22px var(--sans); }
+/* The desktop rail's second group. */
+.app-nav-group { display: none; }
+.desktop-shell .app-nav-group { display: block; margin: 14px 12px 4px; font: 600 11px/14px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+/* The PIN step in the Send sheet. */
+.send-pin .send-pin-sum { margin: 0 0 12px; color: var(--muted); }

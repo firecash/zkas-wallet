@@ -6,7 +6,7 @@
 // user a balance is "ready to spend" when nothing here can spend it.
 
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Status } from "../src/api";
 
@@ -85,10 +85,11 @@ vi.mock("../src/signer", () => ({
 }));
 
 
-async function mountApp() {
+async function mountApp(page?: string) {
   const { default: App } = await import("../src/App");
   const { ToastHost } = await import("../src/toast");
-  return render(<ToastHost><App /></ToastHost>);
+  // B3: Settings is a route (`/settings?p=<page>`); the wallet has no tab row.
+  return render(<ToastHost>{page === undefined ? <App /> : <App routeTab="settings" routeSticky routePage={page || null} />}</ToastHost>);
 }
 
 function asViewer() {
@@ -145,11 +146,12 @@ describe("a view-only device", () => {
 
   it("offers no seed to reveal, since there is none", async () => {
     asViewer();
-    await mountApp();
-    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
-    await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
-    expect(await screen.findByText("View-only wallet")).toBeInTheDocument();
+    const sec = await mountApp("security");
+    expect(await screen.findByText("App lock", {}, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.queryByText("Recovery phrase")).not.toBeInTheDocument();
+    sec.unmount();
+    await mountApp("walletlist");
+    expect(await screen.findByRole("button", { name: "Stop watching" }, { timeout: 8000 })).toBeInTheDocument();
     // The view-key export lives on Receive now, titled "Wallet view-only key", and is
     // rendered only when this device is NOT watch-only. Either way a viewer must
     // not be offered it, which is what this asserts.
@@ -160,10 +162,7 @@ describe("a view-only device", () => {
 describe("the version, where a user can find it", () => {
   it("appears in Settings with the platform, copyable", async () => {
     asOwner();
-    await mountApp();
-    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
-    await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
-    await userEvent.click(await screen.findByText("About ZKas"));
+    await mountApp("about");
     const pkg = (await import("../package.json")).default as { version: string };
     const badge = await screen.findByText(`v${pkg.version}`);
     expect(badge).toBeInTheDocument();
@@ -208,9 +207,10 @@ describe("a device that holds the seed", () => {
     // asserting a UI that no longer exists.
     // The key now lives in Settings with the wallet's other keys: it has nothing to do with
     // being paid, and Receive holds only the address.
-    await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
-    await userEvent.click(await screen.findByText("Wallet view-only key"));
-    await userEvent.click(await screen.findByRole("button", { name: /Show view-only key/i }));
+    // B3: Settings > Security > Advanced > View-only key.
+    cleanup();
+    await mountApp("viewkey");
+    await userEvent.click(await screen.findByRole("button", { name: /Show view-only key/i }, { timeout: 8000 }));
     // The bare key is what another tool needs, so copying it must be one tap.
     expect(await screen.findByRole("button", { name: /Copy view-only key/i }, { timeout: 8000 })).toBeInTheDocument();
     // And the key itself must be ON SCREEN, not merely copyable: a tool being
@@ -232,9 +232,12 @@ describe("a device that holds the seed", () => {
     await waitFor(() => expect(document.querySelector(".receive .addr-groups")).not.toBeNull());
     expect(screen.queryByText("Wallet view-only key")).toBeNull();
     await userEvent.keyboard("{Escape}");
-    // The view-only key and the seed are both in Settings, where keys belong.
-    await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
-    expect(await screen.findByText("Wallet view-only key")).toBeInTheDocument();
+    // The view-only key and the seed are both in Settings > Security, where keys belong.
+    cleanup();
+    await mountApp("security-adv");
+    expect(await screen.findByText("Wallet view-only key", {}, { timeout: 8000 })).toBeInTheDocument();
+    cleanup();
+    await mountApp("security");
     await waitFor(() => expect(screen.getByText("Recovery phrase")).toBeInTheDocument());
   });
 });

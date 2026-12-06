@@ -57,10 +57,11 @@ vi.mock("../src/signer", () => ({
   ensureSigner: async () => {},
 }));
 
-async function mountApp() {
+async function mountApp(page?: string) {
   const { default: App } = await import("../src/App");
   const { ToastHost } = await import("../src/toast");
-  return render(<ToastHost><App /></ToastHost>);
+  // B3: Settings is a route of its own (`/settings?p=<page>`), not a tab of the wallet.
+  return render(<ToastHost>{page === undefined ? <App /> : <App routeTab="settings" routeSticky routePage={page || null} />}</ToastHost>);
 }
 
 beforeEach(() => {
@@ -75,7 +76,7 @@ describe("history", () => {
   it("lists rows and opens a transaction's details", async () => {
     const user = userEvent.setup();
     await mountApp();
-    await user.click(await screen.findByRole("tab", { name: "History" }));
+    // B3: no tab row; History is the home screen's content.
     expect(await screen.findByText(/rent/)).toBeInTheDocument();
     // Tapping a row must open the detail sheet, not navigate away.
     await user.click(screen.getByText(/rent/));
@@ -88,7 +89,7 @@ describe("history", () => {
     const { addContact } = await import("../src/contacts");
     addContact("Bob", OTHER);
     await mountApp();
-    await user.click(await screen.findByRole("tab", { name: "History" }));
+    // B3: no tab row; History is the home screen's content.
     expect(await screen.findByText(/Bob/)).toBeInTheDocument();
   });
 
@@ -96,7 +97,7 @@ describe("history", () => {
     const user = userEvent.setup();
     hasRows = false;
     await mountApp();
-    await user.click(await screen.findByRole("tab", { name: "History" }));
+    // B3: no tab row; History is the home screen's content.
 
     // History is always recorded, so there is no on/off control — an empty tab
     // offers the rescan that rebuilds it from the chain.
@@ -166,21 +167,22 @@ describe("balance truthfulness", () => {
 
 describe("settings", () => {
   it("offers backup, app lock, wallets and appearance", async () => {
-    const user = userEvent.setup();
-    await mountApp();
-    await user.click(await screen.findByRole("tab", { name: "Settings" }));
+    // B3: the Settings list is five groups; each group is a page of rows.
+    const first = await mountApp("");
+    for (const g of ["Security", "Wallets", "Where it runs", "Look and language", "About"]) expect(await screen.findByText(g)).toBeInTheDocument();
+    first.unmount();
+    const sec = await mountApp("security");
     expect(await screen.findByText(/App lock/)).toBeInTheDocument();
-    expect(screen.getByText(/Wallets/)).toBeInTheDocument();
-    expect(screen.getByText(/Appearance/)).toBeInTheDocument();
-    expect(screen.getByText(/Contacts/)).toBeInTheDocument();
+    expect(screen.getByText(/Recovery phrase/)).toBeInTheDocument();
+    sec.unmount();
+    await mountApp("wallets");
+    expect(await screen.findByText(/Contacts/)).toBeInTheDocument();
   });
 
   it("theme choice sticks and applies to the document", async () => {
     const user = userEvent.setup();
-    await mountApp();
-    await user.click(await screen.findByRole("tab", { name: "Settings" }));
-    // Appearance lives in a collapsed section; open it before choosing a theme.
-    await user.click(await screen.findByRole("button", { name: /Appearance/ }));
+    // B3: Settings > Look and language holds the theme choice in plain view.
+    await mountApp("look");
     await user.click(await screen.findByRole("radio", { name: "Light" }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(localStorage.getItem("theme")).toBe("light");

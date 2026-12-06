@@ -6,7 +6,7 @@
 // first run.
 
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import { render, screen, waitFor, act, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Status } from "../src/api";
 
@@ -76,7 +76,7 @@ vi.mock("../src/signer", () => ({
 }));
 
 async function mountApp(routeProps: {
-  routeTab?: string | null; routeSticky?: boolean; onClearRoute?: () => void;
+  routeTab?: string | null; routeSticky?: boolean; onClearRoute?: () => void; routePage?: string | null;
 } = {}) {
   const { default: App } = await import("../src/App");
   const { ToastHost } = await import("../src/toast");
@@ -166,8 +166,11 @@ describe("the wallet a user actually touches", () => {
     await screen.findByRole("button", { name: "Receive ZKAS" });
     expect(screen.queryByText(/tap to set up/)).toBeNull();
     expect(document.querySelector(".quick-actions .qa-chat")).toBeNull();
-    await user.click(screen.getByRole("tab", { name: "Settings" }));
-    expect(await screen.findByText("Off · set up")).toBeInTheDocument();
+    // B3: Settings > Wallets holds Chat as a switch (with its missing Off position).
+    cleanup();
+    await mountApp({ routeTab: "settings", routeSticky: true, routePage: "wallets" });
+    expect(await screen.findByRole("switch", { name: /Chat/ })).not.toBeChecked();
+    void user;
   });
 
   it("re-registers from the device seed when the daemon forgets the wallet", async () => {
@@ -199,14 +202,17 @@ describe("the wallet a user actually touches", () => {
     expect(screen.getByRole("button", { name: "Copy address" })).toBeEnabled();
   });
 
-  it("switches tabs, and Settings is reachable from the gear", async () => {
+  it("opens Send, and the old Settings tab link opens the Settings route (B3: no tab row)", async () => {
     const user = userEvent.setup();
     await mountApp();
     await waitFor(() => expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Send ZKAS" }));
     expect(await screen.findByLabelText(/^To$/)).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Settings" }));
-    expect(await screen.findByText(/App lock/)).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Settings" })).toBeNull();
+    cleanup();
+    window.location.hash = "#/";
+    await mountApp({ routeTab: "tools", routeSticky: false });
+    await waitFor(() => expect(window.location.hash).toBe("#/settings?p=tools"));
   });
 
   it("keeps what the user typed while the 1s poll runs — the paste/scroll bug", async () => {
@@ -323,12 +329,12 @@ describe("dialogs leave nothing behind", () => {
   it("closing a dialog removes its overlay (a stuck overlay eats scroll and taps)", async () => {
     const user = userEvent.setup();
     await mountApp();
-    await waitFor(() => expect(screen.getByRole("tab", { name: "Settings" })).toBeInTheDocument());
-    await user.click(screen.getByRole("tab", { name: "Settings" }));
-
-    // Any confirm-style dialog will do; the wallet-removal one is under Wallets.
-    await user.click(await screen.findByRole("button", { name: /Wallets/ }));
-    const remove = await screen.findByText(/Remove this wallet|Use a different wallet/);
+    // Any confirm-style dialog will do; the wallet-removal one is under Settings > Wallets > Wallets
+    // (once the first poll has registered the wallet on this device).
+    await screen.findByText(/Private balance/, {}, { timeout: 8000 });
+    cleanup();
+    await mountApp({ routeTab: "settings", routeSticky: true, routePage: "walletlist" });
+    const remove = await screen.findByText(/Remove this wallet|Use a different wallet/, {}, { timeout: 8000 });
     await user.click(remove);
     await waitFor(() => expect(document.querySelector(".modalwrap")).not.toBeNull());
     await user.click(screen.getByRole("button", { name: /Cancel/ }));
@@ -412,14 +418,14 @@ describe("multi-wallet bookkeeping", () => {
 describe("settings route props", () => {
   it("opens the settings pane when the route asks for it", async () => {
     await mountApp({ routeTab: "settings", routeSticky: true });
-    expect(await screen.findByText("Recovery phrase")).toBeInTheDocument();
-    expect(screen.getByText("Appearance")).toBeInTheDocument();
+    expect(await screen.findByText("Security")).toBeInTheDocument();
+    expect(screen.getByText("Look and language")).toBeInTheDocument();
   });
 
   it("keeps a sticky route in the URL, unlike a one-shot quick action", async () => {
     const onClearRoute = vi.fn();
     await mountApp({ routeTab: "settings", routeSticky: true, onClearRoute });
-    await screen.findByText("Recovery phrase");
+    await screen.findByText("Look and language");
     // /settings is a real location: clearing it would drop the nav highlight.
     expect(onClearRoute).not.toHaveBeenCalled();
   });
@@ -443,28 +449,28 @@ describe("settings route props", () => {
     const { ToastHost } = await import("../src/toast");
     rerender(<ToastHost><App routeTab="settings" routeSticky onClearRoute={onClearRoute} /></ToastHost>);
 
-    expect(await screen.findByText("Recovery phrase")).toBeInTheDocument();
+    expect(await screen.findByText("Look and language")).toBeInTheDocument();
     // It must STAY there: clearing the route is what sent the user to History.
     await new Promise((r) => setTimeout(r, 50));
     expect(onClearRoute).not.toHaveBeenCalled();
-    expect(screen.getByText("Recovery phrase")).toBeInTheDocument();
+    expect(screen.getByText("Look and language")).toBeInTheDocument();
   });
 
-  it("leaves the route from its own Back button, not by switching tab", async () => {
-    const onClearRoute = vi.fn();
-    await mountApp({ routeTab: "settings", routeSticky: true, onClearRoute });
-    await screen.findByText("Recovery phrase");
-    await userEvent.click(screen.getByRole("button", { name: "Wallet" }));
-    await waitFor(() => expect(onClearRoute).toHaveBeenCalled());
+  it("a Settings page goes back to its group, and the list has no \"← Wallet\" button (the nav is the way back)", async () => {
+    window.location.hash = "#/settings?p=lock";
+    await mountApp({ routeTab: "settings", routeSticky: true, routePage: "lock" });
+    expect(screen.queryByRole("button", { name: "Wallet" })).toBeNull();
+    await userEvent.click(await screen.findByRole("button", { name: "Security" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/settings?p=security"));
   });
 
   it("does not strand the user on Settings when the nav leaves the route", async () => {
     const { rerender } = await mountApp({ routeTab: "settings", routeSticky: true });
-    await screen.findByText("Recovery phrase");
+    await screen.findByText("Look and language");
     const { default: App } = await import("../src/App");
     const { ToastHost } = await import("../src/toast");
     // Tapping "Wallet" in the nav: route goes back to "/" with no tab request.
     rerender(<ToastHost><App routeTab={null} routeSticky={false} /></ToastHost>);
-    await waitFor(() => expect(screen.queryByText("Recovery phrase")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Look and language")).not.toBeInTheDocument());
   });
 });

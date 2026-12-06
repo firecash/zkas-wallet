@@ -4,16 +4,15 @@ import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARG
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
 import { NodeUpdateNotice } from "./components/NodeUpdateNotice";
 import { BridgeUpdateNotice } from "./components/BridgeUpdateNotice";
-import i18n, { formatAmount, formatDate } from "./i18n";
+import i18n, { currentLanguage, formatAmount, formatDate, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
 import { groupByDay, relativeDay } from "./historyGroups";
 import { ProvePayment } from "./PaymentProof";
-import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { dotQrDataUrl } from "./lib/dotqr";
-import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
-import { parsePairingUri } from "./pairing";
+import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
 import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
 import { animationsOn, FxLayer, setAnimationsOn, showFx } from "./fx";
@@ -81,14 +80,13 @@ import {
 } from "./desktop";
 import { makeBackup, readBackup } from "./backup";
 import { listWallets as listAllWallets } from "./wallets";
-import { MANAGED_ZKAS_RPC, STANDALONE_ZKAS_RPC_EXAMPLE } from "./ports";
 import { AccentPicker, ThemePicker } from "./components/ThemePicker";
 import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
 import { ensureChatEngine } from "./chatclient";
 import { forgetDmsFor } from "./lib/chatstore";
 import { NothingToLock, hasSealedMnemonic, hasSealedSeed, sessionView, viewOnlySession } from "./applock";
-import { PinCancelled, pinWillBeAsked, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
+import { PinCancelled, pinPolicyOn, pinWillBeAsked, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
 import { loadSendDraft, saveSendDraft, clearSendDraft } from "./lib/senddraft";
 import { wipeWalletState } from "./walletstate";
 import {
@@ -111,7 +109,7 @@ import {
   updateContact,
   type Contact,
 } from "./contacts";
-import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lockKind, LockThrottled, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting, DEFAULT_LOCK_AFTER_S, MAX_LOCK_AFTER_S } from "./applock";
+import { disableLock, enableLock, forgetWalletLock, forgetMnemonicLock, isLockEnabled, lock, lockKind, LockThrottled, sealNewSeed, unlock, unlockedDeviceSeed, lockAfterSetting, setLockAfterSetting } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
 import { TypedLockGate, typedGateRequired } from "./TypedLockGate";
 import { PinPaymentsSetting } from "./PinPaymentsSetting";
@@ -119,28 +117,24 @@ import { DisplayCurrencySetting } from "./DisplayCurrencySetting";
 import { useConcealWhenAway, useSecureScreen } from "./screenprivacy";
 import { SecretTextarea } from "./components/SecretTextarea";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
-import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, markBackgroundPromptPending, takeBackgroundPromptPending } from "./bgsync";
+import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, takeBackgroundPromptPending } from "./bgsync";
 import { startPrewarm, stopPrewarm } from "./prewarm";
 import { getTxLabel, setTxLabel } from "./txlabels";
 import { takePaymentLink } from "./paymentlinks";
-import { walletNodeProfiles, walletdProfiles, type EndpointProfile } from "./connection-profiles";
-import { HOSTED_WALLETD_URL, ONION_WALLETD_URL } from "./lib/relay";
+import { HOSTED_WALLETD_URL } from "./lib/relay";
 import { LOG_PARTS, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
 import { embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
-import { captureScanReceipt, adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
-import { rotatePublicNode, setEmbeddedBackupNode, type FastSync } from "./embedded";
-import { RunOnPhoneOption } from "./RunOnPhoneOption";
-import { RunInBrowserOption } from "./RunInBrowserOption";
+import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
+import { rotatePublicNode } from "./embedded";
 import { FastSyncSettings, fastSyncSummary } from "./FastSyncSettings";
-import { browserEngineAvailable, browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSaveNow, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
+import { browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSaveNow, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
 import { isWatchOnly, clearWatchKey, isViewKey, watchKey } from "./lib/watchonly";
 import { showAccessTokenField, setShowAccessTokenField } from "./lib/accesstoken";
 import { adoptViewKey } from "./lib/watchadopt";
 import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from "./version";
-import { OrbotHelp } from "./OrbotHelp";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, EyeOff, Combine, Copy, Info, Lock, MessageCircle, Pickaxe, ScanLine, Search, Server, Settings, SlidersHorizontal, SquareCheck, Trash2, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Combine, Copy, Info, Lock, MessageCircle, Palette, Pickaxe, ScanLine, Search, Server, Settings, SlidersHorizontal, SquareCheck, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -149,7 +143,11 @@ import { useBackClose } from "./lib/backclose";
 // purpose — both render inside an overlay that is itself appearing.
 const ChatConsent = lazy(() => import("./Chat").then((m) => ({ default: m.ChatConsent })));
 const ChatScreen = lazy(() => import("./Chat").then((m) => ({ default: m.ChatScreen })));
-import { chatEnabled, followedRooms, lastSeen, myChatPubkey, seenDmWraps } from "./lib/chatprefs";
+import { chatEnabled, followedRooms, lastSeen, myChatPubkey, seenDmWraps, setChatEnabled } from "./lib/chatprefs";
+import { runMode, runModeSwitching, type Where } from "./runmode";
+import { MovingSheet, WhereItRuns, placeLabel } from "./WhereItRuns";
+import { displayCurrency } from "./displaycurrency";
+import type { TFunction } from "i18next";
 
 // navigator.clipboard is absent or throws in some native WebViews; fall back to a
 // hidden textarea so "copy" never dies with an unhandled rejection on a phone.
@@ -249,28 +247,9 @@ export type AppRouteProps = {
   /// Returns to "/" through the router. Must be used instead of replaceState:
   /// the router cannot see a raw history write and would strand the nav.
   onClearRoute?: () => void;
+  /// The Settings page the URL names (`/settings?p=security`), null for the Settings list.
+  routePage?: string | null;
 };
-const TAB_LABEL: Record<Tab, () => string> = {
-  receive: () => i18n.t("appShell.tabReceive"),
-  send: () => i18n.t("appShell.tabSend"),
-  history: () => i18n.t("appShell.tabHistory"),
-  // Signing and verifying are two halves of one idea — proving control of an
-  // address — and split across two tabs they each looked like a whole feature
-  // while together they crowded out the three that matter.
-  signatures: () => i18n.t("appShell.tabSignatures"),
-  // Batch payouts and manual note merging. It used to be a top-level destination
-  // beside Wallet, Node and Mine, which put occasional self-hosted tooling on the
-  // same footing as the whole wallet; it belongs among the wallet's own sections.
-  tools: () => i18n.t("appShell.tabTools"),
-  settings: () => i18n.t("appShell.tabSettings"),
-};
-
-/// Desktop has a window; a phone has a thumb's width. Sign and Verify are real
-/// capabilities that deserve to be one click away where there is room, and would
-/// crowd out the three that matter where there isn't — on narrow screens they
-/// live in Settings → Tools instead.
-const ROOMY_QUERY = "(min-width: 900px)";
-
 /// Does a media query match right now — and keep matching as the window changes?
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() => typeof matchMedia === "function" && matchMedia(query).matches);
@@ -285,40 +264,12 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-/// Live, not a module constant: the tab set used to be decided once from
-/// `window.innerWidth` when App.tsx first loaded, so a phone that opened in
-/// landscape kept desktop tabs after rotating, and a browser opened narrow and
-/// then widened never grew them.
-function useRoomy(): boolean {
-  return useMediaQuery(ROOMY_QUERY) || isDesktop();
-}
-// Three verbs and a gear.
-//
-// This used to be five pills (Sign and Verify sat beside Receive/Send/History)
-// AND every settings card — contacts, app lock, node source, backup, daemon —
-// rendered permanently below the wallet on every single tab. The result was that
-// a user's entire configuration surface sat under their money at all times, which
-// reads like a debug console rather than a wallet. Everything that is not
-// receiving, sending, or looking at history now lives behind the gear.
-/// Receive and Send are NOT here: they are the two primary buttons under the balance.
-///
-/// Listing them again in the tab row put the same action on screen twice, two sizes and
-/// two styles apart, which reads as two different features rather than one. The tab row
-/// is now what it should always have been — where you go to LOOK at things — and the
-/// buttons are what you press to DO things.
-// "Pay" only where there is room for it: it is a desktop-sized tool (multi-line
-// batch entry) and was never offered on Android — gated on the platform, not on
-// the width, so a landscape phone does not grow it.
-function walletTabs(roomy: boolean): Tab[] {
-  // The row still EXISTS on a phone, but CSS hides it there (see `.tabs` in the
-  // mobile block of styles.css, the same way `.app-wordmark` is hidden). On a phone
-  // it is pure duplication: History, whose pane is the thing already filling the
-  // screen underneath it, and a settings gear, when the bottom bar carries Settings
-  // as a full route rendering the same SettingsPane. Keeping the markup keeps the
-  // tab state machine and its keyboard handling in one shape on every platform.
-  if (!roomy) return ["history", "settings"];
-  return isNative() ? ["history", "signatures", "settings"] : ["history", "signatures", "tools", "settings"];
-}
+/// Tabs that became Settings pages, and where their old links go.
+const SETTINGS_TAB_PAGE: Partial<Record<Tab, string>> = {
+  settings: "#/settings",
+  tools: "#/settings?p=tools",
+  signatures: "#/settings?p=sign",
+};
 
 /// Do two status snapshots differ in anything the UI renders?
 ///
@@ -614,7 +565,7 @@ const Pane = memo(
   (prev, next) => !prev.visible && !next.visible,
 );
 
-export default function App({ routeTab = null, routeSticky = false, onClearRoute }: AppRouteProps = {}) {
+export default function App({ routeTab = null, routeSticky = false, onClearRoute, routePage = null }: AppRouteProps = {}) {
   const { t } = useTranslation();
   // Boot from the cached last-known status: the whole UI (balance, address, QR)
   // renders in the first frame instead of trickling in as network calls land —
@@ -679,25 +630,14 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // Opens on History, not Receive. "Receive" is now a button, and landing inside it
   // meant every launch started with a QR code nobody asked for; what a person wants on
   // opening a wallet is to see that their money is there and what happened to it.
-  const [tab, setTab] = useState<Tab>(() => (routeSticky ? null : asTab(routeTab)) ?? walletTabFromHash() ?? "history");
-  const roomy = useRoomy();
-  const tabs = useMemo(() => walletTabs(roomy), [roomy]);
-  // Tools and Settings are heavy and rarely opened: mount them on first visit, then
-  // keep them mounted so every later switch is a style change. History is mounted from
-  // the start because it is the landing tab.
-  const toolsSeen = useRef(false);
-  const settingsSeen = useRef(false);
-  if (tab === "tools") toolsSeen.current = true;
-  if (tab === "settings") settingsSeen.current = true;
-  // A pill that just left the row (rotate to portrait while on Signatures) must not
-  // leave the pane showing a section with no tab to name it.
-  // On a phone, Signatures (and on the web Wallet tools) are opened from Settings instead of
-  // the hidden row, and carry their own way back (PhoneBackToWallet): reachable, so kept.
+  // A link to a tab that became a Settings page (`/?tab=tools`, `/?tab=signatures`, `/?tab=settings`)
+  // opens that page: the wallet's tab row is gone (A2 C4).
+  const initialTab = (routeSticky ? null : asTab(routeTab)) ?? walletTabFromHash();
+  const [tab, setTab] = useState<Tab>(() => (initialTab === "send" || initialTab === "receive" ? initialTab : "history"));
   useEffect(() => {
-    // An empty row (phone) is not a reason to reset: History IS the pane shown there.
-    const reachable: Tab[] = roomy ? tabs : [...tabs, "signatures", ...(isNative() ? [] : (["tools"] as Tab[]))];
-    if (tabs.length && tab !== "send" && tab !== "receive" && !reachable.includes(tab)) setTab("history");
-  }, [tabs, tab, roomy]);
+    if (initialTab && SETTINGS_TAB_PAGE[initialTab] !== undefined) window.location.replace(SETTINGS_TAB_PAGE[initialTab]);
+    // Once, at mount: later links arrive through `routeTab` below.
+  }, []);
   // This device holds a viewing key and no seed. It cannot sign a spend at all —
   // the UI simply must not offer what would fail, and must not imply the balance
   // is spendable from here.
@@ -719,6 +659,10 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     if (routeSticky) return;
     const routed = asTab(routeTab);
     if (!routed) return;
+    if (SETTINGS_TAB_PAGE[routed] !== undefined) {
+      window.location.replace(SETTINGS_TAB_PAGE[routed]);
+      return;
+    }
     setTab(routed);
     onClearRoute?.();
     // onClearRoute is intentionally not a dependency: a caller passing an inline
@@ -1427,7 +1371,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         // A desktop chain-source switch restarts the embedded engine on purpose
         // and the modal is already showing its progress; flipping to the
         // engine-down screen meanwhile would only add a reload once it answers.
-        const busy = (embeddedChosen() && engineBusy()) || desktopSwitching;
+        const busy = (embeddedChosen() && engineBusy()) || runModeSwitching();
         // Starting the on-device engine is not instant — it opens the wallet store
         // and binds a loopback port — and the poll keeps failing the whole time.
         // Counting those against the 5-failure flip put "can't reach the wallet
@@ -1812,6 +1756,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           <>
             <LanguageButton compact />
             <TopNotice hasWallet={false} statusKnown={!!status} />
+            <ConnectionButton hiddenTrigger />
           </>
         )}
       </div>
@@ -1900,17 +1845,11 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       {/* Not inside `.wallet-dashboard`: at ≥1100px that is the two-column grid,
           and Settings as its only child sat in the narrow balance column with the
           right ~60% of the page empty. A plain full-width section instead. */}
+      {/* No "← Wallet" button: Settings is an item of the bottom bar and the rail, and the bar
+          is the way back (A1 2.8, A4 F39a). */}
       {up && !freshSeed && status && status.has_wallet && routeSticky && (
         <section className="pane appear settings-route" aria-label={t("app.settingsAria")}>
-          <button
-            className="btn ghost"
-            style={{ marginBottom: 12 }}
-            onClick={() => onClearRoute?.()}
-          >
-            <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
-            {t("app.backToWallet")}
-          </button>
-          <SettingsPane status={status} />
+          <SettingsPane status={status} page={routePage} />
         </section>
       )}
       {up && !freshSeed && status && status.has_wallet && !routeSticky && (
@@ -2005,34 +1944,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             {/* On a desktop-width window Send, Receive, a payment's details and the PIN prompt
                 render here in place of History (components/Sheet.tsx). Empty otherwise. */}
             <div id={WORKSPACE_HOST_ID} className="ws-host" />
-            <div className="tabs" role="tablist" aria-label={t("app.sectionsAria")}>
-            {(viewOnly ? tabs.filter((t) => t !== "send" && t !== "signatures" && t !== "tools") : tabs).map((t) => (
-              <button
-                key={t}
-                role="tab"
-                data-diag={`tab-${t}`}
-                aria-selected={tab === t}
-                aria-label={TAB_LABEL[t]()}
-                title={TAB_LABEL[t]()}
-                className={`${tab === t ? "active" : ""}${t === "settings" ? " gear" : ""}`}
-                // Tapping a tab must take you to the pane. `scrollToPane` was written
-                // for exactly this, with a mobile-only guard and a rationale, and was
-                // wired to three other places but never to the tabs themselves — so on
-                // a phone the pane sits at y=596 on an 844px viewport and tapping
-                // "History" left scrollY at 0. The app looked like it had ignored you.
-                onClick={() => { setTab(t); scrollToPane(); }}
-                onKeyDown={(e) => {
-                  // Arrow keys move between tabs, as a tablist is expected to.
-                  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-                  e.preventDefault();
-                  const i = tabs.indexOf(t);
-                  setTab(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]);
-                }}
-              >
-                {t === "settings" ? <Settings aria-hidden="true" size={29} strokeWidth={2.2} /> : TAB_LABEL[t]()}
-              </button>
-            ))}
-            </div>
+            {/* The wallet's tab row is gone (A2 C4): History is the home screen's content,
+                Settings is a nav item on every platform, and Signatures and Wallet tools are
+                Settings > Wallets > Advanced (`/?tab=tools` and `/?tab=signatures` open them). */}
           {/* Panes stay MOUNTED and are hidden with CSS, they are not remounted per tab.
               Remounting (a `key={tab}`) replayed the entrance animation but also threw
               away every pane's state on each switch: History refetched and showed its
@@ -2053,24 +1967,18 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 onSendAnother={onSendAnother}
               />
             </Pane>
-            {!viewOnly && (
-              <Pane visible={tab === "signatures"}>
-                <PhoneBackToWallet onBack={() => setTab("history")} />
-                <Signatures status={status} />
-              </Pane>
-            )}
-            {!viewOnly && toolsSeen.current && (
-              <Pane visible={tab === "tools"}>
-                <PhoneBackToWallet onBack={() => setTab("history")} />
-                <Suspense fallback={<SkeletonRows rows={4} label={t("app.loading")} />}>
-                  <WalletTools status={status} />
-                </Suspense>
-              </Pane>
-            )}
-            {settingsSeen.current && <Pane visible={tab === "settings"}><SettingsPane status={status} /></Pane>}
             </div>
           </section>
         </div>
+      )}
+      {up && !freshSeed && status?.has_wallet && (
+        <MovingSheet
+          hasWallet={!!status.has_wallet && !status.loading}
+          synced={!!status.synced}
+          scanned={Number(status.scanned_blocks ?? 0)}
+          tip={Number(status.chain_len ?? status.daa_score ?? 0)}
+          fromDate={null}
+        />
       )}
       <BackgroundPermissionPrompt />
       <Prewarm />
@@ -2229,414 +2137,61 @@ function WalletBar() {
 /// nest (the QR scanner opens inside the connection modal), and window listeners
 /// fire in registration order — the OUTER one first — so the open overlays are
 /// kept on a stack and only the one on top answers.
-/// True while ConnectionButton has the shell restarting the embedded engine for a
-/// new chain source; the status poll reads it so the expected run of failed polls
-/// is not taken for an outage.
-let desktopSwitching = false;
-
 function ConnectionButton({ hiddenTrigger = false }: { hiddenTrigger?: boolean } = {}) {
   const { t } = useTranslation();
-  const desktop = isDesktop();
   const [open, setOpen] = useState(false);
-  const [cfg, setCfg] = useState<DesktopConfig | null>(null);
-  const [profiles, setProfiles] = useState<EndpointProfile[]>([]);
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [bearer, setBearer] = useState("");
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const [scanning, setScanning] = useState(false);
-  const [torFailed, setTorFailed] = useState(false);
-  // The "add your own walletd" fields stay behind one button until asked for —
-  // most people use a listed option and never type an address.
-  const [showAdd, setShowAdd] = useState(false);
-  // Desktop node switch in flight. The shell probes the node, restarts the
-  // embedded engine and only returns once it answers — on a cold wallet that is
-  // the whole scan-state load. Watch the engine meanwhile (the same status the
-  // engine-down screen polls) and say where it is, instead of a bare "Checking…"
-  // that reads as a hang after ten seconds.
-  const [switching, setSwitching] = useState(false);
-  const [switchStage, setSwitchStage] = useState<{ loading: boolean; secs: number }>({ loading: false, secs: 0 });
+  const [, bump] = useState(0);
+  // The desktop's node source is known once the shell answers; read it, then name the place.
   useEffect(() => {
-    if (!switching) return;
-    let live = true;
-    const started = Date.now();
-    const tick = async () => {
-      let loading = false;
-      try {
-        loading = (await desktopServices.walletdStatus()).starting;
-      } catch {
-        /* the shell is mid-restart; keep counting */
-      }
-      if (live) setSwitchStage({ loading, secs: Math.floor((Date.now() - started) / 1000) });
-    };
-    void tick();
-    const timer = setInterval(() => void tick(), 1000);
-    return () => {
-      live = false;
-      clearInterval(timer);
-      setSwitchStage({ loading: false, secs: 0 });
-    };
-  }, [switching]);
-  const stageLine = (key: string) =>
-    switching && busy === key ? (
-      <p className="muted small connection-stage" style={{ margin: "-2px 4px 0" }}>
-        {switchStage.loading ? t("connectionButton.stageLoadingScan") : t("connectionButton.stageRestarting", { s: switchStage.secs })}
-      </p>
-    ) : null;
-  // Back closes the modal like the backdrop does — never mid-switch, when the
-  // engine is being restarted underneath it.
-  useBackClose(open, () => { if (busy === null) setOpen(false); });
-
-  // Connecting over Tor fails almost only because no Tor transport is up — so on
-  // failure show the Orbot steps, not a bare connection error.
-  /// Desktop: use the PUBLIC WALLET SERVICE rather than the engine on this
-  /// computer.
-  ///
-  /// "Public node" only ever chose which node the LOCAL engine reads the chain
-  /// from — it still had to scan the whole chain here, which is why a freshly
-  /// installed desktop wallet sat on "Found 0 ZKAS so far" for a long time while
-  /// claiming it "works immediately". The hosted service has already scanned, so
-  /// the balance is there at once. Recorded as a remote choice so it survives a
-  /// restart, and so api.ts routes calls to it instead of the embedded engine.
-  const connectEmbedded = async (node?: string, tor?: boolean, backup?: string, fast?: FastSync) => {
-    setBusy("phone");
-    try {
-      // Persist the spare before starting, so failover has somewhere to go from the
-      // first poll rather than only after the next visit to this screen.
-      if (backup !== undefined) setEmbeddedBackupNode(backup);
-      // While we are still talking to the service being left: ask it for this wallet's
-      // finished scan, so the on-device engine resumes instead of starting over.
-      await captureScanReceipt(loadStatusCache()?.address);
-      const url = await ensureEmbedded(node, tor, true, fast);
-      setEmbeddedChosen(true);
-      markBackgroundPromptPending();
-      setBase(url); setWalletdBearer("");
-      setOpen(false);
-      void bgSyncReconfigure(); // tell the bg worker to talk to the on-device engine
-      void refresh();
-    } catch (e) {
-      setError((e as Error).message || t("connectionButton.engineStartFailed"));
-    } finally { setBusy(null); }
-  };
-  // Leaving the on-device engine for a server: forget the choice and stop it so
-  // the next boot doesn't relaunch it.
-  const leaveEmbedded = async () => {
-    if (embeddedChosen()) {
-      // Take the engine's scan with us before it stops — the same move as arriving,
-      // in the other direction. Without this, going back to a server meant the server
-      // re-scanned whatever the phone had synced past.
-      await captureScanReceipt(loadStatusCache()?.address);
-      setEmbeddedChosen(false);
-      await stopEmbedded();
-    }
-  };
-
-  // None of the switches below registers the wallet itself. The token is kept, and a
-  // daemon that already holds it answers `has_wallet: true` and resumes from its
-  // checkpoint; only a daemon that has never seen the token makes the status poll
-  // re-register the viewing key (after MISSING_TOLERANCE polls), from
-  // `knownBirthday` — never from a birthday-0 default. Switching back and forth must
-  // therefore never lower a daemon's recorded birthday or start a rescan.
-  const connectHosted = async () => {
-    await leaveEmbedded();
-    setError("");
-    setBusy("hosted");
-    try {
-      const url = await findReachableDaemon(HOSTED_WALLETD_URL, "", 20_000);
-      setDesktopRemoteBase(url);
-      setBase(url);
-      setWalletdBearer("");
-      setOpen(false);
-      location.reload();
-    } catch (e) {
-      setError((e as Error).message || String(e));
-      setBusy(null);
-    }
-  };
-
-  const connectTor = async () => {
-    await leaveEmbedded();
-    setTorFailed(false);
-    setError("");
-    setBusy("tor");
-    try {
-      const url = await findReachableDaemon(ONION_WALLETD_URL, "", 20_000);
-      // Desktop rewrites walletd_base from the shell on every boot, so the choice
-      // has to be recorded or Tor would quietly last only until the next restart.
-      if (desktop) setDesktopRemoteBase(url);
-      setBase(url);
-      setWalletdBearer("");
-      setOpen(false);
-      location.reload();
-    } catch {
-      setTorFailed(true);
-      setBusy(null);
-    }
-  };
-
-  const refresh = useCallback(async () => {
-    if (desktop) {
-      setProfiles(walletNodeProfiles.load());
-      setCfg(await initDesktop());
-    } else {
-      setProfiles(walletdProfiles.load());
-    }
-  }, [desktop]);
-
-  useEffect(() => {
-    void refresh().catch(() => undefined);
-  }, [refresh]);
-
-  const currentBase = getBase();
-  const onion = isOnionAddress(currentBase);
-  // The hosted service is a real choice on desktop too now, so this can no
-  // longer be "anything that is not desktop".
-  const hosted = !onion && (currentBase.includes("wallet.zkas.info") || currentBase.endsWith("/daemon"));
-  const currentProfile = profiles.find((profile) => {
-    const current = desktop ? cfg?.node_addr : currentBase;
-    return current?.replace(/\/$/, "").toLowerCase() === profile.address.replace(/\/$/, "").toLowerCase();
-  });
-  const label = desktop
-    ? onion ? t("connectionButton.labelTor") : hosted ? t("connectionButton.labelPublicService") : cfg?.mode === "local" ? t("connectionButton.labelMyNode") : cfg?.mode === "custom" ? currentProfile?.name ?? t("connectionButton.labelMyNode") : t("connectionButton.labelThisComputer")
-    : embeddedChosen() ? t("connectionButton.labelOnPhone") : browserModeChosen() ? t("connectionButton.labelBrowser") : onion ? t("connectionButton.labelTor") : hosted ? t("connectionButton.labelWeb") : currentProfile?.name ?? t("connectionButton.labelMyWalletd");
-
-  // The status line names where the wallet runs, and its sheet opens this dialog.
+    if (isDesktop()) void initDesktop().then(() => bump((n) => n + 1)).catch(() => undefined);
+  }, []);
+  const m = runMode();
+  const label = shortPlaceLabel(t, m.where, m.tor);
+  const hasWallet = !!loadStatusCache()?.address;
+  // The status line names where the wallet runs, and its sheet opens this screen.
   useEffect(() => publishConnLabel(label), [label]);
   useEffect(() => {
-    const onOpen = () => {
-      setOpen(true);
-      void refresh();
-    };
+    const onOpen = () => setOpen(true);
     window.addEventListener("zkas-open-connection", onOpen);
     return () => window.removeEventListener("zkas-open-connection", onOpen);
-  }, [refresh]);
-
-  // No page reload after a switch: `setNodeSource` has already re-pointed the
-  // app at the restarted engine, and the 1 s status poll reads the base afresh on
-  // every tick — SelfHost.tsx changes the engine the same way. A reload here threw
-  // away the whole UI (and the modal's error, on failure) for nothing.
-  const switchDesktop = async (mode: "remote" | "local" | "custom", profile?: EndpointProfile) => {
-    setBusy(profile?.id ?? mode);
-    setError("");
-    setSwitching(true);
-    desktopSwitching = true;
-    try {
-      const next = await setNodeSource(mode, profile?.address);
-      setCfg(next);
-      void refresh();
-      setOpen(false);
-    } catch (e) {
-      setError((e as Error).message || String(e));
-    } finally {
-      desktopSwitching = false;
-      setSwitching(false);
-      setBusy(null);
-    }
-  };
-
-  const switchWalletd = async (
-    raw: string,
-    busyKey = "walletd",
-    accessToken = "",
-    onConnected?: (url: string) => void,
-  ) => {
-    setBusy(busyKey);
-    setError("");
-    try {
-      // Leaving the on-device engine for a server: without this the embedded
-      // flag survives and the next boot re-points the app back at 127.0.0.1.
-      await leaveEmbedded();
-      // A pairing string carries the address AND both secrets, so scanning or pasting
-      // one connects to the right wallet with nothing typed. Typing them by hand means
-      // transcribing two long hex strings on a phone; getting the second one wrong does
-      // not fail loudly, it opens a different, empty wallet.
-      const paired = parsePairingUri(raw);
-      const target = paired ? paired.url : raw;
-      const secret = paired ? paired.accessToken : accessToken;
-      const url = target.trim() ? await findReachableDaemon(target, secret) : "";
-      // Adopt the paired wallet BEFORE the reload, or the next poll asks for this
-      // device's own wallet on the far end and finds nothing.
-      if (url && paired?.walletToken) {
-        setToken(paired.walletToken);
-        ensureRegistered(paired.walletToken);
-      }
-      setBase(url);
-      setWalletdBearer(url ? secret : "");
-      onConnected?.(url);
-      setOpen(false);
-      location.reload();
-    } catch (e) {
-      setError((e as Error).name === "AbortError" ? t("connectionButton.timedOut") : (e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const add = async () => {
-    if (!address.trim()) return;
-    if (desktop) {
-      setBusy("add");
-      setError("");
-      setSwitching(true);
-      desktopSwitching = true;
-      try {
-        const next = await setNodeSource("custom", address);
-        walletNodeProfiles.save(name, next.node_addr);
-        setCfg(next);
-        void refresh();
-        setOpen(false);
-      } catch (e) {
-        setError((e as Error).message || String(e));
-      } finally {
-        desktopSwitching = false;
-        setSwitching(false);
-        setBusy(null);
-      }
-      return;
-    }
-    await switchWalletd(address, "add", bearer, (connected) => walletdProfiles.save(name.trim() || address.replace(/^https?:\/\//, "").split(/[/?]/)[0] || t("connectionButton.labelMyWalletd"), connected, bearer));
-  };
-
-  // In browser or phone mode no wallet service is involved: the chip names the connection.
-  const serviceLabel = desktop ? t("connectionButton.chainSource") : embeddedChosen() || browserModeChosen() ? t("connectionButton.eyebrow") : t("connectionButton.walletService");
+  }, []);
   return (
     <>
-      <button className="connection-button" hidden={hiddenTrigger || undefined} onClick={() => { setOpen(true); void refresh(); }} aria-label={t("connectionButton.connectionAria", { label })} title={t("connectionButton.connectionAria", { label })}>
+      <button className="connection-button" hidden={hiddenTrigger || undefined} onClick={() => setOpen(true)} aria-label={t("connectionButton.connectionAria", { label })} title={t("connectionButton.connectionAria", { label })}>
         <Server aria-hidden="true" size={17} strokeWidth={2.2} />
-        <span><small title={serviceLabel}>{serviceLabel}</small><b title={label}>{label}</b></span>
+        <span><b title={label}>{label}</b></span>
         <ChevronDown aria-hidden="true" size={15} />
       </button>
-      {open && createPortal(
-        <div className="modalwrap" onClick={() => busy === null && setOpen(false)}>
-          <div className="card modalcard connection-modal" onClick={(event) => event.stopPropagation()}>
-            <div className="connection-modal-head">
-              <div><span className="eyebrow">{t("connectionButton.eyebrow")}</span><h2>{desktop ? t("connectionButton.chainSource") : t("connectionButton.chooseService")}</h2></div>
-              <span className="status-pill good" title={label}>{label}</span>
-            </div>
-            <p className="muted small">
-              {desktop
-                ? t("connectionButton.introDesktop")
-                : t("connectionButton.introMobile")}
-            </p>
-
-            <div className="connection-list">
-              {embeddedAvailable() && (
-                <RunOnPhoneOption active={embeddedChosen()} busy={busy !== null} starting={busy === "phone"} tag={busy === "phone" ? t("connectionButton.starting") : embeddedChosen() ? t("connectionButton.on") : t("connectionButton.use")} onStart={(n, tor, backup, fast) => connectEmbedded(n, tor, backup, fast)} />
-              )}
-              {!embeddedAvailable() && !desktop && (
-                <RunInBrowserOption busy={busy !== null} onStart={() => void (async () => { await captureScanReceipt(loadStatusCache()?.address); setBrowserModeChosen(true); location.reload(); })()} />
-              )}
-              <button className={`connection-option ${!embeddedChosen() && !browserModeChosen() && hosted && !onion ? "active" : ""}`} disabled={busy !== null} onClick={() => desktop ? void connectHosted() : void switchWalletd("", "hosted", "")}>
-                <span><b>{t("connectionButton.publicService")}</b><small>{desktop ? t("connectionButton.publicDescDesktop") : t("connectionButton.publicDescMobile")}</small></span><span>{busy === "hosted" ? t("connectionButton.checking") : hosted && !onion && !browserModeChosen() ? t("connectionButton.connected") : t("connectionButton.use")}</span>
-              </button>
-              {desktop && (
-                /* The embedded engine. It has to scan the chain on THIS computer,
-                   which takes a long time on a fresh install — the old copy here
-                   said "Works immediately", which is what sent people to a wallet
-                   stuck on "Found 0 ZKAS so far". */
-                <>
-                  <button className={`connection-option ${cfg?.mode === "remote" && !onion && !hosted ? "active" : ""}`} disabled={busy !== null} onClick={() => void switchDesktop("remote")}>
-                    <span><b>{t("connectionButton.thisComputerPublic")}</b><small>{t("connectionButton.thisComputerPublicDesc")}</small></span><span>{busy === "remote" ? null : cfg?.mode === "remote" && !onion && !hosted ? t("connectionButton.connected") : t("connectionButton.use")}</span>
-                  </button>
-                  {stageLine("remote")}
-                </>
-              )}
-              <button className={`connection-option ${onion ? "active" : ""}`} disabled={busy !== null} onClick={() => void connectTor()}>
-                <span><b>{t("connectionButton.overTor")}</b><small>{isNative() ? t("connectionButton.torDescMobile") : t("connectionButton.torDescDesktop")}</small></span><span>{busy === "tor" ? t("connectionButton.connecting") : onion ? t("connectionButton.connected") : t("connectionButton.use")}</span>
-              </button>
-              {desktop && (
-                <>
-                  <button className={`connection-option ${cfg?.mode === "local" && !onion && !hosted ? "active" : ""}`} disabled={busy !== null} onClick={() => {
-                    if (!cfg?.node_running) {
-                      setOpen(false);
-                      location.hash = "#/node";
-                      return;
-                    }
-                    void switchDesktop("local");
-                  }}>
-                    <span><b>{t("connectionButton.thisComputerOwn")}</b><small>{t("connectionButton.managedHere", { port: MANAGED_ZKAS_RPC })}</small></span><span>{busy === "local" ? null : cfg?.mode === "local" && !onion && !hosted ? t("connectionButton.connected") : cfg?.node_running ? t("connectionButton.use") : t("connectionButton.setUp")}</span>
-                  </button>
-                  {stageLine("local")}
-                </>
-              )}
-              {profiles.map((profile) => {
-                const active = desktop
-                  ? cfg?.mode === "custom" && !onion && currentProfile?.id === profile.id
-                  : currentProfile?.id === profile.id;
-                return <Fragment key={profile.id}>
-                  <div className={`connection-option saved ${active ? "active" : ""}`}>
-                    <button disabled={busy !== null} onClick={() => desktop ? void switchDesktop("custom", profile) : void switchWalletd(profile.address, profile.id, profile.bearer ?? "")}>
-                      <span><b>{profile.name}</b><small className="mono">{profile.address}</small></span><span>{busy === profile.id ? (desktop ? null : t("connectionButton.checking")) : active ? t("connectionButton.connected") : t("connectionButton.use")}</span>
-                    </button>
-                    <button className="connection-remove" aria-label={t("connectionButton.removeAria", { name: profile.name })} disabled={busy !== null || active} onClick={() => {
-                      (desktop ? walletNodeProfiles : walletdProfiles).remove(profile.id);
-                      setProfiles(desktop ? walletNodeProfiles.load() : walletdProfiles.load());
-                    }}><Trash2 size={16} /></button>
-                  </div>
-                  {stageLine(profile.id)}
-                </Fragment>;
-              })}
-            </div>
-
-            {desktop ? (
-              <div className="connection-add">
-                <h3>{t("connectionButton.addNode")}</h3>
-                <div className="connection-add-grid">
-                  <input value={name} onChange={(event) => setName(event.target.value)} placeholder={t("connectionButton.namePlaceholder")} />
-                  <input className="mono" value={address} onChange={(event) => setAddress(event.target.value)} placeholder={STANDALONE_ZKAS_RPC_EXAMPLE} />
-                  <button className="btn small" disabled={busy !== null || !address.trim()} onClick={() => void add()}>{t("connectionButton.saveConnect")}</button>
-                </div>
-                {stageLine("add")}
-              </div>
-            ) : (
-              <div className="connection-add-own">
-                {/* One button holds the whole "run your own daemon" path — most people
-                    never open it. Inside: scan a pairing QR, or type the address. */}
-                <button className={"connection-option" + (showAdd ? " active" : "")} disabled={busy !== null} onClick={() => setShowAdd((v) => !v)}>
-                  <span><b>{t("connectionButton.addOwnWalletd")}</b><small>{t("connectionButton.addOwnDesc")}</small></span><span>{showAdd ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</span>
-                </button>
-                {showAdd && (
-                  <div className="connection-add firstrun-custom">
-                    <button className="btn small ghost" disabled={busy !== null} onClick={() => setScanning(true)}>{t("connectionButton.scanPairing")}</button>
-                    <input className="mono" value={address} onChange={(event) => setAddress(event.target.value)} placeholder={isNative() ? `192.168.1.20:${DEFAULT_WALLETD_PORT}` : "https://wallet.example.com"} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-                    {showAccessTokenField() && <input type="password" className="mono" value={bearer} onChange={(event) => setBearer(event.target.value)} placeholder={t("connectionButton.accessToken")} autoCapitalize="none" autoCorrect="off" spellCheck={false} />}
-                    <button className="btn small" disabled={busy !== null || !address.trim()} onClick={() => void add()}>{busy === "add" ? t("connectionButton.checking") : t("connectionButton.saveConnect")}</button>
-                  </div>
-                )}
-              </div>
-            )}
-            {scanning && (
-              <QrScanner
-                onClose={() => setScanning(false)}
-                onResult={(text) => {
-                  setScanning(false);
-                  const paired = parsePairingUri(text);
-                  if (!paired) {
-                    // A QR that is not a pairing code is far more likely to be a wallet
-                    // address than a wallet service, so say what was scanned instead of
-                    // dropping it into the address box and failing to connect to it.
-                    setError(t("connectionButton.notPairingCode"));
-                    return;
-                  }
-                  setAddress(paired.url);
-                  setBearer(paired.accessToken);
-                  void switchWalletd(text, "add", paired.accessToken, (connected) =>
-                    walletdProfiles.save(name.trim() || t("connectionButton.defaultPairedName"), connected, paired.accessToken),
-                  );
-                }}
-              />
-            )}
-            {desktop && !cfg?.node_binary && <p className="muted small">{t("connectionButton.nodeNotInstalled")}</p>}
-            {torFailed && <OrbotHelp />}
-            {error && <div className="msg err">{error}</div>}
-            <button className="btn ghost small" onClick={() => setOpen(false)}>{t("connectionButton.close")}</button>
-          </div>
-        </div>,
-        document.body,
+      {open && (
+        <Sheet onClose={() => setOpen(false)} label={t("whereRuns.title")} workspace={false} className="where-sheet">
+          <WhereItRuns
+            confirm={hasWallet}
+            scanner={(onResult, onClose) => <QrScanner onResult={onResult} onClose={onClose} />}
+            onDone={() => {
+              setOpen(false);
+              bump((n) => n + 1);
+            }}
+            advanced={hasWallet ? () => { setOpen(false); openSettings("runs-adv"); } : undefined}
+          />
+        </Sheet>
       )}
     </>
   );
+}
+
+/// The chip's one word for where the wallet runs (A2 3.1), with a Tor tag when Tor is on.
+function shortPlaceLabel(t: TFunction, where: Where, tor: boolean): string {
+  const word =
+    where === "device"
+      ? isDesktop()
+        ? t("whereRuns.shortComputer")
+        : embeddedAvailable()
+          ? t("whereRuns.shortPhone")
+          : t("whereRuns.shortBrowser")
+      : where === "service"
+        ? t("whereRuns.shortService")
+        : t("whereRuns.shortOwn");
+  return tor ? `${word} · Tor` : word;
 }
 
 function WalletSwitcher({ onClose }: { onClose: () => void }) {
@@ -3740,11 +3295,6 @@ function BalanceHero({
               <span className="nav-row-value">{where}</span>
               <ChevronRight className="dir-icon" size={18} aria-hidden="true" />
             </button>
-            <button type="button" className="nav-row" onClick={() => { setSheet(false); window.location.hash = "#/settings"; }}>
-              <span>{t("status.rowPrivacy")}</span>
-              <span className="nav-row-value">{networkPrivacyLabel()}</span>
-              <ChevronRight className="dir-icon" size={18} aria-hidden="true" />
-            </button>
           </div>
           {technical.length > 0 && (
             <details className="setup-advanced status-technical">
@@ -4558,77 +4108,27 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
 /// watch link, is asked nothing.
 function SyncDestination() {
   const { t } = useTranslation();
-  const base = getBase();
-  const onion = isOnionAddress(base);
-  const local = /127\.0\.0\.1|localhost/.test(base);
-  const where = onion
-    ? t("syncDestination.tor")
-    : local
-      ? t("syncDestination.thisComputer")
-      : base.includes("wallet.zkas.info")
-        ? t("syncDestination.publicService")
-        : (() => {
-            try { return new URL(base).host; } catch { return t("syncDestination.chosenService"); }
-          })();
+  const m = runMode();
+  const where =
+    m.where === "device"
+      ? isDesktop()
+        ? t("whereRuns.runsOnComputer")
+        : embeddedAvailable()
+          ? t("whereRuns.runsOnPhone")
+          : t("whereRuns.runsInBrowser")
+      : m.where === "service"
+        ? t("whereRuns.runsOnService")
+        : t("whereRuns.runsOnOwn");
+  // Where the new wallet will run, said before it is created, and the one way to change it
+  // (A2 3.3: the mode cards left the welcome screen; this line is the link).
   return (
-    <div className="msg" style={{ textAlign: "start" }}>
-      <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        {/* A flex item SHRINKS before the row wraps, so on a 390px phone this
-            sentence was squeezed into a ~250px column beside the connection chip
-            — six ragged lines, with the chip itself truncated to "WALLET SE…".
-            A flex-basis makes the row wrap instead: the text keeps the full width
-            and the chip drops below it. This is the first screen a new user
-            sees. */}
-        <span className="muted small" style={{ flex: "1 1 260px", minWidth: 0 }}>
-          {browserModeChosen() ? (
-            <Trans i18nKey="syncDestination.browser" components={{ b: <b /> }} />
-          ) : (
-            <Trans i18nKey="syncDestination.intro" values={{ where }} components={{ b: <b /> }} />
-          )}
-        </span>
-        <ConnectionButton />
-      </div>
-    </div>
-  );
-}
-
-/// The web wallet's first screen offers its two ways to run side by side. Only when the wallet
-/// is on ZKas's own service or already in browser mode: someone pointed at their own service
-/// (onion, this computer, a URL they typed) chose that deliberately and keeps the old line.
-function webModeChoice(): boolean {
-  if (isDesktop() || isNative() || !browserEngineAvailable()) return false;
-  const base = getBase();
-  return browserModeChosen() || (base.includes("wallet.zkas.info") && !isOnionAddress(base));
-}
-
-/// Wallet service or this browser, with what each one shares. Choosing reloads into that mode,
-/// exactly as the connection menu does.
-function ModePick() {
-  const { t } = useTranslation();
-  const inBrowser = browserModeChosen();
-  const pick = (browser: boolean) => {
-    if (browser === inBrowser) return;
-    if (browser) setBrowserModeChosen(true);
-    else {
-      setBrowserModeChosen(false);
-      stopBrowserEngine();
-    }
-    location.reload();
-  };
-  return (
-    <div className="mode-pick-wrap">
-      <div className="mode-pick" role="radiogroup" aria-label={t("onboard.modeAria")}>
-        <button type="button" role="radio" aria-checked={!inBrowser} className={"mode-card" + (!inBrowser ? " on" : "")} onClick={() => pick(false)}>
-          <b>{t("onboard.modeServiceTitle")}</b>
-          <small>{t("onboard.modeServiceShares")}</small>
-        </button>
-        <button type="button" role="radio" aria-checked={inBrowser} className={"mode-card" + (inBrowser ? " on" : "")} onClick={() => pick(true)}>
-          <b>{t("onboard.modeBrowserTitle")}</b>
-          <small>{t("onboard.modeBrowserShares")}</small>
-        </button>
-      </div>
-      {safariMayEraseStorage() && inBrowser && <p className="fieldhint mode-pick-warn">{t("runInBrowserOption.safariErase")}</p>}
-    </div>
+    <p className="runs-on" data-runs-on={m.where}>
+      <span>{m.tor ? `${where} · Tor` : where}</span>
+      {" · "}
+      <button type="button" className="linkbtn" onClick={() => window.dispatchEvent(new Event("zkas-open-connection"))}>
+        {t("whereRuns.change")}
+      </button>
+    </p>
   );
 }
 
@@ -5169,7 +4669,7 @@ function Onboard({
       {/* One line, then the choice that matters: where the wallet runs, and what each
           way shares. (The language is the flag in the top bar.) */}
       <h2 className="onboard-title">{t("onboard.welcomeLine")}</h2>
-      {webModeChoice() ? <ModePick /> : <SyncDestination />}
+      <SyncDestination />
       {error && <div className="msg err">{error}</div>}
       {/* Creating before the first status answer means birthday 0 — a brand-new
           wallet would then scan ALL 850k+ blocks for history it cannot have.
@@ -5657,21 +5157,6 @@ function Collapsible({
   );
 }
 
-/** A Settings row that opens a wallet pane (`/?tab=…`), for screens a phone cannot reach from
- *  the hidden tab row, or a page of its own (`/vote`). */
-function SettingsLink({ title, to, className }: { title: string; to: "tools" | "/vote"; className?: string }) {
-  return (
-    <div className={"card setrow" + (className ? ` ${className}` : "")}>
-      <button type="button" className="setrow-head" onClick={() => (window.location.hash = to.startsWith("/") ? `#${to}` : `#/?tab=${to}`)}>
-        <span className="setrow-title" title={title}>{title}</span>
-        <span className="setrow-right">
-          <ChevronDown className="setrow-chev setrow-chev-go" size={18} aria-hidden="true" />
-        </span>
-      </button>
-    </div>
-  );
-}
-
 /// How much of the memo's 512 bytes is used, once it is nearly full. The field stops taking text
 /// at the limit (`clampUtf8Bytes`), and without this it just stopped, with no reason given. Bytes,
 /// not characters: a letter outside ASCII takes two to four.
@@ -5836,20 +5321,6 @@ function EyeButton() {
 }
 
 /** The way back from a wallet pane opened from Settings, now that there is no tab row. */
-function PhoneBackToWallet({ onBack }: { onBack: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <button type="button" className="btn ghost pane-back" onClick={onBack}>
-      <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
-      {t("app.backToWallet")}
-    </button>
-  );
-}
-
-function SettingsSection({ label }: { label: string }) {
-  return <div className="settings-section">{label}</div>;
-}
-
 
 function AccessTokenSetting() {
   const { t } = useTranslation();
@@ -6028,147 +5499,507 @@ function StopWatching() {
   );
 }
 
-function SettingsPane({ status }: { status: Status }) {
+// ── Settings: a list that navigates (A1 2.8, A2 3.1) ────────────────────────────────────────
+//
+// Five groups, a page each on a phone; at 1100 px and up the groups list on the left and the
+// open page on the right. Every group page shows at most six rows; the rest sits under its
+// "Advanced" row. Every setting that existed before keeps its component, its stored key and its
+// default (A2 3.6): this is where things are, not what they do.
+//
+// A page is a location (`#/settings?p=<id>`), so Android Back, the browser's Back and Escape
+// leave it the way they leave any screen.
+
+type SetGroup = "security" | "wallets" | "runs" | "look" | "about";
+export const SET_GROUPS: readonly SetGroup[] = ["security", "wallets", "runs", "look", "about"];
+/** Every page and the page it belongs to (its Back). Groups belong to the Settings list. */
+export const SET_PARENT: Record<string, string> = {
+  security: "", wallets: "", runs: "", look: "", about: "",
+  lock: "security", fingerprint: "security", pin: "security", phrase: "security", backupfile: "security", password: "security", "security-adv": "security",
+  lockafter: "security-adv", keephistory: "security-adv", viewkey: "security-adv",
+  walletlist: "wallets", contacts: "wallets", move: "wallets", "wallets-adv": "wallets",
+  tools: "wallets-adv", sign: "wallets-adv", combine: "wallets-adv", rescan: "wallets-adv",
+  "runs-adv": "runs", fastsync: "runs-adv", node: "runs-adv", token: "runs-adv",
+  logs: "about",
+};
+const groupOf = (page: string): SetGroup => {
+  let p = page;
+  for (let i = 0; i < 4 && SET_PARENT[p]; i++) p = SET_PARENT[p];
+  return (SET_GROUPS as readonly string[]).includes(p) ? (p as SetGroup) : "security";
+};
+
+/** The Settings pages visited in this stretch, newest last ("" = the list). Back walks it with
+ *  the browser's own history so Android Back and the in-app back agree. */
+let settingsTrail: string[] = [];
+function settingsHash(page: string): string {
+  return page ? `#/settings?p=${encodeURIComponent(page)}` : "#/settings";
+}
+export function openSettings(page: string): void {
+  settingsTrail.push(page);
+  window.location.hash = settingsHash(page);
+}
+function settingsBack(page: string): void {
+  const i = settingsTrail.lastIndexOf(page);
+  if (i > 0) {
+    settingsTrail = settingsTrail.slice(0, i);
+    history.back();
+    return;
+  }
+  settingsTrail = [];
+  window.location.replace(settingsHash(SET_PARENT[page] ?? ""));
+}
+/** Keep the trail true to where the history really is (a hardware Back pops it without us). */
+function settleTrail(page: string): void {
+  const i = settingsTrail.lastIndexOf(page);
+  settingsTrail = i >= 0 ? settingsTrail.slice(0, i + 1) : [page];
+}
+
+/** One row: label (with one short line under it), value, and where it goes. */
+function SetRow({ label, help, value, onOpen, control, danger }: { label: string; help?: string; value?: ReactNode; onOpen?: () => void; control?: ReactNode; danger?: boolean }) {
+  const body = (
+    <>
+      <span className="srow-text">
+        <span className={"srow-label" + (danger ? " warn" : "")}>{label}</span>
+        {help && <span className="srow-help">{help}</span>}
+      </span>
+      {value !== undefined && value !== null && value !== "" && <span className="srow-value">{value}</span>}
+      {control}
+      {onOpen && <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />}
+    </>
+  );
+  return onOpen ? (
+    <button type="button" className="srow" onClick={onOpen}>{body}</button>
+  ) : (
+    <div className="srow">{body}</div>
+  );
+}
+
+/** A plain switch row (role="switch"), applied on tap. */
+function SwitchRow({ label, help, on, onChange, disabled }: { label: string; help?: string; on: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
+  return (
+    <label className="srow srow-switch">
+      <span className="srow-text">
+        <span className="srow-label">{label}</span>
+        {help && <span className="srow-help">{help}</span>}
+      </span>
+      <input type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
+function groupLabel(t: TFunction, g: SetGroup): string {
+  switch (g) {
+    case "security":
+      return t("settingsHome.security");
+    case "wallets":
+      return t("settingsHome.wallets");
+    case "runs":
+      return t("settingsHome.runs");
+    case "look":
+      return t("settingsHome.look");
+    default:
+      return t("settingsHome.about");
+  }
+}
+
+function themeWord(t: TFunction): string {
+  const th = currentTheme();
+  return th === "light" ? t("appearanceCard.themeLight") : th === "dark" ? t("appearanceCard.themeDark") : t("appearanceCard.themeMatch");
+}
+
+/** The live summary on each top-level row. */
+function groupSummary(t: TFunction, g: SetGroup, status: Status): string {
+  const token = activeToken() ?? "default";
+  switch (g) {
+    case "security": {
+      const lock = isLockEnabled() ? t("settingsHome.lockOn") : t("settingsHome.lockOff");
+      if (isWatchOnly()) return lock;
+      return `${lock} · ${backupPending(token) ? t("settingsHome.notBackedUp") : t("settingsHome.backedUp")}`;
+    }
+    case "wallets":
+      return walletCountLabel();
+    case "runs": {
+      const m = runMode();
+      return placeLabel(t, m.where, m.tor);
+    }
+    case "look": {
+      const cur = displayCurrency();
+      return [languageName(currentLanguage()), themeWord(t), cur ?? t("displayCurrency.none")].join(" · ");
+    }
+    default:
+      return status ? versionTag() : versionTag();
+  }
+}
+
+function SettingsList({ status, current }: { status: Status; current: SetGroup | null }) {
   const { t } = useTranslation();
-  // A viewer has no seed, so everything that reveals or shares one is not merely
-  // hidden here — there is nothing behind it to reveal.
+  const icon = (g: SetGroup) => {
+    const I = g === "security" ? Lock : g === "wallets" ? WalletCards : g === "runs" ? Server : g === "look" ? Palette : Info;
+    return <I className="srow-icon" size={20} aria-hidden="true" />;
+  };
+  return (
+    <div className="settings-list" role="list">
+      {SET_GROUPS.map((g) => (
+        <button key={g} type="button" role="listitem" className={"srow srow-group" + (current === g ? " on" : "")} aria-current={current === g ? "page" : undefined} onClick={() => openSettings(g)}>
+          {icon(g)}
+          <span className="srow-text">
+            <span className="srow-label">{groupLabel(t, g)}</span>
+            <span className="srow-help">{groupSummary(t, g, status)}</span>
+          </span>
+          <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function pageTitle(t: TFunction, id: string): string {
+  switch (id) {
+    case "security": case "wallets": case "runs": case "look": case "about":
+      return groupLabel(t, id);
+    case "security-adv": case "wallets-adv": case "runs-adv":
+      return t("settingsHome.advanced");
+    case "lock": return t("settingsPane.appLock");
+    case "fingerprint": return t("settingsHome.fingerprint");
+    case "pin": return t("pinPolicy.title");
+    case "phrase": return t("settingsPane.recoverySeed");
+    case "backupfile": return t("settingsHome.backupFile");
+    case "password": return t("settingsPane.securityBackup");
+    case "lockafter": return t("settingsHome.lockAfter");
+    case "keephistory": return t("settingsHome.keepHistory");
+    case "viewkey": return t("receive.viewKeyTitle");
+    case "walletlist": return t("settingsPane.wallets");
+    case "contacts": return t("settingsPane.contacts");
+    case "move": return t("settingsHome.move");
+    case "tools": return t("settingsHome.tools");
+    case "sign": return t("settingsHome.sign");
+    case "combine": return t("settingsPane.autoConsolidation");
+    case "rescan": return t("settingsHome.rescan");
+    case "fastsync": return t("whereRuns.fastSync");
+    case "node": return t("settingsPane.walletNode");
+    case "token": return t("accessTokenSetting.title");
+    case "logs": return t("settingsHome.logs");
+    default: return t("settingsHome.title");
+  }
+}
+
+/** One page: back, title, and its rows or its setting. */
+function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: boolean }) {
+  const { t } = useTranslation();
   const viewOnly = isWatchOnly();
-  // Same live width test as the tab row, so the Signatures card appears here
-  // exactly when the Signatures tab is not in the row.
-  const roomy = useRoomy();
+  const desktop = isDesktop();
+  const [, bump] = useState(0);
+  const back = SET_PARENT[id];
+  // Fingerprint hardware is known only asynchronously; the row appears where it can work.
+  const [bio, setBio] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void isBiometricAvailable().then((v) => live && setBio(v)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  // Escape leaves the page like Back, unless a sheet or dialog above it takes the key.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('[role="dialog"], .modalwrap')) return;
+      if (wide && !back) return;
+      settingsBack(id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [id, back, wide]);
+  const head = (
+    <div className="spage-head">
+      {(back || !wide) && (
+        <button type="button" className="linkbtn spage-back" onClick={() => settingsBack(id)}>
+          <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
+          {back ? pageTitle(t, back) : t("settingsHome.title")}
+        </button>
+      )}
+      <h2 className="spage-title">{pageTitle(t, id)}</h2>
+    </div>
+  );
+  const token = activeToken() ?? "default";
+  const on = t("settingsPane.on");
+  const off = t("settingsPane.off");
+  let body: ReactNode = null;
+  switch (id) {
+    case "security":
+      body = (
+        <div className="srows">
+          <SetRow label={t("settingsPane.appLock")} value={isLockEnabled() ? on : off} onOpen={() => openSettings("lock")} />
+          {isLockEnabled() && bio && <SetRow label={t("settingsHome.fingerprint")} value={isBiometricConfigured() ? on : off} onOpen={() => openSettings("fingerprint")} />}
+          {isLockEnabled() && !viewOnly && <SetRow label={t("pinPolicy.title")} value={pinPolicyOn() ? on : off} onOpen={() => openSettings("pin")} />}
+          {!viewOnly && <SetRow label={t("settingsPane.recoverySeed")} value={backupPending(token) ? t("settingsHome.notBackedUp") : t("settingsHome.backedUp")} danger={!!backupPending(token)} onOpen={() => openSettings("phrase")} />}
+          {!viewOnly && <SetRow label={t("settingsHome.backupFile")} onOpen={() => openSettings("backupfile")} />}
+          {desktop && <SetRow label={t("settingsPane.securityBackup")} onOpen={() => openSettings("password")} />}
+          {isLockEnabled() && !desktop && (
+            <SetRow
+              label={t("settingsHome.lockNow")}
+              onOpen={() => {
+                lock();
+                window.dispatchEvent(new Event("zkas:lock-now"));
+              }}
+            />
+          )}
+          <SetRow label={t("settingsHome.advanced")} onOpen={() => openSettings("security-adv")} />
+        </div>
+      );
+      break;
+    case "security-adv":
+      body = (
+        <div className="srows">
+          {isLockEnabled() && <SetRow label={t("settingsHome.lockAfter")} value={lockAfterWord(t)} onOpen={() => openSettings("lockafter")} />}
+          {!viewOnly && <SetRow label={t("settingsHome.keepHistory")} value={status.private_sends ? off : on} onOpen={() => openSettings("keephistory")} />}
+          {!viewOnly && <SetRow label={t("receive.viewKeyTitle")} onOpen={() => openSettings("viewkey")} />}
+        </div>
+      );
+      break;
+    case "lock":
+      body = <AppLockSetting />;
+      break;
+    case "fingerprint":
+      body = <BiometricToggle />;
+      break;
+    case "pin":
+      body = <PinPaymentsSetting />;
+      break;
+    case "phrase":
+      body = viewOnly ? null : <RevealSeedCard expectedAddress={status.address ?? undefined} />;
+      break;
+    case "backupfile":
+      body = desktop ? <BackupWallet /> : <DeviceSeedBackup />;
+      break;
+    case "password":
+      body = desktop ? <VaultSetting /> : null;
+      break;
+    case "lockafter":
+      body = <LockAfterSetting />;
+      break;
+    case "keephistory":
+      body = viewOnly ? null : <PrivateSendsCard on={!!status.private_sends} />;
+      break;
+    case "viewkey":
+      body = viewOnly ? null : <WatchOnAnotherDevice status={status} />;
+      break;
+    case "wallets":
+      body = (
+        <div className="srows">
+          <SetRow label={t("settingsPane.wallets")} value={walletCountLabel()} onOpen={() => openSettings("walletlist")} />
+          <SetRow label={t("settingsPane.contacts")} onOpen={() => openSettings("contacts")} />
+          {!viewOnly && <SetRow label={t("vote.title")} onOpen={() => (window.location.hash = "#/vote")} />}
+          <SwitchRow
+            label={t("app.chat")}
+            help={t("settingsHome.chatHelp")}
+            on={chatEnabled()}
+            onChange={(v) => {
+              if (v) window.dispatchEvent(new Event("zkas:open-chat"));
+              else {
+                // Off: nothing connects any more. The chat name and the muted list are kept
+                // (chatprefs' forget would wipe them; this does not call it).
+                setChatEnabled(false);
+                window.dispatchEvent(new Event("zkas:chat-off"));
+              }
+              bump((n) => n + 1);
+            }}
+          />
+          {!viewOnly && <SetRow label={t("settingsHome.move")} onOpen={() => openSettings("move")} />}
+          <SetRow label={t("settingsHome.advanced")} onOpen={() => openSettings("wallets-adv")} />
+        </div>
+      );
+      break;
+    case "wallets-adv":
+      body = (
+        <div className="srows">
+          {!viewOnly && <SetRow label={t("settingsHome.tools")} help={t("settingsHome.toolsHelp")} onOpen={() => openSettings("tools")} />}
+          {!viewOnly && <SetRow label={t("settingsHome.sign")} onOpen={() => openSettings("sign")} />}
+          {!browserModeChosen() && (
+            <SetRow
+              label={t("settingsPane.autoConsolidation")}
+              value={isMaintenanceEnabled() ? (embeddedChosen() ? t("settingsPane.pausedOnPhone") : on) : off}
+              onOpen={() => openSettings("combine")}
+            />
+          )}
+          {!browserModeChosen() && <SetRow label={t("settingsHome.rescan")} onOpen={() => openSettings("rescan")} />}
+        </div>
+      );
+      break;
+    case "walletlist":
+      body = viewOnly ? (
+        <>
+          <SwitchWallet />
+          <StopWatching />
+        </>
+      ) : (
+        <SwitchWallet />
+      );
+      break;
+    case "contacts":
+      body = <ContactsCard />;
+      break;
+    case "move":
+      body = (
+        <div className="stack move-device">
+          <p className="spage-intro">{t("settingsHome.moveIntro")}</p>
+          <ol className="move-steps">
+            <li>{t("settingsHome.moveStep1")}</li>
+            <li>{t("settingsHome.moveStep2")}</li>
+            <li>{t("settingsHome.moveStep3")}</li>
+          </ol>
+          <button type="button" className="btn" onClick={() => openSettings("phrase")}>{t("settingsHome.moveShowPhrase")}</button>
+        </div>
+      );
+      break;
+    case "tools":
+      body = viewOnly ? null : (
+        <Suspense fallback={<SkeletonRows rows={4} label={t("app.loading")} />}>
+          <WalletTools status={status} />
+        </Suspense>
+      );
+      break;
+    case "sign":
+      body = viewOnly ? null : <Signatures status={status} />;
+      break;
+    case "combine":
+      body = <AutoConsolidationCard />;
+      break;
+    case "rescan":
+      body = <RescanButton label={t("history.somethingMissing")} hint={t("history.rescanHint")} daaScore={status.daa_score} />;
+      break;
+    case "runs":
+      body = (
+        <WhereItRuns
+          scanner={(onResult, onClose) => <QrScanner onResult={onResult} onClose={onClose} />}
+          advanced={() => openSettings("runs-adv")}
+          background={bgSyncAvailable() ? <BackgroundSyncRow /> : null}
+        />
+      );
+      break;
+    case "runs-adv":
+      body = (
+        <div className="srows">
+          {(embeddedAvailable() || desktop) && <SetRow label={t("whereRuns.fastSync")} value={fastSyncSummary(on, off)} onOpen={() => openSettings("fastsync")} />}
+          {desktop && <SetRow label={t("settingsPane.walletNode")} onOpen={() => openSettings("node")} />}
+          {embeddedAvailable() && <SetRow label={t("whereRuns.networkNode")} onOpen={() => openSettings("fastsync")} />}
+          {!browserModeChosen() && <SetRow label={t("accessTokenSetting.title")} value={showAccessTokenField() ? on : off} onOpen={() => openSettings("token")} />}
+        </div>
+      );
+      break;
+    case "fastsync":
+      body = <FastSyncSettings />;
+      break;
+    case "node":
+      body = desktop ? <NodeSourceSetting /> : null;
+      break;
+    case "token":
+      body = <AccessTokenSetting />;
+      break;
+    case "look":
+      body = (
+        <div className="srows">
+          <div className="srow srow-block">
+            <span className="srow-label">{t("settingsHome.language")}</span>
+            <LanguagePicker />
+          </div>
+          <div className="srow srow-block">
+            <span className="srow-label">{t("appearanceCard.title")}</span>
+            <ThemePicker />
+            <span className="srow-sub">{t("appearanceCard.accent")}</span>
+            <AccentPicker />
+          </div>
+          <div className="srow srow-block">
+            <DisplayCurrencySetting />
+          </div>
+          <SoundSetting />
+          <AnimationSetting />
+          <VibrationSetting />
+          <NotificationSetting />
+        </div>
+      );
+      break;
+    case "about":
+      body = (
+        <div className="srows">
+          <AboutCard />
+          <SetRow label={t("settingsHome.whatsNew")} onOpen={() => window.dispatchEvent(new Event("zkas:whats-new"))} />
+          {!desktop && !isNative() && <SetRow label={t("settingsHome.getApp")} onOpen={() => window.open(WALLET_DOWNLOAD, "_blank", "noreferrer")} />}
+          <SetRow label={t("settingsHome.logs")} onOpen={() => openSettings("logs")} />
+        </div>
+      );
+      break;
+    case "logs":
+      body = <DebugLogsCard status={status} flat />;
+      break;
+    default:
+      body = null;
+  }
+  return (
+    <section className={"spage spage-" + id} aria-label={pageTitle(t, id)}>
+      {head}
+      <div className="spage-body">{body ?? <p className="muted">{t("settingsHome.notHere")}</p>}</div>
+    </section>
+  );
+}
+
+function SettingsPane({ status, page }: { status: Status; page?: string | null }) {
+  const { t } = useTranslation();
+  const wide = useMediaQuery("(min-width: 1100px)");
+  const id = page && page in SET_PARENT ? page : "";
+  useEffect(() => settleTrail(id), [id]);
+  // Each page is a screen in the diagnostic log.
+  useScreenLog(`settings.${id || "list"}`);
+  if (wide) {
+    const shown = id || "security";
+    return (
+      <div className="settings-two">
+        <nav className="settings-nav" aria-label={t("settingsHome.title")}>
+          <SettingsList status={status} current={groupOf(shown)} />
+        </nav>
+        <div className="settings-detail">
+          <SettingsPage key={shown} id={shown} status={status} wide />
+        </div>
+      </div>
+    );
+  }
+  return id ? <SettingsPage key={id} id={id} status={status} wide={false} /> : <SettingsList status={status} current={null} />;
+}
+
+/// Settings > Security > Advanced > Lock after: the stored seconds in words. Any other stored
+/// number reads "Custom" and is kept as it is.
+function lockAfterWord(t: TFunction): string {
+  const v = lockAfterSetting();
+  if (v === null) return t("settingsHome.after90s");
+  if (v === 0) return t("settingsHome.atOnce");
+  if (v === 300) return t("settingsHome.after5m");
+  if (v === 1800) return t("settingsHome.after30m");
+  return t("settingsHome.custom", { n: v });
+}
+
+/// Android: "Stay up to date in the background", one switch (bgsync.ts keeps the stored value).
+function BackgroundSyncRow() {
+  const { t } = useTranslation();
+  const [on, setOn] = useState(bgSyncEnabled());
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  if (!bgSyncAvailable()) return null;
   return (
     <>
-      <SettingsSection label={t("settingsPane.sectionSecurity")} />
-      <Collapsible title={t("settingsPane.appLock")} summary={isLockEnabled() ? (isBiometricConfigured() ? t("settingsPane.fingerprint") : t("settingsPane.on")) : t("settingsPane.off")}>
-        <AppLockSetting />
-      </Collapsible>
-      {viewOnly ? (
-        <Collapsible title={t("settingsPane.viewOnlyWallet")} summary={t("settingsPane.noSpendingKey")} defaultOpen>
-          <StopWatching />
-        </Collapsible>
-      ) : (
-        <>
-          <Collapsible title={t("settingsPane.recoverySeed")} summary={t("settingsPane.backUp")}>
-            <RevealSeedCard expectedAddress={status.address ?? undefined} />
-          </Collapsible>
-          <Collapsible
-            title={t("settingsPane.privateSends")}
-            summary={status.private_sends ? t("settingsPane.on") : t("settingsPane.off")}
-          >
-            <PrivateSendsCard on={!!status.private_sends} />
-          </Collapsible>
-        </>
-      )}
-
-      {/* The view-only key left Receive: it has nothing to do with being paid, and a newcomer
-          could send the wrong string. It lives with the wallet's other keys. */}
-      {!viewOnly && (
-        <Collapsible title={t("receive.viewKeyTitle")} summary={t("receive.viewKeySummary")}>
-          <WatchOnAnotherDevice status={status} />
-        </Collapsible>
-      )}
-      <SettingsSection label={t("settingsPane.sectionWallet")} />
-      <Collapsible title={t("settingsPane.wallets")} summary={walletCountLabel()}>
-        <SwitchWallet />
-      </Collapsible>
-      <Collapsible title={t("settingsPane.contacts")}>
-        <ContactsCard />
-      </Collapsible>
-      {/* On a phone the wallet's tab row is hidden (the bottom bar replaces it), and with it
-          the only way to Wallet tools on the web. It opens from here. (Signatures has its own
-          card under Preferences on those widths.) */}
-      {!viewOnly && !isNative() && <SettingsLink className="phone-only" title={t("walletTools.eyebrow")} to="tools" />}
-      {/* Coin-holder polls: a page of its own, on every platform. A view-only wallet cannot sign a ballot. */}
-      {!viewOnly && <SettingsLink title={t("vote.title")} to="/vote" />}
-      <div className="card setrow">
-        <button type="button" className="setrow-head" onClick={() => window.dispatchEvent(new Event("zkas:open-chat"))}>
-          <span className="setrow-title">{t("app.chat")}</span>
-          <span className="setrow-right">
-            <span className="setrow-summary">{chatEnabled() ? t("settingsPane.on") : t("app.chatSetUp")}</span>
-            <ChevronDown className="setrow-chev setrow-chev-go" size={18} aria-hidden="true" />
-          </span>
-        </button>
-      </div>
-      {/* Desktop keeps node-source controls (it runs its own daemon). Web/mobile talk
-          to the hosted service and do not need — and should not offer — a raw
-          daemon-URL override in Settings: it confused users and did not work for the
-          hosted wallet. The topline connection chooser remains for the rare self-host. */}
-      {isDesktop() && (
-        <>
-          <Collapsible title={t("settingsPane.securityBackup")}>
-            <VaultSetting />
-          </Collapsible>
-          <Collapsible title={t("settingsPane.walletNode")}>
-            <NodeSourceSetting />
-          </Collapsible>
-        </>
-      )}
-
-      <SettingsSection label={t("settingsPane.sectionPreferences")} />
-      <Collapsible
-        title={t("settingsPane.appearance")}
-        summary={t(currentTheme() === "light" ? "appearanceCard.themeLight" : currentTheme() === "dark" ? "appearanceCard.themeDark" : "appearanceCard.themeMatch")}
-      >
-        <AppearanceCard />
-        <LanguagePicker />
-        <DisplayCurrencySetting />
-      </Collapsible>
-      {/* The card returns null off Android, but the row around it did not — so on
-          web and desktop "Background sync" opened to an empty body. DebugLogsCard
-          right below renders its own Collapsible for exactly this reason. */}
-      {bgSyncAvailable() && (
-        <Collapsible title={t("settingsPane.backgroundSync")}>
-          <BackgroundSyncCard />
-        </Collapsible>
-      )}
-      {/* The summary must match what actually runs. useMaintenance gates on
-          `isMaintenanceEnabled() && !embeddedChosen()`, so in phone mode — the
-          option this product pushes — the row read "On" while no merge ever
-          happened. The note count then climbs past MAX_NOTES_PER_TX and the
-          wallet quietly loses the ability to send its whole balance in one
-          payment, which is precisely what this feature promises to prevent. */}
-      {/* Wallet-service settings: with the wallet running in this browser nothing consolidates
-          on its own and there is no service token, so the rows only misled. */}
-      {!browserModeChosen() && (
-      <Collapsible
-        title={t("settingsPane.autoConsolidation")}
-        summary={
-          isMaintenanceEnabled()
-            ? embeddedChosen()
-              ? t("settingsPane.pausedOnPhone")
-              : t("settingsPane.on")
-            : t("settingsPane.off")
-        }
-      >
-        <AutoConsolidationCard />
-      </Collapsible>
-      )}
-      <Collapsible title={t("settingsPane.networkPrivacy")} summary={networkPrivacyLabel()}>
-        <NetworkPrivacyCard />
-      </Collapsible>
-      {(embeddedAvailable() || isDesktop()) && (
-        <Collapsible title={t("runOnPhoneOption.fastTitle")} summary={fastSyncSummary(t("settingsPane.on"), t("settingsPane.off"))}>
-          <FastSyncSettings />
-        </Collapsible>
-      )}
-      {!browserModeChosen() && (
-        <Collapsible title={t("settingsPane.accessTokenField")} summary={showAccessTokenField() ? t("settingsPane.shown") : t("settingsPane.hidden")}>
-          <AccessTokenSetting />
-        </Collapsible>
-      )}
-      {/* Renders its own "Debug logs" Collapsible; kept top-level rather than buried
-          inside Background sync. Returns null when there's no on-device engine. */}
-      <DebugLogsCard status={status} />
-      {!roomy && (
-        <Collapsible title={t("settingsPane.signatures")}>
-          <Signatures status={status} />
-        </Collapsible>
-      )}
-
-      <SettingsSection label={t("settingsPane.sectionAbout")} />
-      <Collapsible title={t("settingsPane.aboutZkas")}>
-        <AboutCard />
-      </Collapsible>
+      <SwitchRow
+        label={t("whereRuns.background")}
+        help={t("whereRuns.backgroundHelp")}
+        on={on}
+        disabled={busy}
+        onChange={(v) => {
+          setBusy(true);
+          setErr("");
+          void (v ? bgSyncEnable() : bgSyncDisable())
+            .then(() => setOn(v))
+            .catch((e: unknown) => setErr((e as Error).message))
+            .finally(() => setBusy(false));
+        }}
+      />
+      {err && <div className="msg err">{err}</div>}
     </>
   );
 }
@@ -9613,7 +9444,7 @@ function diagRows(status: Status | null): [string, string][] {
   return rows;
 }
 
-function DebugLogsCard({ status }: { status: Status | null }) {
+function DebugLogsCard({ status, flat = false }: { status: Status | null; flat?: boolean }) {
   const { t } = useTranslation();
   const [on, setOn] = useState(embeddedDebugChosen());
   const [text, setText] = useState("");
@@ -9657,8 +9488,8 @@ function DebugLogsCard({ status }: { status: Status | null }) {
   const show = async () => { setText(await engineLogs()); setShown(true); };
   const copyAll = () => void copyText(`${report()}\n\n${text || "(engine log not shown / not applicable)"}`);
 
-  return (
-    <Collapsible title={t("debugLogsCard.title")} summary={summary}>
+  const body = (
+    <>
       <div className="stack">
         <table className="mono small" style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
@@ -9678,6 +9509,13 @@ function DebugLogsCard({ status }: { status: Status | null }) {
       </div>
       <LogPartsSection engine={engine} />
       {engine && <DebugLogsEngineSection on={on} toggle={toggle} show={show} shown={shown} text={text} />}
+    </>
+  );
+  // Settings > About > Help and logs is a page of its own: no accordion inside a page.
+  if (flat) return body;
+  return (
+    <Collapsible title={t("debugLogsCard.title")} summary={summary}>
+      {body}
     </Collapsible>
   );
 }
@@ -9750,17 +9588,24 @@ function DebugLogsEngineSection(props: {
 /// for most (history that survives a restore, and a payment you can prove) for one
 /// thing a minority genuinely needs (a payment that nobody holding the viewing key can
 /// ever read). The copy states the trade instead of selling the feature.
+/// Settings > Security > Advanced > Keep sent payments in history (A2 3.6 row 9).
+///
+/// The same daemon flag as before, `private_sends`, with the switch worded as the positive:
+/// switch On == `private_sends` false (the default, unchanged). Turning it off is the
+/// permanent trade, so it says the cost and asks first; turning it back on applies at once.
 function PrivateSendsCard({ on }: { on: boolean }) {
   const { t } = useTranslation();
   const [value, setValue] = useState(on);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const set = async (next: boolean) => {
+  const [ask, setAsk] = useState(false);
+  const set = async (privateSends: boolean) => {
     setBusy(true);
     setErr("");
     try {
-      const r = await api.setPrivateSends(next);
+      const r = await api.setPrivateSends(privateSends);
       setValue(r.privateSends);
+      setAsk(false);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -9768,137 +9613,31 @@ function PrivateSendsCard({ on }: { on: boolean }) {
     }
   };
   return (
-    <div className="card">
-      <p className="muted small" style={{ marginTop: 0 }}>
-        <Trans i18nKey="privateSends.intro" components={{ b: <b /> }} />
-      </p>
-      {/* `cost` carries <b> markup, so it needs Trans like the line above it.
-          Through plain t() the one paragraph explaining a permanent, unrecoverable
-          trade-off rendered the tags as literal text: "— <b>not even you, with your
-          own spending key</b>." My own string, added earlier today. */}
-      <p className="muted small">
-        <Trans i18nKey="privateSends.cost" components={{ b: <b /> }} />
-      </p>
-      {err && <div className="msg err">{err}</div>}
-      <button className={"btn" + (value ? "" : " ghost")} disabled={busy} onClick={() => void set(!value)}>
-        {busy ? <span className="spin" /> : value ? t("privateSends.turnOff") : t("privateSends.turnOn")}
-      </button>
-    </div>
-  );
-}
-
-function NetworkPrivacyCard() {
-  const { t } = useTranslation();
-  const base = getBase();
-  const onion = isOnionAddress(base);
-  const current: "phone" | "browser" | "public" | "tor" | "custom" =
-    embeddedChosen() ? "phone"
-    : browserModeChosen() ? "browser"
-    : onion ? "tor" : !base || /wallet\.zkas\.info/i.test(base) || base.endsWith("/daemon") ? "public" : "custom";
-
-  const [busy, setBusy] = useState<null | "phone" | "public" | "tor" | "custom">(null);
-  const [showCustom, setShowCustom] = useState(false);
-  const [addr, setAddr] = useState("");
-  const [bearer, setBearer] = useState("");
-  const [err, setErr] = useState("");
-  const [needTor, setNeedTor] = useState(false);
-
-  // Desktop switches the NODE its embedded daemon reads — that flow lives in the
-  // top "Wallet source" control, so keep this a pointer there rather than a second
-  // switcher that could disagree with it.
-  if (isDesktop()) {
-    return (
-      <div className="card">
-        <h2>{t("networkPrivacyCard.title")}</h2>
-        <p className="muted small" style={{ marginTop: 0 }}>
-          <Trans i18nKey="networkPrivacyCard.desktopNote" components={{ b: <b /> }} />
-        </p>
-      </div>
-    );
-  }
-
-  const run = (which: "phone" | "public" | "tor" | "custom", fn: () => Promise<void>) => {
-    if (busy) return;
-    setErr(""); setNeedTor(false); setBusy(which);
-    // Bounded, because every one of these can hang. Starting the on-device
-    // engine against a SOCKS proxy that is not there never resolves, and while
-    // it hung this row read "Connecting…" forever with `disabled={!!busy}`
-    // greying out all three other options — no error, no retry, no way back
-    // except force-quitting the app. main.tsx already bounds the same call at
-    // boot for this exact reason; these two entry points did not.
-    const ENGINE_START_TIMEOUT_MS = 20_000;
-    const bounded = Promise.race([
-      fn(),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error(i18n.t("networkPrivacyCard.timedOut"))), ENGINE_START_TIMEOUT_MS),
-      ),
-    ]);
-    void bounded
-      .then(() => location.reload())
-      .catch((e) => {
-        if (which === "tor") setNeedTor(true);
-        else setErr(failureText(e));
-        setBusy(null);
-      });
-  };
-  const startOnPhone = (node?: string, tor?: boolean, backup?: string, fast?: FastSync) => run("phone", async () => { if (backup !== undefined) setEmbeddedBackupNode(backup); await captureScanReceipt(loadStatusCache()?.address); const u = await ensureEmbedded(node, tor, true, fast); setEmbeddedChosen(true); markBackgroundPromptPending(); setBase(u); setWalletdBearer(""); });
-  const leaveEngine = async () => {
-    if (embeddedChosen()) {
-      await captureScanReceipt(loadStatusCache()?.address);
-      setEmbeddedChosen(false);
-      await stopEmbedded();
-    }
-    // Browser mode is a flag too: left set, the reload came straight back into it and the
-    // switch to the Public service, Tor or a custom server did nothing.
-    if (browserModeChosen()) {
-      setBrowserModeChosen(false);
-      stopBrowserEngine();
-    }
-  };
-  const usePublic = () => run("public", async () => { await leaveEngine(); setBase(""); setWalletdBearer(""); });
-  const useTor = () => run("tor", async () => { await leaveEngine(); const u = await findReachableDaemon(ONION_WALLETD_URL, "", 20_000); setBase(u); setWalletdBearer(""); });
-  const useCustom = () => {
-    const entered = addr.trim();
-    if (!entered) return setErr(t("networkPrivacyCard.enterAddress"));
-    run("custom", async () => {
-      await leaveEngine();
-      const u = await findReachableDaemon(entered, bearer);
-      setBase(u); setWalletdBearer(bearer.trim());
-      walletdProfiles.save(entered.replace(/^https?:\/\//, "").split("/")[0], u, bearer.trim() || undefined);
-    });
-  };
-  const tag = (m: typeof current) => (busy === m ? t("networkPrivacyCard.connecting") : current === m ? t("networkPrivacyCard.on") : t("networkPrivacyCard.use"));
-
-  return (
-    <div className="card">
-      <h2>{t("networkPrivacyCard.title")}</h2>
-      <p className="muted small" style={{ marginTop: 0 }}>{t("networkPrivacyCard.intro")}</p>
-      <div className="connection-list">
-        {embeddedAvailable() && (
-          <RunOnPhoneOption active={current === "phone"} busy={!!busy} tag={tag("phone")} onStart={(n, tor, backup, fast) => startOnPhone(n, tor, backup, fast)} />
-        )}
-        {!embeddedAvailable() && !isDesktop() && (
-          <RunInBrowserOption busy={!!busy} onStart={() => void (async () => { await captureScanReceipt(loadStatusCache()?.address); setBrowserModeChosen(true); location.reload(); })()} />
-        )}
-        <button className={"connection-option" + (current === "public" ? " active" : "")} disabled={!!busy} onClick={usePublic}>
-          <span><b>{t("networkPrivacyCard.publicTitle")}</b><small>{t("networkPrivacyCard.publicHint")}</small></span><span>{tag("public")}</span>
-        </button>
-        <button className={"connection-option" + (current === "tor" ? " active" : "")} disabled={!!busy} onClick={useTor}>
-          <span><b>{t("networkPrivacyCard.torTitle")}</b><small>{isNative() ? t("networkPrivacyCard.torHint") : t("connectionButton.torDescDesktop")}</small></span><span>{tag("tor")}</span>
-        </button>
-        <button className={"connection-option" + (current === "custom" ? " active" : "")} disabled={!!busy} onClick={() => { setShowCustom((v) => !v); setErr(""); }}>
-          <span><b>{t("networkPrivacyCard.customTitle")}</b><small>{t("networkPrivacyCard.customHint")}</small></span><span>{current === "custom" ? t("networkPrivacyCard.on") : showCustom ? "▲" : "▾"}</span>
-        </button>
-        {showCustom && (
-          <div className="connection-add firstrun-custom">
-            <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder={t("networkPrivacyCard.addrPlaceholder")} autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy === "custom"} />
-            {showAccessTokenField() && <input value={bearer} onChange={(e) => setBearer(e.target.value)} placeholder={t("networkPrivacyCard.accessTokenPlaceholder")} autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy === "custom"} />}
-            <button className="btn small" disabled={busy === "custom"} onClick={useCustom}>{busy === "custom" ? t("networkPrivacyCard.connecting") : t("networkPrivacyCard.connect")}</button>
+    <div className="srows keep-history">
+      <SwitchRow
+        label={t("settingsHome.keepHistory")}
+        help={t("keepHistory.intro")}
+        on={!value}
+        disabled={busy}
+        onChange={(keep) => {
+          if (keep) void set(false);
+          else setAsk(true);
+        }}
+      />
+      {ask && (
+        <div className="msg warn keep-history-ask" role="alert">
+          <p style={{ marginTop: 0 }}>{t("keepHistory.cost")}</p>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="btn danger" disabled={busy} onClick={() => void set(true)}>
+              {busy ? <span className="spin" /> : t("keepHistory.turnOff")}
+            </button>
+            <button type="button" className="btn ghost" disabled={busy} onClick={() => setAsk(false)}>
+              {t("keepHistory.cancel")}
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
       {err && <div className="msg err">{err}</div>}
-      {needTor && <OrbotHelp />}
     </div>
   );
 }
@@ -10321,9 +10060,8 @@ function AppLockSetting() {
               <Trans i18nKey="appLockSetting.onNotePassphrase" components={{ b: <b /> }} />
             )}
           </p>
-          <BiometricToggle />
-          <PinPaymentsSetting />
-          <LockAfterSetting />
+          {/* Fingerprint, PIN for payments and Lock after are rows of their own in
+              Settings > Security (A2 3.6 rows 2-6). */}
           <button className="btn ghost" onClick={() => setMode("disable")}>
             {t("appLockSetting.turnOff")}
           </button>
@@ -10342,45 +10080,42 @@ function AppLockSetting() {
   );
 }
 
-/// Settings -> App lock -> "Lock after": how many seconds away from the app (or, once chosen,
-/// untouched while open) before it locks. Empty = the default (90 s away only).
+/// Settings > Security > Advanced > Lock after: four choices instead of a number (A2 C14).
+/// At once = 0, 90 seconds = nothing stored (the default, `DEFAULT_LOCK_AFTER_S` away only),
+/// 5 minutes = 300, 30 minutes = 1800. Any other number already stored stays as it is and shows
+/// as "Custom"; nothing is rewritten unless the user picks a choice.
 function LockAfterSetting() {
   const { t } = useTranslation();
-  const [value, setValue] = useState(() => {
-    const v = lockAfterSetting();
-    return v === null ? "" : String(v);
-  });
-  const [saved, setSaved] = useState<string | null>(null);
-  const trimmed = value.trim();
-  const valid = trimmed === "" || (/^\d+$/.test(trimmed) && Number(trimmed) <= MAX_LOCK_AFTER_S);
-  const current = lockAfterSetting();
-  const unchanged = trimmed === (current === null ? "" : String(current));
-  const save = () => {
-    if (!valid) return;
-    setLockAfterSetting(trimmed === "" ? null : Number(trimmed));
-    setSaved(trimmed === "" ? t("appLockSetting.lockAfterSavedDefault", { n: DEFAULT_LOCK_AFTER_S }) : t("appLockSetting.lockAfterSaved", { n: Number(trimmed) }));
-  };
+  const [value, setValue] = useState<number | null>(() => lockAfterSetting());
+  const choices: { v: number | null; label: string }[] = [
+    { v: 0, label: t("settingsHome.atOnce") },
+    { v: null, label: t("settingsHome.after90s") },
+    { v: 300, label: t("settingsHome.after5m") },
+    { v: 1800, label: t("settingsHome.after30m") },
+  ];
+  const custom = value !== null && !choices.some((c) => c.v === value);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, margin: "12px 0" }}>
-      <label htmlFor="lock-after-s">{t("appLockSetting.lockAfterLabel")}</label>
-      <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <input
-          id="lock-after-s"
-          inputMode="numeric"
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            setSaved(null);
-          }}
-          placeholder={String(DEFAULT_LOCK_AFTER_S)}
-          style={{ maxWidth: 140 }}
-        />
-        <button type="button" className="btn ghost" disabled={!valid || unchanged} onClick={save}>
-          {t("appLockSetting.lockAfterSave")}
-        </button>
-      </div>
-      <span className="muted small">{valid ? t("appLockSetting.lockAfterHint", { n: DEFAULT_LOCK_AFTER_S }) : t("appLockSetting.lockAfterBad", { max: MAX_LOCK_AFTER_S })}</span>
-      {saved && <div className="msg">{saved}</div>}
+    <div className="srows" role="radiogroup" aria-label={t("settingsHome.lockAfter")}>
+      {choices.map((c) => (
+        <label key={String(c.v)} className="srow srow-switch">
+          <span className="srow-text"><span className="srow-label">{c.label}</span></span>
+          <input
+            type="radio"
+            name="lock-after"
+            checked={value === c.v}
+            onChange={() => {
+              setLockAfterSetting(c.v);
+              setValue(lockAfterSetting());
+            }}
+          />
+        </label>
+      ))}
+      {custom && (
+        <label className="srow srow-switch">
+          <span className="srow-text"><span className="srow-label">{t("settingsHome.custom", { n: value })}</span></span>
+          <input type="radio" name="lock-after" checked readOnly />
+        </label>
+      )}
     </div>
   );
 }

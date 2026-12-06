@@ -76,7 +76,7 @@ import { templatePath } from "./diag/redact";
 // any the system has evicted. iOS only; see securestore.ts for why localStorage alone is
 // not a safe home for a seed there.
 import { installMirror, mirrorAvailable, mirrorBackfill, mirrorRestore, redactKeyName } from "./securestore";
-import { Component, lazy, StrictMode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, Fragment, lazy, StrictMode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { routeMotion, routeRendered, withRouteTransition } from "./lib/viewtransition";
@@ -135,6 +135,12 @@ function Root({ locked, askNode, whatsNew, pendingWatch }: { locked: boolean; as
   const [watchAsk, setWatchAsk] = useState(pendingWatch);
   const [nodeChosen, setNodeChosen] = useState(!askNode);
   const [showWhatsNew, setShowWhatsNew] = useState(whatsNew);
+  // Settings > About > What's new opens the same card on demand.
+  useEffect(() => {
+    const open = () => setShowWhatsNew(true);
+    window.addEventListener("zkas:whats-new", open);
+    return () => window.removeEventListener("zkas:whats-new", open);
+  }, []);
   // The app lock (PIN/passphrase over the on-device seed) is independent of the
   // desktop vault: it guards the key this device holds, on every platform, and
   // is what mobile uses. Re-locks itself after time in the background.
@@ -159,7 +165,16 @@ function Root({ locked, askNode, whatsNew, pendingWatch }: { locked: boolean; as
       setAppUnlocked(false);
     };
     window.addEventListener("storage", onLockElsewhere);
-    return () => window.removeEventListener("storage", onLockElsewhere);
+    // Settings > Security > Lock now: the same lock, from this page.
+    const onLockNow = () => {
+      lock();
+      setAppUnlocked(false);
+    };
+    window.addEventListener("zkas:lock-now", onLockNow);
+    return () => {
+      window.removeEventListener("storage", onLockElsewhere);
+      window.removeEventListener("zkas:lock-now", onLockNow);
+    };
   }, []);
   if (isLockEnabled() && !appUnlocked) return <AppLockScreen onUnlocked={() => setAppUnlocked(true)} />;
   if (!unlocked) return <LockScreen onUnlocked={() => setUnlocked(true)} />;
@@ -212,7 +227,7 @@ function Root({ locked, askNode, whatsNew, pendingWatch }: { locked: boolean; as
             {/* Pay moved into the wallet's own sections. The route stays so
                 existing links, shortcuts and bookmarks land on it rather than
                 nowhere. */}
-            <Route path="/tools" element={<Navigate to="/?tab=tools" replace />} />
+            <Route path="/tools" element={<Navigate to="/settings?p=tools" replace />} />
             <Route path="/self-host" element={<SelfHost />} />
             <Route path="/diagnostics" element={<Diagnostics />} />
           </Route>
@@ -283,20 +298,22 @@ function AppShell() {
   // there. On a phone it was a tab nobody could use, taking a quarter of the bar
   // from Settings — which every user needs. The mobile bar is therefore
   // Wallet · Explore · Services · Settings.
+  // Four items on every platform, in the owner's order (24 Aug): Wallet, Explore, Services,
+  // Settings. The desktop app adds a second group, "This computer": Node, Mine, Host (A2 3.1).
+  // Ctrl+1..7 follow this order.
   const pages = useMemo(() => [
     { path: "/", label: t("mainNav.wallet"), icon: WalletCards },
-    ...(desktop
-      ? [
-          { path: "/node", label: t("mainNav.node"), icon: Server },
-          { path: "/mine", label: t("mainNav.mine"), icon: Pickaxe },
-        ]
-      : []),
     { path: "/explore", label: t("mainNav.explore"), icon: Blocks },
     { path: "/services", label: t("mainNav.services"), icon: LayoutGrid },
+    { path: "/settings", label: t("mainNav.settings"), icon: Settings },
     ...(desktop
-      ? [{ path: "/self-host", label: t("mainNav.host"), icon: HardDrive }]
-      : [{ path: "/settings", label: t("mainNav.settings"), icon: Settings }]),
-  ], [android, desktop, t]);
+      ? [
+          { path: "/node", label: t("mainNav.node"), icon: Server, group: true },
+          { path: "/mine", label: t("mainNav.mine"), icon: Pickaxe },
+          { path: "/self-host", label: t("mainNav.host"), icon: HardDrive },
+        ]
+      : []),
+  ] as { path: string; label: string; icon: typeof WalletCards; group?: boolean }[], [android, desktop, t]);
   useHashRouterSync();
   // Every top-level route is a screen in the diagnostic log. The wallet's own routes ("/" and
   // "/settings") are logged by the wallet, per tab, so they are not double-counted here.
@@ -338,7 +355,7 @@ function AppShell() {
             {pages.map((page, index) => {
               const active = location.pathname === page.path || (page.path === "/explore" && location.pathname.startsWith("/explore/"));
               const Icon = page.icon;
-              return <button key={page.path} data-diag={`nav-${page.path.replace(/^\//, "") || "wallet"}`} title={desktop ? t("mainNav.tabShortcut", { label: page.label, n: index + 1 }) : page.label} aria-current={active ? "page" : undefined} className={active ? "active" : ""} onClick={() => navigate(page.path)}><Icon aria-hidden="true" size={18} strokeWidth={1.8} /><span className="app-nav-label">{page.label}</span></button>;
+              return <Fragment key={page.path}>{page.group && <span className="app-nav-group" role="presentation">{t("mainNav.thisComputer")}</span>}<button data-diag={`nav-${page.path.replace(/^\//, "") || "wallet"}`} title={desktop ? t("mainNav.tabShortcut", { label: page.label, n: index + 1 }) : page.label} aria-current={active ? "page" : undefined} className={active ? "active" : ""} onClick={() => navigate(page.path)}><Icon aria-hidden="true" size={18} strokeWidth={1.8} /><span className="app-nav-label">{page.label}</span></button></Fragment>;
             })}
           </div>
         </div>
