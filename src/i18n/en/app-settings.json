@@ -44,7 +44,10 @@
     "viewOnExplorer": "View on explorer",
     "explorerNote": "The explorer shows only that a private payment happened, never its details.",
     "close": "Close",
-    "provePayment": "Prove payment"
+    "provePayment": "Prove payment",
+    "final": "Final",
+    "paymentId": "Payment id",
+    "addLabel": "Add a label"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} wallet",

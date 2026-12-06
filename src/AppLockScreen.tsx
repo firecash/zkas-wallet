@@ -17,6 +17,8 @@ import { wipeWalletState } from "./walletstate";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { motionAllowed } from "./lib/motion";
 import { errorFeedback } from "./haptics";
+import { Check, Delete, Fingerprint } from "lucide-react";
+import { markReveal } from "./lib/reveal";
 
 /** The status line under the mark, which actually decrypts.
  *
@@ -91,7 +93,16 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const label = kind === "pin" ? t("appLockScreen.pin") : t("appLockScreen.passphrase");
   // The in-sentence form ("pin" / "passphrase"): a separate catalogue entry rather
   // than label.toLowerCase(), which is not how every language derives it.
-  const secretWord = kind === "pin" ? t("appLockScreen.pinLower") : t("appLockScreen.passphraseLower");
+  // "PIN" is written in capitals in every sentence.
+  const secretWord = kind === "pin" ? t("appLockScreen.pin") : t("appLockScreen.passphraseLower");
+  // A touch device types the PIN on the pad drawn here; with a keyboard it is typed in a field.
+  const usePad = kind === "pin" && typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  const [shake, setShake] = useState(false);
+  const padOff = busy || opened || wait > 0;
+  const press = (d: string) => {
+    setError("");
+    setSecret((s) => (s.length >= 32 ? s : s + d));
+  };
 
   const tryBiometric = async () => {
     setError("");
@@ -150,6 +161,8 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           setShowOffer(true);
         } else {
           setSecret("");
+          // The balance opens with the decrypt reveal once the wallet is on screen.
+          markReveal();
           // Let the line finish resolving before the wallet appears. The seal is
           // already open at this point, so this is the end of real work being
           // shown, not a delay invented to look busy. Skipped entirely when the
@@ -165,6 +178,8 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         // No "3 tries left": after the free tries a wait applies (see
         // `unlock`), never a wipe, and the countdown appears on its own.
         errorFeedback();
+        setShake(true);
+        setSecret("");
         setError(t("appLockScreen.wrongSecret", { secret: secretWord }));
       }
     } catch (e) {
@@ -236,84 +251,96 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           )}
         </div>
       </div>
-      <form className="card lockcard" onSubmit={submit}>
-        <h2 style={{ marginTop: 0 }}>{t("appLockScreen.title")}</h2>
-        <p className="muted small">
-          {t("appLockScreen.intro", { secret: secretWord })}
-        </p>
-        <label>{label}</label>
+      <form className={"lockform" + (shake ? " refuse" : "")} onSubmit={submit} onAnimationEnd={() => setShake(false)}>
+        <h1 className="sr-only">{t("appLockScreen.title")}</h1>
+        {kind === "pin" && (
+          /* Six outlined dots; each digit fills one, and a longer PIN adds its own. The length
+             of the PIN is never stored, so nothing submits by itself. */
+          <div className={"pin-dots" + (busy ? " working" : "")} aria-hidden="true">
+            {Array.from({ length: Math.max(6, secret.length) }, (_, i) => (
+              <span key={i} className={"pin-dot" + (i < secret.length ? " on" : "")} />
+            ))}
+          </div>
+        )}
+        <label htmlFor="lock-secret" className={usePad ? "sr-only" : "lock-label"}>{label}</label>
         <input
+          id="lock-secret"
+          className={usePad ? "sr-only" : "lock-field"}
           type="password"
           inputMode={kind === "pin" ? "numeric" : "text"}
+          autoComplete="off"
           value={secret}
-          autoFocus
+          autoFocus={!usePad}
+          tabIndex={usePad ? -1 : undefined}
+          readOnly={usePad}
+          aria-hidden={usePad || undefined}
+          aria-invalid={error && wait <= 0 ? true : undefined}
+          aria-describedby="lock-message"
           onChange={(e) => setSecret(e.target.value)}
           placeholder={kind === "pin" ? t("appLockScreen.yourPin") : t("appLockScreen.yourPassphrase")}
         />
-        {error && wait <= 0 && <div className="msg err">{error}</div>}
-        <LockWaitNotice waitMs={wait} />
-        <button className="btn" type="submit" disabled={busy || !secret || wait > 0}>
-          {busy ? t("appLockScreen.unlocking") : t("appLockScreen.unlock")}
-        </button>
+        <div id="lock-message" className="lock-message" role="alert">
+          {error && wait <= 0 ? error : null}
+          <LockWaitNotice waitMs={wait} />
+        </div>
+        {usePad ? (
+          <div className="pin-pad" role="group" aria-label={label}>
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+              <button key={d} type="button" className="pin-key" data-key={d} disabled={padOff} onClick={() => press(d)}>
+                {d}
+              </button>
+            ))}
+            <button type="button" className="pin-key icon" data-key="del" data-haptic="select" disabled={padOff || !secret} aria-label={t("appLockScreen.deleteDigit")} onClick={() => setSecret((s) => s.slice(0, -1))}>
+              <Delete size={24} aria-hidden="true" />
+            </button>
+            <button type="button" className="pin-key" data-key="0" disabled={padOff} onClick={() => press("0")}>
+              0
+            </button>
+            <button type="submit" className={"pin-key icon ok" + (secret.length >= 6 ? " ready" : "")} data-key="ok" disabled={padOff || secret.length < 4} aria-label={t("appLockScreen.unlock")}>
+              <Check size={26} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <button className="btn" type="submit" disabled={busy || !secret || wait > 0}>
+            {busy ? t("appLockScreen.unlocking") : t("appLockScreen.unlock")}
+          </button>
+        )}
         {bioReady && (
-          <button type="button" className="btn ghost" style={{ marginTop: 8 }} onClick={tryBiometric} disabled={busy || wait > 0}>
+          <button type="button" className="linkbtn lock-bio" onClick={tryBiometric} disabled={busy || wait > 0}>
+            <Fingerprint size={20} aria-hidden="true" />
             {t("appLockScreen.useFingerprint")}
           </button>
         )}
-        <p className="muted small" style={{ marginTop: 12 }}>
-          {t("appLockScreen.forgotten", { secret: secretWord })}
-        </p>
         {!askWipe ? (
-          <button type="button" className="linkbtn" style={{ marginTop: 6 }} onClick={() => setAskWipe(true)}>
+          <button type="button" className="linkbtn lock-forgot" onClick={() => setAskWipe(true)}>
             {t("appLockScreen.forgotLink", { secret: secretWord })}
           </button>
         ) : (
-          <div className="msg warn" style={{ marginTop: 10 }}>
-            <Trans i18nKey="appLockScreen.wipeWarning" components={{ b: <b /> }} />
-            <div className="row" style={{ marginTop: 8, gap: 8, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="btn small"
-                onClick={async () => {
-                  for (const w of listWallets()) wipeWalletState(w.token);
-                  wipeWalletState(null);
-                  // The sealed record is unrecoverable without the secret — that is
-                  // the point of the lock — so the way out is erasing it too.
-                  // removeLocal, not the bare accessor: safestore holds what a blocked
-                  // store refused, and a raw remove leaves that copy — so a key the user
-                  // just erased would still answer reads for the rest of the session.
-                  removeLocal("app_lock_v2");
-                  removeLocal("app_lock_v2_attempts");
-                  // The master phrase, its plaintext-fallback flag, the wallet
-                  // registry and the account counter are device-wide, not per
-                  // wallet, so the per-wallet sweep above leaves them behind —
-                  // and "erase this device" that keeps the recovery phrase is not
-                  // an erase.
-                  for (const k of ["device_mnemonic", "mnemonic_unsealed", "wallets_v1", "account_high_water"]) removeLocal(k);
-                  // The fingerprint binding too. Without this the flag survived
-                  // an erase while the secret it unlocks no longer opens
-                  // anything: Settings went on advertising "Fingerprint", every
-                  // open fired a scan prompt, the scan succeeded, and the app
-                  // stayed locked with no explanation — and the erased PIN sat
-                  // in the OS credential store indefinitely. The normal
-                  // "turn the lock off" path already does this.
-                  await disableBiometricUnlock().catch(() => undefined);
-                  // And the native background worker, which none of the above can reach: it
-                  // holds the wallet token, the daemon bearer and the last known balance in
-                  // its own SharedPreferences, with `enabled` still set. Left alone it goes on
-                  // asking the daemon about a wallet this device has just erased and can put a
-                  // payment on the lock screen afterwards. Awaited BEFORE the reload — the
-                  // reload would reconfigure and blank most of it, but an erase must not
-                  // depend on the app coming back up to finish.
-                  await bgSyncForget().catch(() => undefined);
-                  location.reload();
-                }}
-              >
-                {t("appLockScreen.eraseDevice")}
-              </button>
-              <button type="button" className="btn ghost small" onClick={() => setAskWipe(false)}>
-                {t("appLockScreen.cancel")}
-              </button>
+          <div className="lock-forgot-panel">
+            <p className="muted small">{t("appLockScreen.forgotten", { secret: secretWord })}</p>
+            <div className="msg warn">
+              <Trans i18nKey="appLockScreen.wipeWarning" components={{ b: <b /> }} />
+              <div className="row" style={{ marginTop: 8, gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={async () => {
+                    for (const w of listWallets()) wipeWalletState(w.token);
+                    wipeWalletState(null);
+                    removeLocal("app_lock_v2");
+                    removeLocal("app_lock_v2_attempts");
+                    for (const k of ["device_mnemonic", "mnemonic_unsealed", "wallets_v1", "account_high_water"]) removeLocal(k);
+                    await disableBiometricUnlock().catch(() => undefined);
+                    await bgSyncForget().catch(() => undefined);
+                    location.reload();
+                  }}
+                >
+                  {t("appLockScreen.eraseDevice")}
+                </button>
+                <button type="button" className="btn ghost small" onClick={() => setAskWipe(false)}>
+                  {t("appLockScreen.cancel")}
+                </button>
+              </div>
             </div>
           </div>
         )}

@@ -115,11 +115,12 @@ describe("how much of an address a person gets to check", () => {
     // so a truncation cannot answer "did I pay the right person?" — and that row is the
     // surface somebody opens to ask exactly that. The compact list rows stay truncated on
     // purpose: they are for recognising a payment, not verifying one.
-    const i = app.indexOf('className="v mono addr-full"');
+    // The row renders the whole address, grouped for reading (components/AddressText).
+    const i = app.indexOf("<AddressText address={row.recipient} />");
     expect(i, "the detail row should render the full address").toBeGreaterThan(0);
-    const row = app.slice(i, i + 200);
-    expect(row).toContain("row.recipient");
-    expect(row).not.toContain("shortAddr(row.recipient)");
+    const detail = app.slice(app.indexOf("function TxDetail("), app.indexOf("export function historyCsv("));
+    expect(detail).toContain("<AddressText address={row.recipient} />");
+    expect(detail).not.toContain("shortAddr(row.recipient)");
   });
 
   /**

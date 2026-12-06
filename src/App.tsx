@@ -55,6 +55,7 @@ import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, 
 import { readLocal, writeLocal } from "./lib/safestore";
 import { safariMayEraseStorage } from "./lib/iosweb";
 import { WALLET_DOWNLOAD } from "./lib/sitelinks";
+import { takeReveal, useDecrypt } from "./lib/reveal";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
@@ -139,7 +140,7 @@ import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from ".
 import { OrbotHelp } from "./OrbotHelp";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, EyeOff, Combine, Info, Lock, MessageCircle, Pickaxe, ScanLine, Search, Server, Settings, SlidersHorizontal, SquareCheck, Trash2, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, EyeOff, Combine, Copy, Info, Lock, MessageCircle, Pickaxe, ScanLine, Search, Server, Settings, SlidersHorizontal, SquareCheck, Trash2, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -430,7 +431,9 @@ function useCountUp(value: number): number {
 /// The balance figure: the whole part and up to three decimals at full size, any further
 /// decimals small and muted, so a long fraction never shrinks the number as a whole. The
 /// character count sizes the figure down only when it would not fit its column.
-function BalanceFigure({ text, dp }: { text: string; dp: number }) {
+function BalanceFigure({ text: real, dp, revealKey = 0 }: { text: string; dp: number; revealKey?: number }) {
+  // The decrypt reveal (lib/reveal): digits settle left to right; the layout holds still.
+  const text = useDecrypt(real, revealKey, animationsOn());
   const extra = Math.max(0, dp - 3);
   const big = extra ? text.slice(0, -extra) : text;
   return (
@@ -3517,6 +3520,13 @@ function BalanceHero({
   const noticeAmt = (v: number) => (hide ? MASK : formatAmount(v));
 
   const where = useConnLabel();
+  // The reveal runs once after an accepted PIN, and each time the eye opens the amounts.
+  const [revealKey, setRevealKey] = useState(() => (takeReveal() ? 1 : 0));
+  const wasHidden = useRef(hide);
+  useEffect(() => {
+    if (wasHidden.current && !hide) setRevealKey((n) => n + 1);
+    wasHidden.current = hide;
+  }, [hide]);
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
     const open = () => setSheet(true);
@@ -3615,7 +3625,7 @@ function BalanceHero({
         ) : rebuilding && !snap && resumeFrom ? (
           <span className="amt-num">—</span>
         ) : (
-          <BalanceFigure text={rebuilding ? formatAmount(headline) : formatAmount(animBal, balanceDp)} dp={rebuilding ? (trimFc(headline.toFixed(8)).split(".")[1] ?? "").length : balanceDp} />
+          <BalanceFigure revealKey={revealKey} text={rebuilding ? formatAmount(headline) : formatAmount(animBal, balanceDp)} dp={rebuilding ? (trimFc(headline.toFixed(8)).split(".")[1] ?? "").length : balanceDp} />
         )}
         <span className="unit"> ZKAS</span>
         {soFar && !hide && <span className="amt-sofar">{t("balanceHero.soFar")}</span>}
@@ -4282,21 +4292,35 @@ function SeedBackup({
       </div>
 
       <div className={"seed-reveal" + (revealed ? " on" : "") + (away ? " secret-concealed" : "")}>
-        <ol className="seed-words">
-          {words.map((w, i) => (
-            <li key={i}><span className="seed-num">{i + 1}</span>{w}</li>
-          ))}
-        </ol>
-        {!revealed && (
-          <button className="btn small seed-reveal-btn" onClick={() => setRevealed(true)}>
-            {t("seedBackup.reveal")}
-          </button>
+        {/* Until "Tap to reveal" the words are not in the page at all: sealed cells stand in
+            for them, so neither a screen reader nor anything that reads the page's text can
+            have the phrase before its owner asked to see it. */}
+        {revealed ? (
+          <ol className="seed-words">
+            {words.map((w, i) => (
+              <li key={i}><span className="seed-num">{i + 1}</span>{w}</li>
+            ))}
+          </ol>
+        ) : (
+          <>
+            <ol className="seed-words sealed" aria-hidden="true">
+              {words.map((_, i) => (
+                <li key={i}><span className="seed-num">{i + 1}</span>{"••••••"}</li>
+              ))}
+            </ol>
+            <span className="sr-only" role="status">{t("seedBackup.hiddenWords", { n: words.length })}</span>
+            <button className="btn small seed-reveal-btn" onClick={() => setRevealed(true)}>
+              {t("seedBackup.reveal")}
+            </button>
+          </>
         )}
       </div>
 
-      <div className="row" style={{ marginTop: 12, gap: 10 }}>
-        <button className="btn ghost small" onClick={copy}>{copied ? t("seedBackup.copied") : t("seedBackup.copyPhrase")}</button>
-      </div>
+      {/* Copying is offered only once the words are shown, and as the lesser choice: the
+          clipboard is the least private place on a phone. */}
+      {revealed && (
+        <button type="button" className="linkbtn" style={{ marginTop: 4 }} onClick={copy}>{copied ? t("seedBackup.copied") : t("seedBackup.copyPhrase")}</button>
+      )}
       <p className="muted small" style={{ marginTop: 8 }}>
         {t("seedBackup.writeOnPaper")}
       </p>
@@ -5380,6 +5404,7 @@ function TxDetail({
   const [copied, setCopied] = useState("");
   const [label, setLabel] = useState(() => getTxLabel(row.txid));
   const [labelState, setLabelState] = useState("");
+  const [editLabel, setEditLabel] = useState(false);
   const [proving, setProving] = useState(false);
   const price = useZkasPrice();
   const hide = useHideBalances();
@@ -5411,137 +5436,151 @@ function TxDetail({
       />
     );
   }
+  // Final once it is ten blocks deep (about ten seconds); "Confirming" while younger. A row
+  // the network history reports is settled by the time it is listed.
+  const confs = row.confs ?? null;
+  const state: "final" | "confirming" | "waiting" = confs != null ? (confs >= 10 ? "final" : confs >= 1 ? "confirming" : "waiting") : row.local ? "waiting" : "final";
+  const shownZkas = row.voteAction ? row.feeSompi / 1e8 : row.amountZkas;
   return (
     <>
-      <Sheet onClose={onClose} labelledBy="tx-detail-kind" className="tx-detail">
-        <div id="tx-detail-kind" className="eyebrow tx-detail-kind">{kind}</div>
-        <div className={`amt amt-lg${row.kind === "sent" ? "" : " pos"}`} style={{ marginBottom: !hide && fmtFiat(row.amountZkas, price) ? 2 : 10 }}>
-          {hide ? MASK : `${sign} ${formatAmount((row.voteAction ? row.feeSompi / 1e8 : row.amountZkas))}`}
-          <span className="unit"> ZKAS</span>
-        </div>
-        {!hide && fmtFiat(row.amountZkas, price) && (
-          <div className="muted small" style={{ marginBottom: 10 }}>
-            <FiatFigure zkas={row.amountZkas} price={price} today />
-          </div>
-        )}
+      <Sheet onClose={onClose} labelledBy={proving ? undefined : "tx-detail-kind"} label={proving ? t("txDetail.provePayment") : undefined} className="tx-detail">
+        {proving ? (
+          /* The proof step takes the sheet's place, in view, with one way back. */
+          <ProvePayment row={row} onClose={() => setProving(false)} />
+        ) : (
+          <>
+            <div id="tx-detail-kind" className="eyebrow tx-detail-kind">{kind}</div>
+            <div className={`amt amt-lg${row.kind === "sent" ? "" : " pos"}`}>
+              <bdi dir="ltr">
+                {hide ? MASK : `${sign} ${formatAmount(shownZkas)}`}
+                <span className="unit"> ZKAS</span>
+              </bdi>
+            </div>
+            <div className="tx-detail-fiat">{!hide && fmtFiat(row.amountZkas, price) ? <FiatFigure zkas={row.amountZkas} price={price} today /> : " "}</div>
+            {row.memo && !hide && <p className="tx-detail-note" dir="auto">{t("txDetail.memoQuoted", { memo: row.memo })}</p>}
 
-        {row.memo && (
-          <div className="msg small" style={{ background: "transparent", border: "1px solid var(--border)" }}>
-            {t("txDetail.memoQuoted", { memo: row.memo })}
-          </div>
-        )}
+            <dl className="detail-rows tx">
+              <div className="detail-row">
+                <dt>{t("txDetail.status")}</dt>
+                <dd className="tx-status">
+                  <span className={"status-dot" + (state === "final" ? "" : " busy")} aria-hidden="true" />
+                  <span title={confs != null && confs >= 1 ? t("txDetail.confirmations", { count: confs }) : undefined}>
+                    {state === "final" ? t("txDetail.final") : state === "confirming" ? t("history.confirming") : t("txDetail.awaitingConfirmation")}
+                  </span>
+                </dd>
+              </div>
+              <div className="detail-row">
+                <dt>{t("txDetail.when")}</dt>
+                <dd>{when}</dd>
+              </div>
+              {row.recipient && (
+                <div className="detail-row wide">
+                  <dt>{isConsolidation ? t("txDetail.mergedInto") : row.kind === "sent" ? t("txDetail.to") : t("txDetail.receivedAt")}</dt>
+                  {/* The FULL address, grouped, never a short form. This row is what somebody
+                      opens to answer "did I pay the right person?", and a truncation cannot
+                      answer it: an attacker can grind an address matching both ends of a
+                      target. A known contact shows its name as well. */}
+                  <dd>
+                    {contact && <b className="review-name">{contact.name}</b>}
+                    {hide ? (
+                      MASK
+                    ) : (
+                      <button type="button" className="addr-copy" onClick={() => copy("addr", row.recipient!)} aria-label={t("txDetail.copyAddress")} title={t("txDetail.copyAddress")}>
+                        <AddressText address={row.recipient} />
+                      </button>
+                    )}
+                    <span className="tx-row-links">
+                      {!hide && (
+                        <button type="button" className="linkbtn" onClick={() => copy("addr", row.recipient!)}>
+                          <Copy size={16} aria-hidden="true" />
+                          {copied === "addr" ? t("txDetail.copied") : t("txDetail.copyAddress")}
+                        </button>
+                      )}
+                      {!contact && !hide && (
+                        <button type="button" className="linkbtn" onClick={() => setSaving(true)}>
+                          {t("txDetail.saveAsContact")}
+                        </button>
+                      )}
+                    </span>
+                  </dd>
+                </div>
+              )}
+              {row.feeSompi > 0 && (
+                <div className="detail-row">
+                  <dt>{t("txDetail.networkFee")}</dt>
+                  <dd className="mono">{hide ? MASK : t("txDetail.zkasAmount", { amount: formatAmount(row.feeSompi / 1e8) })}</dd>
+                </div>
+              )}
+              <div className="detail-row tx-label-row">
+                <dt><label htmlFor="tx-label">{t("txDetail.privateLabel")}</label></dt>
+                <dd>
+                  {editLabel ? (
+                    <span className="tx-label-editor">
+                      <input id="tx-label" value={label} maxLength={160} placeholder={t("txDetail.labelPlaceholder")} autoFocus onChange={(event) => { setLabel(event.target.value); setLabelState(""); }} />
+                      <button
+                        type="button"
+                        className="btn ghost small"
+                        onClick={() => {
+                          try {
+                            setTxLabel(row.txid, label);
+                            setLabelState(t("txDetail.labelSaved"));
+                            onLabelSaved?.();
+                            setEditLabel(false);
+                          } catch (error) {
+                            setLabelState((error as Error).message);
+                          }
+                        }}
+                      >
+                        {t("txDetail.save")}
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" id="tx-label" className="linkbtn" onClick={() => setEditLabel(true)}>
+                      {label || t("txDetail.addLabel")}
+                    </button>
+                  )}
+                  {labelState && <small role="status">{labelState}</small>}
+                </dd>
+              </div>
+              <div className="detail-row">
+                <dt>{t("txDetail.paymentId")}</dt>
+                <dd>
+                  <button type="button" className="linkbtn tx-id" onClick={() => copy("txid", row.txid)} aria-label={t("txDetail.copyTxid")} title={t("txDetail.copyTxid")}>
+                    <span className="mono" dir="ltr">{copied === "txid" ? t("txDetail.copied") : `${row.txid.slice(0, 8)}…${row.txid.slice(-6)}`}</span>
+                    <Copy size={16} aria-hidden="true" />
+                  </button>
+                </dd>
+              </div>
+            </dl>
 
-        <div className="detail-row">
-          <span className="k">{t("txDetail.status")}</span>
-          <span className="v">
-            {row.confs != null ? (
-              row.confs >= 1 ? (
-                <span className="conf-pill done" title={t("txDetail.confirmations", { count: row.confs })}>{t("txDetail.confirmations", { count: row.confs })}</span>
-              ) : (
-                <span className="conf-pill wait" title={t("txDetail.awaitingConfirmation")}>{t("txDetail.awaitingConfirmation")}</span>
-              )
-            ) : row.local ? (
-              // A device-recorded send with no confirmation count is NOT confirmed.
-              // The `null` fallback was written for chain rows, which are on-chain by
-              // definition — but `localTxToRow` passes `confs: t.confs`, undefined
-              // both while a send is unconfirmed and when the chain has never seen it.
-              // So the list said "NOT SEEN ON-CHAIN" and this sheet, for the same
-              // payment, said "Confirmed on-chain".
-              <span className="conf-pill wait" title={t("txDetail.awaitingConfirmation")}>{t("txDetail.awaitingConfirmation")}</span>
-            ) : (
-              <span className="conf-pill done" title={t("txDetail.confirmedOnChain")}>{t("txDetail.confirmedOnChain")}</span>
+            {/* No filled button here: this is a receipt, and the loudest thing on a receipt
+                must not be "pay again". */}
+            <div className="tx-detail-actions">
+              {row.recipient && row.kind === "sent" && onSendAgain && (
+                <button className="btn ghost small" onClick={() => onSendAgain(row.recipient!)}>
+                  {t("txDetail.sendAgain")}
+                </button>
+              )}
+              <a className="btn ghost small" href={`#/explore/tx/${row.txid}`}>
+                {t("txDetail.viewOnExplorer")}
+              </a>
+            </div>
+            {row.kind === "sent" && row.recipient && (
+              <button type="button" className="linkbtn" onClick={() => setProving(true)}>
+                {t("txDetail.provePayment")}
+              </button>
             )}
-          </span>
-        </div>
-        <div className="detail-row tx-label-row">
-          <label className="k" htmlFor="tx-label">{t("txDetail.privateLabel")}</label>
-          <span className="v tx-label-editor">
-            <input id="tx-label" value={label} maxLength={160} placeholder={t("txDetail.labelPlaceholder")} onChange={(event) => { setLabel(event.target.value); setLabelState(""); }} />
-            <button className="btn ghost small" onClick={() => {
-              try {
-                setTxLabel(row.txid, label);
-                setLabelState(t("txDetail.labelSaved"));
-                onLabelSaved?.();
-              } catch (error) {
-                setLabelState((error as Error).message);
-              }
-            }}>{t("txDetail.save")}</button>
-            {labelState && <small>{labelState}</small>}
-          </span>
-        </div>
-        <div className="detail-row">
-          <span className="k">{t("txDetail.when")}</span>
-          <span className="v">{when}</span>
-        </div>
-        {row.feeSompi > 0 && (
-          <div className="detail-row">
-            <span className="k">{t("txDetail.networkFee")}</span>
-            <span className="v mono">{hide ? MASK : t("txDetail.zkasAmount", { amount: formatAmount((row.feeSompi / 1e8)) })}</span>
-          </div>
+            <p className="muted small" style={{ marginTop: 8 }}>
+              {t("txDetail.explorerNote")}
+            </p>
+          </>
         )}
-        {row.recipient && (
-          <div className="detail-row">
-            <span className="k">{isConsolidation ? t("txDetail.mergedInto") : row.kind === "sent" ? t("txDetail.to") : t("txDetail.receivedAt")}</span>
-            {/* The FULL address here, not shortAddr. This row is the surface somebody
-                opens to answer "did I pay the right person?", and a truncation cannot
-                answer it: an attacker can grind a vanity address matching both ends of a
-                target, which is what address poisoning is, and 11 leading plus 6 trailing
-                characters is well inside what that costs. The compact list rows above stay
-                truncated — they are for recognising a payment, not verifying one — and a
-                known contact still shows as its name, which is a stronger answer than
-                either. */}
-            <span className="v mono addr-full" style={{ fontSize: 12 }}>
-              {contact ? <b>{contact.name}</b> : row.recipient}
-            </span>
-          </div>
-        )}
-        <div className="detail-row">
-          <span className="k">{t("txDetail.transaction")}</span>
-          <span className="v mono" style={{ fontSize: 12 }}>
-            {shortAddr(row.txid)}
-          </span>
-        </div>
-
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
-          <button className="btn ghost small" onClick={() => copy("txid", row.txid)}>
-            {copied === "txid" ? t("txDetail.copied") : t("txDetail.copyTxid")}
-          </button>
-          {row.recipient && (
-            <button className="btn ghost small" onClick={() => copy("addr", row.recipient!)}>
-              {copied === "addr" ? t("txDetail.copied") : t("txDetail.copyAddress")}
-            </button>
-          )}
-          {row.recipient && !contact && (
-            <button className="btn ghost small" onClick={() => setSaving(true)}>
-              {t("txDetail.saveAsContact")}
-            </button>
-          )}
-          {row.recipient && row.kind === "sent" && onSendAgain && (
-            <button className="btn ghost small" onClick={() => onSendAgain(row.recipient!)}>
-              {t("txDetail.sendAgain")}
-            </button>
-          )}
-          {row.kind === "sent" && row.recipient && (
-            <button className="btn ghost small" onClick={() => setProving(true)}>
-              {t("txDetail.provePayment")}
-            </button>
-          )}
-          <a className="btn ghost small" href={`#/explore/tx/${row.txid}`}>
-            {t("txDetail.viewOnExplorer")}
-          </a>
-        </div>
-        <p className="muted small" style={{ marginTop: 12 }}>
-          {t("txDetail.explorerNote")}
-        </p>
       </Sheet>
-      {proving && <ProvePayment row={row} onClose={() => setProving(false)} />}
       {saving && row.recipient && <SaveContactDialog address={row.recipient} onClose={() => setSaving(false)} />}
     </>
   );
 }
 
-/// History as a spreadsheet, for accounting and taxes. Generated on-device from
-/// data the wallet already holds — nothing is uploaded to produce it.
 export function historyCsv(rows: ChainHistoryRow[]): string {
   // A memo is text from whoever paid you. A cell starting with = + - @ (or a tab / carriage
   // return) is run as a formula by Excel and LibreOffice, so it is prefixed with ' to stay text.

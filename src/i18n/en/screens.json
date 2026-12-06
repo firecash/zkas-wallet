@@ -69,7 +69,8 @@
     "cancel": "Cancel",
     "sealed": "Sealed on this device",
     "decrypting": "Decrypting your wallet",
-    "decrypted": "Decrypted"
+    "decrypted": "Decrypted",
+    "deleteDigit": "Delete"
   },
   "firstRunNode": {
     "errEnterAddress": "Enter the address of your node (host:port).",

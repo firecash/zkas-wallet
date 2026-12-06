@@ -132,7 +132,8 @@
     "finishingSetup": "Finishing setting up your wallet…",
     "registerFailedTitle": "Your wallet could not be set up",
     "registerFailed": "The wallet service did not accept the new wallet: {{error}}. Nothing was kept on this device, so the phrase you were shown is not used. Start again to create a new wallet.",
-    "startAgain": "Start again"
+    "startAgain": "Start again",
+    "hiddenWords": "{{n}} words, hidden"
   },
   "recoverWallet": {
     "errNotSecret": "That doesn't look like a recovery phrase (12 words) or a recovery code (64 characters).",
