@@ -200,7 +200,8 @@
     "confirming": "確認中",
     "searchAria": "搜尋付款",
     "votesCount_other": "{{count}} 票",
-    "showEverything": "顯示全部"
+    "showEverything": "顯示全部",
+    "waitsForConnection": "錢包重新連線後，歷史記錄會顯示在這裡。"
   },
   "sign": {
     "title": "簽署訊息",
@@ -462,7 +463,10 @@
     "privateLabel": "私人標籤",
     "labelPlaceholder": "訂單、客戶、用途…",
     "labelSaved": "已儲存在此裝置",
-    "provePayment": "證明付款"
+    "provePayment": "證明付款",
+    "final": "已最終確認",
+    "paymentId": "付款 ID",
+    "addLabel": "新增標籤"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} 個錢包",
@@ -722,7 +726,10 @@
     "viewKeySummary": "唯讀",
     "seedMoved": "在找你的恢復短語嗎？已移至<b>設定 → 恢復短語</b>，受你的應用程式鎖保護。",
     "qrBuilding": "正在準備你的代碼…",
-    "cannotSpendHere": "此裝置無法從該位址花費。送到這裡的資金是安全的，但要轉出，需要在本裝置上擁有此錢包的恢復短語。"
+    "cannotSpendHere": "此裝置無法從該位址花費。送到這裡的資金是安全的，但要轉出，需要在本裝置上擁有此錢包的恢復短語。",
+    "requestLink": "要求金額",
+    "selectCopy": "選取並複製",
+    "cannotSpendShort": "此裝置無法從這個地址支出。"
   },
   "revealSeedCard": {
     "wrongPin": "PIN 碼錯誤。",
@@ -936,7 +943,8 @@
     "finishingSetup": "正在完成錢包設定…",
     "registerFailedTitle": "無法設定您的錢包",
     "registerFailed": "錢包服務沒有接受這個新錢包：{{error}}。本裝置上沒有保留任何內容，因此您看到的助記詞不會被使用。請重新開始，建立一個新錢包。",
-    "startAgain": "重新開始"
+    "startAgain": "重新開始",
+    "hiddenWords": "{{n}} 個單詞，已隱藏"
   },
   "recoverWallet": {
     "errNotSecret": "這看起來不像恢復短語（12 個單字）或恢復碼（64 個字元）。",
@@ -1802,7 +1810,8 @@
     "cancel": "取消",
     "sealed": "已鎖定於此裝置",
     "decrypting": "正在解密錢包",
-    "decrypted": "已解密"
+    "decrypted": "已解密",
+    "deleteDigit": "刪除"
   },
   "firstRunConnect": {
     "accessToken": "存取權杖",

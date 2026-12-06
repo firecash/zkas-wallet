@@ -211,7 +211,8 @@
     "confirming": "确认中",
     "searchAria": "搜索付款",
     "votesCount_other": "{{count}} 票",
-    "showEverything": "显示全部"
+    "showEverything": "显示全部",
+    "waitsForConnection": "钱包重新连接后，历史记录将显示在这里。"
   },
   "vaultSetting": {
     "title": "安全与备份",
@@ -462,7 +463,10 @@
     "privateLabel": "私密标签",
     "labelPlaceholder": "订单、客户、用途…",
     "labelSaved": "已保存在本设备",
-    "provePayment": "证明支付"
+    "provePayment": "证明支付",
+    "final": "已最终确认",
+    "paymentId": "付款 ID",
+    "addLabel": "添加标签"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} 个钱包",
@@ -653,7 +657,10 @@
     "viewKeySummary": "只读",
     "seedMoved": "在找你的助记词？它已移至<b>设置 → 助记词</b>，受应用锁保护。",
     "qrBuilding": "正在生成二维码…",
-    "cannotSpendHere": "此设备无法从该地址花费。发到这里的资金是安全的，但要转出，需要在本设备上拥有此钱包的助记词。"
+    "cannotSpendHere": "此设备无法从该地址花费。发到这里的资金是安全的，但要转出，需要在本设备上拥有此钱包的助记词。",
+    "requestLink": "请求金额",
+    "selectCopy": "选中并复制",
+    "cannotSpendShort": "此设备无法从该地址支出。"
   },
   "revealSeedCard": {
     "wrongPin": "PIN 码错误。",
@@ -902,7 +909,8 @@
     "finishingSetup": "正在完成钱包设置…",
     "registerFailedTitle": "无法设置您的钱包",
     "registerFailed": "钱包服务没有接受这个新钱包：{{error}}。本设备上没有保留任何内容，因此您看到的助记词不会被使用。请重新开始，创建一个新钱包。",
-    "startAgain": "重新开始"
+    "startAgain": "重新开始",
+    "hiddenWords": "{{n}} 个单词，已隐藏"
   },
   "recoverWallet": {
     "errNotSecret": "这看起来不像助记词（12个词）或恢复码（64个字符）。",
@@ -1802,7 +1810,8 @@
     "cancel": "取消",
     "sealed": "本机已锁定",
     "decrypting": "正在解密钱包",
-    "decrypted": "已解密"
+    "decrypted": "已解密",
+    "deleteDigit": "删除"
   },
   "mainNav": {
     "mine": "挖矿",

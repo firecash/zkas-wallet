@@ -216,7 +216,8 @@
     "votesCount_many": "{{count}} głosów",
     "votesCount_one": "{{count}} głos",
     "votesCount_other": "{{count}} głosu",
-    "showEverything": "Pokaż wszystko"
+    "showEverything": "Pokaż wszystko",
+    "waitsForConnection": "Historia pojawi się tutaj, gdy portfel połączy się ponownie."
   },
   "vaultSetting": {
     "title": "Bezpieczeństwo i kopia",
@@ -428,7 +429,10 @@
     "close": "Zamknij",
     "provePayment": "Udowodnij płatność",
     "confirmations_few": "{{count}} potwierdzenia",
-    "confirmations_many": "{{count}} potwierdzeń"
+    "confirmations_many": "{{count}} potwierdzeń",
+    "final": "Ostateczna",
+    "paymentId": "ID płatności",
+    "addLabel": "Dodaj etykietę"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} portfel",
@@ -588,7 +592,10 @@
     "viewKeySummary": "Tylko do odczytu",
     "seedMoved": "Szukasz frazy odzyskiwania? Przeniesiono ją do <b>Ustawienia → Fraza odzyskiwania</b>, za blokadą aplikacji.",
     "qrBuilding": "Przygotowuję kod…",
-    "cannotSpendHere": "To urządzenie nie może wydawać z tego adresu. Wszystko, co tu wpłynie, jest bezpieczne, ale do przeniesienia potrzebna będzie fraza odzyskiwania tego portfela na tym urządzeniu."
+    "cannotSpendHere": "To urządzenie nie może wydawać z tego adresu. Wszystko, co tu wpłynie, jest bezpieczne, ale do przeniesienia potrzebna będzie fraza odzyskiwania tego portfela na tym urządzeniu.",
+    "requestLink": "Poproś o kwotę",
+    "selectCopy": "Zaznacz i skopiuj",
+    "cannotSpendShort": "To urządzenie nie może wydawać z tego adresu."
   },
   "revealSeedCard": {
     "wrongPin": "Zły PIN.",
@@ -915,7 +922,8 @@
     "finishingSetup": "Kończenie konfiguracji portfela…",
     "registerFailedTitle": "Nie udało się skonfigurować portfela",
     "registerFailed": "Usługa portfela nie przyjęła nowego portfela: {{error}}. Na tym urządzeniu nic nie zostało zachowane, więc pokazana fraza nie jest używana. Zacznij od nowa, aby utworzyć nowy portfel.",
-    "startAgain": "Zacznij od nowa"
+    "startAgain": "Zacznij od nowa",
+    "hiddenWords": "Liczba słów: {{n}}, ukryte"
   },
   "recoverWallet": {
     "errNotSecret": "To nie wygląda na frazę odzyskiwania (12 słów) ani kod odzyskiwania (64 znaki).",
@@ -1833,7 +1841,8 @@
     "cancel": "Anuluj",
     "sealed": "Zablokowany na tym urządzeniu",
     "decrypting": "Odszyfrowywanie portfela",
-    "decrypted": "Odszyfrowany"
+    "decrypted": "Odszyfrowany",
+    "deleteDigit": "Usuń"
   },
   "mainNav": {
     "mine": "Kop",

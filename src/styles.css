@@ -4748,3 +4748,35 @@ body.reduced-effects :is(.pin-dots.working .pin-dot, .lockform.refuse .pin-dots,
 .tx-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
 .tx-detail-actions .btn { flex: 1 1 140px; }
 .seed-reveal .seed-words.sealed { filter: none; color: var(--dim); letter-spacing: 0.12em; }
+
+/* The bottom bar's labels never break inside a word by accident: a word that cannot fit is
+   hyphenated by the language's own rules, and only as a last resort. */
+@media (max-width: 720px) {
+  .app-shell:not(.desktop-shell) .app-page-links > button { padding-inline: 0; }
+  .app-shell:not(.desktop-shell) .app-page-links > button .app-nav-label {
+    max-width: 100%; overflow-wrap: break-word; word-break: normal; hyphens: auto; -webkit-hyphens: auto;
+    font-size: 12px; line-height: 14px; letter-spacing: -0.01em; text-align: center;
+  }
+}
+.detail-rows.tx .tx-label-row { flex-wrap: nowrap; }
+.detail-rows.tx .tx-label-row dd { flex: 0 1 auto; }
+.detail-rows.tx .tx-label-row:has(.tx-label-editor) { flex-wrap: wrap; }
+.detail-rows.tx .tx-label-row:has(.tx-label-editor) dd { flex: 1 1 100%; }
+.detail-rows.tx .tx-label-row .linkbtn { min-height: 32px; padding-block: 4px; text-align: end; }
+.tx-status { justify-content: flex-end; text-align: end; }
+.tx-status .status-dot { flex: none; }
+/* A row's words wrap; they are never cut. */
+.tx-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.tx-meta { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* Read by assistive tech, never painted; no overflow rule, so nothing is "cut". */
+.sr-only { overflow: visible; clip: auto; clip-path: inset(50%); pointer-events: none; }
+.to-field .inlinebtn { inset-block: 0; min-height: 44px; min-width: 44px; }
+.recipient-head .linkbtn, .detail-rows.tx .tx-label-row .linkbtn { min-height: 44px; min-width: 44px; }
+.recipient-head { min-height: 44px; }
+.ss-coin { background-color: var(--ember); }
+
+/* Right-to-left: amounts are written left to right, but they sit where the reading starts. */
+[dir="rtl"] .balance .amt { justify-content: flex-end; }
+[dir="rtl"] .balance .balance-fiat, [dir="rtl"] .review-hero .amt-lg, [dir="rtl"] .review-fiat, [dir="rtl"] .tx-detail .amt-lg, [dir="rtl"] .tx-detail-fiat { text-align: right; }
+[dir="rtl"] .review-row dd.mono, [dir="rtl"] .detail-rows dd.mono, [dir="rtl"] .amount-fiat { text-align: left; }
+[dir="rtl"] .addr-groups { justify-content: flex-end; }

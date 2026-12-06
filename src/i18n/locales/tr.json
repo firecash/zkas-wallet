@@ -72,7 +72,8 @@
     "searchAria": "Ödemelerde ara",
     "votesCount_one": "{{count}} oy",
     "votesCount_other": "{{count}} oy",
-    "showEverything": "Tümünü göster"
+    "showEverything": "Tümünü göster",
+    "waitsForConnection": "Cüzdan yeniden bağlandığında geçmiş burada görünür."
   },
   "send": {
     "scanAria": "QR Tara",
@@ -463,7 +464,10 @@
     "privateLabel": "Özel etiket",
     "labelPlaceholder": "Sipariş, müşteri, amaç…",
     "labelSaved": "Bu cihaza kaydedildi",
-    "provePayment": "Ödemeyi kanıtla"
+    "provePayment": "Ödemeyi kanıtla",
+    "final": "Kesin",
+    "paymentId": "Ödeme kimliği",
+    "addLabel": "Etiket ekle"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} cüzdan",
@@ -654,7 +658,10 @@
     "viewKeySummary": "Salt okunur",
     "seedMoved": "Kurtarma ifadenizi mi arıyorsunuz? <b>Ayarlar → Kurtarma ifadesi</b> bölümüne, uygulama kilidinizin arkasına taşındı.",
     "qrBuilding": "Kodunuz hazırlanıyor…",
-    "cannotSpendHere": "Bu cihaz bu adresten harcama yapamaz. Buraya gönderilen her şey güvende, ancak taşımak için bu cihazda bu cüzdanın kurtarma ifadesine ihtiyacınız olacak."
+    "cannotSpendHere": "Bu cihaz bu adresten harcama yapamaz. Buraya gönderilen her şey güvende, ancak taşımak için bu cihazda bu cüzdanın kurtarma ifadesine ihtiyacınız olacak.",
+    "requestLink": "Miktar iste",
+    "selectCopy": "Seç ve kopyala",
+    "cannotSpendShort": "Bu cihaz bu adresten harcama yapamaz."
   },
   "revealSeedCard": {
     "wrongPin": "Yanlış PIN.",
@@ -903,7 +910,8 @@
     "finishingSetup": "Cüzdanınızın kurulumu tamamlanıyor…",
     "registerFailedTitle": "Cüzdanınız kurulamadı",
     "registerFailed": "Cüzdan hizmeti yeni cüzdanı kabul etmedi: {{error}}. Bu cihazda hiçbir şey saklanmadı, bu yüzden size gösterilen ifade kullanılmıyor. Yeni bir cüzdan oluşturmak için baştan başlayın.",
-    "startAgain": "Baştan başla"
+    "startAgain": "Baştan başla",
+    "hiddenWords": "{{n}} kelime, gizli"
   },
   "recoverWallet": {
     "errNotSecret": "Bu bir kurtarma ifadesine (12 kelime) veya kurtarma koduna (64 karakter) benzemiyor.",
@@ -1769,7 +1777,8 @@
     "cancel": "İptal",
     "sealed": "Bu cihazda kilitli",
     "decrypting": "Cüzdanınız çözülüyor",
-    "decrypted": "Çözüldü"
+    "decrypted": "Çözüldü",
+    "deleteDigit": "Sil"
   },
   "firstRunNode": {
     "errEnterAddress": "Düğüm adresini girin (host:port).",

@@ -72,7 +72,8 @@
     "searchAria": "Tafuta malipo",
     "votesCount_one": "Kura {{count}}",
     "votesCount_other": "Kura {{count}}",
-    "showEverything": "Onyesha yote"
+    "showEverything": "Onyesha yote",
+    "waitsForConnection": "Historia itaonekana hapa pochi ikiunganishwa tena."
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",
@@ -494,7 +495,10 @@
     "viewOnExplorer": "Tazama kwenye kichunguzi",
     "explorerNote": "Kichunguzi kinaonyesha tu kwamba malipo ya faragha yalifanyika, kamwe si maelezo yake.",
     "close": "Funga",
-    "provePayment": "Thibitisha malipo"
+    "provePayment": "Thibitisha malipo",
+    "final": "Kamili",
+    "paymentId": "Kitambulisho cha malipo",
+    "addLabel": "Ongeza lebo"
   },
   "settingsPane": {
     "viewOnlyWallet": "Pochi ya kutazama tu",
@@ -723,7 +727,10 @@
     "viewKeySummary": "Soma tu",
     "seedMoved": "Unatafuta maneno yako ya kurejesha? Yamehamia <b>Mipangilio → Maneno ya kurejesha</b>, nyuma ya kufuli ya programu.",
     "qrBuilding": "Inaandaa msimbo wako…",
-    "cannotSpendHere": "Kifaa hiki haliwezi kutumia fedha kutoka anwani hii. Kila kinachotumwa hapa ni salama, lakini ili kukihamisha utahitaji maneno ya kurejesha ya pochi hii kwenye kifaa hiki."
+    "cannotSpendHere": "Kifaa hiki haliwezi kutumia fedha kutoka anwani hii. Kila kinachotumwa hapa ni salama, lakini ili kukihamisha utahitaji maneno ya kurejesha ya pochi hii kwenye kifaa hiki.",
+    "requestLink": "Omba kiasi",
+    "selectCopy": "Chagua na unakili",
+    "cannotSpendShort": "Kifaa hiki hakiwezi kutumia fedha kutoka anwani hii."
   },
   "revealSeedCard": {
     "wrongPin": "PIN si sahihi.",
@@ -1042,7 +1049,8 @@
     "finishingSetup": "Inamalizia kuandaa pochi yako…",
     "registerFailedTitle": "Pochi yako haikuweza kuandaliwa",
     "registerFailed": "Huduma ya pochi haikukubali pochi mpya: {{error}}. Hakuna kilichohifadhiwa kwenye kifaa hiki, kwa hivyo kifungu ulichoonyeshwa hakitumiki. Anza upya ili kuunda pochi mpya.",
-    "startAgain": "Anza upya"
+    "startAgain": "Anza upya",
+    "hiddenWords": "Maneno {{n}}, yamefichwa"
   },
   "status": {
     "offlineLabel": "Nje ya mtandao",
@@ -1803,7 +1811,8 @@
     "cancel": "Ghairi",
     "sealed": "Imefungwa kwenye kifaa hiki",
     "decrypting": "Inafungua pochi yako",
-    "decrypted": "Imefunguliwa"
+    "decrypted": "Imefunguliwa",
+    "deleteDigit": "Futa"
   },
   "firstRunConnect": {
     "accessToken": "Tokeni ya ufikiaji",

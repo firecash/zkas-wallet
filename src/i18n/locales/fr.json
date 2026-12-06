@@ -74,7 +74,8 @@
     "votesCount_many": "{{count}} de votes",
     "votesCount_one": "{{count}} vote",
     "votesCount_other": "{{count}} votes",
-    "showEverything": "Tout afficher"
+    "showEverything": "Tout afficher",
+    "waitsForConnection": "L'historique s'affiche ici quand le portefeuille se reconnecte."
   },
   "send": {
     "scanAria": "Scanner un QR",
@@ -466,7 +467,10 @@
     "labelPlaceholder": "Commande, client, motif…",
     "labelSaved": "Enregistré sur l’appareil",
     "provePayment": "Prouver le paiement",
-    "confirmations_many": "{{count}} confirmations"
+    "confirmations_many": "{{count}} confirmations",
+    "final": "Définitif",
+    "paymentId": "ID du paiement",
+    "addLabel": "Ajouter un libellé"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} portefeuille",
@@ -728,7 +732,10 @@
     "viewKeySummary": "Lecture seule",
     "seedMoved": "Vous cherchez votre phrase de récupération ? Elle est dans <b>Paramètres → Phrase de récupération</b>, derrière le verrouillage de l'application.",
     "qrBuilding": "Préparation du code…",
-    "cannotSpendHere": "Cet appareil ne peut pas dépenser depuis cette adresse. Tout ce qui y est envoyé reste en sécurité, mais pour le déplacer il vous faudra la phrase de récupération de ce portefeuille sur cet appareil."
+    "cannotSpendHere": "Cet appareil ne peut pas dépenser depuis cette adresse. Tout ce qui y est envoyé reste en sécurité, mais pour le déplacer il vous faudra la phrase de récupération de ce portefeuille sur cet appareil.",
+    "requestLink": "Demander un montant",
+    "selectCopy": "Sélectionner et copier",
+    "cannotSpendShort": "Cet appareil ne peut pas dépenser depuis cette adresse."
   },
   "revealSeedCard": {
     "wrongPin": "Code PIN erroné.",
@@ -1044,7 +1051,8 @@
     "finishingSetup": "Finalisation de votre portefeuille…",
     "registerFailedTitle": "Votre portefeuille n'a pas pu être préparé",
     "registerFailed": "Le service de portefeuille n'a pas accepté le nouveau portefeuille : {{error}}. Rien n'a été conservé sur cet appareil, donc la phrase qui vous a été montrée n'est pas utilisée. Recommencez pour créer un nouveau portefeuille.",
-    "startAgain": "Recommencer"
+    "startAgain": "Recommencer",
+    "hiddenWords": "{{n}} mots, masqués"
   },
   "languagePicker": {
     "label": "Langue",
@@ -1818,7 +1826,8 @@
     "cancel": "Annuler",
     "sealed": "Scellé sur cet appareil",
     "decrypting": "Déchiffrement du portefeuille",
-    "decrypted": "Déchiffré"
+    "decrypted": "Déchiffré",
+    "deleteDigit": "Effacer"
   },
   "firstRunNode": {
     "errEnterAddress": "Entrez l'adresse de votre nœud (hôte:port).",

@@ -72,7 +72,8 @@
     "searchAria": "Zahlungen suchen",
     "votesCount_one": "{{count}} Abstimmung",
     "votesCount_other": "{{count}} Abstimmungen",
-    "showEverything": "Alles zeigen"
+    "showEverything": "Alles zeigen",
+    "waitsForConnection": "Der Verlauf erscheint hier, sobald das Wallet wieder verbunden ist."
   },
   "send": {
     "scanAria": "QR scannen",
@@ -494,7 +495,10 @@
     "viewOnExplorer": "Im Explorer anzeigen",
     "explorerNote": "Der Explorer zeigt nur, dass eine private Zahlung stattfand, nie ihre Details.",
     "close": "Schließen",
-    "provePayment": "Zahlung beweisen"
+    "provePayment": "Zahlung beweisen",
+    "final": "Endgültig",
+    "paymentId": "Zahlungs-ID",
+    "addLabel": "Bezeichnung hinzufügen"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} Wallet",
@@ -695,7 +699,10 @@
     "viewKeySummary": "Nur Lesen",
     "seedMoved": "Suchst du deine Wiederherstellungsphrase? Sie ist jetzt unter <b>Einstellungen → Wiederherstellungsphrase</b>, hinter deiner App-Sperre.",
     "qrBuilding": "Code wird vorbereitet…",
-    "cannotSpendHere": "Dieses Gerät kann von dieser Adresse nicht senden. Alles, was hierher geschickt wird, ist sicher, aber um es zu bewegen, brauchst du die Wiederherstellungsphrase dieser Wallet auf diesem Gerät."
+    "cannotSpendHere": "Dieses Gerät kann von dieser Adresse nicht senden. Alles, was hierher geschickt wird, ist sicher, aber um es zu bewegen, brauchst du die Wiederherstellungsphrase dieser Wallet auf diesem Gerät.",
+    "requestLink": "Betrag anfordern",
+    "selectCopy": "Markieren und kopieren",
+    "cannotSpendShort": "Dieses Gerät kann von dieser Adresse nichts ausgeben."
   },
   "revealSeedCard": {
     "wrongPin": "Falsche PIN.",
@@ -880,7 +887,8 @@
     "finishingSetup": "Deine Wallet wird fertig eingerichtet…",
     "registerFailedTitle": "Deine Wallet konnte nicht eingerichtet werden",
     "registerFailed": "Der Wallet-Dienst hat die neue Wallet nicht angenommen: {{error}}. Auf diesem Gerät wurde nichts behalten, die gezeigte Phrase wird also nicht verwendet. Fang neu an, um eine neue Wallet zu erstellen.",
-    "startAgain": "Neu anfangen"
+    "startAgain": "Neu anfangen",
+    "hiddenWords": "{{n}} Wörter, verborgen"
   },
   "recoverWallet": {
     "errNotSecret": "Das sieht weder nach einer Wiederherstellungsphrase (12 Wörter) noch nach einem Wiederherstellungscode (64 Zeichen) aus.",
@@ -1603,7 +1611,8 @@
     "cancel": "Abbrechen",
     "sealed": "Auf diesem Gerät versiegelt",
     "decrypting": "Entschlüssle Wallet",
-    "decrypted": "Entschlüsselt"
+    "decrypted": "Entschlüsselt",
+    "deleteDigit": "Löschen"
   },
   "firstRunNode": {
     "errEnterAddress": "Adresse Ihres Nodes eingeben (Host:Port).",

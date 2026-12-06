@@ -74,7 +74,8 @@
     "votesCount_many": "{{count}} de votos",
     "votesCount_one": "{{count}} voto",
     "votesCount_other": "{{count}} votos",
-    "showEverything": "Mostrar todo"
+    "showEverything": "Mostrar todo",
+    "waitsForConnection": "El historial aparece aquí cuando la billetera se reconecta."
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -541,7 +542,10 @@
     "labelPlaceholder": "Pedido, cliente, propósito…",
     "labelSaved": "Guardado en este dispositivo",
     "provePayment": "Probar pago",
-    "confirmations_many": "{{count}} confirmaciones"
+    "confirmations_many": "{{count}} confirmaciones",
+    "final": "Final",
+    "paymentId": "ID de pago",
+    "addLabel": "Añadir etiqueta"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} cartera",
@@ -728,7 +732,10 @@
     "viewKeySummary": "Solo lectura",
     "seedMoved": "¿Buscas tu frase de recuperación? Se movió a <b>Configuración → Frase de recuperación</b>, detrás del bloqueo de la app.",
     "qrBuilding": "Preparando tu código…",
-    "cannotSpendHere": "Este dispositivo no puede gastar desde esta dirección. Todo lo que se envíe aquí está seguro, pero para moverlo necesitarás la frase de recuperación de esta billetera en este dispositivo."
+    "cannotSpendHere": "Este dispositivo no puede gastar desde esta dirección. Todo lo que se envíe aquí está seguro, pero para moverlo necesitarás la frase de recuperación de esta billetera en este dispositivo.",
+    "requestLink": "Solicitar monto",
+    "selectCopy": "Seleccionar y copiar",
+    "cannotSpendShort": "Este dispositivo no puede gastar desde esta dirección."
   },
   "revealSeedCard": {
     "wrongPin": "PIN incorrecto.",
@@ -1050,7 +1057,8 @@
     "finishingSetup": "Terminando de preparar tu monedero…",
     "registerFailedTitle": "No se pudo preparar tu monedero",
     "registerFailed": "El servicio de monedero no aceptó el monedero nuevo: {{error}}. No se guardó nada en este dispositivo, así que la frase que viste no se usa. Empieza de nuevo para crear un monedero nuevo.",
-    "startAgain": "Empezar de nuevo"
+    "startAgain": "Empezar de nuevo",
+    "hiddenWords": "{{n}} palabras, ocultas"
   },
   "status": {
     "offlineLabel": "Sin conexión",
@@ -1818,7 +1826,8 @@
     "cancel": "Cancelar",
     "sealed": "Sellado en este dispositivo",
     "decrypting": "Descifrando billetera",
-    "decrypted": "Descifrado"
+    "decrypted": "Descifrado",
+    "deleteDigit": "Borrar"
   },
   "mainNav": {
     "mine": "Minar",

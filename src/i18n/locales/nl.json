@@ -72,7 +72,8 @@
     "searchAria": "Betalingen zoeken",
     "votesCount_one": "{{count}} stem",
     "votesCount_other": "{{count}} stemmen",
-    "showEverything": "Alles tonen"
+    "showEverything": "Alles tonen",
+    "waitsForConnection": "De geschiedenis verschijnt hier zodra de wallet weer verbonden is."
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",
@@ -494,7 +495,10 @@
     "viewOnExplorer": "Bekijk in verkenner",
     "explorerNote": "De verkenner toont alleen dat er een privébetaling was, nooit de details.",
     "close": "Sluiten",
-    "provePayment": "Betaling bewijzen"
+    "provePayment": "Betaling bewijzen",
+    "final": "Definitief",
+    "paymentId": "Betalings-ID",
+    "addLabel": "Label toevoegen"
   },
   "settingsPane": {
     "viewOnlyWallet": "Alleen bekijken",
@@ -723,7 +727,10 @@
     "viewKeySummary": "Alleen lezen",
     "seedMoved": "Op zoek naar je herstelzin? Die staat nu in <b>Instellingen → Herstelzin</b>, achter je appvergrendeling.",
     "qrBuilding": "Code voorbereiden…",
-    "cannotSpendHere": "Dit apparaat kan niet vanaf dit adres uitgeven. Alles wat hier naartoe wordt gestuurd is veilig, maar om het te verplaatsen heb je de herstelzin van deze wallet op dit apparaat nodig."
+    "cannotSpendHere": "Dit apparaat kan niet vanaf dit adres uitgeven. Alles wat hier naartoe wordt gestuurd is veilig, maar om het te verplaatsen heb je de herstelzin van deze wallet op dit apparaat nodig.",
+    "requestLink": "Bedrag aanvragen",
+    "selectCopy": "Selecteren en kopiëren",
+    "cannotSpendShort": "Dit apparaat kan niet uitgeven vanaf dit adres."
   },
   "revealSeedCard": {
     "wrongPin": "Verkeerde pincode.",
@@ -937,7 +944,8 @@
     "finishingSetup": "Je wallet wordt afgerond…",
     "registerFailedTitle": "Je wallet kon niet worden ingesteld",
     "registerFailed": "De walletdienst heeft de nieuwe wallet niet geaccepteerd: {{error}}. Er is niets op dit apparaat bewaard, dus de zin die je zag wordt niet gebruikt. Begin opnieuw om een nieuwe wallet te maken.",
-    "startAgain": "Opnieuw beginnen"
+    "startAgain": "Opnieuw beginnen",
+    "hiddenWords": "{{n}} woorden, verborgen"
   },
   "recoverWallet": {
     "errNotSecret": "Dat lijkt geen herstelzin (12 woorden) of herstelcode (64 tekens).",
@@ -1803,7 +1811,8 @@
     "cancel": "Annuleren",
     "sealed": "Verzegeld op dit apparaat",
     "decrypting": "Wallet ontsleutelen",
-    "decrypted": "Ontsleuteld"
+    "decrypted": "Ontsleuteld",
+    "deleteDigit": "Wissen"
   },
   "firstRunNode": {
     "errEnterAddress": "Voer het adres van uw node in (host:poort).",

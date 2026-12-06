@@ -74,7 +74,8 @@
     "votesCount_many": "{{count}} votos",
     "votesCount_one": "{{count}} voto",
     "votesCount_other": "{{count}} votos",
-    "showEverything": "Mostrar tudo"
+    "showEverything": "Mostrar tudo",
+    "waitsForConnection": "O histórico aparece aqui quando a carteira se reconecta."
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -466,7 +467,10 @@
     "labelPlaceholder": "Pedido, cliente, finalidade…",
     "labelSaved": "Salvo neste dispositivo",
     "provePayment": "Provar pagamento",
-    "confirmations_many": "{{count}} confirmações"
+    "confirmations_many": "{{count}} confirmações",
+    "final": "Final",
+    "paymentId": "ID do pagamento",
+    "addLabel": "Adicionar rótulo"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} carteira",
@@ -728,7 +732,10 @@
     "viewKeySummary": "Somente leitura",
     "seedMoved": "Procurando sua frase de recuperação? Ela foi para <b>Configurações → Frase de recuperação</b>, protegida pelo bloqueio do app.",
     "qrBuilding": "Preparando seu código…",
-    "cannotSpendHere": "Este dispositivo não pode gastar deste endereço. Tudo que for enviado para cá está seguro, mas para movê-lo você precisará da frase de recuperação desta carteira neste dispositivo."
+    "cannotSpendHere": "Este dispositivo não pode gastar deste endereço. Tudo que for enviado para cá está seguro, mas para movê-lo você precisará da frase de recuperação desta carteira neste dispositivo.",
+    "requestLink": "Solicitar valor",
+    "selectCopy": "Selecionar e copiar",
+    "cannotSpendShort": "Este dispositivo não pode gastar deste endereço."
   },
   "revealSeedCard": {
     "wrongPin": "PIN incorreto.",
@@ -937,7 +944,8 @@
     "finishingSetup": "Concluindo a configuração da sua carteira…",
     "registerFailedTitle": "Não foi possível configurar sua carteira",
     "registerFailed": "O serviço de carteira não aceitou a nova carteira: {{error}}. Nada foi guardado neste dispositivo, então a frase que você viu não é usada. Comece de novo para criar uma nova carteira.",
-    "startAgain": "Começar de novo"
+    "startAgain": "Começar de novo",
+    "hiddenWords": "{{n}} palavras, ocultas"
   },
   "recoverWallet": {
     "errNotSecret": "Isso não parece uma frase de recuperação (12 palavras) nem um código de recuperação (64 caracteres).",
@@ -1767,7 +1775,8 @@
     "cancel": "Cancelar",
     "sealed": "Selado neste dispositivo",
     "decrypting": "Descriptografando sua carteira",
-    "decrypted": "Descriptografado"
+    "decrypted": "Descriptografado",
+    "deleteDigit": "Apagar"
   },
   "firstRunNode": {
     "errEnterAddress": "Digite o endereço do seu nó (host:porta).",

@@ -74,7 +74,8 @@
     "votesCount_many": "{{count}} voti",
     "votesCount_one": "{{count}} voto",
     "votesCount_other": "{{count}} voti",
-    "showEverything": "Mostra tutto"
+    "showEverything": "Mostra tutto",
+    "waitsForConnection": "La cronologia appare qui quando il portafoglio si riconnette."
   },
   "send": {
     "needSeed": "Questo dispositivo non ha ancora la chiave del portafoglio. Inserisci la frase di recupero per abilitare l'invio.",
@@ -497,7 +498,10 @@
     "explorerNote": "L'esploratore mostra solo che è avvenuto un pagamento privato, mai i dettagli.",
     "close": "Chiudi",
     "provePayment": "Prova pagamento",
-    "confirmations_many": "{{count}} conferme"
+    "confirmations_many": "{{count}} conferme",
+    "final": "Definitivo",
+    "paymentId": "ID pagamento",
+    "addLabel": "Aggiungi etichetta"
   },
   "settingsPane": {
     "viewOnlyWallet": "Portafoglio solo osservazione",
@@ -728,7 +732,10 @@
     "viewKeySummary": "Sola lettura",
     "seedMoved": "Cerchi la frase di recupero? È in <b>Impostazioni → Frase di recupero</b>, dietro il blocco app.",
     "qrBuilding": "Preparo il codice…",
-    "cannotSpendHere": "Questo dispositivo non può spendere da questo indirizzo. Tutto ciò che viene inviato qui è al sicuro, ma per spostarlo ti servirà la frase di recupero di questo portafoglio su questo dispositivo."
+    "cannotSpendHere": "Questo dispositivo non può spendere da questo indirizzo. Tutto ciò che viene inviato qui è al sicuro, ma per spostarlo ti servirà la frase di recupero di questo portafoglio su questo dispositivo.",
+    "requestLink": "Richiedi importo",
+    "selectCopy": "Seleziona e copia",
+    "cannotSpendShort": "Questo dispositivo non può spendere da questo indirizzo."
   },
   "revealSeedCard": {
     "wrongPin": "PIN errato.",
@@ -945,7 +952,8 @@
     "finishingSetup": "Completamento della configurazione del portafoglio…",
     "registerFailedTitle": "Non è stato possibile configurare il portafoglio",
     "registerFailed": "Il servizio del portafoglio non ha accettato il nuovo portafoglio: {{error}}. Su questo dispositivo non è stato conservato nulla, quindi la frase che hai visto non viene usata. Ricomincia per creare un nuovo portafoglio.",
-    "startAgain": "Ricomincia"
+    "startAgain": "Ricomincia",
+    "hiddenWords": "{{n}} parole, nascoste"
   },
   "recoverWallet": {
     "errNotSecret": "Non sembra una frase di recupero (12 parole) né un codice di recupero (64 caratteri).",
@@ -1789,7 +1797,8 @@
     "cancel": "Annulla",
     "sealed": "Sigillato su questo dispositivo",
     "decrypting": "Decifrando il portafoglio",
-    "decrypted": "Decifrato"
+    "decrypted": "Decifrato",
+    "deleteDigit": "Cancella"
   },
   "transactionView": {
     "title": "Transazione",

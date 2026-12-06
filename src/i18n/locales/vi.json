@@ -71,7 +71,8 @@
     "confirming": "Đang xác nhận",
     "searchAria": "Tìm khoản thanh toán",
     "votesCount_other": "{{count}} phiếu bầu",
-    "showEverything": "Hiện tất cả"
+    "showEverything": "Hiện tất cả",
+    "waitsForConnection": "Lịch sử sẽ hiện ở đây khi ví kết nối lại."
   },
   "send": {
     "scanAria": "Quét mã QR",
@@ -493,7 +494,10 @@
     "viewOnExplorer": "Xem trên trình khám phá",
     "explorerNote": "Trình khám phá chỉ cho thấy một khoản thanh toán riêng tư đã xảy ra, không bao giờ hiển thị chi tiết.",
     "close": "Đóng",
-    "provePayment": "Chứng minh thanh toán"
+    "provePayment": "Chứng minh thanh toán",
+    "final": "Hoàn tất",
+    "paymentId": "Mã thanh toán",
+    "addLabel": "Thêm nhãn"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} ví",
@@ -722,7 +726,10 @@
     "viewKeySummary": "Chỉ xem",
     "seedMoved": "Đang tìm cụm từ khôi phục? Nó đã chuyển đến <b>Cài đặt → Cụm từ khôi phục</b>, sau khóa ứng dụng.",
     "qrBuilding": "Đang tạo mã…",
-    "cannotSpendHere": "Thiết bị này không thể chi tiêu từ địa chỉ này. Mọi khoản gửi tới đây đều an toàn, nhưng để chuyển đi bạn sẽ cần cụm từ khôi phục của ví này trên thiết bị này."
+    "cannotSpendHere": "Thiết bị này không thể chi tiêu từ địa chỉ này. Mọi khoản gửi tới đây đều an toàn, nhưng để chuyển đi bạn sẽ cần cụm từ khôi phục của ví này trên thiết bị này.",
+    "requestLink": "Yêu cầu số lượng",
+    "selectCopy": "Chọn và sao chép",
+    "cannotSpendShort": "Thiết bị này không thể chi tiêu từ địa chỉ này."
   },
   "revealSeedCard": {
     "wrongPin": "Sai mã PIN.",
@@ -928,7 +935,8 @@
     "finishingSetup": "Đang hoàn tất thiết lập ví của bạn…",
     "registerFailedTitle": "Không thể thiết lập ví của bạn",
     "registerFailed": "Dịch vụ ví không chấp nhận ví mới: {{error}}. Không có gì được giữ lại trên thiết bị này, nên cụm từ bạn đã thấy sẽ không được dùng. Hãy bắt đầu lại để tạo ví mới.",
-    "startAgain": "Bắt đầu lại"
+    "startAgain": "Bắt đầu lại",
+    "hiddenWords": "{{n}} từ, đang ẩn"
   },
   "recoverWallet": {
     "errNotSecret": "Đó không giống cụm từ khôi phục (12 từ) hay mã khôi phục (64 ký tự).",
@@ -1768,7 +1776,8 @@
     "cancel": "Hủy",
     "sealed": "Đã khóa trên thiết bị này",
     "decrypting": "Đang giải mã ví",
-    "decrypted": "Đã giải mã"
+    "decrypted": "Đã giải mã",
+    "deleteDigit": "Xóa"
   },
   "firstRunNode": {
     "errEnterAddress": "Nhập địa chỉ nút của bạn (host:port).",

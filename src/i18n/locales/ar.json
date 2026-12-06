@@ -80,7 +80,8 @@
     "votesCount_two": "{{count}} صوتان",
     "votesCount_zero": "{{count}} صوت",
     "votesCount_other": "{{count}} صوت",
-    "showEverything": "إظهار الكل"
+    "showEverything": "إظهار الكل",
+    "waitsForConnection": "يظهر السجل هنا عند عودة اتصال المحفظة."
   },
   "send": {
     "needSeed": "هذا الجهاز لا يحمل مفتاح هذه المحفظة بعد. أدخل عبارة الاسترداد مرة واحدة لتفعيل الإرسال.",
@@ -506,7 +507,10 @@
     "confirmations_zero": "{{count}} تأكيد",
     "confirmations_two": "{{count}} تأكيدات",
     "confirmations_few": "{{count}} تأكيدات",
-    "confirmations_many": "{{count}} تأكيدًا"
+    "confirmations_many": "{{count}} تأكيدًا",
+    "final": "نهائية",
+    "paymentId": "معرف الدفعة",
+    "addLabel": "إضافة تسمية"
   },
   "settingsPane": {
     "viewOnlyWallet": "محفظة مراقبة فقط",
@@ -640,7 +644,10 @@
     "viewKeySummary": "للقراءة فقط",
     "seedMoved": "تبحث عن عبارة الاسترداد؟ انتقلت إلى <b>الإعدادات ← عبارة الاسترداد</b>، خلف قفل التطبيق.",
     "qrBuilding": "تحضير الرمز…",
-    "cannotSpendHere": "لا يمكن لهذا الجهاز الإنفاق من هذا العنوان. أي مبلغ يُرسل إلى هنا آمن، لكنك ستحتاج إلى عبارة الاسترداد لهذه المحفظة على هذا الجهاز لتحريكه."
+    "cannotSpendHere": "لا يمكن لهذا الجهاز الإنفاق من هذا العنوان. أي مبلغ يُرسل إلى هنا آمن، لكنك ستحتاج إلى عبارة الاسترداد لهذه المحفظة على هذا الجهاز لتحريكه.",
+    "requestLink": "طلب مبلغ",
+    "selectCopy": "تحديد ونسخ",
+    "cannotSpendShort": "لا يمكن لهذا الجهاز الإنفاق من هذا العنوان."
   },
   "revealSeedCard": {
     "wrongPin": "رقم PIN خاطئ.",
@@ -969,7 +976,8 @@
     "finishingSetup": "جارٍ إكمال إعداد محفظتك…",
     "registerFailedTitle": "تعذّر إعداد محفظتك",
     "registerFailed": "لم تقبل خدمة المحفظة المحفظة الجديدة: {{error}}. لم يُحفظ شيء على هذا الجهاز، لذلك لن تُستخدم العبارة التي عُرضت عليك. ابدأ من جديد لإنشاء محفظة جديدة.",
-    "startAgain": "ابدأ من جديد"
+    "startAgain": "ابدأ من جديد",
+    "hiddenWords": "{{n}} كلمة، مخفية"
   },
   "recoverWallet": {
     "errNotSecret": "لا يبدو هذا عبارة استرداد (12 كلمة) ولا رمز استرداد (64 حرفًا).",
@@ -1863,7 +1871,8 @@
     "cancel": "إلغاء",
     "sealed": "مقفل على هذا الجهاز",
     "decrypting": "فك تشفير المحفظة",
-    "decrypted": "تم فك التشفير"
+    "decrypted": "تم فك التشفير",
+    "deleteDigit": "حذف"
   },
   "firstRunNode": {
     "errEnterAddress": "أدخل عنوان العقدة (host:port).",

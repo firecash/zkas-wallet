@@ -177,7 +177,8 @@
     "confirming": "確認中",
     "searchAria": "支払いを検索",
     "votesCount_other": "{{count}}件の投票",
-    "showEverything": "すべて表示"
+    "showEverything": "すべて表示",
+    "waitsForConnection": "ウォレットが再接続すると、ここに履歴が表示されます。"
   },
   "vaultSetting": {
     "title": "セキュリティとバックアップ",
@@ -314,7 +315,10 @@
     "viewOnExplorer": "エクスプローラーで表示",
     "explorerNote": "エクスプローラーに表示されるのはプライベートな支払いがあったことだけで、詳細は表示されません。",
     "close": "閉じる",
-    "provePayment": "支払いを証明"
+    "provePayment": "支払いを証明",
+    "final": "確定",
+    "paymentId": "支払いID",
+    "addLabel": "ラベルを追加"
   },
   "renameWallet": {
     "title": "ウォレット名変更",
@@ -568,7 +572,10 @@
     "viewKeySummary": "読み取り専用",
     "seedMoved": "リカバリーフレーズをお探しですか？<b>設定 → リカバリーフレーズ</b>に移動しました。アプリロックで保護されています。",
     "qrBuilding": "コードを準備中…",
-    "cannotSpendHere": "この端末はこのアドレスから送金できません。ここに送られたものは安全ですが、動かすにはこの端末にこのウォレットのリカバリーフレーズが必要です。"
+    "cannotSpendHere": "この端末はこのアドレスから送金できません。ここに送られたものは安全ですが、動かすにはこの端末にこのウォレットのリカバリーフレーズが必要です。",
+    "requestLink": "金額を指定",
+    "selectCopy": "選択してコピー",
+    "cannotSpendShort": "この端末では、このアドレスから支払えません。"
   },
   "revealSeedCard": {
     "wrongPin": "PINが間違っています。",
@@ -881,7 +888,8 @@
     "finishingSetup": "ウォレットの設定を仕上げています…",
     "registerFailedTitle": "ウォレットを設定できませんでした",
     "registerFailed": "ウォレットサービスが新しいウォレットを受け付けませんでした: {{error}}。この端末には何も保存されていないため、表示されたフレーズは使われません。もう一度最初から新しいウォレットを作成してください。",
-    "startAgain": "最初からやり直す"
+    "startAgain": "最初からやり直す",
+    "hiddenWords": "{{n}}語、非表示"
   },
   "languagePicker": {
     "label": "言語",
@@ -1648,7 +1656,8 @@
     "cancel": "キャンセル",
     "sealed": "この端末でロック中",
     "decrypting": "ウォレットを復号中",
-    "decrypted": "復号完了"
+    "decrypted": "復号完了",
+    "deleteDigit": "削除"
   },
   "mainNav": {
     "mine": "マイニング",

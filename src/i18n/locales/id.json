@@ -71,7 +71,8 @@
     "confirming": "Mengonfirmasi",
     "searchAria": "Cari pembayaran",
     "votesCount_other": "{{count}} suara",
-    "showEverything": "Tampilkan semua"
+    "showEverything": "Tampilkan semua",
+    "waitsForConnection": "Riwayat tampil di sini saat dompet terhubung kembali."
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",
@@ -493,7 +494,10 @@
     "viewOnExplorer": "Lihat di penjelajah",
     "explorerNote": "Penjelajah hanya menunjukkan bahwa sebuah pembayaran privat terjadi, tidak pernah detailnya.",
     "close": "Tutup",
-    "provePayment": "Buktikan pembayaran"
+    "provePayment": "Buktikan pembayaran",
+    "final": "Final",
+    "paymentId": "Id pembayaran",
+    "addLabel": "Tambah label"
   },
   "settingsPane": {
     "viewOnlyWallet": "Dompet hanya lihat",
@@ -722,7 +726,10 @@
     "viewKeySummary": "Hanya baca",
     "seedMoved": "Mencari frasa pemulihan Anda? Sudah pindah ke <b>Pengaturan → Frasa pemulihan</b>, di balik kunci aplikasi Anda.",
     "qrBuilding": "Menyiapkan kode Anda…",
-    "cannotSpendHere": "Perangkat ini tidak bisa membelanjakan dari alamat ini. Apa pun yang dikirim ke sini tetap aman, tetapi untuk memindahkannya kamu perlu frasa pemulihan dompet ini di perangkat ini."
+    "cannotSpendHere": "Perangkat ini tidak bisa membelanjakan dari alamat ini. Apa pun yang dikirim ke sini tetap aman, tetapi untuk memindahkannya kamu perlu frasa pemulihan dompet ini di perangkat ini.",
+    "requestLink": "Minta jumlah",
+    "selectCopy": "Pilih dan salin",
+    "cannotSpendShort": "Perangkat ini tidak bisa membelanjakan dari alamat ini."
   },
   "revealSeedCard": {
     "wrongPin": "PIN salah.",
@@ -936,7 +943,8 @@
     "finishingSetup": "Menyelesaikan penyiapan dompet Anda…",
     "registerFailedTitle": "Dompet Anda tidak dapat disiapkan",
     "registerFailed": "Layanan dompet tidak menerima dompet baru: {{error}}. Tidak ada yang disimpan di perangkat ini, jadi frasa yang ditunjukkan kepada Anda tidak dipakai. Mulai lagi untuk membuat dompet baru.",
-    "startAgain": "Mulai lagi"
+    "startAgain": "Mulai lagi",
+    "hiddenWords": "{{n}} kata, tersembunyi"
   },
   "recoverWallet": {
     "errNotSecret": "Itu tidak terlihat seperti frasa pemulihan (12 kata) atau kode pemulihan (64 karakter).",
@@ -1802,7 +1810,8 @@
     "cancel": "Batal",
     "sealed": "Tersegel di perangkat ini",
     "decrypting": "Mendekripsi dompet Anda",
-    "decrypted": "Terdekripsi"
+    "decrypted": "Terdekripsi",
+    "deleteDigit": "Hapus"
   },
   "firstRunNode": {
     "errEnterAddress": "Masukkan alamat node Anda (host:port).",

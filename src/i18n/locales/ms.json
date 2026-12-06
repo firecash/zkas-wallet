@@ -71,7 +71,8 @@
     "confirming": "Mengesahkan",
     "searchAria": "Cari pembayaran",
     "votesCount_other": "{{count}} undi",
-    "showEverything": "Tunjuk semua"
+    "showEverything": "Tunjuk semua",
+    "waitsForConnection": "Sejarah dipaparkan di sini apabila dompet bersambung semula."
   },
   "vaultSetting": {
     "title": "Keselamatan & sandaran",
@@ -537,7 +538,10 @@
     "privateLabel": "Label peribadi",
     "labelPlaceholder": "Pesanan, pelanggan, tujuan…",
     "labelSaved": "Disimpan pada peranti ini",
-    "provePayment": "Buktikan bayaran"
+    "provePayment": "Buktikan bayaran",
+    "final": "Muktamad",
+    "paymentId": "Id bayaran",
+    "addLabel": "Tambah label"
   },
   "walletCountLabel": {
     "wallets_one": "{{count}} dompet",
@@ -653,7 +657,10 @@
     "viewKeySummary": "Baca sahaja",
     "seedMoved": "Mencari frasa pemulihan anda? Ia dipindahkan ke <b>Tetapan → Frasa pemulihan</b>, di sebalik kunci aplikasi anda.",
     "qrBuilding": "Menyediakan kod anda…",
-    "cannotSpendHere": "Peranti ini tidak boleh membelanjakan dari alamat ini. Apa-apa yang dihantar ke sini adalah selamat, tetapi untuk memindahkannya anda memerlukan frasa pemulihan dompet ini pada peranti ini."
+    "cannotSpendHere": "Peranti ini tidak boleh membelanjakan dari alamat ini. Apa-apa yang dihantar ke sini adalah selamat, tetapi untuk memindahkannya anda memerlukan frasa pemulihan dompet ini pada peranti ini.",
+    "requestLink": "Minta jumlah",
+    "selectCopy": "Pilih dan salin",
+    "cannotSpendShort": "Peranti ini tidak boleh berbelanja dari alamat ini."
   },
   "revealSeedCard": {
     "wrongPin": "PIN salah.",
@@ -928,7 +935,8 @@
     "finishingSetup": "Sedang menyiapkan tetapan dompet anda…",
     "registerFailedTitle": "Dompet anda tidak dapat disediakan",
     "registerFailed": "Perkhidmatan dompet tidak menerima dompet baharu: {{error}}. Tiada apa-apa disimpan pada peranti ini, jadi frasa yang ditunjukkan kepada anda tidak digunakan. Mula semula untuk mencipta dompet baharu.",
-    "startAgain": "Mula semula"
+    "startAgain": "Mula semula",
+    "hiddenWords": "{{n}} perkataan, tersembunyi"
   },
   "recoverWallet": {
     "errNotSecret": "Itu tidak kelihatan seperti frasa pemulihan (12 perkataan) atau kod pemulihan (64 aksara).",
@@ -1768,7 +1776,8 @@
     "cancel": "Batal",
     "sealed": "Dimeterai pada peranti ini (34)",
     "decrypting": "Menyahsulit dompet anda (36)",
-    "decrypted": "Dinyahsulit (15)"
+    "decrypted": "Dinyahsulit (15)",
+    "deleteDigit": "Padam"
   },
   "firstRunNode": {
     "errEnterAddress": "Masukkan alamat nod anda (hos:port).",

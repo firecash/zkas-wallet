@@ -262,23 +262,26 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             ))}
           </div>
         )}
-        <label htmlFor="lock-secret" className={usePad ? "sr-only" : "lock-label"}>{label}</label>
-        <input
-          id="lock-secret"
-          className={usePad ? "sr-only" : "lock-field"}
-          type="password"
-          inputMode={kind === "pin" ? "numeric" : "text"}
-          autoComplete="off"
-          value={secret}
-          autoFocus={!usePad}
-          tabIndex={usePad ? -1 : undefined}
-          readOnly={usePad}
-          aria-hidden={usePad || undefined}
-          aria-invalid={error && wait <= 0 ? true : undefined}
-          aria-describedby="lock-message"
-          onChange={(e) => setSecret(e.target.value)}
-          placeholder={kind === "pin" ? t("appLockScreen.yourPin") : t("appLockScreen.yourPassphrase")}
-        />
+        {/* With a keyboard the secret is typed in a field; on a touch device the pad below
+            is the input, and no field is drawn (it would only raise the system keyboard). */}
+        {!usePad && (
+          <>
+            <label htmlFor="lock-secret" className="lock-label">{label}</label>
+            <input
+              id="lock-secret"
+              className="lock-field"
+              type="password"
+              inputMode={kind === "pin" ? "numeric" : "text"}
+              autoComplete="off"
+              value={secret}
+              autoFocus
+              aria-invalid={error && wait <= 0 ? true : undefined}
+              aria-describedby="lock-message"
+              onChange={(e) => setSecret(e.target.value)}
+              placeholder={kind === "pin" ? t("appLockScreen.yourPin") : t("appLockScreen.yourPassphrase")}
+            />
+          </>
+        )}
         <div id="lock-message" className="lock-message" role="alert">
           {error && wait <= 0 ? error : null}
           <LockWaitNotice waitMs={wait} />

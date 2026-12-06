@@ -71,7 +71,8 @@
     "confirming": "확인 중",
     "searchAria": "결제 검색",
     "votesCount_other": "투표 {{count}}건",
-    "showEverything": "모두 보기"
+    "showEverything": "모두 보기",
+    "waitsForConnection": "지갑이 다시 연결되면 거래 내역이 여기에 표시됩니다."
   },
   "send": {
     "scanAria": "QR 스캔",
@@ -493,7 +494,10 @@
     "viewOnExplorer": "탐색기에서 보기",
     "explorerNote": "탐색기에는 비공개 결제가 있었다는 사실만 표시되며, 세부 내용은 절대 표시되지 않습니다.",
     "close": "닫기",
-    "provePayment": "결제 증명"
+    "provePayment": "결제 증명",
+    "final": "최종 확정",
+    "paymentId": "결제 ID",
+    "addLabel": "라벨 추가"
   },
   "settingsPane": {
     "viewOnlyWallet": "보기 전용 지갑",
@@ -722,7 +726,10 @@
     "viewKeySummary": "읽기 전용",
     "seedMoved": "복구 구문을 찾으시나요? 앱 잠금 뒤의 <b>설정 → 복구 구문</b>으로 이동했습니다.",
     "qrBuilding": "코드 준비 중…",
-    "cannotSpendHere": "이 기기에서는 이 주소에서 송금할 수 없습니다. 여기로 보낸 자금은 안전하지만, 옮기려면 이 기기에 이 지갑의 복구 구문이 있어야 합니다."
+    "cannotSpendHere": "이 기기에서는 이 주소에서 송금할 수 없습니다. 여기로 보낸 자금은 안전하지만, 옮기려면 이 기기에 이 지갑의 복구 구문이 있어야 합니다.",
+    "requestLink": "금액 요청",
+    "selectCopy": "선택 후 복사",
+    "cannotSpendShort": "이 기기에서는 이 주소의 자금을 사용할 수 없습니다."
   },
   "revealSeedCard": {
     "wrongPin": "잘못된 PIN입니다.",
@@ -936,7 +943,8 @@
     "finishingSetup": "지갑 설정을 마무리하는 중…",
     "registerFailedTitle": "지갑을 설정하지 못했습니다",
     "registerFailed": "지갑 서비스가 새 지갑을 받아들이지 않았습니다: {{error}}. 이 기기에는 아무것도 저장되지 않았으므로 표시된 문구는 사용되지 않습니다. 처음부터 다시 시작해 새 지갑을 만드세요.",
-    "startAgain": "처음부터 다시"
+    "startAgain": "처음부터 다시",
+    "hiddenWords": "단어 {{n}}개, 숨김"
   },
   "recoverWallet": {
     "errNotSecret": "복구 구문(12단어) 또는 복구 코드(64자)가 아닌 것 같습니다.",
@@ -1802,7 +1810,8 @@
     "cancel": "취소",
     "sealed": "이 기기에서 봉인됨",
     "decrypting": "지갑 복호화 중",
-    "decrypted": "복호화 완료"
+    "decrypted": "복호화 완료",
+    "deleteDigit": "지우기"
   },
   "mainNav": {
     "mine": "채굴",

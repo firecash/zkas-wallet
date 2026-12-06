@@ -9161,7 +9161,13 @@ const History = memo(function History({
     </span>
   );
   // With amounts sealed, a row also keeps who and why to itself.
-  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, shortAddr(to)) }));
+  // A row is for recognising a payment, not verifying one: prefix, six characters, five.
+  const rowAddr = (a: string) => {
+    const s = a.trim();
+    const c = s.indexOf(":") + 1;
+    return s.length > c + 14 ? `${s.slice(0, c + 6)}…${s.slice(-5)}` : s;
+  };
+  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) }));
   const metaLine = (state: string, when: string, memo?: string | null) => (
     <span className="tx-meta">
       {state && <span className="tx-state">{state}</span>}
