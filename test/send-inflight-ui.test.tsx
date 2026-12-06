@@ -122,6 +122,9 @@ describe("a payment in flight survives the Send screen being torn down", () => {
     // The marker is gone: the outcome is known.
     expect(localStorage.getItem("zkas_send_marker")).toBeNull();
     expect(send).toHaveBeenCalledTimes(1);
+    // The paid recipient and amount are not written back as the next payment's draft.
+    const { loadSendDraft } = await import("../src/lib/senddraft");
+    expect(loadSendDraft("testtoken")).toBeNull();
   });
 
   it("a definite failure while away comes back as the form with its error, and no marker", async () => {

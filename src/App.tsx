@@ -7389,7 +7389,11 @@ function Send({
   // Persist what is typed, so a tab the phone reclaims does not discard it.
   // Three short strings, written only when they change.
   useEffect(() => {
-    if (confirming || busy || sendInProgress()) return; // mid-send: the draft is about to be cleared
+    // Mid-send the draft is about to be cleared. A finished payment not yet taken over by this
+    // screen (the effect below) counts too: this screen's fields still hold what was typed before
+    // it went out, and writing them back here restored the paid recipient, amount and note into
+    // the next payment's form.
+    if (confirming || busy || sendInProgress() || (job && job.kind !== "batch")) return;
     saveSendDraft(activeToken() ?? "", { to, amount, memo });
   }, [to, amount, memo, confirming, busy, job]);
   // A payment that ran while this screen was away (or mounted after it began) has finished.
