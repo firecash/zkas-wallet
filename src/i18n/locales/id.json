@@ -2244,7 +2244,7 @@
     "notSynced": "Dompet Anda masih menyinkronkan. Anda dapat memberi suara setelah dompet mutakhir.",
     "checking": "Memeriksa koin mana yang dapat memberi suara…",
     "noCoins": "Dompet ini tidak memiliki koin saat pemungutan suara ini dibuat, jadi tidak dapat ikut memberi suara.",
-    "spentSince": "Koin yang Anda belanjakan setelah snapshot tetap dihitung, tetapi aplikasi ini tidak dapat memberi suara dengannya.",
+    "spentSince": "Koin yang Anda belanjakan setelah jajak pendapat ini dibuat tetap dihitung, tetapi aplikasi ini tidak dapat memberi suara dengannya.",
     "yourWeight": "Anda dapat memberi suara dengan {{amount}} ZKAS.",
     "voted": "Anda memilih “{{choice}}” dengan {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS dari koin Anda sudah memberi suara dari perangkat lain.",

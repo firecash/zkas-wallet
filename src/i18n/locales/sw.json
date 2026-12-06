@@ -2245,7 +2245,7 @@
     "notSynced": "Pochi yako bado inasawazisha. Utaweza kupiga kura itakapokuwa ya kisasa.",
     "checking": "Inakagua ni sarafu zipi zako zinazoweza kupiga kura…",
     "noCoins": "Pochi hii haikuwa na sarafu kura hii ya maoni ilipoundwa, kwa hivyo haiwezi kupiga kura ndani yake.",
-    "spentSince": "Sarafu ulizotumia baada ya picha bado zinahesabiwa, lakini programu hii haiwezi kupiga kura nazo.",
+    "spentSince": "Sarafu ulizotumia baada ya kura hii ya maoni kuwekwa bado zinahesabiwa, lakini programu hii haiwezi kupiga kura nazo.",
     "yourWeight": "Unaweza kupiga kura kwa {{amount}} ZKAS.",
     "voted": "Ulipigia kura “{{choice}}” kwa {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS za sarafu zako zilikuwa zimeshapiga kura kutoka kifaa kingine.",

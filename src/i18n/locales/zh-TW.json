@@ -2244,7 +2244,7 @@
     "notSynced": "您的錢包仍在同步。同步完成後即可投票。",
     "checking": "正在檢查您的哪些幣可以投票…",
     "noCoins": "此投票發起時，此錢包沒有持有任何幣，因此無法參加此投票。",
-    "spentSince": "快照之後花掉的幣仍然計入，但本應用程式無法用它們投票。",
+    "spentSince": "此投票設立之後花掉的幣仍然計入，但本應用程式無法用它們投票。",
     "yourWeight": "您可以用 {{amount}} ZKAS 投票。",
     "voted": "您已用 {{amount}} ZKAS 投給「{{choice}}」。",
     "votedElsewhere": "您的幣中有 {{amount}} ZKAS 已在另一台裝置上投過票。",

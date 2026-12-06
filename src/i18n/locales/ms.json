@@ -2244,7 +2244,7 @@
     "notSynced": "Dompet anda masih menyegerak. Anda boleh mengundi apabila ia terkini.",
     "checking": "Menyemak syiling anda yang boleh mengundi…",
     "noCoins": "Dompet ini tiada syiling semasa undian ini diwujudkan, jadi ia tidak boleh mengundi dalamnya.",
-    "spentSince": "Syiling yang anda belanjakan selepas petikan masih dikira, tetapi aplikasi ini tidak boleh mengundi dengannya.",
+    "spentSince": "Syiling yang anda belanjakan selepas undian ini disediakan masih dikira, tetapi aplikasi ini tidak boleh mengundi dengannya.",
     "yourWeight": "Anda boleh mengundi dengan {{amount}} ZKAS.",
     "voted": "Anda mengundi “{{choice}}” dengan {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS daripada syiling anda telah mengundi dari peranti lain.",

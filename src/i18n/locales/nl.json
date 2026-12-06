@@ -2245,7 +2245,7 @@
     "notSynced": "Je wallet is nog aan het synchroniseren. Je kunt stemmen zodra hij bij is.",
     "checking": "Controleren welke van je munten kunnen stemmen…",
     "noCoins": "Deze wallet had geen munten toen deze stemming werd opgezet en kan er dus niet in stemmen.",
-    "spentSince": "Munten die je na de momentopname hebt uitgegeven tellen nog mee, maar deze app kan er niet mee stemmen.",
+    "spentSince": "Munten die je hebt uitgegeven nadat deze stemming is opgezet, tellen nog mee, maar deze app kan er niet mee stemmen.",
     "yourWeight": "Je kunt stemmen met {{amount}} ZKAS.",
     "voted": "Je hebt ‘{{choice}}’ gestemd met {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS van je munten had al gestemd vanaf een ander apparaat.",

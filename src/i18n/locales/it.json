@@ -2261,7 +2261,7 @@
     "notSynced": "Il tuo portafoglio si sta ancora sincronizzando. Potrai votare quando sarà aggiornato.",
     "checking": "Verifica di quali tue monete possono votare…",
     "noCoins": "Questo portafoglio non aveva monete quando la votazione è stata creata, quindi non può parteciparvi.",
-    "spentSince": "Le monete spese dopo l'istantanea contano ancora, ma questa app non può usarle per votare.",
+    "spentSince": "Le monete spese dopo la creazione di questo sondaggio contano ancora, ma questa app non può usarle per votare.",
     "yourWeight": "Puoi votare con {{amount}} ZKAS.",
     "voted": "Hai votato «{{choice}}» con {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS delle tue monete avevano già votato da un altro dispositivo.",

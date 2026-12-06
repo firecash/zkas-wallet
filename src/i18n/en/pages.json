@@ -553,7 +553,7 @@
     "notSynced": "Your wallet is still syncing. You can vote once it is up to date.",
     "checking": "Checking which of your coins can vote…",
     "noCoins": "This wallet held no coins when this poll was set up, so it cannot vote in it.",
-    "spentSince": "Coins you spent after the snapshot still count, but this app cannot vote with them.",
+    "spentSince": "Coins you spent after this poll was set up still count, but this app cannot vote with them.",
     "yourWeight": "You can vote with {{amount}} ZKAS.",
     "ballotsNeeded_one": "Your vote is sent in {{n}} part.",
     "ballotsNeeded_other": "Your vote is sent in {{n}} parts.",

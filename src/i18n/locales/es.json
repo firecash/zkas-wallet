@@ -2261,7 +2261,7 @@
     "notSynced": "Tu billetera aún se está sincronizando. Podrás votar cuando esté al día.",
     "checking": "Comprobando cuáles de tus monedas pueden votar…",
     "noCoins": "Esta billetera no tenía monedas cuando se creó esta encuesta, así que no puede votar en ella.",
-    "spentSince": "Las monedas que gastaste después de la instantánea siguen contando, pero esta aplicación no puede votar con ellas.",
+    "spentSince": "Las monedas que gastaste después de crearse esta encuesta siguen contando, pero esta aplicación no puede votar con ellas.",
     "yourWeight": "Puedes votar con {{amount}} ZKAS.",
     "voted": "Votaste «{{choice}}» con {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS de tus monedas ya habían votado desde otro dispositivo.",

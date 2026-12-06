@@ -2277,7 +2277,7 @@
     "notSynced": "Twój portfel wciąż się synchronizuje. Zagłosujesz, gdy będzie aktualny.",
     "checking": "Sprawdzanie, które z twoich monet mogą głosować…",
     "noCoins": "Ten portfel nie miał monet w chwili utworzenia tego głosowania, więc nie może w nim głosować.",
-    "spentSince": "Monety wydane po migawce nadal się liczą, ale ta aplikacja nie może nimi głosować.",
+    "spentSince": "Monety wydane po utworzeniu tego głosowania nadal się liczą, ale ta aplikacja nie może nimi głosować.",
     "yourWeight": "Możesz głosować z {{amount}} ZKAS.",
     "voted": "Zagłosowałeś „{{choice}}” z {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS twoich monet już głosowało z innego urządzenia.",

@@ -2261,7 +2261,7 @@
     "notSynced": "Sua carteira ainda está sincronizando. Você poderá votar quando ela estiver atualizada.",
     "checking": "Verificando quais das suas moedas podem votar…",
     "noCoins": "Esta carteira não tinha moedas quando esta votação foi criada, portanto não pode votar nela.",
-    "spentSince": "As moedas que você gastou depois do instantâneo ainda contam, mas este aplicativo não pode votar com elas.",
+    "spentSince": "As moedas que você gastou depois que esta votação foi criada ainda contam, mas este aplicativo não pode votar com elas.",
     "yourWeight": "Você pode votar com {{amount}} ZKAS.",
     "voted": "Você votou “{{choice}}” com {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS das suas moedas já tinham votado em outro dispositivo.",

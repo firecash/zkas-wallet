@@ -2261,7 +2261,7 @@
     "notSynced": "Votre portefeuille est encore en cours de synchronisation. Vous pourrez voter une fois à jour.",
     "checking": "Vérification des pièces qui peuvent voter…",
     "noCoins": "Ce portefeuille ne détenait aucune pièce à la création de ce sondage, il ne peut donc pas y voter.",
-    "spentSince": "Les pièces dépensées après l'instantané comptent toujours, mais cette application ne peut pas voter avec elles.",
+    "spentSince": "Les pièces dépensées après la création de ce sondage comptent toujours, mais cette application ne peut pas voter avec elles.",
     "yourWeight": "Vous pouvez voter avec {{amount}} ZKAS.",
     "voted": "Vous avez voté « {{choice}} » avec {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS de vos pièces avaient déjà voté depuis un autre appareil.",

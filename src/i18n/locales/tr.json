@@ -2245,7 +2245,7 @@
     "notSynced": "Cüzdanınız hâlâ eşitleniyor. Güncel olduğunda oy verebilirsiniz.",
     "checking": "Coinlerinizden hangilerinin oy verebileceği kontrol ediliyor…",
     "noCoins": "Bu oylama kurulduğunda bu cüzdanda coin yoktu, bu yüzden bu oylamada oy veremez.",
-    "spentSince": "Anlık görüntüden sonra harcadığınız coinler hâlâ sayılır, ancak bu uygulama onlarla oy veremez.",
+    "spentSince": "Bu oylama kurulduktan sonra harcadığınız coinler hâlâ sayılır, ancak bu uygulama onlarla oy veremez.",
     "yourWeight": "{{amount}} ZKAS ile oy verebilirsiniz.",
     "voted": "{{amount}} ZKAS ile “{{choice}}” oyu verdiniz.",
     "votedElsewhere": "Coinlerinizin {{amount}} ZKAS'ı başka bir cihazdan zaten oy vermişti.",

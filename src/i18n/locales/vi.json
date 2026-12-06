@@ -2244,7 +2244,7 @@
     "notSynced": "Ví của bạn vẫn đang đồng bộ. Bạn có thể bỏ phiếu khi ví đã cập nhật.",
     "checking": "Đang kiểm tra những coin nào của bạn có thể bỏ phiếu…",
     "noCoins": "Ví này không có coin khi cuộc bỏ phiếu này được lập, nên không thể bỏ phiếu trong đó.",
-    "spentSince": "Coin bạn đã tiêu sau thời điểm chụp nhanh vẫn được tính, nhưng ứng dụng này không thể dùng chúng để bỏ phiếu.",
+    "spentSince": "Coin bạn đã tiêu sau khi cuộc bỏ phiếu này được lập vẫn được tính, nhưng ứng dụng này không thể dùng chúng để bỏ phiếu.",
     "yourWeight": "Bạn có thể bỏ phiếu với {{amount}} ZKAS.",
     "voted": "Bạn đã bỏ phiếu “{{choice}}” với {{amount}} ZKAS.",
     "votedElsewhere": "{{amount}} ZKAS trong số coin của bạn đã bỏ phiếu từ một thiết bị khác.",
