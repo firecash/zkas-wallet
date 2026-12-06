@@ -49,3 +49,6 @@ android/app/src/main/jniLibs/
 /ios/ZkasEngine/Sources/*.swift
 !/ios/ZkasEngine/Sources/.gitkeep
 /ios/ZkasEngine/MANIFEST
+
+# Speed harness output (perf/): results, browser profiles, screenshots.
+/perf-out/
