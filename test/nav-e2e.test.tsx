@@ -139,7 +139,7 @@ describe("the mobile nav, for real", () => {
     await userEvent.click(screen.getByTestId("nav-settings"));
     await screen.findByText("Recovery phrase", {}, { timeout: 8000 });
 
-    await userEvent.click(screen.getByRole("button", { name: "← Wallet" }));
+    await userEvent.click(screen.getByRole("button", { name: "Wallet" }));
     expect(await screen.findByText(/Private balance/, {}, { timeout: 8000 })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/"));
 

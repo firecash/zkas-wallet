@@ -14,10 +14,10 @@ export type Theme = "dark" | "light" | "system";
 
 const KEY = "theme";
 
-/// Keys left behind by the old accent picker (six user accents). There is one accent now;
-/// a stored choice is dropped on boot so no inline override ever paints over the stylesheet.
-/// That matters most in light mode, which ships its own darker mint: an inline bright accent
-/// would measure under 2:1 on the light ground (see wallet-black-green-redesign notes).
+/// Keys left behind by the old accent picker (six user accents, written as inline overrides).
+/// A choice stored by it is dropped on boot so no inline override ever paints over the
+/// stylesheet. That matters most in light mode, which ships its own darker shades: an inline
+/// bright accent would measure under 2:1 on the light ground.
 const LEGACY_ACCENT_KEYS = ["accent", "accent.rebrand.green"];
 const LEGACY_ACCENT_PROPS = ["--ember", "--ember-hover", "--ember-ink", "--ember-soft", "--ember-rgb", "--glow-1", "--glow-2"];
 
@@ -80,7 +80,45 @@ export function applyStoredTheme(): void {
   dropLegacyAccent();
   migrateLegacyAuto();
   apply(currentTheme());
+  applyAccent(currentAccent());
   installSystemThemeWatcher();
+}
+
+// Accent: Mint (the default) and three alternates, chosen in Settings > Appearance.
+//
+// An accent is a name stamped on <html> as data-accent; the stylesheet holds each accent's
+// dark shades and its own darker light-theme shades, all checked for contrast. Nothing is
+// ever written inline. The default writes NOTHING at all: no attribute and no stored key, so
+// the stylesheet's own mint pair stands in both themes.
+export type Accent = "mint" | "ice" | "lime" | "violet";
+export const ACCENTS: readonly Accent[] = ["mint", "ice", "lime", "violet"];
+export const DEFAULT_ACCENT: Accent = "mint";
+const ACCENT_KEY = "accent_v2";
+
+export function currentAccent(): Accent {
+  let v: string | null = null;
+  try {
+    v = readLocal(ACCENT_KEY);
+  } catch {
+    /* storage unavailable: the default */
+  }
+  return (ACCENTS as readonly string[]).includes(v ?? "") ? (v as Accent) : DEFAULT_ACCENT;
+}
+
+export function setAccent(a: Accent): void {
+  applyAccent(a);
+  if (a === DEFAULT_ACCENT) removeLocal(ACCENT_KEY);
+  else writeLocal(ACCENT_KEY, a);
+}
+
+function applyAccent(a: Accent): void {
+  try {
+    const root = document.documentElement;
+    if (a === DEFAULT_ACCENT) root.removeAttribute("data-accent");
+    else root.setAttribute("data-accent", a);
+  } catch {
+    /* no document (tests without DOM) */
+  }
 }
 
 export function setTheme(t: Theme): void {

@@ -4,8 +4,8 @@
     "signatureLabel": "Assinatura (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "assinatura não confere para este endereço/mensagem",
-    "valid": "✓ VÁLIDA: o signatário controla este endereço.",
-    "invalid": "✗ INVÁLIDA: {{reason}}",
+    "valid": "VÁLIDA: o signatário controla este endereço.",
+    "invalid": "INVÁLIDA: {{reason}}",
     "verify": "Verificar",
     "title": "Verificar mensagem",
     "intro": "Roda inteiramente no seu navegador. Nenhum servidor envolvido.",
@@ -93,7 +93,7 @@
     "maturingHint": "Só {{spendable}} está disponível agora. {{maturing}} ainda está chegando. Moedas ficam disponíveis cerca de 10 minutos depois de chegarem, incluindo o troco de um pagamento que você acabou de fazer.",
     "notEnough": "Fundos insuficientes: {{spendable}} disponível, precisa {{need}} incl. até {{maxFee}} de taxa.",
     "catchingUp": "Ainda sincronizando com a rede. Você pode pagar quando terminar, para a carteira conhecer todas as suas moedas.",
-    "warmBanner": "<b>⚡ Seu primeiro pagamento levará alguns minutos.</b><br/>Localizar suas moedas acontece uma vez. Você pode iniciar o pagamento agora.",
+    "warmBanner": "<b>Seu primeiro pagamento levará alguns minutos.</b><br/>Localizar suas moedas acontece uma vez. Você pode iniciar o pagamento agora.",
     "reviewSend": "Revisar envio",
     "needSeed": "Este dispositivo ainda não tem a chave desta carteira. Digite sua frase de recuperação para desbloquear envios aqui.",
     "wrongSeed": "Essa frase de recuperação pertence a outra carteira, então não desbloqueia esta. Verifique qual carteira está restaurando ou troque para a carteira correspondente.",
@@ -115,7 +115,7 @@
     "memoSealed": "“{{memo}}” está criptografado dentro do pagamento. O destinatário pode lê-lo, e o seu próprio histórico também.",
     "unlockLabel": "Frase de recuperação · desbloqueia assinatura",
     "unlockPlaceholder": "Sua frase de 12 palavras",
-    "warmingNote": "<b>⚡ Este primeiro pagamento vai levar alguns minutos.</b> A carteira precisa localizar suas moedas na rede antes de gastá-las. Isso acontece uma vez; os próximos pagamentos levam segundos.",
+    "warmingNote": "<b>Este primeiro pagamento vai levar alguns minutos.</b> A carteira precisa localizar suas moedas na rede antes de gastá-las. Isso acontece uma vez; os próximos pagamentos levam segundos.",
     "signedOnDevice": "Verificado e assinado <b>no seu dispositivo</b>, depois transmitido. Leva <b>alguns segundos</b>.",
     "chooseSafely": "<b>Escolha com segurança:</b> consolidação é recomendada. “Enviar em partes” transmite transações independentes; partes aceitas não podem ser revertidas se uma falhar.",
     "back": "Voltar",
@@ -411,7 +411,7 @@
     "to": "Para",
     "receivedAt": "Recebido em",
     "transaction": "Transação",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "copyTxid": "Copiar ID da transação",
     "copyAddress": "Copiar endereço",
     "saveAsContact": "Salvar como contato",
@@ -451,7 +451,7 @@
     "preparing": "Preparando…",
     "showViewKey": "Mostrar chave de visualização",
     "qrAlt": "QR da chave de visualização",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "copyViewKey": "Copiar chave de visualização",
     "otherDevice": "No outro dispositivo: abra a carteira → <b>Acompanhar uma carteira</b>, depois cole esta chave (ou escaneie o QR)."
   },
@@ -527,7 +527,12 @@
     "intro": "Escuro é o padrão. Escolha claro, ou siga o dispositivo.",
     "themeDark": "Escuro",
     "themeLight": "Claro",
-    "themeMatch": "Como o dispositivo"
+    "themeMatch": "Como o dispositivo",
+    "accent": "Cor de destaque",
+    "accentMint": "Menta",
+    "accentIce": "Gelo",
+    "accentLime": "Lima",
+    "accentViolet": "Violeta"
   },
   "signatures": {
     "title": "Assinaturas",
@@ -598,7 +603,7 @@
     "qrAlt": "QR do pedido de pagamento",
     "enterAmount": "Insira um valor",
     "shieldedRequest": "Pedido privado",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "copyLink": "Copiar link de pagamento",
     "share": "Compartilhar",
     "hint": "A carteira do pagador preenche o valor e a mensagem. Ele ainda pode alterá-los."
@@ -634,7 +639,7 @@
     "connectPillZk": "Conhecimento zero",
     "connectPillSync": "Sincroniza em segundos",
     "settingsAria": "Configurações",
-    "backToWallet": "← Carteira",
+    "backToWallet": "Carteira",
     "overviewAria": "Saldo e ações da carteira",
     "receiveAria": "Receber ZKAS",
     "receive": "Receber",
@@ -681,7 +686,7 @@
     "shielded": "Privado",
     "yourAddress": "Seu endereço privado",
     "tapToCopy": "Toque para copiar",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "copyAddress": "Copiar endereço",
     "share": "Compartilhar",
     "sealed": "Valores, remetente, destinatário: selados.",
@@ -708,7 +713,7 @@
     "privateWarn": "Certifique-se de que ninguém veja sua tela. O próximo toque exibirá sua chave de gasto.",
     "privateReveal": "Estou num lugar privado. Revelar",
     "keepPrivate": "Mantenha isto privado. Quem tiver acesso controla seus fundos.",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "copy": "Copiar",
     "hide": "Ocultar"
   },
@@ -877,7 +882,7 @@
     "legacyWarn": "Esta carteira existe só neste dispositivo. Sem backup, sem recuperação.",
     "addressLabel": "Seu endereço privado",
     "seedLabel": "Código de recuperação",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "copySeed": "Copiar código",
     "openWallet": "Abrir carteira",
     "verifyTitle": "Verifique seu backup",
@@ -1108,12 +1113,12 @@
     "blockInfo": "bloco aceito",
     "ambientCommitment": "compromisso de moeda ⊕ #{{blue}}",
     "ambientCommitmentBare": "compromisso da moeda ⊕",
-    "ambientAnchor": "sinsemilla · âncora ✓",
+    "ambientAnchor": "sinsemilla · âncora",
     "ambientWork": "kHeavyHash · trabalho ao vivo",
     "ambientRelay": "retransmissão de transação privada",
     "ambientSealed": "{{txs}} pagamentos · valores selados",
     "ambientSealedBare": "valores selados",
-    "ambientPeers": "pares: retransmitindo ✓",
+    "ambientPeers": "pares: retransmitindo",
     "txInfo_one": "{{count}} ação orchard · prova halo2 verificada · retransmitida",
     "txInfo_other": "{{count}} ações Orchard · prova Halo 2 verificada · retransmitida",
     "blockTag": "⬢ {{blue}} · {{txs}} pagamentos",
@@ -1628,7 +1633,7 @@
     "mandatory": "Obrigatório"
   },
   "detailShell": {
-    "back": "← Rede",
+    "back": "Rede",
     "loading": "Carregando…"
   },
   "lockScreen": {
@@ -1886,7 +1891,7 @@
     "tx": "Transação",
     "includeMemo": "Incluir a mensagem privada na prova",
     "copy": "Copiar prova",
-    "copied": "Copiado ✓",
+    "copied": "Copiado",
     "saveFile": "Salvar como arquivo",
     "disclosureNote": "Quem tiver esta prova fica sabendo deste único pagamento: o destinatário, o valor e a mensagem, se você a incluiu. Nada mais.",
     "close": "Fechar",
@@ -2375,7 +2380,6 @@
     "blocked": "Bloqueados para este site nas configurações do navegador."
   },
   "fx": {
-    "sent": "Enviado",
     "received": "Recebido"
   },
   "animSetting": {
@@ -2633,5 +2637,9 @@
     "todayTitle": "Valor de hoje",
     "historyNote": "Os valores ao lado dos montantes usam a cotação de hoje.",
     "rateFrom": "cotação de {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Vibração",
+    "detail": "Um toque curto ao tocar e um padrão quando um pagamento é enviado ou recebido."
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   BUNDLED_DIRECTORY,
@@ -73,7 +74,7 @@ function Card({ card }: { card: ServiceCard }) {
               <a key={row.href + row.name} className="service-row" href={href(row.href)} target="_blank" rel="noreferrer">
                 {rl ? <img src={rl} alt="" width={30} height={30} /> : <span className="service-row-dot" aria-hidden="true" />}
                 <span><b>{row.name}</b>{row.sub && <small>{siteText(rowKey, row.sub)}</small>}</span>
-                <span className="service-row-go" aria-hidden="true">↗</span>
+                <ArrowUpRight className="service-row-go" size={16} aria-hidden="true" />
               </a>
             );
           })}
@@ -83,7 +84,7 @@ function Card({ card }: { card: ServiceCard }) {
         <div className="service-links">
           {card.links.map((link, i) => (
             <a key={link.href + i} className={`btn${link.primary ? " primary" : ""}`} href={href(link.href)} target="_blank" rel="noreferrer">
-              {siteText(`${k}.link${i}`, link.label)} <span aria-hidden="true">↗</span>
+              {siteText(`${k}.link${i}`, link.label)} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           ))}
         </div>
@@ -138,7 +139,7 @@ export function Services() {
       {directory.listing && (
         <p className="services-listing">
           {siteText("listPrompt", directory.listing.prompt)}{" "}
-          <a href={directory.listing.href} target="_blank" rel="noreferrer">{siteText("listLabel", directory.listing.label)} ↗</a>
+          <a href={directory.listing.href} target="_blank" rel="noreferrer">{siteText("listLabel", directory.listing.label)} <ArrowUpRight size={14} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a>
         </p>
       )}
     </main>

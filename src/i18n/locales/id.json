@@ -4,8 +4,8 @@
     "signatureLabel": "Tanda tangan (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "tanda tangan tidak cocok untuk alamat/pesan ini",
-    "valid": "✓ SAH: penandatangan mengontrol alamat ini.",
-    "invalid": "✗ TIDAK SAH: {{reason}}",
+    "valid": "SAH: penandatangan mengontrol alamat ini.",
+    "invalid": "TIDAK SAH: {{reason}}",
     "verify": "Verifikasi",
     "title": "Verifikasi pesan",
     "intro": "Berjalan sepenuhnya di browser Anda. Tidak ada server yang terlibat.",
@@ -89,7 +89,7 @@
     "memoSealed": "“{{memo}}” terenkripsi di dalam pembayaran. Penerima bisa membacanya, begitu juga riwayat Anda sendiri.",
     "unlockLabel": "Frasa pemulihan · membuka kunci penandatanganan",
     "unlockPlaceholder": "Frasa pemulihan 12 kata",
-    "warmingNote": "<b>⚡ Pembayaran pertama ini memakan waktu beberapa menit.</b> Dompet harus menemukan koin Anda di jaringan sebelum bisa membelanjakannya. Ini hanya sekali; pembayaran berikutnya hanya beberapa detik.",
+    "warmingNote": "<b>Pembayaran pertama ini memakan waktu beberapa menit.</b> Dompet harus menemukan koin Anda di jaringan sebelum bisa membelanjakannya. Ini hanya sekali; pembayaran berikutnya hanya beberapa detik.",
     "signedOnDevice": "Diverifikasi dan ditandatangani <b>di perangkat Anda</b>, lalu disiarkan. Biasanya <b>beberapa detik</b>.",
     "chooseSafely": "<b>Pilih dengan aman:</b> konsolidasi disarankan. “Kirim sebagian” menyiarkan transaksi independen; bagian yang diterima tidak bisa dibatalkan otomatis jika bagian lain gagal.",
     "back": "Kembali",
@@ -132,7 +132,7 @@
     "maturingHint": "Hanya {{spendable}} yang siap dipakai sekarang. {{maturing}} masih dalam perjalanan. Koin bisa dipakai sekitar 10 menit setelah tiba, termasuk kembalian dari pembayaran yang baru Anda buat.",
     "notEnough": "Dana tidak cukup: {{spendable}} bisa dipakai, perlu {{need}} termasuk biaya hingga {{maxFee}}.",
     "catchingUp": "Masih menyusul jaringan. Anda bisa bayar setelah selesai, agar dompet mengenali semua koin Anda.",
-    "warmBanner": "<b>⚡ Pembayaran pertama Anda butuh beberapa menit.</b><br/>Mencari koin Anda hanya terjadi sekali. Anda bisa mulai membayar sekarang.",
+    "warmBanner": "<b>Pembayaran pertama Anda butuh beberapa menit.</b><br/>Mencari koin Anda hanya terjadi sekali. Anda bisa mulai membayar sekarang.",
     "reviewSend": "Tinjau kiriman",
     "waitingForSync": "Masih membaca jaringan. Anda bisa kirim begitu sudah tersusul.",
     "unknownFailure": "Pembayaran ditolak dan dompet tidak bisa membaca penyebabnya. Periksa Riwayat sebelum mencoba lagi: jika pembayaran tercantum di sana, berarti sudah terkirim.",
@@ -454,7 +454,7 @@
     "to": "Ke",
     "receivedAt": "Diterima di",
     "transaction": "Transaksi",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "copyTxid": "Salin id transaksi",
     "copyAddress": "Salin alamat",
     "saveAsContact": "Simpan sebagai kontak",
@@ -498,7 +498,12 @@
     "intro": "Gelap adalah bawaan. Pilih terang, atau ikuti perangkat Anda.",
     "themeDark": "Gelap",
     "themeLight": "Terang",
-    "themeMatch": "Ikuti perangkat"
+    "themeMatch": "Ikuti perangkat",
+    "accent": "Warna aksen",
+    "accentMint": "Mint",
+    "accentIce": "Es",
+    "accentLime": "Limau",
+    "accentViolet": "Ungu"
   },
   "signatures": {
     "title": "Tanda tangan",
@@ -549,7 +554,7 @@
     "preparing": "Menyiapkan…",
     "showViewKey": "Tampilkan kunci lihat",
     "qrAlt": "QR kunci lihat",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "copyViewKey": "Salin kunci lihat",
     "otherDevice": "Di perangkat lain: buka dompet → <b>Pantau dompet</b>, lalu tempel kunci ini (atau pindai QR)."
   },
@@ -595,7 +600,7 @@
     "qrAlt": "QR permintaan bayar",
     "enterAmount": "Masukkan jumlah",
     "shieldedRequest": "Permintaan privat",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "copyLink": "Salin tautan bayar",
     "share": "Bagikan",
     "hint": "Dompet pembayar mengisi jumlah dan memo. Mereka masih bisa mengubahnya."
@@ -630,7 +635,7 @@
     "connectPillZk": "Zero-knowledge",
     "connectPillSync": "Sinkron dalam detik",
     "settingsAria": "Pengaturan",
-    "backToWallet": "← Dompet",
+    "backToWallet": "Dompet",
     "overviewAria": "Saldo dan tindakan dompet",
     "receiveAria": "Terima ZKAS",
     "receive": "Terima",
@@ -677,7 +682,7 @@
     "shielded": "Privat",
     "yourAddress": "Alamat privat Anda",
     "tapToCopy": "Ketuk untuk salin",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "copyAddress": "Salin alamat",
     "share": "Bagikan",
     "sealed": "Jumlah, pengirim, penerima: tersegel.",
@@ -704,7 +709,7 @@
     "privateWarn": "Pastikan tak ada yang melihat layar. Ketukan berikutnya menampilkan kunci pengeluaran.",
     "privateReveal": "Saya di tempat pribadi. Tampilkan",
     "keepPrivate": "Jaga kerahasiaan. Siapa pun yang memilikinya mengontrol dana Anda.",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "copy": "Salin",
     "hide": "Sembunyikan"
   },
@@ -878,7 +883,7 @@
     "legacyWarn": "Dompet ini hanya ada di perangkat ini. Tanpa cadangan, tidak bisa dipulihkan.",
     "addressLabel": "Alamat privat Anda",
     "seedLabel": "Kode pemulihan",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "copySeed": "Salin kode",
     "openWallet": "Buka dompet",
     "verifyTitle": "Periksa cadangan Anda",
@@ -1131,12 +1136,12 @@
   "networkGlobe": {
     "ambientCommitment": "komitmen catatan ⊕ #{{blue}}",
     "ambientCommitmentBare": "komitmen koin ⊕",
-    "ambientAnchor": "sinsemilla · jangkar ✓",
+    "ambientAnchor": "sinsemilla · jangkar",
     "ambientWork": "kHeavyHash · kerja langsung",
     "ambientRelay": "relai transaksi pribadi",
     "ambientSealed": "{{txs}} pembayaran · jumlah tersegel",
     "ambientSealedBare": "jumlah tersegel",
-    "ambientPeers": "rekan: menyampaikan ✓",
+    "ambientPeers": "rekan: menyampaikan",
     "txInfo_one": "{{count}} aksi orchard · bukti halo2 terverifikasi · direlai",
     "txInfo_other": "{{count}} aksi orchard · bukti halo2 terverifikasi · direlai",
     "blockTag": "⬢ {{blue}} · {{txs}} pembayaran",
@@ -1665,7 +1670,7 @@
     "mandatory": "Wajib"
   },
   "detailShell": {
-    "back": "← Jaringan",
+    "back": "Jaringan",
     "loading": "Memuat…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "Transaksi",
     "includeMemo": "Sertakan catatan pribadi dalam bukti",
     "copy": "Salin bukti",
-    "copied": "Tersalin ✓",
+    "copied": "Tersalin",
     "saveFile": "Simpan sebagai file",
     "disclosureNote": "Siapa pun yang memegang bukti ini mengetahui satu pembayaran ini: penerima, jumlah, dan memo jika Anda menyertakannya. Tidak ada yang lain.",
     "close": "Tutup",
@@ -2360,7 +2365,6 @@
     "blocked": "Diblokir untuk situs ini di pengaturan browser."
   },
   "fx": {
-    "sent": "Terkirim",
     "received": "Diterima"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Nilai hari ini",
     "historyNote": "Nilai di samping jumlah memakai kurs hari ini.",
     "rateFrom": "kurs {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Getaran",
+    "detail": "Getaran singkat saat mengetuk, dan pola getar saat pembayaran dikirim atau diterima."
   }
 }

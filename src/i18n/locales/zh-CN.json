@@ -20,7 +20,7 @@
     "memoSealed": "“{{memo}}”已加密在支付内。收款方可以读取，你自己的历史记录也可以读取。",
     "unlockLabel": "助记词 · 在此解锁签名",
     "unlockPlaceholder": "你的12个助记词",
-    "warmingNote": "<b>⚡ 首次支付需要几分钟。</b>钱包需先在网络上定位你的币才能花费。仅此一次，后续支付仅需数秒。",
+    "warmingNote": "<b>首次支付需要几分钟。</b>钱包需先在网络上定位你的币才能花费。仅此一次，后续支付仅需数秒。",
     "signedOnDevice": "已在<b>你的设备</b>上验证并签名，随后广播。通常需<b>数秒</b>。",
     "chooseSafely": "<b>安全选择：</b>建议合并。“分批发送”会广播独立交易；若后续部分失败，已接受部分无法自动撤销。",
     "back": "返回",
@@ -63,7 +63,7 @@
     "maturingHint": "目前只有 {{spendable}} 可用。{{maturing}} 还在到账中。币到账后约 10 分钟才可花费，包括你刚付款的找零。",
     "notEnough": "余额不足：可用 {{spendable}}，需要 {{need}}（含最高 {{maxFee}} 手续费）。",
     "catchingUp": "仍在与网络同步。完成后即可支付，以便钱包识别你的所有币。",
-    "warmBanner": "<b>⚡ 首次支付需要几分钟。</b><br/>定位你的币只需一次。现在即可开始支付。",
+    "warmBanner": "<b>首次支付需要几分钟。</b><br/>定位你的币只需一次。现在即可开始支付。",
     "reviewSend": "检查发送",
     "waitingForSync": "正在读取网络数据。同步完成后即可发送。",
     "unknownFailure": "支付被拒绝，钱包无法读取原因。重试前请查看历史：如果这笔支付已列在其中，说明它已发出。",
@@ -123,8 +123,8 @@
     "signatureLabel": "签名 (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "签名对此地址/消息无效",
-    "valid": "✓ 有效：签名者控制此地址。",
-    "invalid": "✗ 无效：{{reason}}",
+    "valid": "有效：签名者控制此地址。",
+    "invalid": "无效：{{reason}}",
     "verify": "验证"
   },
   "history": {
@@ -410,7 +410,7 @@
     "to": "收款方",
     "receivedAt": "接收地址",
     "transaction": "交易",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "copyTxid": "复制交易ID",
     "copyAddress": "复制地址",
     "saveAsContact": "保存为联系人",
@@ -448,7 +448,7 @@
     "preparing": "准备中…",
     "showViewKey": "显示仅查看密钥",
     "qrAlt": "仅查看密钥二维码",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "copyViewKey": "复制仅查看密钥",
     "otherDevice": "在另一设备上：打开钱包 → <b>观察钱包</b>，然后粘贴此密钥（或扫描 QR 码）。"
   },
@@ -524,7 +524,12 @@
     "intro": "默认为深色。可选择浅色，或跟随设备。",
     "themeDark": "深色",
     "themeLight": "浅色",
-    "themeMatch": "跟随设备"
+    "themeMatch": "跟随设备",
+    "accent": "强调色",
+    "accentMint": "薄荷",
+    "accentIce": "冰蓝",
+    "accentLime": "青柠",
+    "accentViolet": "紫罗兰"
   },
   "signatures": {
     "title": "签名",
@@ -595,7 +600,7 @@
     "qrAlt": "付款请求二维码",
     "enterAmount": "输入金额",
     "shieldedRequest": "隐私请求",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "copyLink": "复制付款链接",
     "share": "分享",
     "hint": "付款方钱包会填写金额和备注。他们仍可更改。"
@@ -609,7 +614,7 @@
     "shielded": "隐私",
     "yourAddress": "你的隐私地址",
     "tapToCopy": "点击复制",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "copyAddress": "复制地址",
     "share": "分享",
     "sealed": "金额、发送方、接收方：全部密封。",
@@ -636,7 +641,7 @@
     "privateWarn": "确保无人能看到你的屏幕。下一步将显示支出密钥。",
     "privateReveal": "我在私密环境中。显示",
     "keepPrivate": "请保密。任何人拥有它即可控制你的资金。",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "copy": "复制",
     "hide": "隐藏"
   },
@@ -670,7 +675,7 @@
     "connectPillZk": "零知识",
     "connectPillSync": "秒级同步",
     "settingsAria": "设置",
-    "backToWallet": "← 钱包",
+    "backToWallet": "钱包",
     "overviewAria": "钱包余额与操作",
     "receiveAria": "接收 ZKAS",
     "receive": "接收",
@@ -844,7 +849,7 @@
     "legacyWarn": "此钱包仅存于此设备。无备份，无法恢复。",
     "addressLabel": "你的隐私地址",
     "seedLabel": "恢复码",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "copySeed": "复制恢复码",
     "openWallet": "打开钱包",
     "verifyTitle": "检查你的备份",
@@ -1131,12 +1136,12 @@
   "networkGlobe": {
     "ambientCommitment": "币承诺 ⊕ #{{blue}}",
     "ambientCommitmentBare": "note commitment ⊕",
-    "ambientAnchor": "sinsemilla · anchor ✓",
+    "ambientAnchor": "sinsemilla · anchor",
     "ambientWork": "kHeavyHash · live work",
     "ambientRelay": "隐私交易中继",
     "ambientSealed": "{{txs}} 笔付款 · 金额已密封",
     "ambientSealedBare": "amounts sealed",
-    "ambientPeers": "peers: relaying ✓",
+    "ambientPeers": "peers: relaying",
     "txInfo_one": "{{count}}个Orchard操作 · halo2证明已验证 · 已中继",
     "txInfo_other": "{{count}}个Orchard操作 · halo2证明已验证 · 已中继",
     "blockTag": "⬢ {{blue}} · {{txs}} 笔付款",
@@ -1659,7 +1664,7 @@
     "mandatory": "强制"
   },
   "detailShell": {
-    "back": "← 网络",
+    "back": "网络",
     "loading": "加载中…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "交易",
     "includeMemo": "在证明中包含私密备注",
     "copy": "复制证明",
-    "copied": "已复制 ✓",
+    "copied": "已复制",
     "saveFile": "保存为文件",
     "disclosureNote": "持有此证明的人将获知这一笔支付：收款方、金额以及备注（如果你包含了）。别无其他。",
     "close": "关闭",
@@ -2360,7 +2365,6 @@
     "blocked": "已在浏览器的网站设置中被阻止。"
   },
   "fx": {
-    "sent": "已发送",
     "received": "已收到"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "今日价值",
     "historyNote": "金额旁的数值按今日汇率计算。",
     "rateFrom": "{{date}} 的汇率"
+  },
+  "hapticSetting": {
+    "title": "振动",
+    "detail": "轻触时短促振动，付款发出或到账时以特定节奏振动。"
   }
 }

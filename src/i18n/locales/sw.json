@@ -4,8 +4,8 @@
     "signatureLabel": "Sahihi (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "sahihi haithibitiki kwa anwani/ujumbe huu",
-    "valid": "✓ HALALI: msaini anamiliki anwani hii.",
-    "invalid": "✗ SI HALALI: {{reason}}",
+    "valid": "HALALI: msaini anamiliki anwani hii.",
+    "invalid": "SI HALALI: {{reason}}",
     "verify": "Thibitisha",
     "title": "Thibitisha ujumbe",
     "intro": "Inafanya kazi kwenye kivinjari chako tu. Hakuna seva inayohusika.",
@@ -89,7 +89,7 @@
     "memoSealed": "“{{memo}}” imesimbwa ndani ya malipo. Mpokeaji anaweza kuisoma, na historia yako mwenyewe pia.",
     "unlockLabel": "Kifungu cha urejeshaji · hufungua kusaini hapa",
     "unlockPlaceholder": "Kifungu cha urejeshaji cha maneno 12",
-    "warmingNote": "<b>⚡ Malipo haya ya kwanza yatachukua dakika chache.</b> Pochi inahitaji kutafuta sarafu zako kwenye mtandao kabla ya kuzitumia. Hufanya hivi mara moja tu; malipo yanayofuata huchukua sekunde.",
+    "warmingNote": "<b>Malipo haya ya kwanza yatachukua dakika chache.</b> Pochi inahitaji kutafuta sarafu zako kwenye mtandao kabla ya kuzitumia. Hufanya hivi mara moja tu; malipo yanayofuata huchukua sekunde.",
     "signedOnDevice": "Imethibitishwa na kutiwa sahihi <b>kwenye kifaa chako</b>, kisha kutangazwa. Kawaida inachukua <b>sekunde chache</b>.",
     "chooseSafely": "<b>Chagua kwa usalama:</b> kuunganisha kunapendekezwa. “Tuma kwa sehemu” hutangaza miamala huru; sehemu zilizokubaliwa haziwezi kubatilishwa kiotomatiki ikiwa sehemu ya baadaye itashindwa.",
     "back": "Nyuma",
@@ -132,7 +132,7 @@
     "maturingHint": "Ni {{spendable}} tu zilizo tayari kutumika sasa. {{maturing}} bado zinafika. Sarafu huwa tayari kutumika takriban dakika 10 baada ya kufika, ikiwemo chenji ya malipo uliyofanya hivi punde.",
     "notEnough": "Fedha hazitoshi: {{spendable}} zinazoweza kutumika, zinahitajika {{need}} ikijumuisha ada ya {{maxFee}}.",
     "catchingUp": "Bado inapatana na mtandao. Utaweza kulipa ikimaliza, ili pochi ijue sarafu zako zote.",
-    "warmBanner": "<b>⚡ Malipo yako ya kwanza yatachukua dakika chache.</b><br/>Kutafuta sarafu zako hufanyika mara moja tu. Unaweza kuanza malipo sasa.",
+    "warmBanner": "<b>Malipo yako ya kwanza yatachukua dakika chache.</b><br/>Kutafuta sarafu zako hufanyika mara moja tu. Unaweza kuanza malipo sasa.",
     "reviewSend": "Kagua tuma",
     "waitingForSync": "Bado inasoma mtandao. Unaweza kutuma mara tu itakapopatana.",
     "unknownFailure": "Malipo yalikataliwa na pochi haikuweza kusoma sababu. Angalia Historia kabla ya kujaribu tena: ikiwa malipo yameorodheshwa hapo, yametumwa.",
@@ -454,7 +454,7 @@
     "to": "Kwa",
     "receivedAt": "Imepokelewa kwa",
     "transaction": "Muamala",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "copyTxid": "Nakili kitambulisho cha muamala",
     "copyAddress": "Nakili anwani",
     "saveAsContact": "Hifadhi kama anwani",
@@ -498,7 +498,12 @@
     "intro": "Giza ndiyo chaguo-msingi. Chagua mwanga, au fuata kifaa chako.",
     "themeDark": "Giza",
     "themeLight": "Mwanga",
-    "themeMatch": "Fuata kifaa"
+    "themeMatch": "Fuata kifaa",
+    "accent": "Rangi ya msisitizo",
+    "accentMint": "Mnanaa",
+    "accentIce": "Barafu",
+    "accentLime": "Ndimu",
+    "accentViolet": "Zambarau"
   },
   "signatures": {
     "title": "Sahihi",
@@ -549,7 +554,7 @@
     "preparing": "Inatayarisha…",
     "showViewKey": "Onyesha ufunguo wa kutazama tu",
     "qrAlt": "QR ya ufunguo wa kutazama tu",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "copyViewKey": "Nakili ufunguo wa kutazama tu",
     "otherDevice": "Kwenye kifaa kingine: fungua mkoba → <b>Tazama mkoba</b>, kisha bandika ufunguo huu (au changanua QR)."
   },
@@ -595,7 +600,7 @@
     "qrAlt": "QR ya ombi la malipo",
     "enterAmount": "Weka kiasi",
     "shieldedRequest": "Ombi la faragha",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "copyLink": "Nakili kiungo cha malipo",
     "share": "Shiriki",
     "hint": "Pochi ya mlipaji hujaza kiasi na ujumbe. Bado wanaweza kuvibadilisha."
@@ -630,7 +635,7 @@
     "connectPillZk": "Ujuzi-sifuri",
     "connectPillSync": "Sekunde kusawazisha",
     "settingsAria": "Mipangilio",
-    "backToWallet": "← Pochi",
+    "backToWallet": "Pochi",
     "overviewAria": "Salio na vitendo vya mkoba",
     "receiveAria": "Pokea ZKAS",
     "receive": "Pokea",
@@ -677,7 +682,7 @@
     "shielded": "Faragha",
     "yourAddress": "Anwani yako ya faragha",
     "tapToCopy": "Gusa kunakili",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "copyAddress": "Nakili anwani",
     "share": "Shiriki",
     "sealed": "Kiasi, mtumaji, mpokeaji: vimefungwa.",
@@ -704,7 +709,7 @@
     "privateWarn": "Hakikisha hakuna anayeona skrini yako. Kugusa kutafichua ufunguo wako wa kutumia.",
     "privateReveal": "Niko mahali pa faragha. Onyesha",
     "keepPrivate": "Weka hili faragha. Mwenye hili anadhibiti fedha zako.",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "copy": "Nakili",
     "hide": "Ficha"
   },
@@ -983,7 +988,7 @@
     "legacyWarn": "Mkoba huu upo kwenye kifaa hiki pekee. Hakuna hifadhi rudufu, hakuna uokoaji.",
     "addressLabel": "Anwani yako ya faragha",
     "seedLabel": "Msimbo wa kurejesha",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "copySeed": "Nakili msimbo",
     "openWallet": "Fungua pochi",
     "verifyTitle": "Kagua nakala rudufu yako",
@@ -1174,12 +1179,12 @@
   "networkGlobe": {
     "ambientCommitment": "noti ya ahadi ⊕ #{{blue}}",
     "ambientCommitmentBare": "ahadi ya sarafu ⊕",
-    "ambientAnchor": "sinsemilla · nanga ✓",
+    "ambientAnchor": "sinsemilla · nanga",
     "ambientWork": "kHeavyHash · kazi hai",
     "ambientRelay": "usambazaji wa miamala ya faragha",
     "ambientSealed": "malipo {{txs}} · kiasi kimefungwa",
     "ambientSealedBare": "viasi vimefungwa",
-    "ambientPeers": "wenza: wanasambaza ✓",
+    "ambientPeers": "wenza: wanasambaza",
     "txInfo_one": "hatua {{count}} ya orchard · uthibitisho wa halo2 umethibitishwa · umesambazwa",
     "txInfo_other": "hatua {{count}} za orchard · uthibitisho wa halo2 umethibitishwa · umesambazwa",
     "blockTag": "⬢ {{blue}} · malipo {{txs}}",
@@ -1659,7 +1664,7 @@
     "mandatory": "Lazima"
   },
   "detailShell": {
-    "back": "← Mtandao",
+    "back": "Mtandao",
     "loading": "Inapakia…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "Muamala",
     "includeMemo": "Jumuisha noti ya faragha kwenye uthibitisho",
     "copy": "Nakili uthibitisho",
-    "copied": "Imenakiliwa ✓",
+    "copied": "Imenakiliwa",
     "saveFile": "Hifadhi kama faili",
     "disclosureNote": "Yeyote mwenye uthibitisho huu anajua malipo haya moja tu: mpokeaji, kiasi, na ujumbe ikiwa uliuweka. Hakuna kingine.",
     "close": "Funga",
@@ -2360,7 +2365,6 @@
     "blocked": "Imezuiwa kwa tovuti hii katika mipangilio ya kivinjari."
   },
   "fx": {
-    "sent": "Imetumwa",
     "received": "Imepokelewa"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Thamani ya leo",
     "historyNote": "Thamani kando ya kiasi ni kwa kiwango cha leo.",
     "rateFrom": "kiwango cha {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Mtetemo",
+    "detail": "Mtetemo mfupi unapogusa, na mtindo wa mtetemo malipo yanapotumwa au kupokelewa."
   }
 }

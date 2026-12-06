@@ -4,8 +4,8 @@
     "signatureLabel": "Signatur (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "Signatur passt nicht zu Adresse/Nachricht",
-    "valid": "✓ GÜLTIG: Der Unterzeichner kontrolliert diese Adresse.",
-    "invalid": "✗ UNGÜLTIG: {{reason}}",
+    "valid": "GÜLTIG: Der Unterzeichner kontrolliert diese Adresse.",
+    "invalid": "UNGÜLTIG: {{reason}}",
     "verify": "Prüfen",
     "title": "Nachricht prüfen",
     "intro": "Läuft komplett in deinem Browser. Kein Server ist beteiligt.",
@@ -92,7 +92,7 @@
     "maturingHint": "Nur {{spendable}} ist gerade verfügbar. {{maturing}} ist noch unterwegs. Münzen sind etwa 10 Minuten nach Eingang ausgebbar, auch das Wechselgeld einer gerade getätigten Zahlung.",
     "notEnough": "Nicht genug Guthaben: {{spendable}} verfügbar, {{need}} nötig inkl. bis {{maxFee}} Gebühr.",
     "catchingUp": "Das Wallet holt noch zum Netzwerk auf. Du kannst zahlen, sobald es fertig ist, damit es alle deine Münzen kennt.",
-    "warmBanner": "<b>⚡ Deine erste Zahlung dauert ein paar Minuten.</b><br/>Das Finden deiner Münzen passiert nur einmal. Du kannst die Zahlung jetzt starten.",
+    "warmBanner": "<b>Deine erste Zahlung dauert ein paar Minuten.</b><br/>Das Finden deiner Münzen passiert nur einmal. Du kannst die Zahlung jetzt starten.",
     "reviewSend": "Senden prüfen",
     "needSeed": "Dieses Gerät hat noch keinen Key für dieses Wallet. Gib einmal deine Wiederherstellungsphrase ein, um Senden freizuschalten.",
     "wrongSeed": "Diese Wiederherstellungsphrase gehört zu einem anderen Wallet und entsperrt dieses nicht. Prüfe, welches Wallet du wiederherstellst, oder wechsle zum passenden Wallet.",
@@ -114,7 +114,7 @@
     "memoSealed": "„{{memo}}“ ist in der Zahlung verschlüsselt. Der Empfänger kann es lesen, ebenso dein eigener Verlauf.",
     "unlockLabel": "Wiederherstellungsphrase · entsperrt Signieren",
     "unlockPlaceholder": "Deine 12-Wort-Wiederherstellungsphrase",
-    "warmingNote": "<b>⚡ Diese erste Zahlung dauert ein paar Minuten.</b> Das Wallet muss deine Münzen im Netzwerk finden, bevor es sie ausgeben kann. Das passiert nur einmal; spätere Zahlungen dauern Sekunden.",
+    "warmingNote": "<b>Diese erste Zahlung dauert ein paar Minuten.</b> Das Wallet muss deine Münzen im Netzwerk finden, bevor es sie ausgeben kann. Das passiert nur einmal; spätere Zahlungen dauern Sekunden.",
     "signedOnDevice": "Verifiziert und <b>auf deinem Gerät</b> signiert, dann gesendet. Dauert meist <b>ein paar Sekunden</b>.",
     "chooseSafely": "<b>Sicher wählen:</b> Konsolidierung wird empfohlen. „In Teilen senden“ sendet unabhängige Transaktionen; akzeptierte Teile können nicht automatisch rückgängig gemacht werden, wenn ein späterer Teil fehlschlägt.",
     "back": "Zurück",
@@ -454,7 +454,7 @@
     "to": "An",
     "receivedAt": "Empfangen am",
     "transaction": "Transaktion",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "copyTxid": "Transaktions-ID kopieren",
     "copyAddress": "Adresse kopieren",
     "saveAsContact": "Als Kontakt speichern",
@@ -479,7 +479,7 @@
     "preparing": "Vorbereiten…",
     "showViewKey": "Ansichtsschlüssel zeigen",
     "qrAlt": "QR des Ansichtsschlüssels",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "copyViewKey": "Ansichtsschlüssel kopieren",
     "otherDevice": "Auf dem anderen Gerät: Wallet öffnen → <b>Wallet beobachten</b>, dann diesen Key einfügen (oder QR scannen)."
   },
@@ -524,7 +524,12 @@
     "intro": "Dunkel ist der Standard. Wähle hell, oder folge deinem Gerät.",
     "themeDark": "Dunkel",
     "themeLight": "Hell",
-    "themeMatch": "Wie Gerät"
+    "themeMatch": "Wie Gerät",
+    "accent": "Akzentfarbe",
+    "accentMint": "Mint",
+    "accentIce": "Eis",
+    "accentLime": "Limette",
+    "accentViolet": "Violett"
   },
   "signatures": {
     "title": "Signaturen",
@@ -590,7 +595,7 @@
     "connectPillZk": "Zero-Knowledge",
     "connectPillSync": "Sek. bis Sync",
     "settingsAria": "Einstellungen",
-    "backToWallet": "← Wallet",
+    "backToWallet": "Wallet",
     "overviewAria": "Wallet-Guthaben und Aktionen",
     "receiveAria": "ZKAS empfangen",
     "receive": "Empfangen",
@@ -637,7 +642,7 @@
     "qrAlt": "QR-Code für Zahlungsanforderung",
     "enterAmount": "Betrag eingeben",
     "shieldedRequest": "Private Anforderung",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "copyLink": "Zahlungslink kopieren"
   },
   "receive": {
@@ -649,7 +654,7 @@
     "shielded": "Privat",
     "yourAddress": "Deine private Adresse",
     "tapToCopy": "Zum Kopieren tippen",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "copyAddress": "Adresse kopieren",
     "share": "Teilen",
     "sealed": "Beträge, Sender, Empfänger: versiegelt.",
@@ -676,7 +681,7 @@
     "privateWarn": "Stell sicher, dass niemand deinen Bildschirm sieht. Der nächste Tipp zeigt deinen Spending-Key.",
     "privateReveal": "Ich bin an einem privaten Ort. Anzeigen",
     "keepPrivate": "Privat halten. Wer ihn hat, kontrolliert dein Guthaben.",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "copy": "Kopieren",
     "hide": "Ausblenden"
   },
@@ -796,7 +801,7 @@
     "legacyWarn": "Dieses Wallet existiert nur auf diesem Gerät. Kein Backup, keine Wiederherstellung.",
     "addressLabel": "Deine private Adresse",
     "seedLabel": "Wiederherstellungscode",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "copySeed": "Code kopieren",
     "openWallet": "Wallet öffnen",
     "verifyTitle": "Backup prüfen",
@@ -931,12 +936,12 @@
   "networkGlobe": {
     "ambientCommitment": "note commitment ⊕ #{{blue}}",
     "ambientCommitmentBare": "Münz-Commitment ⊕",
-    "ambientAnchor": "Sinsemilla · Anker ✓",
+    "ambientAnchor": "Sinsemilla · Anker",
     "ambientWork": "kHeavyHash · Live-Arbeit",
     "ambientRelay": "private transaction relay",
     "ambientSealed": "{{txs}} Zahlungen · Beträge versiegelt",
     "ambientSealedBare": "Beträge versiegelt",
-    "ambientPeers": "Peers: Weiterleitung ✓",
+    "ambientPeers": "Peers: Weiterleitung",
     "txInfo_one": "{{count}} orchard action · halo2 proof verified · relayed",
     "txInfo_other": "{{count}} orchard actions · halo2 proof verified · relayed",
     "blockTag": "⬢ {{blue}} · {{txs}} Zahlungen",
@@ -1465,7 +1470,7 @@
     "mandatory": "Verpflichtend"
   },
   "detailShell": {
-    "back": "← Netzwerk",
+    "back": "Netzwerk",
     "loading": "Lädt…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "Transaktion",
     "includeMemo": "Private Notiz in den Beweis einschließen",
     "copy": "Beweis kopieren",
-    "copied": "Kopiert ✓",
+    "copied": "Kopiert",
     "saveFile": "Als Datei speichern",
     "disclosureNote": "Wer diesen Beweis hat, erfährt diese eine Zahlung: den Empfänger, den Betrag und die Notiz, falls du sie beigefügt hast. Sonst nichts.",
     "close": "Schließen",
@@ -2360,7 +2365,6 @@
     "blocked": "Für diese Seite in den Browser-Einstellungen blockiert."
   },
   "fx": {
-    "sent": "Gesendet",
     "received": "Erhalten"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Heutiger Wert",
     "historyNote": "Die Werte neben den Beträgen gelten zum heutigen Kurs.",
     "rateFrom": "Kurs vom {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Vibration",
+    "detail": "Ein kurzes Tippen bei jeder Berührung und ein Muster, wenn eine Zahlung gesendet oder empfangen wird."
   }
 }

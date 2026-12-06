@@ -6,7 +6,7 @@ import { looksLikeAddress, looksLikeKaspaAddress } from "../lib/utils";
 // are confusable when a human copies them. The comment further down already said "the app
 // already owns the real test"; this file then did not use it. Fourth helper shadowed by a
 // weaker local copy, after looksLikeAddress, parsePaymentUri and shortAddr.
-import { Check, ChevronDown, Copy, Cpu, ExternalLink, Globe2, Network, Square, Zap } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, Cpu, ExternalLink, Globe2, Network, Square, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, loadStatusCache } from "../api";
 import { kaspaNodeProfiles, miningNodeProfiles } from "../connection-profiles";
@@ -334,7 +334,7 @@ export function Mining() {
         {/* Not a dead end: one line on why, the desktop app, and the way to mine without it. */}
         <header className="control-heading"><div><h1>{t("mining.webTitle")}</h1><p>{t("mining.webLine")}</p></div></header>
         <section className="control-card mine-web">
-          <a className="btn" href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer">{t("mining.webGetApp")} ↗</a>
+          <a className="btn" href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer">{t("mining.webGetApp")} <ArrowUpRight size={16} aria-hidden="true" /></a>
           <a className="btn ghost" href="#/services">{t("mining.webPools")}</a>
         </section>
       </main>
@@ -365,7 +365,7 @@ export function Mining() {
           {busy === "start" && progress && (
             <div className="download-line">
               <span>{progress.component} · {progress.phase}</span>
-              {downloadPercent != null && <><b>{downloadPercent}%</b><i><span style={{ width: `${downloadPercent}%` }} /></i></>}
+              {downloadPercent != null && <><b>{downloadPercent}%</b><i><span style={{ transform: `scaleX(${downloadPercent / 100})` }} /></i></>}
             </div>
           )}
         </section>

@@ -36,7 +36,7 @@
     "to": "To",
     "receivedAt": "Received at",
     "transaction": "Transaction",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "copyTxid": "Copy transaction id",
     "copyAddress": "Copy address",
     "saveAsContact": "Save as contact",
@@ -61,7 +61,7 @@
     "preparing": "Preparing…",
     "showViewKey": "Show view-only key",
     "qrAlt": "View-only key QR",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "copyViewKey": "Copy view-only key",
     "otherDevice": "On the other device: open the wallet → <b>Watch a wallet</b>, then paste this key (or scan the QR)."
   },
@@ -106,7 +106,12 @@
     "intro": "Dark is the default. Choose light, or match your device.",
     "themeDark": "Dark",
     "themeLight": "Light",
-    "themeMatch": "Match device"
+    "themeMatch": "Match device",
+    "accent": "Accent",
+    "accentMint": "Mint",
+    "accentIce": "Ice",
+    "accentLime": "Lime",
+    "accentViolet": "Violet"
   },
   "signatures": {
     "title": "Signatures",
@@ -177,7 +182,7 @@
     "qrAlt": "payment request QR",
     "enterAmount": "Enter an amount",
     "shieldedRequest": "Private request",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "copyLink": "Copy payment link",
     "share": "Share",
     "hint": "The payer's wallet fills in the amount and note. They can still change them."
@@ -191,7 +196,7 @@
     "shielded": "Private",
     "yourAddress": "Your private address",
     "tapToCopy": "Tap to copy",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "copyAddress": "Copy address",
     "share": "Share",
     "sealed": "Amounts, sender, recipient: sealed.",
@@ -217,7 +222,7 @@
     "privateWarn": "Make sure nobody can see your screen. The next tap puts your spending key on it.",
     "privateReveal": "I'm somewhere private. Reveal",
     "keepPrivate": "Keep this private. Anyone with it controls your funds.",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "copy": "Copy",
     "hide": "Hide"
   },
@@ -240,7 +245,6 @@
     "blocked": "Blocked for this site in the browser's settings."
   },
   "fx": {
-    "sent": "Sent",
     "received": "Received"
   },
   "animSetting": {
@@ -303,5 +307,9 @@
     "todayTitle": "Today's value",
     "historyNote": "Values beside amounts are at today's rate.",
     "rateFrom": "rate from {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Vibration",
+    "detail": "A short tick when you tap, and a pattern when a payment is sent or received."
   }
 }

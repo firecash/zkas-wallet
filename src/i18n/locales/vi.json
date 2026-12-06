@@ -4,8 +4,8 @@
     "signatureLabel": "Chữ ký (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "chữ ký không khớp với địa chỉ/tin nhắn này",
-    "valid": "✓ HỢP LỆ: người ký kiểm soát địa chỉ này.",
-    "invalid": "✗ KHÔNG HỢP LỆ: {{reason}}",
+    "valid": "HỢP LỆ: người ký kiểm soát địa chỉ này.",
+    "invalid": "KHÔNG HỢP LỆ: {{reason}}",
     "verify": "Xác minh",
     "title": "Xác minh tin nhắn",
     "intro": "Chạy hoàn toàn trong trình duyệt. Không cần máy chủ.",
@@ -92,7 +92,7 @@
     "maturingHint": "Chỉ {{spendable}} sẵn sàng để chi ngay. {{maturing}} vẫn đang đến. Đồng có thể chi sau khi đến khoảng 10 phút, kể cả tiền thừa từ khoản thanh toán bạn vừa thực hiện.",
     "notEnough": "Không đủ: {{spendable}} khả dụng, cần {{need}} gồm phí {{maxFee}}.",
     "catchingUp": "Đang bắt kịp mạng. Bạn có thể thanh toán khi xong, để ví biết mọi đồng của bạn.",
-    "warmBanner": "<b>⚡ Lần thanh toán đầu sẽ mất vài phút.</b><br/>Việc định vị các đồng chỉ diễn ra một lần. Bạn có thể bắt đầu thanh toán ngay.",
+    "warmBanner": "<b>Lần thanh toán đầu sẽ mất vài phút.</b><br/>Việc định vị các đồng chỉ diễn ra một lần. Bạn có thể bắt đầu thanh toán ngay.",
     "reviewSend": "Xem lại giao dịch",
     "needSeed": "Thiết bị chưa có khóa của ví này. Nhập cụm từ khôi phục một lần để mở khóa gửi tại đây.",
     "wrongSeed": "Cụm từ khôi phục đó thuộc về ví khác, nên không mở khóa được ví này. Hãy kiểm tra ví bạn đang khôi phục, hoặc chuyển sang ví mà nó thuộc về.",
@@ -114,7 +114,7 @@
     "memoSealed": "“{{memo}}” được mã hóa trong khoản thanh toán. Người nhận đọc được, và lịch sử của chính bạn cũng đọc được.",
     "unlockLabel": "Cụm từ khôi phục · mở khóa ký tại đây",
     "unlockPlaceholder": "Cụm từ khôi phục 12 từ của bạn",
-    "warmingNote": "<b>⚡ Lần thanh toán đầu sẽ mất vài phút.</b> Ví cần định vị các đồng của bạn trên mạng trước khi chi. Việc này chỉ làm một lần; các lần sau chỉ mất vài giây.",
+    "warmingNote": "<b>Lần thanh toán đầu sẽ mất vài phút.</b> Ví cần định vị các đồng của bạn trên mạng trước khi chi. Việc này chỉ làm một lần; các lần sau chỉ mất vài giây.",
     "signedOnDevice": "Đã xác minh và ký <b>trên thiết bị của bạn</b>, rồi phát. Thường mất <b>vài giây</b>.",
     "chooseSafely": "<b>Chọn an toàn:</b> nên hợp nhất. “Gửi theo phần” phát các giao dịch độc lập; phần đã chấp nhận không thể tự động hoàn tác nếu phần sau lỗi.",
     "back": "Quay lại",
@@ -454,7 +454,7 @@
     "to": "Đến",
     "receivedAt": "Nhận tại",
     "transaction": "Giao dịch",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "copyTxid": "Sao chép mã giao dịch",
     "copyAddress": "Sao chép địa chỉ",
     "saveAsContact": "Lưu vào danh bạ",
@@ -479,7 +479,7 @@
     "preparing": "Đang chuẩn bị…",
     "showViewKey": "Hiện khóa chỉ xem",
     "qrAlt": "Mã QR khóa chỉ xem",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "copyViewKey": "Sao chép khóa chỉ xem",
     "otherDevice": "Trên thiết bị kia: mở ví → <b>Theo dõi ví</b>, rồi dán khóa này (hoặc quét QR)."
   },
@@ -524,7 +524,12 @@
     "intro": "Mặc định là tối. Chọn sáng, hoặc theo thiết bị.",
     "themeDark": "Tối",
     "themeLight": "Sáng",
-    "themeMatch": "Theo thiết bị"
+    "themeMatch": "Theo thiết bị",
+    "accent": "Màu nhấn",
+    "accentMint": "Bạc hà",
+    "accentIce": "Băng",
+    "accentLime": "Chanh",
+    "accentViolet": "Tím"
   },
   "signatures": {
     "title": "Chữ ký",
@@ -595,7 +600,7 @@
     "qrAlt": "QR yêu cầu thanh toán",
     "enterAmount": "Nhập số lượng",
     "shieldedRequest": "Yêu cầu riêng tư",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "copyLink": "Sao chép liên kết thanh toán",
     "share": "Chia sẻ",
     "hint": "Ví người trả sẽ điền số lượng và ghi chú. Họ vẫn có thể thay đổi."
@@ -630,7 +635,7 @@
     "connectPillZk": "Không kiến thức",
     "connectPillSync": "Đồng bộ trong giây",
     "settingsAria": "Cài đặt",
-    "backToWallet": "← Ví",
+    "backToWallet": "Ví",
     "overviewAria": "Số dư và thao tác ví",
     "receiveAria": "Nhận ZKAS",
     "receive": "Nhận",
@@ -677,7 +682,7 @@
     "shielded": "Riêng tư",
     "yourAddress": "Địa chỉ riêng tư của bạn",
     "tapToCopy": "Chạm để sao chép",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "copyAddress": "Sao chép địa chỉ",
     "share": "Chia sẻ",
     "sealed": "Số lượng, người gửi, người nhận: đã niêm phong.",
@@ -704,7 +709,7 @@
     "privateWarn": "Đảm bảo không ai thấy màn hình. Lần chạm tiếp theo sẽ hiện khóa chi tiêu của bạn.",
     "privateReveal": "Tôi đang ở nơi riêng tư. Hiện",
     "keepPrivate": "Giữ kín. Ai có nó sẽ kiểm soát tiền của bạn.",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "copy": "Sao chép",
     "hide": "Ẩn"
   },
@@ -870,7 +875,7 @@
     "legacyWarn": "Ví này chỉ tồn tại trên thiết bị này. Không sao lưu, không khôi phục.",
     "addressLabel": "Địa chỉ riêng tư của bạn",
     "seedLabel": "Mã khôi phục",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "copySeed": "Sao chép mã",
     "openWallet": "Mở ví",
     "verifyTitle": "Kiểm tra bản sao lưu",
@@ -1132,12 +1137,12 @@
   "networkGlobe": {
     "ambientCommitment": "cam kết ghi chú ⊕ #{{blue}}",
     "ambientCommitmentBare": "cam kết đồng ⊕",
-    "ambientAnchor": "sinsemilla · neo ✓",
+    "ambientAnchor": "sinsemilla · neo",
     "ambientWork": "kHeavyHash · công việc trực tiếp",
     "ambientRelay": "chuyển tiếp giao dịch riêng tư",
     "ambientSealed": "{{txs}} khoản thanh toán · số lượng được niêm phong",
     "ambientSealedBare": "số lượng đã niêm phong",
-    "ambientPeers": "ngang hàng: đang chuyển tiếp ✓",
+    "ambientPeers": "ngang hàng: đang chuyển tiếp",
     "txInfo_one": "{{count}} hành động orchard · bằng chứng halo2 đã xác minh · đã chuyển tiếp",
     "txInfo_other": "{{count}} hành động orchard · bằng chứng halo2 đã xác minh · đã chuyển tiếp",
     "blockTag": "⬢ {{blue}} · {{txs}} khoản thanh toán",
@@ -1631,7 +1636,7 @@
     "mandatory": "Bắt buộc"
   },
   "detailShell": {
-    "back": "← Mạng lưới",
+    "back": "Mạng lưới",
     "loading": "Đang tải…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "Giao dịch",
     "includeMemo": "Bao gồm ghi chú riêng tư trong bằng chứng",
     "copy": "Sao chép bằng chứng",
-    "copied": "Đã sao chép ✓",
+    "copied": "Đã sao chép",
     "saveFile": "Lưu thành tệp",
     "disclosureNote": "Ai giữ bằng chứng này sẽ biết một khoản thanh toán này: người nhận, số lượng, và ghi chú nếu bạn đính kèm. Không gì khác.",
     "close": "Đóng",
@@ -2360,7 +2365,6 @@
     "blocked": "Đã bị chặn cho trang này trong cài đặt trình duyệt."
   },
   "fx": {
-    "sent": "Đã gửi",
     "received": "Đã nhận"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Giá trị hôm nay",
     "historyNote": "Giá trị cạnh số tiền theo tỷ giá hôm nay.",
     "rateFrom": "tỷ giá ngày {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Rung",
+    "detail": "Rung ngắn khi bạn chạm, và rung theo nhịp khi một khoản thanh toán được gửi hoặc nhận."
   }
 }

@@ -17,6 +17,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LockThrottled, isLockEnabled, lockKind, unlock } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
+import { errorFeedback } from "./haptics";
 
 /** Does this device have an app lock whose typed secret should gate exports? */
 export function typedGateRequired(): boolean {
@@ -24,7 +25,7 @@ export function typedGateRequired(): boolean {
 }
 
 /** The PIN/passphrase field. Calls `onVerified` once the typed secret opens the seal. */
-export function TypedLockGate({ intro, onVerified, onCancel, autoFocus }: { intro: string; onVerified: (secret: string) => void; onCancel?: () => void; autoFocus?: boolean }) {
+export function TypedLockGate({ intro, onVerified, onCancel, autoFocus, busyRef }: { intro: string; onVerified: (secret: string) => void; onCancel?: () => void; autoFocus?: boolean; /** True while the typed secret is being checked, for a host that must not close meanwhile. */ busyRef?: { current: boolean } }) {
   const { t } = useTranslation();
   const pin = lockKind() === "pin";
   const [secret, setSecret] = useState("");
@@ -37,6 +38,7 @@ export function TypedLockGate({ intro, onVerified, onCancel, autoFocus }: { intr
     if (busy || !secret || wait > 0) return;
     setErr("");
     setBusy(true);
+    if (busyRef) busyRef.current = true;
     try {
       // `ticket`: this PIN was typed for the action behind the gate. With "Require PIN for
       // payments and keys" on, the seeds stay open for that action only (pinpolicy.ts).
@@ -45,12 +47,14 @@ export function TypedLockGate({ intro, onVerified, onCancel, autoFocus }: { intr
         setSecret("");
         onVerified(typed);
       } else {
+        errorFeedback();
         setErr(pin ? t("typedLockGate.wrongPin") : t("typedLockGate.wrongPassphrase"));
       }
     } catch (e) {
       // LockThrottled: nothing was checked, and the countdown says how long.
       if (!(e instanceof LockThrottled)) setErr(String((e as Error)?.message ?? e));
     } finally {
+      if (busyRef) busyRef.current = false;
       setBusy(false);
       setTries((n) => n + 1);
     }

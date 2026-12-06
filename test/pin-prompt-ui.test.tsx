@@ -54,7 +54,8 @@ describe("PIN sheet", () => {
     fireEvent.change(field(), { target: { value: PIN } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(done).toBe(true), SLOW);
-    expect(screen.queryByText("Type your PIN to send")).toBeNull();
+    // The sheet stays mounted for its 220 ms exit, then is gone.
+    await waitFor(() => expect(screen.queryByText("Type your PIN to send")).toBeNull());
     expect(applock.unlockedDeviceSeed()).toBe(SEED);
     lease!.release();
     expect(applock.seedsHeld()).toBe(false);

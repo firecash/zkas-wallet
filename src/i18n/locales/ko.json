@@ -4,8 +4,8 @@
     "signatureLabel": "서명 (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "이 주소/메시지에 대한 서명이 유효하지 않음",
-    "valid": "✓ 유효: 서명자가 이 주소를 제어합니다.",
-    "invalid": "✗ 유효하지 않음: {{reason}}",
+    "valid": "유효: 서명자가 이 주소를 제어합니다.",
+    "invalid": "유효하지 않음: {{reason}}",
     "verify": "검증",
     "title": "메시지 검증",
     "intro": "브라우저에서만 실행됩니다. 서버를 거치지 않습니다.",
@@ -92,7 +92,7 @@
     "maturingHint": "지금 사용 가능한 금액은 {{spendable}}뿐입니다. {{maturing}}은(는) 아직 도착 중입니다. 코인은 도착 후 약 10분 뒤에 사용 가능해지며, 방금 보낸 결제의 거스름돈도 마찬가지입니다.",
     "notEnough": "자금 부족: {{spendable}} 사용 가능, {{need}} 필요 (최대 {{maxFee}} 수수료 포함).",
     "catchingUp": "아직 네트워크와 동기화 중입니다. 완료되면 결제할 수 있으며, 그때 지갑이 모든 코인을 인식합니다.",
-    "warmBanner": "<b>⚡ 첫 결제는 몇 분 걸립니다.</b><br/>코인 찾기는 한 번만 진행됩니다. 지금 결제를 시작할 수 있습니다.",
+    "warmBanner": "<b>첫 결제는 몇 분 걸립니다.</b><br/>코인 찾기는 한 번만 진행됩니다. 지금 결제를 시작할 수 있습니다.",
     "reviewSend": "보내기 검토",
     "needSeed": "이 기기에 지갑 키가 없습니다. 여기서 보내려면 복구 구문을 한 번 입력하세요.",
     "wrongSeed": "해당 복구 구문은 다른 지갑의 것이므로 이 지갑을 잠금 해제할 수 없습니다. 복원 중인 지갑을 확인하거나, 그 구문이 속한 지갑으로 전환하세요.",
@@ -114,7 +114,7 @@
     "memoSealed": "“{{memo}}”은(는) 결제 안에 암호화됩니다. 수신자가 읽을 수 있고, 내 거래 내역에서도 읽을 수 있습니다.",
     "unlockLabel": "복구 구문 · 여기서 서명 잠금 해제",
     "unlockPlaceholder": "12단어 복구 구문",
-    "warmingNote": "<b>⚡ 첫 결제는 몇 분 걸립니다.</b> 지갑이 코인을 사용하려면 먼저 네트워크에서 코인을 찾아야 합니다. 이 작업은 한 번만 하며, 이후 결제는 몇 초면 됩니다.",
+    "warmingNote": "<b>첫 결제는 몇 분 걸립니다.</b> 지갑이 코인을 사용하려면 먼저 네트워크에서 코인을 찾아야 합니다. 이 작업은 한 번만 하며, 이후 결제는 몇 초면 됩니다.",
     "signedOnDevice": "<b>기기에서</b> 확인 및 서명 후 브로드캐스트됩니다. 보통 <b>몇 초</b> 소요됩니다.",
     "chooseSafely": "<b>안전하게 선택하세요:</b> 통합을 권장합니다. “부분 전송”은 독립 트랜잭션을 브로드캐스트하며, 이후 부분이 실패해도 수락된 부분은 자동으로 취소되지 않습니다.",
     "back": "뒤로",
@@ -454,7 +454,7 @@
     "to": "받는 주소",
     "receivedAt": "받은 주소",
     "transaction": "거래",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "copyTxid": "거래 ID 복사",
     "copyAddress": "주소 복사",
     "saveAsContact": "연락처로 저장",
@@ -498,7 +498,12 @@
     "intro": "기본은 다크입니다. 라이트를 선택하거나 기기 설정을 따를 수 있습니다.",
     "themeDark": "다크",
     "themeLight": "라이트",
-    "themeMatch": "기기 설정 따르기"
+    "themeMatch": "기기 설정 따르기",
+    "accent": "강조 색상",
+    "accentMint": "민트",
+    "accentIce": "아이스",
+    "accentLime": "라임",
+    "accentViolet": "바이올렛"
   },
   "signatures": {
     "title": "서명",
@@ -549,7 +554,7 @@
     "preparing": "준비 중…",
     "showViewKey": "보기 전용 키 표시",
     "qrAlt": "보기 전용 키 QR",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "copyViewKey": "보기 전용 키 복사",
     "otherDevice": "다른 기기에서: 지갑 열기 → <b>지갑 감시</b>를 선택한 후 이 키를 붙여넣거나 QR을 스캔하세요."
   },
@@ -595,7 +600,7 @@
     "qrAlt": "결제 요청 QR",
     "enterAmount": "금액 입력",
     "shieldedRequest": "비공개 요청",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "copyLink": "결제 링크 복사",
     "share": "공유",
     "hint": "결제자의 지갑이 금액과 메모를 채웁니다. 결제자가 변경할 수도 있습니다."
@@ -630,7 +635,7 @@
     "connectPillZk": "영지식 증명",
     "connectPillSync": "수 초 내 동기화",
     "settingsAria": "설정",
-    "backToWallet": "← 지갑",
+    "backToWallet": "지갑",
     "overviewAria": "지갑 잔액 및 작업",
     "receiveAria": "ZKAS 받기",
     "receive": "받기",
@@ -677,7 +682,7 @@
     "shielded": "비공개",
     "yourAddress": "내 비공개 주소",
     "tapToCopy": "눌러서 복사",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "copyAddress": "주소 복사",
     "share": "공유",
     "sealed": "금액, 발신자, 수신자: 봉인됨.",
@@ -704,7 +709,7 @@
     "privateWarn": "화면이 노출되지 않도록 하세요. 다음 탭에서 사용 키가 표시됩니다.",
     "privateReveal": "개인 공간입니다. 보기",
     "keepPrivate": "비공개로 유지하세요. 소유자는 자금을 통제할 수 있습니다.",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "copy": "복사",
     "hide": "숨기기"
   },
@@ -878,7 +883,7 @@
     "legacyWarn": "이 지갑은 이 기기에만 존재합니다. 백업 없으면 복구 불가.",
     "addressLabel": "내 비공개 주소",
     "seedLabel": "복구 코드",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "copySeed": "코드 복사",
     "openWallet": "지갑 열기",
     "verifyTitle": "백업 확인",
@@ -1174,12 +1179,12 @@
   "networkGlobe": {
     "ambientCommitment": "노트 커밋 ⊕ #{{blue}}",
     "ambientCommitmentBare": "코인 커밋먼트 ⊕",
-    "ambientAnchor": "sinsemilla · 앵커 ✓",
+    "ambientAnchor": "sinsemilla · 앵커",
     "ambientWork": "kHeavyHash · 실시간 작업",
     "ambientRelay": "비공개 트랜잭션 릴레이",
     "ambientSealed": "결제 {{txs}}건 · 금액 봉인됨",
     "ambientSealedBare": "금액 봉인됨",
-    "ambientPeers": "피어: 중계 중 ✓",
+    "ambientPeers": "피어: 중계 중",
     "txInfo_one": "{{count}} orchard 액션 · halo2 증명 확인됨 · 릴레이됨",
     "txInfo_other": "{{count}} orchard 액션 · halo2 증명 확인됨 · 릴레이됨",
     "blockTag": "⬢ {{blue}} · 결제 {{txs}}건",
@@ -1665,7 +1670,7 @@
     "mandatory": "필수"
   },
   "detailShell": {
-    "back": "← 네트워크",
+    "back": "네트워크",
     "loading": "로딩 중…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "거래",
     "includeMemo": "증명에 프라이빗 메모 포함하기",
     "copy": "증명 복사",
-    "copied": "복사 완료 ✓",
+    "copied": "복사 완료",
     "saveFile": "파일로 저장",
     "disclosureNote": "이 증명을 가진 사람은 이 결제 한 건만 알게 됩니다: 수신자, 금액, 그리고 포함했다면 메모. 그 외에는 아무것도 없습니다.",
     "close": "닫기",
@@ -2360,7 +2365,6 @@
     "blocked": "브라우저 설정에서 이 사이트의 알림이 차단되었습니다."
   },
   "fx": {
-    "sent": "보냄",
     "received": "받음"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "오늘 가치",
     "historyNote": "금액 옆의 값은 오늘 환율 기준입니다.",
     "rateFrom": "{{date}} 환율"
+  },
+  "hapticSetting": {
+    "title": "진동",
+    "detail": "탭할 때 짧게 진동하고, 결제를 보내거나 받을 때 패턴으로 진동합니다."
   }
 }

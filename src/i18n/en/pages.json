@@ -35,12 +35,12 @@
   "networkGlobe": {
     "ambientCommitment": "note commitment ⊕ #{{blue}}",
     "ambientCommitmentBare": "note commitment ⊕",
-    "ambientAnchor": "sinsemilla · anchor ✓",
+    "ambientAnchor": "sinsemilla · anchor",
     "ambientWork": "kHeavyHash · live work",
     "ambientRelay": "private transaction relay",
     "ambientSealed": "{{txs}} payments · amounts sealed",
     "ambientSealedBare": "amounts sealed",
-    "ambientPeers": "peers: relaying ✓",
+    "ambientPeers": "peers: relaying",
     "txInfo_one": "{{count}} orchard action · halo2 proof verified · relayed",
     "txInfo_other": "{{count}} orchard actions · halo2 proof verified · relayed",
     "blockTag": "⬢ {{blue}} · {{txs}} payments",
@@ -526,7 +526,7 @@
     "mandatory": "Mandatory"
   },
   "detailShell": {
-    "back": "← Network",
+    "back": "Network",
     "loading": "Loading…"
   },
   "vote": {

@@ -20,7 +20,7 @@
     "memoSealed": "「{{memo}}」已加密在付款內。收款方可以讀取，你自己的歷史記錄也能讀取。",
     "unlockLabel": "助記詞 · 解鎖簽署",
     "unlockPlaceholder": "你的 12 字助記詞",
-    "warmingNote": "<b>⚡ 首次付款需要數分鐘。</b>錢包需先在網路上定位你的幣才能花費。僅此一次，後續付款只需數秒。",
+    "warmingNote": "<b>首次付款需要數分鐘。</b>錢包需先在網路上定位你的幣才能花費。僅此一次，後續付款只需數秒。",
     "signedOnDevice": "已於<b>你的裝置</b>上驗證並簽署，隨後廣播。通常只需<b>數秒</b>。",
     "chooseSafely": "<b>謹慎選擇：</b>建議合併。「分批發送」會廣播獨立交易；已接受的交易無法在後續交易失敗時自動撤回。",
     "back": "返回",
@@ -63,7 +63,7 @@
     "maturingHint": "目前只有 {{spendable}} 可花費。{{maturing}} 仍在到帳中。幣在到帳後約 10 分鐘才可花費，包含你剛付款的找零。",
     "notEnough": "餘額不足：可花費 {{spendable}}，需要 {{need}}（含最高 {{maxFee}} 手續費）。",
     "catchingUp": "仍在與網路同步。完成後即可付款，以確保錢包掌握你所有的幣。",
-    "warmBanner": "<b>⚡ 首次付款需要幾分鐘。</b><br/>尋找你的幣只需一次。你現在就可以開始付款。",
+    "warmBanner": "<b>首次付款需要幾分鐘。</b><br/>尋找你的幣只需一次。你現在就可以開始付款。",
     "reviewSend": "檢視發送",
     "waitingForSync": "仍在讀取網路資料。同步完成即可發送。",
     "unknownFailure": "付款被拒，錢包無法讀取原因。重試前請先查看歷史記錄：若這筆付款已列在其中，表示已送出。",
@@ -107,8 +107,8 @@
     "signatureLabel": "簽名 (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "簽名與此地址/訊息不符",
-    "valid": "✓ 有效：簽署者擁有此地址。",
-    "invalid": "✗ 無效：{{reason}}",
+    "valid": "有效：簽署者擁有此地址。",
+    "invalid": "無效：{{reason}}",
     "verify": "驗證",
     "title": "驗證訊息",
     "intro": "完全在瀏覽器中執行，無需伺服器。",
@@ -410,7 +410,7 @@
     "to": "接收方",
     "receivedAt": "接收地址",
     "transaction": "交易",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "copyTxid": "複製交易 ID",
     "copyAddress": "複製地址",
     "saveAsContact": "儲存為聯絡人",
@@ -448,7 +448,7 @@
     "preparing": "準備中…",
     "showViewKey": "顯示僅查看金鑰",
     "qrAlt": "僅查看金鑰 QR 碼",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "copyViewKey": "複製僅查看金鑰",
     "otherDevice": "在另一裝置：開啟錢包 → <b>觀察錢包</b>，然後貼上此金鑰（或掃描 QR）。"
   },
@@ -524,7 +524,12 @@
     "intro": "預設為深色。可選擇淺色，或跟隨裝置。",
     "themeDark": "深色",
     "themeLight": "淺色",
-    "themeMatch": "跟隨裝置"
+    "themeMatch": "跟隨裝置",
+    "accent": "強調色",
+    "accentMint": "薄荷",
+    "accentIce": "冰藍",
+    "accentLime": "青檸",
+    "accentViolet": "紫羅蘭"
   },
   "signatures": {
     "title": "簽名",
@@ -595,7 +600,7 @@
     "qrAlt": "付款請求 QR 碼",
     "enterAmount": "輸入金額",
     "shieldedRequest": "隱私請求",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "copyLink": "複製付款連結",
     "share": "分享",
     "hint": "付款方的錢包會填入金額和備註。他們仍可更改。"
@@ -630,7 +635,7 @@
     "connectPillZk": "零知識",
     "connectPillSync": "秒內同步",
     "settingsAria": "設定",
-    "backToWallet": "← 錢包",
+    "backToWallet": "錢包",
     "overviewAria": "錢包餘額與操作",
     "receiveAria": "接收 ZKAS",
     "receive": "接收",
@@ -677,7 +682,7 @@
     "shielded": "隱私",
     "yourAddress": "你的隱私地址",
     "tapToCopy": "點擊複製",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "copyAddress": "複製地址",
     "share": "分享",
     "sealed": "金額、發送方、接收方：皆已密封。",
@@ -704,7 +709,7 @@
     "privateWarn": "請確保無人能看到你的螢幕。下一步將在螢幕上顯示你的支出金鑰。",
     "privateReveal": "我在隱密處。顯示",
     "keepPrivate": "請妥善保密。任何人只要擁有它，就能控制你的資金。",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "copy": "複製",
     "hide": "隱藏"
   },
@@ -878,7 +883,7 @@
     "legacyWarn": "此錢包僅存在此裝置上。無備份，無法復原。",
     "addressLabel": "你的隱私地址",
     "seedLabel": "恢復碼",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "copySeed": "複製恢復碼",
     "openWallet": "打開錢包",
     "verifyTitle": "檢查你的備份",
@@ -1297,12 +1302,12 @@
     "blockInfo": "已接受區塊",
     "ambientCommitment": "硬幣承諾 ⊕ #{{blue}}",
     "ambientCommitmentBare": "幣承諾 ⊕",
-    "ambientAnchor": "sinsemilla · 錨點 ✓",
+    "ambientAnchor": "sinsemilla · 錨點",
     "ambientWork": "kHeavyHash · 即時工作",
     "ambientRelay": "隱私交易中繼",
     "ambientSealed": "{{txs}} 筆付款 · 金額已密封",
     "ambientSealedBare": "金額已密封",
-    "ambientPeers": "節點：轉發中 ✓",
+    "ambientPeers": "節點：轉發中",
     "txInfo_one": "{{count}} 個 orchard 操作 · halo2 證明已驗證 · 已中繼",
     "txInfo_other": "{{count}} 個 orchard 動作 · halo2 證明已驗證 · 已中繼",
     "blockTag": "⬢ {{blue}} · {{txs}} 筆付款"
@@ -1665,7 +1670,7 @@
     "mandatory": "強制"
   },
   "detailShell": {
-    "back": "← 網路",
+    "back": "網路",
     "loading": "載入中…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "交易",
     "includeMemo": "在證明中包含私人備註",
     "copy": "複製證明",
-    "copied": "已複製 ✓",
+    "copied": "已複製",
     "saveFile": "儲存為檔案",
     "disclosureNote": "持有此證明的人會得知這一筆付款：收款方、金額，以及你選擇包含的備註。除此之外別無其他。",
     "close": "關閉",
@@ -2360,7 +2365,6 @@
     "blocked": "已在瀏覽器的網站設定中封鎖。"
   },
   "fx": {
-    "sent": "已傳送",
     "received": "已收到"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "今日價值",
     "historyNote": "金額旁的數值按今日匯率計算。",
     "rateFrom": "{{date}} 的匯率"
+  },
+  "hapticSetting": {
+    "title": "振動",
+    "detail": "輕觸時短促振動，付款送出或入帳時以特定節奏振動。"
   }
 }

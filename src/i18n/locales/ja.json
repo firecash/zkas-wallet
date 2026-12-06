@@ -301,7 +301,7 @@
     "to": "送信先",
     "receivedAt": "受信アドレス",
     "transaction": "トランザクション",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "copyTxid": "トランザクションIDをコピー",
     "copyAddress": "アドレスをコピー",
     "saveAsContact": "連絡先に保存",
@@ -370,7 +370,12 @@
     "intro": "標準はダークです。ライトを選ぶか、端末の設定に合わせられます。",
     "themeDark": "ダーク",
     "themeLight": "ライト",
-    "themeMatch": "端末に合わせる"
+    "themeMatch": "端末に合わせる",
+    "accent": "アクセントカラー",
+    "accentMint": "ミント",
+    "accentIce": "アイス",
+    "accentLime": "ライム",
+    "accentViolet": "バイオレット"
   },
   "signatures": {
     "title": "署名",
@@ -421,7 +426,7 @@
     "preparing": "準備中…",
     "showViewKey": "閲覧専用キーを表示",
     "qrAlt": "閲覧専用キーのQR",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "copyViewKey": "閲覧専用キーをコピー",
     "otherDevice": "別の端末で: ウォレットを開き → <b>ウォレットを監視</b>、このキーを貼り付けるかQRをスキャンしてください。"
   },
@@ -467,7 +472,7 @@
     "qrAlt": "支払いリクエストQR",
     "enterAmount": "金額を入力",
     "shieldedRequest": "プライベートリクエスト",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "copyLink": "支払いリンクをコピー",
     "share": "共有",
     "hint": "支払う側のウォレットが金額とメモを入力します。相手は変更することもできます。"
@@ -502,7 +507,7 @@
     "connectPillZk": "ゼロ知識証明",
     "connectPillSync": "数秒で同期",
     "settingsAria": "設定",
-    "backToWallet": "← ウォレット",
+    "backToWallet": "ウォレット",
     "overviewAria": "ウォレット残高と操作",
     "receiveAria": "ZKASを受信",
     "receive": "受信",
@@ -549,7 +554,7 @@
     "shielded": "プライベート",
     "yourAddress": "あなたのプライベートアドレス",
     "tapToCopy": "タップしてコピー",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "copyAddress": "アドレスをコピー",
     "share": "共有",
     "sealed": "金額、送金者、受取人：すべて秘匿。",
@@ -576,7 +581,7 @@
     "privateWarn": "画面を見られていないことを確認してください。次のタップで秘密鍵が表示されます。",
     "privateReveal": "人目のない場所にいます。表示",
     "keepPrivate": "これは秘密にしてください。これを持つ人はあなたの資金を管理できます。",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "copy": "コピー",
     "hide": "非表示"
   },
@@ -849,7 +854,7 @@
     "legacyWarn": "このウォレットはこの端末にのみ存在します。バックアップなしでは復元できません。",
     "addressLabel": "あなたのプライベートアドレス",
     "seedLabel": "リカバリーコード",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "copySeed": "コードをコピー",
     "openWallet": "ウォレットを開く",
     "verifyTitle": "バックアップを確認",
@@ -1046,12 +1051,12 @@
   "networkGlobe": {
     "ambientCommitment": "ノートコミットメント ⊕ #{{blue}}",
     "ambientCommitmentBare": "コインコミットメント ⊕",
-    "ambientAnchor": "sinsemilla · アンカー ✓",
+    "ambientAnchor": "sinsemilla · アンカー",
     "ambientWork": "kHeavyHash · ライブワーク",
     "ambientRelay": "プライベートトランザクション中継",
     "ambientSealed": "{{txs}}件の支払い · 金額は秘匿",
     "ambientSealedBare": "金額はシールド済み",
-    "ambientPeers": "ピア: リレー中 ✓",
+    "ambientPeers": "ピア: リレー中",
     "txInfo_one": "{{count}} orchardアクション · halo2 proof検証済 · 中継済",
     "txInfo_other": "{{count}} orchardアクション · halo2 proof検証済 · 中継済",
     "blockTag": "⬢ {{blue}} · {{txs}}件の支払い",
@@ -1537,7 +1542,7 @@
     "mandatory": "必須"
   },
   "detailShell": {
-    "back": "← ネットワーク",
+    "back": "ネットワーク",
     "loading": "読み込み中…"
   },
   "lockScreen": {
@@ -1753,7 +1758,7 @@
     "maturingHint": "現在使えるのは{{spendable}}のみです。{{maturing}}は着金中です。コインは着金から約10分で使えるようになります（直前の送金のお釣りも含みます）。",
     "notEnough": "残高不足：使用可能{{spendable}}、必要{{need}}（手数料最大{{maxFee}}含む）。",
     "catchingUp": "ネットワークと同期中です。完了すると送金でき、ウォレットがすべてのコインを把握します。",
-    "warmBanner": "<b>⚡ 初回の送金には数分かかります。</b><br/>コインの特定は一度だけです。今すぐ送金を始められます。",
+    "warmBanner": "<b>初回の送金には数分かかります。</b><br/>コインの特定は一度だけです。今すぐ送金を始められます。",
     "reviewSend": "送信内容を確認",
     "needSeed": "この端末にはまだこのウォレットのキーがありません。送金を有効にするにはリカバリーフレーズを入力してください。",
     "wrongSeed": "そのリカバリーフレーズは別のウォレットのものなので、このウォレットは解除できません。復元するウォレットを確認するか、対応するウォレットに切り替えてください。",
@@ -1775,7 +1780,7 @@
     "memoSealed": "「{{memo}}」は支払い内で暗号化されています。受取人が読むことができ、ご自身の履歴でも読むことができます。",
     "unlockLabel": "リカバリーフレーズ · 署名を有効化",
     "unlockPlaceholder": "12語のリカバリーフレーズ",
-    "warmingNote": "<b>⚡ 初回の送金には数分かかります。</b>ウォレットがネットワーク上のコインを特定してから送金します。これは一度だけで、以降は数秒で完了します。",
+    "warmingNote": "<b>初回の送金には数分かかります。</b>ウォレットがネットワーク上のコインを特定してから送金します。これは一度だけで、以降は数秒で完了します。",
     "signedOnDevice": "<b>端末上で</b>検証・署名し、ブロードキャストします。通常<b>数秒</b>で完了します。",
     "chooseSafely": "<b>安全に選択:</b> 統合をお勧めします。「分割送金」は独立したトランザクションをブロードキャストし、後続が失敗しても自動的に取り消せません。",
     "back": "戻る",
@@ -1853,8 +1858,8 @@
     "signatureLabel": "署名（hex）",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "このアドレス/メッセージでは署名が検証できません",
-    "valid": "✓ 有効：署名者はこのアドレスを管理しています。",
-    "invalid": "✗ 無効：{{reason}}",
+    "valid": "有効：署名者はこのアドレスを管理しています。",
+    "invalid": "無効：{{reason}}",
     "verify": "検証"
   },
   "privateSends": {
@@ -1872,7 +1877,7 @@
     "tx": "トランザクション",
     "includeMemo": "プライベートメモを証明に含める",
     "copy": "証明をコピー",
-    "copied": "コピーしました ✓",
+    "copied": "コピーしました",
     "saveFile": "ファイルに保存",
     "disclosureNote": "この証明を持つ人が知るのは、この支払い1件の受取人、金額、そして含めた場合はメモです。それ以外は何もわかりません。",
     "close": "閉じる",
@@ -2360,7 +2365,6 @@
     "blocked": "ブラウザの設定でこのサイトの通知がブロックされています。"
   },
   "fx": {
-    "sent": "送信しました",
     "received": "受け取りました"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "今日の価値",
     "historyNote": "金額の横の値は今日のレートです。",
     "rateFrom": "{{date}}時点のレート"
+  },
+  "hapticSetting": {
+    "title": "バイブレーション",
+    "detail": "タップ時に短く振動し、送金時と受け取り時にはパターンで振動します。"
   }
 }

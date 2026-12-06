@@ -9,6 +9,7 @@
 //
 // One tap connects. Public and Tor are single taps; "my own" reveals a field.
 
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { LanguageButton } from "./LanguagePicker";
 import { useTranslation } from "react-i18next";
@@ -118,7 +119,7 @@ export function FirstRunConnect({ onDone }: { onDone: () => void }) {
 
           <button className="connection-option" disabled={!!busy} onClick={() => { setShowCustom((v) => !v); setErr(""); }}>
             <span><b>{t("firstRunConnect.customTitle")}</b><small>{t("firstRunConnect.customDesc")}</small></span>
-            <span>{showCustom ? "▲" : "▾"}</span>
+            <span>{showCustom ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</span>
           </button>
 
           {showCustom && (

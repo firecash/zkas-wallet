@@ -15,6 +15,8 @@ import { disableBiometricUnlock, dropLegacyBiometric, enableBiometricUnlock, isB
 import { listWallets } from "./wallets";
 import { wipeWalletState } from "./walletstate";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
+import { motionAllowed } from "./lib/motion";
+import { errorFeedback } from "./haptics";
 
 /** The status line under the mark, which actually decrypts.
  *
@@ -29,8 +31,7 @@ import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 export function DecryptLine({ text, active, resolve }: { text: string; active: boolean; resolve: boolean }) {
   const [out, setOut] = useState(text);
   useEffect(() => {
-    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!active || still || document.body.classList.contains("reduced-effects")) {
+    if (!active || !motionAllowed()) {
       setOut(text);
       return;
     }
@@ -153,10 +154,7 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
           // already open at this point, so this is the end of real work being
           // shown, not a delay invented to look busy. Skipped entirely when the
           // device asks for reduced motion.
-          const still =
-            (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) ||
-            document.body.classList.contains("reduced-effects");
-          if (still) {
+          if (!motionAllowed()) {
             onUnlocked();
           } else {
             setOpened(true);
@@ -166,6 +164,7 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       } else {
         // No "3 tries left": after the free tries a wait applies (see
         // `unlock`), never a wipe, and the countdown appears on its own.
+        errorFeedback();
         setError(t("appLockScreen.wrongSecret", { secret: secretWord }));
       }
     } catch (e) {

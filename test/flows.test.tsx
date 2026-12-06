@@ -79,7 +79,7 @@ describe("history", () => {
     expect(await screen.findByText(/rent/)).toBeInTheDocument();
     // Tapping a row must open the detail sheet, not navigate away.
     await user.click(screen.getByText(/rent/));
-    await waitFor(() => expect(document.querySelector(".modalwrap")).not.toBeNull());
+    await waitFor(() => expect(document.querySelector(".action-sheet")).not.toBeNull());
     expect(screen.getByText(/View on explorer/)).toBeInTheDocument();
   });
 

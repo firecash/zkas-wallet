@@ -2,7 +2,7 @@
 // and what it cost — not a payment of a few cents to an unnamed address. See `voteActivity.ts`.
 
 import { useState } from "react";
-import { createPortal } from "react-dom";
+import { Sheet } from "./components/Sheet";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ChainHistoryRow } from "./api";
@@ -74,9 +74,8 @@ export function VoteDetail({
   const [copied, setCopied] = useState("");
   const txids = row.voteTxids ?? [row.txid];
   const isRoll = row.voteAction === "registration" || row.voteAction === "roll" || row.voteAction === "transfer";
-  return createPortal(
-    <div className="modalwrap" onClick={onClose}>
-      <div className="card modalcard wide vote-detail" onClick={(e) => e.stopPropagation()}>
+  return (
+      <Sheet onClose={onClose} className="tx-detail vote-detail" label={headline}>
         <span className="vote-detail-eyebrow"><BallotIcon /> {headline}</span>
         <p className="vote-detail-poll" dir="auto" style={{ marginTop: 8 }}>
           {poll ? poll.title : t(isRoll ? "voteActivity.unknownRoll" : "voteActivity.unknownPoll")}
@@ -121,10 +120,7 @@ export function VoteDetail({
           <a className="btn ghost small" href={`#/explore/tx/${txids[0]}`}>{t("txDetail.viewOnExplorer")}</a>
         </div>
         <p className="muted small" style={{ marginTop: 12 }}>{t("voteActivity.privacy")}</p>
-        <button className="btn ghost" onClick={onClose}>{t("txDetail.close")}</button>
-      </div>
-    </div>,
-    document.body,
+      </Sheet>
   );
 }
 

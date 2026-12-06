@@ -443,7 +443,7 @@ describe("settings route props", () => {
     const onClearRoute = vi.fn();
     await mountApp({ routeTab: "settings", routeSticky: true, onClearRoute });
     await screen.findByText("Recovery phrase");
-    await userEvent.click(screen.getByRole("button", { name: "← Wallet" }));
+    await userEvent.click(screen.getByRole("button", { name: "Wallet" }));
     await waitFor(() => expect(onClearRoute).toHaveBeenCalled());
   });
 

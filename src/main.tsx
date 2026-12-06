@@ -76,9 +76,10 @@ import { templatePath } from "./diag/redact";
 // any the system has evicted. iOS only; see securestore.ts for why localStorage alone is
 // not a safe home for a seed there.
 import { installMirror, mirrorAvailable, mirrorBackfill, mirrorRestore, redactKeyName } from "./securestore";
-import { Component, lazy, StrictMode, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, lazy, StrictMode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { routeMotion, routeRendered, withRouteTransition } from "./lib/viewtransition";
 import { useTranslation } from "react-i18next";
 import { Blocks, HardDrive, LayoutGrid, Pickaxe, Server, Settings, WalletCards } from "lucide-react";
 import { LockScreen } from "./LockScreen";
@@ -223,10 +224,59 @@ function Root({ locked, askNode, whatsNew, pendingWatch }: { locked: boolean; as
   );
 }
 
+/// The mark on the current page's tab: one element that slides between the items (transform
+/// only), on the top edge of the bottom bar, under the tablet bar, on the leading edge of the rail.
+function NavMark({ path }: { path: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  useLayoutEffect(() => {
+    const mark = ref.current;
+    const row = mark?.parentElement;
+    if (!mark || !row) return;
+    let placed = false;
+    const place = () => {
+      const active = row.querySelector<HTMLElement>("button.active");
+      if (!active) {
+        mark.style.opacity = "0";
+        return;
+      }
+      // The first placement does not travel: the mark appears where the page is.
+      if (!placed) mark.style.transition = "none";
+      mark.style.width = `${active.offsetWidth}px`;
+      mark.style.height = `${active.offsetHeight}px`;
+      mark.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      mark.style.opacity = "1";
+      if (!placed) {
+        void mark.offsetWidth;
+        mark.style.transition = "";
+        placed = true;
+      }
+    };
+    place();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { placed = false; place(); }) : null;
+    ro?.observe(row);
+    return () => ro?.disconnect();
+  }, [path]);
+  return <span ref={ref} className="nav-mark" aria-hidden="true" />;
+}
+
 function AppShell() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const routerNavigate = useNavigate();
   const location = useLocation();
+  // Every in-app route change goes through here: a tab change cross-fades, a detail page
+  // pushes and pops (lib/viewtransition.ts). Engines without View Transitions switch at once.
+  const navigate = useCallback(
+    (path: string) => {
+      const here = window.location.hash.replace(/^#/, "").split("?")[0] || "/";
+      if (path.split("?")[0] === here) {
+        routerNavigate(path);
+        return;
+      }
+      withRouteTransition(routeMotion(here, path.split("?")[0]), () => routerNavigate(path));
+    },
+    [routerNavigate],
+  );
+  useLayoutEffect(() => routeRendered(), [location.pathname, location.search]);
   const desktop = isDesktop();
   const android = isNative() && (globalThis as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === "android";
   // Mining is a desktop activity: the app supervises a node and a stratum bridge
@@ -284,6 +334,7 @@ function AppShell() {
             </span>
           )}
           <div className="app-page-links">
+            <NavMark path={location.pathname} />
             {pages.map((page, index) => {
               const active = location.pathname === page.path || (page.path === "/explore" && location.pathname.startsWith("/explore/"));
               const Icon = page.icon;

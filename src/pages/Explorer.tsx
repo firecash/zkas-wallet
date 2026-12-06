@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { looksLikeAddress } from "../lib/utils";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useRouteNavigate } from "../lib/routenav";
+import { SkeletonRows } from "../components/Skeleton";
+import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { clearnetAllowed, onionBase } from "../lib/privacy";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -121,7 +124,7 @@ function splitFeed(blocks: BlockSummary[]): { payments: FeedRow[]; rewards: Feed
 
 function DashboardView() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const navigate = useRouteNavigate();
   const [data, setData] = useState<Dashboard | null>(() => cachedDashboard());
   const dataRef = useRef(data);
   const fullRefreshInFlight = useRef(false);
@@ -254,7 +257,7 @@ function DashboardView() {
       )}
       {error && <div className="control-notice">{error}</div>}
       {!data ? (
-        !error && <div className="control-card empty-state"><span className="spin" /> {t("dashboardView.connecting")}</div>
+        !error && <SkeletonRows rows={5} label={t("dashboardView.connecting")} />
       ) : (
         <>
           <div className="explorer-metrics">
@@ -295,9 +298,9 @@ function DashboardView() {
           </section>
 
           <nav className="explorer-links" aria-label={t("dashboardView.moreAria")}>
-            <a href={`${EXPLORER_SITE}/analytics`} target="_blank" rel="noreferrer">{t("dashboardView.miners")} ↗</a>
-            <a href={`${EXPLORER_SITE}/map`} target="_blank" rel="noreferrer">{t("dashboardView.nodes")} ↗</a>
-            <a href={EXPLORER_SITE} target="_blank" rel="noreferrer">{t("dashboardView.openExplorer")} ↗</a>
+            <a href={`${EXPLORER_SITE}/analytics`} target="_blank" rel="noreferrer">{t("dashboardView.miners")} <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <a href={`${EXPLORER_SITE}/map`} target="_blank" rel="noreferrer">{t("dashboardView.nodes")} <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <a href={EXPLORER_SITE} target="_blank" rel="noreferrer">{t("dashboardView.openExplorer")} <ArrowUpRight size={14} aria-hidden="true" /></a>
           </nav>
         </>
       )}
@@ -307,7 +310,7 @@ function DashboardView() {
 
 function BlockView({ id }: { id: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const navigate = useRouteNavigate();
   const [block, setBlock] = useState<BlockDetail | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -366,7 +369,7 @@ function BlockView({ id }: { id: string }) {
 
 function TransactionView({ id }: { id: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const navigate = useRouteNavigate();
   const [tx, setTx] = useState<TransactionDetail | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -436,15 +439,15 @@ function AddressView({ id }: { id: string }) {
 
 function DetailShell({ title, id, error, children }: { title: string; id: string; error: string; children: React.ReactNode }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const navigate = useRouteNavigate();
   return (
     <>
-      <button className="pane-back" onClick={() => navigate("/explore")}>{t("detailShell.back")}</button>
+      <button className="pane-back" onClick={() => navigate("/explore")}><ChevronLeft className="dir-icon" size={18} aria-hidden="true" />{t("detailShell.back")}</button>
       <div className="control-heading explorer-detail-heading">
         <div><span className="eyebrow">{title}</span><h1>{short(id, 13)}</h1><p className="mono explorer-full-id">{id}</p></div>
       </div>
       {error && <div className="control-error">{error}</div>}
-      {!error && !children && <div className="control-card empty-state"><span className="spin" /> {t("detailShell.loading")}</div>}
+      {!error && !children && <SkeletonRows rows={6} height={40} label={t("detailShell.loading")} />}
       {children}
     </>
   );

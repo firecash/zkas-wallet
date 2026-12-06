@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import i18n from "../i18n";
+import { motionAllowed } from "../lib/motion";
 
 export function prefersReducedMotion(): boolean {
-  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !motionAllowed();
 }
 
 export function useCountUp(value: number): number {

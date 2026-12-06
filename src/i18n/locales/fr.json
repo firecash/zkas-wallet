@@ -4,8 +4,8 @@
     "signatureLabel": "Signature (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "la signature ne correspond pas à cette adresse/ce message",
-    "valid": "✓ VALIDE : le signataire contrôle cette adresse.",
-    "invalid": "✗ INVALIDE : {{reason}}",
+    "valid": "VALIDE : le signataire contrôle cette adresse.",
+    "invalid": "INVALIDE : {{reason}}",
     "verify": "Vérifier",
     "title": "Vérifier message",
     "intro": "Fonctionne entièrement dans votre navigateur. Aucun serveur n'intervient.",
@@ -93,7 +93,7 @@
     "maturingHint": "Seuls {{spendable}} sont prêts à être dépensés pour l'instant. {{maturing}} est encore en arrivée. Les pièces deviennent dépensables environ 10 minutes après leur arrivée, y compris la monnaie d'un paiement que vous venez d'effectuer.",
     "notEnough": "Fonds insuffisants : {{spendable}} disponibles, {{need}} requis dont jusqu'à {{maxFee}} de frais.",
     "catchingUp": "Mise à jour avec le réseau en cours. Vous pourrez payer une fois terminée, pour que le portefeuille connaisse toutes vos pièces.",
-    "warmBanner": "<b>⚡ Votre premier paiement prendra quelques minutes.</b><br/>La localisation de vos pièces n'a lieu qu'une fois. Vous pouvez lancer le paiement maintenant.",
+    "warmBanner": "<b>Votre premier paiement prendra quelques minutes.</b><br/>La localisation de vos pièces n'a lieu qu'une fois. Vous pouvez lancer le paiement maintenant.",
     "reviewSend": "Vérifier l'envoi",
     "needSeed": "Cet appareil ne détient pas encore la clé de ce portefeuille. Saisissez votre phrase de récupération une fois pour débloquer l'envoi.",
     "wrongSeed": "Cette phrase de récupération appartient à un autre portefeuille, elle ne déverrouille donc pas celui-ci. Vérifiez quel portefeuille vous restaurez, ou passez au portefeuille auquel elle appartient.",
@@ -115,7 +115,7 @@
     "memoSealed": "« {{memo}} » est chiffré dans le paiement. Le destinataire peut le lire, tout comme votre propre historique.",
     "unlockLabel": "Phrase de récupération · débloque la signature",
     "unlockPlaceholder": "Phrase de récupération de 12 mots",
-    "warmingNote": "<b>⚡ Ce premier paiement prendra quelques minutes.</b> Le portefeuille doit localiser vos pièces sur le réseau avant de pouvoir les dépenser. Il ne le fait qu'une fois ; les paiements suivants prennent quelques secondes.",
+    "warmingNote": "<b>Ce premier paiement prendra quelques minutes.</b> Le portefeuille doit localiser vos pièces sur le réseau avant de pouvoir les dépenser. Il ne le fait qu'une fois ; les paiements suivants prennent quelques secondes.",
     "signedOnDevice": "Vérifié et signé <b>sur votre appareil</b>, puis diffusé. Prend généralement <b>quelques secondes</b>.",
     "chooseSafely": "<b>Choisissez prudemment :</b> la consolidation est recommandée. « Envoyer en parties » diffuse des transactions indépendantes ; les parties acceptées ne peuvent pas être annulées automatiquement si une partie ultérieure échoue.",
     "back": "Retour",
@@ -411,7 +411,7 @@
     "to": "À",
     "receivedAt": "Reçu à",
     "transaction": "Transaction",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "copyTxid": "Copier l’ID transaction",
     "copyAddress": "Copier l’adresse",
     "saveAsContact": "Enregistrer comme contact",
@@ -451,7 +451,7 @@
     "preparing": "Préparation…",
     "showViewKey": "Afficher la clé de lecture seule",
     "qrAlt": "QR de la clé de lecture seule",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "copyViewKey": "Copier la clé de lecture seule",
     "otherDevice": "Sur l'autre appareil : ouvrez le portefeuille → <b>Surveiller un portefeuille</b>, puis collez cette clé (ou scannez le QR)."
   },
@@ -538,7 +538,7 @@
     "qrAlt": "QR de demande de paiement",
     "enterAmount": "Saisir un montant",
     "shieldedRequest": "Demande privée",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "copyLink": "Copier le lien de paiement",
     "share": "Partager",
     "hint": "Le portefeuille du payeur remplit le montant et la note. Il peut encore les modifier."
@@ -579,7 +579,12 @@
     "intro": "Sombre par défaut. Choisissez clair, ou suivez votre appareil.",
     "themeDark": "Sombre",
     "themeLight": "Clair",
-    "themeMatch": "Selon l’appareil"
+    "themeMatch": "Selon l’appareil",
+    "accent": "Couleur d'accent",
+    "accentMint": "Menthe",
+    "accentIce": "Glace",
+    "accentLime": "Citron vert",
+    "accentViolet": "Violet"
   },
   "signatures": {
     "title": "Signatures",
@@ -634,7 +639,7 @@
     "connectPillZk": "Preuve sans divulgation",
     "connectPillSync": "Synchro en secondes",
     "settingsAria": "Paramètres",
-    "backToWallet": "← Portefeuille",
+    "backToWallet": "Portefeuille",
     "overviewAria": "Solde et actions du portefeuille",
     "receiveAria": "Recevoir des ZKAS",
     "receive": "Recevoir",
@@ -681,7 +686,7 @@
     "shielded": "Privé",
     "yourAddress": "Votre adresse privée",
     "tapToCopy": "Appuyez pour copier",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "copyAddress": "Copier l'adresse",
     "share": "Partager",
     "sealed": "Montants, expéditeur, destinataire : scellés.",
@@ -708,7 +713,7 @@
     "privateWarn": "Assurez-vous que personne ne voit votre écran. La prochaine pression affichera votre clé de dépense.",
     "privateReveal": "Je suis seul(e). Afficher",
     "keepPrivate": "Gardez ceci privé. Quiconque le possède contrôle vos fonds.",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "copy": "Copier",
     "hide": "Masquer"
   },
@@ -984,7 +989,7 @@
     "legacyWarn": "Ce portefeuille n'existe que sur cet appareil. Pas de sauvegarde, pas de récupération.",
     "addressLabel": "Votre adresse privée",
     "seedLabel": "Code de récupération",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "copySeed": "Copier le code",
     "openWallet": "Ouvrir le wallet",
     "verifyTitle": "Vérifier la sauvegarde",
@@ -1185,12 +1190,12 @@
   "networkGlobe": {
     "ambientCommitment": "engagement de pièce ⊕ #{{blue}}",
     "ambientCommitmentBare": "engagement de note ⊕",
-    "ambientAnchor": "sinsemilla · ancre ✓",
+    "ambientAnchor": "sinsemilla · ancre",
     "ambientWork": "kHeavyHash · travail en direct",
     "ambientRelay": "relais de transaction privée",
     "ambientSealed": "{{txs}} paiements · montants scellés",
     "ambientSealedBare": "montants scellés",
-    "ambientPeers": "pairs : relais ✓",
+    "ambientPeers": "pairs : relais",
     "txInfo_one": "{{count}} action orchard · preuve halo2 vérifiée · relayée",
     "txInfo_other": "{{count}} actions orchard · preuve halo2 vérifiée · relayées",
     "blockTag": "⬢ {{blue}} · {{txs}} paiements",
@@ -1679,7 +1684,7 @@
     "mandatory": "Obligatoire"
   },
   "detailShell": {
-    "back": "← Réseau",
+    "back": "Réseau",
     "loading": "Chargement…"
   },
   "lockScreen": {
@@ -1886,7 +1891,7 @@
     "tx": "Transaction",
     "includeMemo": "Inclure la pièce privée dans la preuve",
     "copy": "Copier la preuve",
-    "copied": "Copié ✓",
+    "copied": "Copié",
     "saveFile": "Enregistrer en fichier",
     "disclosureNote": "Quiconque détient cette preuve apprend ce seul paiement : le destinataire, le montant et la note si vous l'avez incluse. Rien d'autre.",
     "close": "Fermer",
@@ -2375,7 +2380,6 @@
     "blocked": "Bloquées pour ce site dans les réglages du navigateur."
   },
   "fx": {
-    "sent": "Envoyé",
     "received": "Reçu"
   },
   "animSetting": {
@@ -2633,5 +2637,9 @@
     "todayTitle": "Valeur du jour",
     "historyNote": "Les valeurs à côté des montants sont au taux du jour.",
     "rateFrom": "taux du {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Vibration",
+    "detail": "Une courte vibration à chaque appui, et un motif quand un paiement est envoyé ou reçu."
   }
 }

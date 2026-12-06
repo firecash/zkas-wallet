@@ -111,7 +111,7 @@
     "legacyWarn": "This wallet exists only on this device. No backup, no recovery.",
     "addressLabel": "Your private address",
     "seedLabel": "Recovery code",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "copySeed": "Copy code",
     "openWallet": "Open wallet",
     "verifyTitle": "Check your backup",

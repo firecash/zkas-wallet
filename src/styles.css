@@ -68,8 +68,6 @@
   /* Coral: danger only. */
   --bad: #ff7a6b;
   --bad-text: #ff9c90;
-  --radius: 16px;
-  --radius-sm: 10px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --display: "Clash Display", "General Sans", "ZK Cyrillic", system-ui, -apple-system, "Segoe UI", sans-serif;
   --sans: "General Sans", "ZK Cyrillic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -87,6 +85,27 @@
   --maxw: 1280px;
   --tap: 44px;
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--mint);
+  /* Motion. Entering is slower than leaving; pressing is faster than releasing. These are
+     the only durations and curves in the stylesheet (the send scene keeps its own). */
+  --t-press: 90ms;      /* finger down */
+  --t-release: 180ms;   /* finger up */
+  --t-fast: 120ms;      /* colour, opacity, small state */
+  --t-base: 220ms;      /* reveal, collapse, step */
+  --t-enter: 320ms;     /* sheet and page in */
+  --t-exit: 220ms;      /* sheet and page out */
+  --t-decrypt: 480ms;   /* the signature move */
+  --t-count: 600ms;     /* balance count-up */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);      /* entering: fast start, long settle */
+  --e-in: cubic-bezier(0.32, 0, 0.67, 0);       /* leaving: accelerates away */
+  --e-std: cubic-bezier(0.2, 0, 0, 1);          /* moving between two on-screen places */
+  --e-back: cubic-bezier(0.34, 1.4, 0.64, 1);   /* release and success: about 5% overshoot */
+  --scrim: rgb(0 0 0 / 0.6);
+  --hero-glow: radial-gradient(120% 90% at 0% 0%, rgb(var(--ember-rgb) / 0.10), transparent 60%);
+  --row-press: color-mix(in srgb, var(--ink) 6%, transparent);
+  --s0: 4px;
+  --r-control: 8px;   /* buttons, fields, chips */
+  --r-panel: 14px;    /* dialogs, QR tile, the light-theme hero */
+  --r-sheet: 20px;    /* sheet top corners */
 }
 
 /* Light: the site's light palette. The bright mint is reserved for non-text marks (focus,
@@ -170,7 +189,6 @@ a { color: var(--ember-text); }
   select {
     font-size: 16px;
   }
-  .app-switcher { backdrop-filter: none; }
   /* Text actions and filter pills sit at 15-32px tall, which a thumb misses:
      "Choose a contact" / "Max" / "+ Add a private note" in the Send sheet and
      the History kind filter. 44px is the rule the rest of the app follows. */
@@ -193,7 +211,7 @@ a { color: var(--ember-text); }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--r-panel);
   padding: 20px;
   margin-top: 16px;
 }
@@ -204,42 +222,23 @@ a { color: var(--ember-text); }
 
 /* Balance hero.
    The one thing the user opens the wallet to see, so it gets the strongest
-   material in the app: a soft aurora of the brand teal drifting behind the number,
-   a shielded-balance label with a lock mark, and a figure that counts to its value
+   material in the app: one still glow of the accent from the top corner, a
+   private-balance label with a lock mark, and a figure that counts to its value
    (see useCountUp) so an arriving payment reads as landing, not as a re-render. */
 .balance {
   position: relative;
-  overflow: hidden;
   text-align: center;
   padding: 34px 20px 30px;
-  background: linear-gradient(180deg, rgb(var(--ember-rgb) / 0.07), transparent 62%), var(--surface);
+  background: var(--hero-glow), var(--surface);
   /* A hairline of the accent along the top seats the hero as the wallet's
      identity surface — and follows the chosen accent with everything else. */
   box-shadow: inset 0 1px 0 0 rgb(var(--ember-rgb) / 0.28);
-}
-/* The drifting glow. Two offset radial pools, slowly breathing, clipped by the
-   card — enough motion to feel alive, too slow to distract. */
-.balance-glow {
-  position: absolute;
-  inset: -40% 0 auto 0;   /* inside the card: nothing hangs past the screen edge */
-  height: 150%;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 42% at 25% 30%, rgb(var(--ember-rgb) / 0.20), transparent 70%),
-    radial-gradient(34% 38% at 78% 20%, color-mix(in srgb, var(--ember-hover) 14%, transparent), transparent 72%);
-  filter: blur(6px);
-  animation: aurora 14s ease-in-out infinite alternate;
-}
-@keyframes aurora {
-  0%   { transform: translate3d(-4%, -2%, 0) scale(1);    opacity: 0.9; }
-  50%  { transform: translate3d(3%, 2%, 0)  scale(1.08);  opacity: 1; }
-  100% { transform: translate3d(5%, -1%, 0) scale(1.04);  opacity: 0.85; }
 }
 /* The eye is excluded here on purpose. This selector is (0,2,0) and
    `.balance-eye` is (0,1,0), so `position: relative` used to win outright — the
    eye never left the flow and sat at the card's top-LEFT, overhanging its
    padding, beside a centred label. */
-.balance > *:not(.balance-glow):not(.balance-eye) { position: relative; z-index: 1; }
+.balance > *:not(.balance-eye) { position: relative; z-index: 1; }
 .balance-label {
   display: inline-flex;
   align-items: center;
@@ -251,26 +250,7 @@ a { color: var(--ember-text); }
   color: var(--muted);
   margin-bottom: 10px;
 }
-/* A small padlock drawn in CSS — no icon font, no external asset (CSP-safe). */
-.shield-badge {
-  width: 12px; height: 13px;
-  position: relative;
-  flex: none;
-}
-.shield-badge::before {
-  content: "";
-  position: absolute; left: 1px; right: 1px; bottom: 0;
-  height: 8px; border-radius: 2px;
-  background: var(--ember);
-}
-.shield-badge::after {
-  content: "";
-  position: absolute; left: 3px; right: 3px; top: 0;
-  height: 7px;
-  border: 1.6px solid var(--ember);
-  border-bottom: none;
-  border-radius: 5px 5px 0 0;
-}
+.balance-label svg { flex: none; color: var(--ember-text); }
 /* clamp: a long balance ("123456.12345678") must shrink on a 360px phone
    instead of clipping outside the hero card. tabular-nums keeps the digits from
    reflowing horizontally on every frame while the count-up runs. */
@@ -308,7 +288,7 @@ a { color: var(--ember-text); }
   font: 600 12px/1.4 var(--sans);
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color var(--t-fast) linear, color var(--t-fast) linear;
 }
 .balance-notes:hover { border-color: var(--ember); color: var(--ember-text); }
 .balance-fiat { color: var(--muted); font-size: 15px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -322,7 +302,7 @@ a { color: var(--ember-text); }
   border: 1px solid var(--border); border-radius: 10px;
   background: color-mix(in srgb, var(--surface) 70%, transparent);
   color: var(--muted); cursor: pointer;
-  transition: color .15s ease, border-color .15s ease, background .15s ease;
+  transition: color var(--t-fast) linear, border-color var(--t-fast) linear, background var(--t-fast) linear;
 }
 .balance-eye:hover { color: var(--ink); border-color: var(--ember); background: var(--ember-soft); }
 .amt-hidden { letter-spacing: 0.12em; }
@@ -374,7 +354,7 @@ a { color: var(--ember-text); }
   align-items: flex-start;
   margin-top: 18px;
   padding: 13px 15px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-control);
   background: var(--ember-soft);
   border: 1px solid rgb(var(--ember-rgb) / 0.22);
   font-size: 12.5px;
@@ -437,11 +417,11 @@ a { color: var(--ember-text); }
   white-space: normal;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color var(--t-base) var(--e-std);
 }
 /* The filled segment carries its own fill too (the sliding indicator draws the motion), so
    its label is always measured against the colour it actually sits on. */
-.rcv-seg.on { color: var(--ember-ink); background-color: var(--ember); transition: color 0.2s ease, background-color 0.2s ease; }
+.rcv-seg.on { color: var(--ember-ink); background-color: var(--ember); transition: color var(--t-base) var(--e-std), background-color var(--t-base) var(--e-std); }
 .rcv-seg { min-height: 44px; }
 .rcv-seg-ind {
   position: absolute; z-index: 0;
@@ -449,8 +429,7 @@ a { color: var(--ember-text); }
   width: calc(50% - 4px);
   border-radius: 999px;
   background: var(--ember);
-  box-shadow: 0 2px 12px rgb(var(--ember-rgb) / 0.35);
-  transition: transform 0.3s cubic-bezier(0.2, 1.2, 0.3, 1);
+  transition: transform var(--t-base) var(--e-std);
 }
 .rcv-seg-ind[data-mode="request"] { transform: translateX(100%); }
 [dir="rtl"] .rcv-seg-ind[data-mode="request"] { transform: translateX(-100%); }
@@ -461,27 +440,12 @@ a { color: var(--ember-text); }
   margin: 18px 0 4px;
   padding: 8px 0 2px;
 }
-.qr-aura {
-  position: absolute; z-index: 0; top: -4px;
-  width: 234px; height: 234px;
-  border-radius: 30px; pointer-events: none;
-  background:
-    radial-gradient(42% 42% at 30% 26%, rgb(var(--ember-rgb) / 0.30), transparent 70%),
-    radial-gradient(38% 40% at 74% 80%, color-mix(in srgb, var(--ember-hover) 24%, transparent), transparent 72%);
-  filter: blur(15px);
-  animation: qr-breathe 9s ease-in-out infinite alternate;
-}
-@keyframes qr-breathe {
-  0%   { transform: scale(0.96) rotate(-1.2deg); opacity: 0.7; }
-  100% { transform: scale(1.06) rotate(1.6deg);  opacity: 1; }
-}
 .qr-frame {
   position: relative; z-index: 1;
   width: 220px; height: 220px;
   padding: 10px;
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 8px 30px rgb(var(--ember-rgb) / 0.18);
 }
 .qr-frame img { display: block; width: 100%; height: 100%; border: 0; border-radius: 10px; background: #fff; }
 .qr-corner {
@@ -489,16 +453,12 @@ a { color: var(--ember-text); }
   width: 26px; height: 26px;
   border: 3px solid var(--ember);
   pointer-events: none;
-  filter: drop-shadow(0 0 5px rgb(var(--ember-rgb) / 0.45));
-  animation: qr-corner-glow 3.6s ease-in-out infinite;
 }
 .qr-corner.tl { top: -7px; left: -7px;  border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
 .qr-corner.tr { top: -7px; right: -7px; border-left: 0;  border-bottom: 0; border-radius: 0 14px 0 0; }
 .qr-corner.bl { bottom: -7px; left: -7px;  border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
 .qr-corner.br { bottom: -7px; right: -7px; border-left: 0;  border-top: 0; border-radius: 0 0 14px 0; }
-@keyframes qr-corner-glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 .qr-vault.empty .qr-frame { background: var(--surface-2); box-shadow: none; }
-.qr-vault.empty .qr-aura { opacity: 0.4; }
 .qr-await {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
@@ -529,7 +489,7 @@ a { color: var(--ember-text); }
 .privacy-terse {
   display: flex; align-items: center; gap: 9px;
   margin-top: 16px; padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-control);
   background: var(--ember-soft);
   border: 1px solid rgb(var(--ember-rgb) / 0.22);
   color: var(--ember-text);
@@ -546,55 +506,89 @@ a { color: var(--ember-text); }
   transform: rotate(-40deg); transform-origin: left center;
 }
 .request-amount { margin-top: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .rcv-seg-ind { transition: none; }
-  .qr-aura, .qr-corner { animation: none; }
-  .qr-corner { opacity: 1; }
-}
 
-/* ── Action sheet: Send & Receive open OVER the wallet ─────────────────────────
-   A full-screen sheet (mobile: slides up from the bottom; desktop: centered card)
-   with its own scroll, so the form is never something you scroll the balance and
-   tabs away to reach. */
+/* ── The sheet (components/Sheet.tsx) ─────────────────────────────────────────
+   Send, Receive, a payment's details and the PIN prompt open in one surface.
+   Phone: rises from the bottom edge over a flat scrim, in 320 ms, out 220 ms.
+   From 640px: a centred 560px panel that fades.
+   Desktop wallet home (1100px and up): no dialog. It renders in the workspace column in
+   place of History (.ws-host), with no scrim, and the balance column stays in view.
+   Transform and opacity only; no blur anywhere. */
 .action-sheet-wrap {
   position: fixed; inset: 0; z-index: 150;
   display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(2px);
-  animation: sheet-fade 0.18s ease both;
+}
+.action-sheet-wrap.top { z-index: 190; }
+.sheet-scrim {
+  position: absolute; inset: 0;
+  background: var(--scrim);
+  animation: scrim-in var(--t-base) linear both;
 }
 .action-sheet {
   position: relative;
   width: 100%;
   max-width: 560px;
-  max-height: 94vh; max-height: 94dvh;
+  max-height: 90vh; max-height: 90dvh;
   background: var(--bg);
   border: 1px solid var(--border); border-bottom: 0;
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.45);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.4);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 10px 16px calc(22px + env(safe-area-inset-bottom));
-  animation: sheet-up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  outline: none;
+  animation: sheet-in var(--t-enter) var(--e-out) both;
 }
+.action-sheet.full { height: calc(100vh - 12px - env(safe-area-inset-top)); height: calc(100dvh - 12px - env(safe-area-inset-top)); max-height: none; }
+.action-sheet-wrap.closing .action-sheet { animation: sheet-out var(--t-exit) var(--e-in) both; }
+.action-sheet-wrap.closing .sheet-scrim { animation: scrim-out var(--t-exit) linear both; }
+.action-sheet-wrap.closing { pointer-events: none; }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* The page behind a sheet does not scroll. */
+html.sheet-open, html.sheet-open body { overflow: hidden; }
 /* A grab-handle hint at the very top of the sheet (mobile affordance). */
-.action-sheet::before {
+.action-sheet-wrap > .action-sheet::before {
   content: "";
   position: sticky; top: 0; z-index: 1;
   display: block; width: 40px; height: 4px; margin: 2px auto 6px;
-  border-radius: 999px; background: var(--border);
+  border-radius: 999px; background: var(--border-2);
 }
 .action-sheet-close {
-  position: sticky; top: 4px; z-index: 3; float: right;
+  position: sticky; top: 0; z-index: 3; float: right;
   display: grid; place-items: center;
-  width: 36px; height: 36px; margin: -30px 0 0;
-  border: 1px solid var(--border); border-radius: 999px;
-  background: var(--surface); color: var(--muted);
-  font-size: 15px; line-height: 1; cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  width: 44px; height: 44px; margin: -12px -8px 0 0;
+  border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--muted);
+  cursor: pointer;
 }
-.action-sheet-close:hover { color: var(--ink); border-color: var(--ember); }
+.action-sheet-close:hover { color: var(--ink); background: var(--row-press); }
+/* Desktop workspace: the panel is part of the page. */
+.ws-host:not(:empty) ~ * { display: none; }
+.ws-host > .action-sheet:not(:last-child) { display: none; }
+.action-sheet.is-panel {
+  max-width: 560px; max-height: none;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  overflow: visible; padding: 0;
+  animation: panel-in var(--t-base) var(--e-out) both;
+}
+.action-sheet.is-panel.closing { animation: fade-out 100ms linear both; pointer-events: none; }
+@keyframes panel-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+[dir="rtl"] .action-sheet.is-panel { animation-name: panel-in-rtl; }
+[dir="rtl"] .action-sheet.is-panel.closing { animation-name: fade-out; }
+@keyframes panel-in-rtl { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.action-sheet-close.sheet-back {
+  position: static; float: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  width: auto; height: auto; min-height: 44px; margin: 0 0 8px; padding: 0 12px 0 4px;
+  color: var(--ember-text); font: 600 14px/20px var(--sans);
+}
+.tx-detail-kind { display: block; margin: 4px 0 8px; }
+.action-sheet .amt-lg.pos { color: var(--good); }
+.action-sheet.is-panel .send-cta { position: static; margin: 18px 0 0; padding: 0; background: none; }
 /* Send's Review button rides the bottom edge of the sheet, and above the on-screen
    keyboard (--kb, set while the keyboard is up), so it is never out of reach. */
 .send-cta {
@@ -613,26 +607,24 @@ a { color: var(--ember-text); }
   background: transparent; border: 0; box-shadow: none;
   border-radius: 0; padding: 0; margin: 6px 0 0;
 }
-@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sheet-up { from { transform: translateY(26px); } to { transform: none; } }
 @media (min-width: 640px) {
   .action-sheet-wrap { align-items: center; padding: 20px; }
-  .action-sheet {
-    border-radius: 20px; border-bottom: 1px solid var(--border);
+  .action-sheet-wrap > .action-sheet, .action-sheet-wrap > .action-sheet.full {
+    height: auto;
     max-height: 90vh; max-height: 90dvh;
-    box-shadow: var(--shadow);
-    animation-name: sheet-fade;
+    border-radius: var(--r-panel); border-bottom: 1px solid var(--border);
+    box-shadow: none;
+    padding-top: 16px;
+    animation: scrim-in var(--t-base) linear both;
   }
-  .action-sheet::before { display: none; }
-  .action-sheet-close { margin-top: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .action-sheet-wrap, .action-sheet { animation: none; }
+  .action-sheet-wrap.closing > .action-sheet { animation: scrim-out var(--t-exit) linear both; }
+  .action-sheet-wrap > .action-sheet::before { display: none; }
+  .action-sheet-close { margin-top: -4px; }
 }
 
 /* Links styled as buttons keep the UA underline unless it is cleared here. */
 .btn { text-decoration: none; }
-.copybtn { transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease; }
+.copybtn { transition: color var(--t-fast) linear, border-color var(--t-fast) linear, background var(--t-fast) linear; }
 /* On the FILLED button the label has to stay ink-on-accent. --good used to be a
    separate green (#35c46a) that measured 1.24:1 on the teal accent, so the
    confirmation of the most-tapped action could not be read at all; the green was
@@ -680,68 +672,6 @@ a { color: var(--ember-text); }
   padding: 5px 11px;
 }
 
-/* Full-window boot loader (main.tsx Suspense fallback). Mirrors the inline splash
-   in index.html so browser first-paint → this React screen → the app is one
-   continuous animation. Teal aurora, a shield drawing itself, the wordmark, and a
-   shimmering progress bar. See components/BootLoader.tsx. */
-.bootload {
-  position: fixed; inset: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--bg);
-  overflow: hidden;
-  animation: bootload-in 0.5s ease both;
-}
-.bootload-aurora { position: absolute; inset: -20%; pointer-events: none; }
-.bootload-aurora::before, .bootload-aurora::after {
-  content: ""; position: absolute; border-radius: 50%; filter: blur(64px);
-  animation: aurora 12s ease-in-out infinite alternate;
-}
-.bootload-aurora::before {
-  width: 42vmax; height: 42vmax; top: 4%; left: 2%;
-  background: color-mix(in srgb, var(--ember) 20%, transparent);
-}
-.bootload-aurora::after {
-  width: 36vmax; height: 36vmax; bottom: 2%; right: 4%;
-  background: color-mix(in srgb, var(--ember-hover) 14%, transparent);
-  animation-delay: -6s;
-}
-.bootload-stage {
-  position: relative; z-index: 1;
-  display: flex; flex-direction: column; align-items: center; gap: 16px;
-}
-.bootload-shield { filter: drop-shadow(0 0 20px color-mix(in srgb, var(--ember) 35%, transparent)); }
-.bootload-mark {
-  font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
-  animation: bootload-rise 0.6s 0.1s ease both;
-}
-.bootload-mark span { color: var(--ember-text); }
-.bootload-tag {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--muted);
-  animation: bootload-rise 0.6s 0.18s ease both;
-}
-.bootload-bar {
-  width: 132px; height: 3px; border-radius: 999px; overflow: hidden;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-  margin-top: 4px;
-}
-.bootload-bar span {
-  display: block; height: 100%; width: 40%; border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--ember), transparent);
-  animation: bootload-shimmer 1.15s ease-in-out infinite;
-}
-@keyframes bootload-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes bootload-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes bootload-shimmer {
-  0%   { transform: translateX(-120%); }
-  100% { transform: translateX(330%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bootload, .bootload-mark, .bootload-tag { animation: none; }
-  .bootload-aurora::before, .bootload-aurora::after { animation: none; }
-  .bootload-bar span { animation: none; width: 100%; }
-}
-
 /* Theme picker (Appearance): Auto / Light / Dark as one segmented control. Labels wrap
    rather than clip in long languages. */
 .theme-picker {
@@ -755,10 +685,6 @@ a { color: var(--ember-text); }
 }
 .theme-opt:hover { color: var(--ink); }
 .theme-opt.on { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ember-line); }
-
-@media (prefers-reduced-motion: reduce) {
-  .balance-glow { animation: none; }
-}
 
 /* Address row */
 .addr {
@@ -831,24 +757,13 @@ a { color: var(--ember-text); }
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--t-fast) linear, color var(--t-fast) linear;
 }
 .tabs button:hover:not(.active) { color: var(--ink); background: var(--ember-soft); }
 .tabs button.active {
   background: var(--ember);
   color: var(--ember-ink);
-  box-shadow: 0 2px 12px rgb(var(--ember-rgb) / 0.35);
-  animation: tab-pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
-@keyframes tab-pop {
-  0%   { transform: scale(0.9); }
-  60%  { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tabs button.active { animation: none; }
-}
-
 /* The settings tab is a glyph, not a word: at the shared 13px it read as a
    speck next to three text labels, and a gear is the one control people scan
    for by shape. Sized up and given a fixed, square-ish footprint so it does not
@@ -865,16 +780,6 @@ a { color: var(--ember-text); }
   justify-content: center;
   flex: 0 0 auto;
 }
-/* The gear is the one control people scan for by shape — a small, delightful
-   turn on hover/press makes it feel alive without shouting. */
-.tabs button.gear svg { transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.3, 1); }
-.tabs button.gear:hover svg { transform: rotate(45deg); }
-.tabs button.gear:active svg { transform: rotate(90deg); }
-.tabs button.gear.active svg { transform: rotate(30deg); }
-@media (prefers-reduced-motion: reduce) {
-  .tabs button.gear svg { transition: none; }
-}
-
 /* Very narrow phones: shave the padding before anything is allowed to clip. */
 @media (max-width: 380px) {
   .tabs button { padding: 6px 8px; }
@@ -937,12 +842,8 @@ select { appearance: none; cursor: pointer; }
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
-  transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.18s ease;
 }
-.btn:hover { background: var(--ember-hover); box-shadow: 0 6px 20px rgb(var(--ember-rgb) / 0.28); }
-/* A real press: the button dips under the finger, then springs back. Cheap
-   tactility that makes the primary action feel physical on tap. */
-.btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); box-shadow: none; }
+.btn:hover { background: var(--ember-hover); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 /* A disabled PRIMARY button must not look like one: mint at half opacity still read as
    "tap me" ("Confirm & open wallet" before every word was picked). Flat and grey instead. */
@@ -956,7 +857,7 @@ select { appearance: none; cursor: pointer; }
    the teal safe-action primary. A filled danger colour makes the weight of the
    action legible before the tap. Applied via ConfirmDialog's `danger` prop. */
 .btn.danger { background: var(--bad); color: #fff; }
-.btn.danger:hover { background: color-mix(in srgb, var(--bad) 88%, #000); box-shadow: 0 6px 20px color-mix(in srgb, var(--bad) 35%, transparent); }
+.btn.danger:hover { background: color-mix(in srgb, var(--bad) 88%, #000); }
 /* In a dialog action row both buttons are `.btn`, whose default 18px top margin
    double-stacks under the row's own gap. Zero it so the row spaces evenly. */
 .dialog-actions .btn { margin-top: 0; }
@@ -965,10 +866,6 @@ select { appearance: none; cursor: pointer; }
 .dialog-actions .btn { flex: 1 1 0; }
 .dialog-actions .btn { flex: 1 1 max-content; }
 .btn.small { width: auto; padding: 8px 16px; font-size: 13px; margin-top: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .btn:active:not(:disabled) { transform: none; }
-}
-
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 /* min-width:0 lets a flex child (e.g. a mono input holding a long URL) shrink
    below its content width instead of forcing the row past the card edge. */
@@ -1007,7 +904,8 @@ select { appearance: none; cursor: pointer; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 .center { text-align: center; }
-.spin { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: sp 0.7s linear infinite; }
+.spin { display: inline-block; flex: none; width: 16px; height: 16px; border: 2px solid color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; border-radius: 50%; animation: sp 0.7s linear infinite; }
+.spin.sm { width: 12px; height: 12px; }
 @keyframes sp { to { transform: rotate(360deg); } }
 
 .notegrid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 13px; }
@@ -1022,17 +920,18 @@ select { appearance: none; cursor: pointer; }
   margin-top: 12px;
   height: 6px;
   width: 100%;
-  background: var(--card2, #1c1c25);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
   border-radius: 999px;
   overflow: hidden;
 }
 .syncbar-fill {
+  width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--ember-hover), var(--ember));
-  border-radius: 999px;
-  transition: width 0.6s ease;
+  background: var(--ember);
+  transform-origin: 0 50%;
+  transition: transform var(--t-base) var(--e-std);
 }
+[dir="rtl"] .syncbar-fill { transform-origin: 100% 50%; }
 
 /* Hosted-mode security warning banner */
 .warnbar {
@@ -1042,7 +941,7 @@ select { appearance: none; cursor: pointer; }
   margin: 0;
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--r-panel);
   background: var(--surface);
   color: var(--muted);
   font-size: 12.5px;
@@ -1104,7 +1003,7 @@ select { appearance: none; cursor: pointer; }
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: border-color .15s ease, background .15s ease;
+  transition: border-color var(--t-fast) linear, background var(--t-fast) linear;
 }
 .connection-button:hover { border-color: var(--ember); background: rgb(var(--ember-rgb) / 0.16); }
 .connection-button > span { display: flex; min-width: 0; flex: 1; flex-direction: column; line-height: 1.1; }
@@ -1211,7 +1110,7 @@ select { appearance: none; cursor: pointer; }
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.12s ease, color 0.12s ease;
+  transition: border-color var(--t-fast) linear, color var(--t-fast) linear;
 }
 .inlinebtn:hover { border-color: var(--ember); color: var(--ember-text); }
 
@@ -1405,23 +1304,8 @@ select { appearance: none; cursor: pointer; }
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 14px;
-  transition: border-color 0.12s ease;
 }
-.txrow {
-  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
-}
-.txrow:hover {
-  border-color: var(--ember);
-  transform: translateX(3px);
-  box-shadow: -3px 0 0 0 var(--ember);
-}
-[dir="rtl"] .txrow:hover {
-  transform: translateX(-3px);
-  box-shadow: 3px 0 0 0 var(--ember);
-}
-@media (prefers-reduced-motion: reduce) {
-  .txrow:hover, [dir="rtl"] .txrow:hover { transform: none; box-shadow: none; }
-}
+.txrow:hover { background-color: var(--row-press); }
 .txrow-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .txrow-amt { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
 /* Amount on one line (a figure and its unit, never split), the fiat value under it. */
@@ -1432,7 +1316,7 @@ select { appearance: none; cursor: pointer; }
 .txday { margin: 12px 2px 2px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .txlist > .txday:first-child { margin-top: 2px; }
 .txrow-votes-n { margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
-.txrow-votes-chev { flex: none; color: var(--muted); transition: transform .15s ease; }
+.txrow-votes-chev { flex: none; color: var(--muted); transition: transform var(--t-fast) linear; }
 .txrow-votes-chev.open { transform: rotate(180deg); }
 .txvotes { display: flex; flex-direction: column; gap: 6px; padding-inline-start: 10px; border-inline-start: 2px solid var(--border); }
 /* Direction reads at a glance from color: money in is the accent-independent
@@ -1470,22 +1354,18 @@ select { appearance: none; cursor: pointer; }
    never underneath it. */
 .pane { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
 
-/* Tab panes and step screens slide in gently — enough to feel alive, subtle
-   enough to never get in the way. Disabled entirely for reduced-motion users. */
-.appear { animation: appear 0.22s ease both; }
-@keyframes appear {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
+/* Panes and step screens fade in; nothing travels. Route changes use the tab transition. */
+.appear { animation: appear var(--t-fast) linear both; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 
-/* Success checkmark: a confident pop, then still. */
+/* Success mark: stamped once (scale and a small turn), then still. */
 .sent-check {
-  font-size: 46px;
-  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
   color: var(--good);
-  animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation: stamp var(--t-enter) var(--e-back) both;
 }
-.sent-check.small { font-size: 22px; flex: none; }
 
 /* Post-send banner at the top of History: confirmation is watched here live. */
 .sentbanner {
@@ -1502,28 +1382,21 @@ select { appearance: none; cursor: pointer; }
 }
 .sentbanner > div { flex: 1; min-width: 0; }
 
-/* The just-sent row glows green until its confirmations arrive. */
-.txrow.fresh {
-  border-color: rgb(var(--ember-rgb) / 0.6);
-  animation: freshglow 1.6s ease-in-out 4;
+/* The just-sent row: a mint tint that fades, twice. A pseudo-element, so only opacity moves. */
+.txrow.fresh { position: relative; }
+.txrow.fresh::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: var(--ember);
+  opacity: 0;
+  pointer-events: none;
+  animation: fresh 800ms var(--e-out) 2;
 }
-@keyframes freshglow {
-  0%, 100% { box-shadow: none; }
-  50% { box-shadow: 0 0 0 3px rgb(var(--ember-rgb) / 0.15); }
-}
-@keyframes pop {
-  from { opacity: 0; transform: scale(0.4); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* Buttons acknowledge the press. */
-.btn:active:not(:disabled) { transform: scale(0.98); }
-.tabs button:active:not(.active) { transform: scale(0.96); }
-.btn, .tabs button { transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease; }
-
-@media (prefers-reduced-motion: reduce) {
-  .appear, .sent-check { animation: none; }
-  .btn:active:not(:disabled), .tabs button:active:not(.active) { transform: none; }
+@keyframes fresh { from { opacity: 0.12; } to { opacity: 0; } }
+@keyframes stamp {
+  from { opacity: 0; transform: scale(0.5) rotate(22deg); }
+  to { opacity: 1; transform: none; }
 }
 
 /* --- Warm-up (one-time send speed-up) --------------------------------------- */
@@ -1613,14 +1486,15 @@ select { appearance: none; cursor: pointer; }
   left: 50%; top: 50%;
   transform: translate(-50%, -50%) scale(0.9);
   opacity: 0;
-  filter: drop-shadow(0 0 10px var(--ember-soft));
   transition: opacity 0.4s ease, transform 0.4s ease;
   pointer-events: none;
 }
 .ss-shield-check {
-  stroke-dasharray: 32;
-  stroke-dashoffset: 32;
-  transition: stroke-dashoffset 0.5s ease;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--t-base) var(--e-back), transform var(--t-base) var(--e-back);
 }
 /* The speed streak that flares on broadcast. */
 .ss-streak {
@@ -1649,16 +1523,16 @@ select { appearance: none; cursor: pointer; }
 
 /* Stage: PROVING — coin breathing, shield fading in and sealing over it. */
 .sendscene.s-proving .ss-shield { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
-.sendscene.s-proving .ss-shield-check { stroke-dashoffset: 32; }
+.sendscene.s-proving .ss-shield-check { opacity: 0; transform: scale(0.6); }
 
 /* Stage: SIGNING — shield fully sealed, checkmark drawn. */
 .sendscene.s-signing .ss-shield { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
-.sendscene.s-signing .ss-shield-check { stroke-dashoffset: 0; }
+.sendscene.s-signing .ss-shield-check { opacity: 1; transform: none; }
 .sendscene.s-signing .ss-coin { animation: ss-coin-breathe 0.8s ease-in-out infinite; }
 
 /* Stage: BROADCASTING — the whole sealed payload fires off down the rail. */
 .sendscene.s-broadcasting .ss-shield { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.sendscene.s-broadcasting .ss-shield-check { stroke-dashoffset: 0; }
+.sendscene.s-broadcasting .ss-shield-check { opacity: 1; transform: none; }
 .sendscene.s-broadcasting .ss-payload { animation: ss-fire 1.1s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
 .sendscene.s-broadcasting .ss-streak { animation: ss-streak 1.1s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
 .sendscene.s-broadcasting .ss-spark { animation: ss-spark 1.1s ease-out infinite; }
@@ -1721,7 +1595,7 @@ select { appearance: none; cursor: pointer; }
   padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  transition: all 0.25s ease;
+  transition: color var(--t-fast) linear, background-color var(--t-fast) linear, border-color var(--t-fast) linear;
 }
 .ss-step.on { color: var(--ember-ink); background: var(--ember); border-color: var(--ember); }
 .ss-step.done { color: var(--ember-text); border-color: rgb(var(--ember-rgb) / 0.4); }
@@ -1828,9 +1702,12 @@ select { appearance: none; cursor: pointer; }
   justify-content: center;
   padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
     calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(2px);
+  background: var(--scrim);
+  animation: scrim-in var(--t-base) linear both;
 }
+.modalwrap > .modalcard { animation: dialog-in var(--t-base) var(--e-out) both; }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 .modalcard {
   width: 100%;
   max-width: 420px;
@@ -1891,10 +1768,10 @@ select { appearance: none; cursor: pointer; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-inline-start: 3px solid var(--ember);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-control);
   padding: 12px 14px;
   box-shadow: var(--shadow);
-  animation: toast-in 0.22s ease both;
+  animation: toast-in var(--t-base) var(--e-out) both;
 }
 .toast.good { border-inline-start-color: var(--good); }
 .toast.bad { border-inline-start-color: var(--bad); }
@@ -1947,18 +1824,31 @@ select { appearance: none; cursor: pointer; }
 }
 
 /* --- Skeletons ------------------------------------------------------------- */
+/* Shapes at the final size of what is loading. One highlight crosses each shape (750 ms,
+   then 450 ms rest); it moves by transform only. Shown only for loads over 120 ms
+   (lib/skeleton.ts); content replaces the shapes in one frame. */
 .skel {
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 37%, var(--surface-2) 63%);
-  background-size: 400% 100%;
-  animation: skel 1.4s ease infinite;
-  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--r-control);
+}
+.skel::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 7%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: skel 1200ms linear infinite;
 }
 @keyframes skel {
-  from { background-position: 100% 50%; }
-  to { background-position: 0 50%; }
+  from { transform: translateX(-100%); }
+  62.5%, to { transform: translateX(100%); }
 }
+[dir="rtl"] .skel::after { animation-direction: reverse; }
+.skel-in { animation: appear var(--t-fast) linear both; }
 @media (prefers-reduced-motion: reduce) {
-  .skel, .toast { animation: none; }
+  .skel::after { display: none; }
+  .toast { animation: none; }
 }
 
 /* --- Detail sheet ---------------------------------------------------------- */
@@ -2061,7 +1951,7 @@ select { appearance: none; cursor: pointer; }
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--t-fast) linear;
 }
 .walletbar:hover { border-color: var(--ember); }
 .walletbar-name { flex: 1; min-width: 0; max-width: 46vw; overflow-wrap: anywhere; text-align: start; }
@@ -2084,7 +1974,7 @@ select { appearance: none; cursor: pointer; }
   padding: 10px 14px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-control);
   color: var(--ink);
   font-family: inherit;
   font-size: 14px;
@@ -2112,7 +2002,7 @@ select { appearance: none; cursor: pointer; }
   border-right: 2px solid var(--muted);
   border-bottom: 2px solid var(--muted);
   transform: rotate(45deg) translate(-2px, -2px);
-  transition: transform 140ms ease;
+  transition: transform var(--t-fast) linear;
 }
 .feerow-chev.open { transform: rotate(-135deg) translate(-2px, -2px); }
 @media (prefers-reduced-motion: reduce) {
@@ -2157,7 +2047,6 @@ select { appearance: none; cursor: pointer; }
   overflow-wrap: anywhere;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .qa-icon {
   flex: 0 0 auto;
@@ -2165,9 +2054,8 @@ select { appearance: none; cursor: pointer; }
 .qa-receive {
   background: var(--ember);
   color: var(--ember-ink);
-  box-shadow: 0 4px 18px rgb(var(--ember-rgb) / 0.28);
 }
-.qa-receive:hover { filter: brightness(1.06); }
+.qa-receive:hover { background: var(--ember-hover); }
 .qa-send {
   background: var(--surface);
   color: var(--ink);
@@ -2184,7 +2072,6 @@ select { appearance: none; cursor: pointer; }
 }
 .qa-consolidate:hover:not(:disabled) { background: var(--ember-soft); border-color: var(--ember); }
 .qa-detail { color: var(--muted); font-size: 12px; font-weight: 550; }
-.qa:active:not(:disabled) { transform: scale(0.975); }
 /* Disabled Send is a STATE, not a dead button: it stays legible so the status line
    above it ("Setting up your wallet…") reads as the explanation. A greyed-out
    control the user cannot read is just a broken one. */
@@ -2192,9 +2079,6 @@ select { appearance: none; cursor: pointer; }
   opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .qa:active:not(:disabled) { transform: none; }
 }
 
 .consolidate-dialog { max-width: 520px; }
@@ -2284,8 +2168,7 @@ select { appearance: none; cursor: pointer; }
   z-index: 80;
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  background: color-mix(in srgb, var(--bg) 91%, transparent);
-  backdrop-filter: blur(18px);
+  background: var(--bg);
 }
 .app-nav-bar {
   display: flex;
@@ -2333,12 +2216,10 @@ select { appearance: none; cursor: pointer; }
   color: var(--muted);
   font: 600 14px/1.2 var(--sans);
   cursor: pointer;
-  transition: color .15s ease, background .15s ease, transform .1s ease;
 }
 .app-page-links > button svg { flex: 0 0 auto; margin-inline-end: 7px; }
 .app-page-links > button:hover { color: var(--ink); background: var(--surface-2); }
 .app-page-links > button.active { color: var(--ember-ink); background: var(--ember); }
-.app-page-links > button:active { transform: scale(.97); }
 .app-shell-content { min-width: 0; }
 .route-loading {
   min-height: 55vh;
@@ -2349,7 +2230,7 @@ select { appearance: none; cursor: pointer; }
   color: var(--muted);
   font-size: 14px;
 }
-.route-loading .spin { border-color: color-mix(in srgb, var(--ink) 18%, transparent); border-top-color: var(--ember); }
+.route-loading .spin { color: var(--ember); }
 .app-shell .tabs { top: calc(56px + env(safe-area-inset-top)); }
 
 /* A real desktop workspace, not a phone column stretched across a monitor.
@@ -2458,7 +2339,7 @@ select { appearance: none; cursor: pointer; }
   margin: 12px 0 0;
   padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--r-panel);
   background: color-mix(in srgb, var(--surface) 96%, var(--ember) 4%);
   box-shadow: 0 14px 45px rgba(0, 0, 0, .12);
 }
@@ -2477,11 +2358,11 @@ select { appearance: none; cursor: pointer; }
 .subtle { color: var(--muted); font-size: 12px; }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 17px 0; }
 .metric-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
-.metric { min-width: 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--border) 72%, transparent); border-radius: var(--radius-sm); background: var(--surface-2); }
+.metric { min-width: 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--border) 72%, transparent); border-radius: var(--r-control); background: var(--surface-2); }
 .metric span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; }
 .metric strong { display: block; color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
 .control-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
-.control-error, .inline-warning { border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--border)); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--bad) 9%, var(--surface)); color: var(--ink); }
+.control-error, .inline-warning { border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--border)); border-radius: var(--r-control); background: color-mix(in srgb, var(--bad) 9%, var(--surface)); color: var(--ink); }
 .control-error { margin-bottom: 12px; padding: 12px 14px; }
 .control-card .inline-warning { margin-top: 12px; padding: 10px 12px; font-size: 12px; }
 .node-runtime-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: -4px 0 15px; }
@@ -2491,7 +2372,7 @@ select { appearance: none; cursor: pointer; }
 .node-runtime-summary strong { font-size: 12px; }
 .choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 13px 0; }
 .choice-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.choice-button { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 13px; text-align: start; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
+.choice-button { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 13px; text-align: start; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
 .choice-button span { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .choice-button.selected { border-color: var(--ember); box-shadow: inset 0 0 0 1px var(--ember); background: var(--ember-soft); }
 .check-row { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; cursor: pointer; }
@@ -2500,11 +2381,11 @@ select { appearance: none; cursor: pointer; }
 .check-row small { color: var(--muted); line-height: 1.4; }
 .btn.compact { min-height: 36px; padding: 8px 12px; font-size: 12px; }
 .text-button { padding: 3px; border: 0; background: none; color: var(--ember-text); font: 650 12px var(--sans); cursor: pointer; }
-.log-view { max-height: 330px; overflow: auto; padding: 12px; border-radius: var(--radius-sm); background: #07070a; color: #d8d8df; font: 12px/1.5 var(--mono); }
+.log-view { max-height: 330px; overflow: auto; padding: 12px; border-radius: var(--r-control); background: #07070a; color: #d8d8df; font: 12px/1.5 var(--mono); }
 .log-view div { overflow-wrap: anywhere; }
 .log-view div > span { color: #858596; }
 .log-view .warn { color: #f1ba56; }
-.service-console { margin-top: 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: var(--radius-sm); background: #090a0d; }
+.service-console { margin-top: 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: var(--r-control); background: #090a0d; }
 .service-console-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid #292b32; background: #111218; }
 .service-console-tools button, .service-console-tools select { display: inline-flex; min-height: 32px; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #30323a; border-radius: 7px; background: #181a20; color: #c5c7ce; font: 650 12px var(--sans); cursor: pointer; }
 .service-console-tools button:hover, .service-console-tools button.active { border-color: var(--ember); color: var(--ink); background: var(--ember-soft); }
@@ -2573,11 +2454,11 @@ select { appearance: none; cursor: pointer; }
 .control-input:focus { border-color: var(--ember); box-shadow: 0 0 0 3px var(--ember-soft); }
 .control-input.mono, .mono.control-input { font-family: var(--mono); font-size: 12px; }
 .short-field { max-width: 190px; }
-.nested-settings { margin-top: 15px; padding: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface-2) 72%, transparent); }
+.nested-settings { margin-top: 15px; padding: 15px; border: 1px solid var(--border); border-radius: var(--r-control); background: color-mix(in srgb, var(--surface-2) 72%, transparent); }
 .nested-settings .field-label:first-child { margin-top: 0; }
 .asic-card ol { margin: 14px 0; padding-inline-start: 22px; line-height: 2; }
 .asic-card code, .asic-inline code { overflow-wrap: anywhere; color: var(--ember-text); font-family: var(--mono); }
-.asic-inline { display: flex; flex-direction: column; gap: 6px; margin: 15px 0; padding: 13px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.asic-inline { display: flex; flex-direction: column; gap: 6px; margin: 15px 0; padding: 13px; border-radius: var(--r-control); background: var(--surface-2); }
 .asic-inline span { color: var(--muted); font-size: 12px; }
 .address-line { overflow-wrap: anywhere; }
 .worker-list { margin-top: 12px; border-top: 1px solid var(--border); }
@@ -2609,7 +2490,7 @@ select { appearance: none; cursor: pointer; }
 .endpoint-input-row .control-input { flex: 1; min-width: 0; }
 .endpoint-input-row select { min-width: 112px; margin-top: 6px; padding: 0 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); }
 .mining-advanced-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 13px 20px; border: 0; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 65%, transparent); color: var(--muted); font: 650 12px var(--sans); cursor: pointer; }
-.mining-advanced-toggle svg { transition: transform .15s ease; }
+.mining-advanced-toggle svg { transition: transform var(--t-fast) linear; }
 .mining-advanced-toggle svg.open { transform: rotate(180deg); }
 .advanced-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding: 0 20px 17px; border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
 .advanced-grid > p { grid-column: 1 / -1; margin-top: 9px; font-size: 12px; }
@@ -2619,10 +2500,11 @@ select { appearance: none; cursor: pointer; }
 .download-line > * { min-width: 0; overflow-wrap: anywhere; }
 .download-line b { color: var(--ink); }
 .download-line i { grid-column: 1 / -1; height: 5px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
-.download-line i span { display: block; height: 100%; border-radius: inherit; background: var(--ember); transition: width .2s ease; }
+.download-line i span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--ember); transform-origin: 0 50%; transition: transform var(--t-base) var(--e-std); }
+[dir="rtl"] .download-line i span { transform-origin: 100% 50%; }
 .connect-miner-card { border-color: color-mix(in srgb, var(--ember) 38%, var(--border)); }
 .endpoint-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 17px 0 12px; }
-.endpoint-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.endpoint-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-2); }
 .endpoint-title { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .endpoint-title > svg { flex: none; color: var(--ember-text); }
 .endpoint-title > span { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
@@ -2682,7 +2564,7 @@ select { appearance: none; cursor: pointer; }
 .explorer-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
 .explorer-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ember-text); font-weight: 600; text-decoration: none; }
 /* A dashboard that cannot load is not an emergency: the wallet and the money are untouched. */
-.control-notice { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--muted); line-height: 1.5; }
+.control-notice { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-2); color: var(--muted); line-height: 1.5; }
 .explorer-detail-heading { margin-top: 0; }
 .explorer-full-id { max-width: min(760px, 82vw); overflow-wrap: anywhere; font-size: 12px; }
 .privacy-explainer { border-color: color-mix(in srgb, var(--ember) 42%, var(--border)); }
@@ -2701,7 +2583,7 @@ select { appearance: none; cursor: pointer; }
 .services-tabs button.active b { background: rgb(0 0 0 / .14); color: var(--ember-ink); }
 .services-lead { margin: 16px 0 12px; color: var(--muted); font-size: 15px; line-height: 1.5; }
 .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.service-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: border-color .16s ease; }
+.service-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: border-color var(--t-fast) linear; }
 .service-card.wide { grid-column: span 2; }
 .service-card:hover { border-color: var(--ember-line); }
 .service-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -2744,7 +2626,7 @@ select { appearance: none; cursor: pointer; }
 .vote-bar div { height: 100%; border-radius: 999px; background: var(--ember); }
 .vote-mine { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
 .vote-choices { display: grid; gap: 6px; }
-.vote-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; overflow-wrap: anywhere; }
+.vote-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-control); cursor: pointer; overflow-wrap: anywhere; }
 .vote-choice.active { border-color: var(--ember); }
 .vote-choice input { flex: none; }
 .vote-confirm { display: grid; gap: 8px; }
@@ -2813,7 +2695,7 @@ select { appearance: none; cursor: pointer; }
     padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
     border-top: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
     border-bottom: 0;
-    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    background: var(--bg);
   }
   .app-shell:not(.desktop-shell) .app-nav-bar { width: 100%; gap: 0; }
   .app-shell:not(.desktop-shell) .app-wordmark { display: none; }
@@ -3012,7 +2894,7 @@ select { appearance: none; cursor: pointer; }
   max-width: 40vw;
   text-align: end;
 }
-.setrow-chev { color: var(--muted); flex: none; transition: transform 0.22s ease; }
+.setrow-chev { color: var(--muted); flex: none; transition: transform var(--t-base) var(--e-std); }
 .setrow.open .setrow-chev { transform: rotate(180deg); }
 .setrow.open .setrow-head { border-bottom: 1px solid var(--border); }
 .setrow-body { padding: 4px 18px 18px; }
@@ -3077,7 +2959,7 @@ select { appearance: none; cursor: pointer; }
 /* Recovery phrase reveal: words are blurred until deliberately revealed, so the
    screen can be opened without exposing the phrase to whoever is nearby. */
 .seed-reveal { position: relative; margin-top: 10px; }
-.seed-reveal .seed-words { filter: blur(7px); transition: none /* a blur crossfading the recovery phrase into view is a 200ms partial reveal */ ease; user-select: none; }
+.seed-reveal .seed-words { filter: blur(7px); transition: none; /* a blur crossfading the recovery phrase into view is a 200ms partial reveal */ user-select: none; }
 .seed-reveal.on .seed-words { filter: none; user-select: text; }
 /* A secret on screen while the window is in the background or has lost focus:
    blurred until the user is back (screenprivacy.ts, useConcealWhenAway). */
@@ -3088,7 +2970,7 @@ select { appearance: none; cursor: pointer; }
 .seed-choices { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .seed-choice { flex: 1 1 0; min-width: 92px; padding: 11px 10px; border-radius: 10px;
   border: 1px solid var(--border); background: transparent; color: var(--ink);
-  font: inherit; font-weight: 600; cursor: pointer; transition: all 0.12s ease; }
+  font: inherit; font-weight: 600; cursor: pointer; transition: border-color var(--t-fast) linear, background-color var(--t-fast) linear, color var(--t-fast) linear; }
 .seed-choice:hover { border-color: var(--ember); }
 .seed-choice.on { background: var(--ember); color: var(--ember-ink); border-color: var(--ember); }
 
@@ -3157,7 +3039,7 @@ input.mono, .host-token { font-size: 16px; }
   background: var(--surface);   /* opaque: it sits over the framed (always dark) live view */
   border: 1px solid var(--border);
   padding: 6px 11px; border-radius: 999px;
-  text-decoration: none; backdrop-filter: blur(6px);
+  text-decoration: none;
 }
 .explorer-live-full:hover { border-color: var(--ember); color: var(--ember-text); }
 @media (max-width: 560px) { .explorer-live-frame { height: clamp(260px, 40vh, 380px); } }
@@ -3171,7 +3053,7 @@ input.mono, .host-token { font-size: 16px; }
 /* Globe button + language list. */
 /* flex: 0 0 auto + nowrap: the globe/flag button is never squeezed and never breaks
    its code onto a second line; the chips beside it in the topline give way instead. */
-.lang-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 7px 11px; border: 1px solid rgb(var(--ember-rgb) / 0.5); border-radius: 14px; background: rgb(var(--ember-rgb) / 0.08); color: var(--ink); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; cursor: pointer; flex: 0 0 auto; }
+.lang-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 7px 11px; border: 1px solid rgb(var(--ember-rgb) / 0.5); border-radius: 14px; background: rgb(var(--ember-rgb) / 0.08); color: var(--ink); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; white-space: normal; cursor: pointer; flex: 0 0 auto; }
 .lang-button:hover { border-color: var(--ember); background: rgb(var(--ember-rgb) / 0.16); }
 .lang-button.compact { padding: 7px 9px; }
 .lockwrap .lang-button, .firstrun .lang-button { position: absolute; top: 14px; inset-inline-end: 14px; }
@@ -3186,7 +3068,8 @@ input.mono, .host-token { font-size: 16px; }
    logical properties and flip on their own; these are the few that cannot:
    floats (see also the transform-based ones beside their LTR rules: the Receive
    segment indicator, the History row hover slide, the send scene's flight). */
-[dir="rtl"] .action-sheet-close { float: left; }
+[dir="rtl"] .action-sheet-close { float: left; margin: -12px 0 0 -8px; }
+[dir="rtl"] .action-sheet-close.sheet-back { float: none; margin: 0 0 8px; }
 [dir="rtl"] .step-number { float: right; }
 /* Amounts, addresses, hashes, keys and code never flip: they are machine strings,
    read left-to-right in every language. `isolate` keeps a span from being
@@ -3213,7 +3096,7 @@ input[inputmode="decimal"], input[inputmode="numeric"], input.mono, textarea.mon
    follows, which is felt as "the wallet is slow" on every single press.
 
    `reduced-effects` is set at boot (src/main.tsx) for renderers that composite
-   blur and backdrop-filter on the CPU — WebKitGTK (the Linux app) above all, and
+   blur and backdrop effects on the CPU — WebKitGTK (the Linux app) above all, and
    phones, where a permanently animating blurred layer costs battery for a glow
    nobody is looking at. The design survives: the same colours, without the parts
    the GPU cannot give away for free. */
@@ -3223,30 +3106,6 @@ button, a, select, input, textarea, label, [role="tab"], [role="button"], .chip,
 }
 html { -webkit-text-size-adjust: 100%; }
 
-/* A phone does not need a 14 s blurred aurora loop behind the balance.
-   `.qr-frame` has never had an animation — the blurred element is `.qr-aura`, and
-   naming the wrong one meant a `filter: blur(15px)` layer animating scale, rotate
-   and opacity on a 9s loop for the whole time Receive was open, on phones, which
-   is exactly what these rules exist to prevent. Confirmed live with
-   `document.getAnimations()` at 390x844: `qr-breathe / running / iterations: null`.
-   A pulsing halo around a QR is also a beacon that says "there is an address on
-   this screen" across a room. */
-@media (max-width: 720px), (prefers-reduced-motion: reduce) {
-  .balance-glow { animation: none; filter: none; }
-  .qr-aura { animation: none; filter: none; }
-  .qr-frame, .qr-corner { animation: none; }
-}
-
-body.reduced-effects .balance-glow { animation: none; filter: none; }
-body.reduced-effects .qr-aura { animation: none; filter: none; }
-body.reduced-effects .qr-frame,
-body.reduced-effects .qr-corner { animation: none; }
-body.reduced-effects [class*="glass"],
-body.reduced-effects .modalcard,
-body.reduced-effects .action-sheet,
-body.reduced-effects .wallet-topline,
-body.reduced-effects .tabbar,
-body.reduced-effects .bottomnav { backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* The rest of the never-ending loops. The rules above named four; the stylesheet
    has fourteen `infinite` animations, so ten kept running on exactly the devices
    this class exists to spare — the send scene alone runs four at once while a
@@ -3268,12 +3127,11 @@ body.reduced-effects .sendscene .ss-spark,
 body.reduced-effects .meshtag,
 body.reduced-effects .meshtag--dim,
 body.reduced-effects .meshtag--block,
-body.reduced-effects .txrow.fresh { animation: none; }
+body.reduced-effects .txrow.fresh::after { animation: none; }
 /* Skeletons keep a still placeholder rather than a sweeping gradient. */
-body.reduced-effects .skel { animation: none; opacity: 0.6; }
+body.reduced-effects .skel::after { display: none; }
 
 body.reduced-effects * { transition-duration: 120ms !important; }
-body.reduced-effects .appear { animation-duration: 0.12s; }
 
 /* An inline caution under a control: the same muted small type, marked by a rule. */
 .warn-note { border-inline-start: 2px solid rgb(var(--ember-rgb) / 0.55); padding-inline-start: 9px; }
@@ -3754,7 +3612,7 @@ body.reduced-effects .appear { animation-duration: 0.12s; }
   border: 1px solid rgb(var(--ember-rgb) / 0.35);
   border-top-color: rgb(var(--ember-rgb) / 0.9);
   opacity: 0;
-  transition: opacity 220ms ease;
+  transition: opacity var(--t-base) linear;
 }
 .lock-brand.working .bl-logo::after { opacity: 1; animation: lock-spin 900ms linear infinite; }
 .lock-brand.opened .bl-logo::after {
@@ -3779,49 +3637,38 @@ body.reduced-effects .lock-brand .bl-logo::after { animation: none !important; }
 .balance .amt { min-width: 9ch; }
 
 /* ------------------------------------------------------------------ press
-   On a phone there is no hover, so a row that only responds to :hover responds
-   to nothing at all. History — the most-touched surface in the app after the two
-   action buttons — had a hover transform and no :active, so tapping a payment
-   gave no acknowledgement whatsoever.
-
-   Press fast, release slow: down is a quick ease-in, up is a longer settle, which
-   is what makes a tap feel mechanical rather than laggy. Two calibrations only —
-   discrete controls dip further than full-width rows, because the same scale on a
-   350px row reads as the whole screen flinching.
-
-   transform only: no layout, no paint. */
-.txrow, .chip, .contact-row, .setrow-head, .walletbar, .connection-button {
-  transition: transform 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+   Every control answers the finger: down fast, back with a small overshoot. Discrete
+   controls dip to .97; full-width rows to .985 (the same scale on a 350px row reads as the
+   whole screen flinching). Transform only. With motion reduced the answer is colour alone. */
+.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
+.segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back, .copybtn,
+.chat-chip, .topnotice-x, .mode-card, .accent-opt,
+.txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option, .service-card {
+  transition: transform var(--t-release) var(--e-back), background-color var(--t-fast) linear, border-color var(--t-fast) linear, color var(--t-fast) linear, opacity var(--t-fast) linear;
 }
-.txrow:active:not(:disabled),
-.contact-row:active:not(:disabled),
-.setrow-head:active:not(:disabled),
-.walletbar:active:not(:disabled),
-.connection-button:active:not(:disabled) {
-  transform: scale(0.985);
-  transition-duration: 90ms;
-  transition-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
-}
-.chip:active:not(:disabled) {
+:is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
+.segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back,
+.chat-chip, .topnotice-x, .mode-card, .accent-opt):active:not(:disabled) {
   transform: scale(0.97);
-  transition-duration: 90ms;
-  transition-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  transition-duration: var(--t-press);
+  transition-timing-function: var(--e-out);
+}
+:is(.txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option):active:not(:disabled) {
+  transform: scale(0.985);
+  background-color: var(--row-press);
+  transition-duration: var(--t-press);
+  transition-timing-function: var(--e-out);
 }
 @media (prefers-reduced-motion: reduce) {
-  .txrow, .chip, .contact-row, .setrow-head, .walletbar, .connection-button,
-  .txrow:active, .chip:active, .contact-row:active, .setrow-head:active,
-  .walletbar:active, .connection-button:active { transition: none; transform: none; }
+  :is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
+  .segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back,
+  .chat-chip, .topnotice-x, .mode-card, .accent-opt,
+  .txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option):active { transform: none; }
 }
-body.reduced-effects .txrow:active,
-body.reduced-effects .chip:active,
-body.reduced-effects .contact-row:active,
-body.reduced-effects .setrow-head:active,
-body.reduced-effects .walletbar:active,
-body.reduced-effects .connection-button:active { transform: none; }
-
-/* A row that slides sideways under the pointer walks the eye down a column of
-   amounts, and being hover-only the phone never saw it anyway. Colour instead. */
-.txrow:hover { transform: none; box-shadow: none; }
+body.reduced-effects :is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
+.segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back,
+.chat-chip, .topnotice-x, .mode-card, .accent-opt,
+.txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option):active { transform: none; }
 
 
 /* Minimum tap target, everywhere. Measured on a 390x844 phone before this: the
@@ -3830,7 +3677,6 @@ body.reduced-effects .connection-button:active { transform: none; }
    chips and "Earlier messages" 29-35, the language select 25 tall, the
    transaction-label field 34, and the "Get the safer app" link 15 tall — the
    shortest target in the app, present on every screen. */
-.action-sheet-close { width: 44px; height: 44px; margin-top: -34px; }
 .rcv-seg { min-height: 44px; }
 .chat-me, .chat-back, .chat-icon-btn { min-width: 44px; min-height: 44px; }
 .chat-chip, .chat-earlier { min-height: 44px; }
@@ -3885,110 +3731,50 @@ input#tx-label { min-height: 44px; }
   z-index: 60;
   overflow: hidden;
 }
-/* Arrival: the balance card flashes green... */
-.card.balance.fx-in { animation: fx-glow 1.6s ease-out; }
-@keyframes fx-glow {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); }
-  18%  { box-shadow: 0 0 0 2px color-mix(in srgb, var(--good) 70%, transparent), 0 0 42px 6px color-mix(in srgb, var(--good) 38%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); }
+/* A payment arrives: one ring on the balance (opacity and scale), and a chip that rises
+   from it. The count-up carries the number. */
+.card.balance.fx-in::after {
+  content: "";
+  position: absolute; inset: 0;
+  border: 1px solid var(--mint);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: fx-ring 600ms var(--e-out) both;
 }
-.card.balance.fx-in .amt { animation: fx-amt 1.2s ease-out; }
-@keyframes fx-amt {
-  0%, 100% { transform: scale(1); }
-  20%      { transform: scale(1.06); color: var(--good); }
+@keyframes fx-ring {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.04); }
 }
-/* ...a burst of coins goes off from it... */
-.fx-burst {
-  position: absolute;
-  left: 50%;
-  top: var(--fx-top, 33vh);
-  width: 0;
-  height: 0;
-}
-.fx-coin {
-  position: absolute;
-  left: -7px;
-  top: -7px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%), linear-gradient(135deg, var(--good), color-mix(in srgb, var(--good) 55%, #0a3));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--good) 60%, transparent);
-  opacity: 0;
-  animation: fx-coin 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
-}
-@keyframes fx-coin {
-  0%   { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.4); }
-  15%  { opacity: 1; }
-  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1); }
-}
-/* ...and the amount rises out of it. */
 .fx-plus {
   position: absolute;
-  left: 50%;
+  left: 16px; right: 16px;
   top: var(--fx-top, 33vh);
-  transform: translate(-50%, 0);
-  max-width: calc(100vw - 32px);
-  font-weight: 800;
-  font-size: 1.5rem;
-  color: var(--good);
-  text-shadow: 0 2px 14px color-mix(in srgb, var(--good) 45%, transparent);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  animation: fx-rise 1.8s ease-out forwards;
-}
-@keyframes fx-rise {
-  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
-  15%  { opacity: 1; transform: translate(-50%, -14px) scale(1.05); }
-  70%  { opacity: 1; transform: translate(-50%, -56px) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -84px) scale(1); }
-}
-/* Sending: a card that pops in, its arrow flying off to the right. */
-.fx-sent {
-  position: absolute;
-  left: 50%;
-  top: 38%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 18px 28px;
-  border-radius: 18px;
+  justify-content: center;
+  animation: fx-chip 1300ms linear both;
+}
+.fx-plus > span {
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: var(--r-control);
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
-  box-shadow: 0 10px 40px rgb(0 0 0 / 0.35), 0 0 30px color-mix(in srgb, var(--good) 22%, transparent);
-  backdrop-filter: blur(6px);
-  max-width: calc(100vw - 32px);
-  animation: fx-card 1.8s ease-out forwards;
+  border: 1px solid var(--ember-line);
+  color: var(--ember-text);
+  font: 600 15px/20px var(--sans);
+  overflow-wrap: anywhere;
+  text-align: center;
 }
-.fx-sent-arrow {
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--good);
-  animation: fx-fly 1.1s cubic-bezier(0.5, 0, 0.75, 0) 0.25s forwards;
-}
-.fx-sent-text { font-weight: 800; font-size: 1.15rem; }
-.fx-sent-amt { font-size: 0.95rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-@keyframes fx-card {
-  0%   { opacity: 0; transform: translate(-50%, 12px) scale(0.9); }
-  12%  { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
-  20%  { transform: translate(-50%, 0) scale(1); }
-  78%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -16px) scale(0.98); }
-}
-@keyframes fx-fly {
-  0%   { transform: translateX(0) rotate(-20deg); opacity: 1; }
-  100% { transform: translateX(46vw) rotate(-20deg); opacity: 0; }
-}
-[dir="rtl"] .fx-sent-arrow { animation-name: fx-fly-rtl; transform: scaleX(-1); }
-@keyframes fx-fly-rtl {
-  0%   { transform: scaleX(-1) translateX(0) rotate(-20deg); opacity: 1; }
-  100% { transform: scaleX(-1) translateX(46vw) rotate(-20deg); opacity: 0; }
+/* In 160 ms, hold 900 ms, out 240 ms. */
+@keyframes fx-chip {
+  0% { opacity: 0; transform: translateY(0); }
+  12.3% { opacity: 1; transform: translateY(-16px); }
+  81.5% { opacity: 1; transform: translateY(-24px); }
+  100% { opacity: 0; transform: translateY(-24px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card.balance.fx-in .amt { animation: none; }
+  .card.balance.fx-in::after { animation: none; opacity: 0.7; }
 }
+body.reduced-effects .card.balance.fx-in::after { animation: none; opacity: 0.7; }
 
 /* ---- Voting: the wallet home's "a poll is open" line, and the Vote page's folded sections ---- */
 .card.poll-home {
@@ -4121,7 +3907,7 @@ h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.balance .amt, .txrow-amt, .amt, .fx-plus, .fx-sent-amt {
+.balance .amt, .txrow-amt, .amt {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -4137,7 +3923,7 @@ h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .
 .endpoint-card > button code, .asic-credentials code, .explorer-full-id { font-size: 12px; }
 
 /* Panels: 16px radius, hairline, the site panel colour. */
-.card, .service-card, .setrow, .modalcard { border-radius: var(--radius); }
+.card, .service-card, .setrow, .modalcard { border-radius: var(--r-panel); }
 
 /* Buttons: one primary (mint fill), ghost for the rest. Danger keeps its coral. */
 :root { --danger-ink: #1c0603; }
@@ -4171,7 +3957,7 @@ input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
 /* Shell: the wallet keeps its own navigation, drawn with the site tokens. */
 .app-switcher {
   border-color: var(--border);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: var(--bg);
 }
 .app-wordmark {
   font: 700 19px/1 var(--display);

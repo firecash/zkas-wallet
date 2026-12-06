@@ -4,8 +4,8 @@
     "signatureLabel": "Handtekening (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "handtekening klopt niet voor dit adres/bericht",
-    "valid": "✓ GELDIG: de ondertekenaar beheert dit adres.",
-    "invalid": "✗ ONGELDIG: {{reason}}",
+    "valid": "GELDIG: de ondertekenaar beheert dit adres.",
+    "invalid": "ONGELDIG: {{reason}}",
     "verify": "Verifiëren",
     "title": "Bericht verifiëren",
     "intro": "Gebeurt volledig in je browser. Er komt geen server aan te pas.",
@@ -89,7 +89,7 @@
     "memoSealed": "“{{memo}}” is versleuteld in de betaling. De ontvanger kan het lezen, en je eigen geschiedenis ook.",
     "unlockLabel": "Herstelzin · ontgrendelt ondertekenen hier",
     "unlockPlaceholder": "Je herstelzin van 12 woorden",
-    "warmingNote": "<b>⚡ Deze eerste betaling duurt een paar minuten.</b> De wallet moet je munten op het netwerk vinden voordat hij ze kan uitgeven. Dit gebeurt één keer; latere betalingen duren seconden.",
+    "warmingNote": "<b>Deze eerste betaling duurt een paar minuten.</b> De wallet moet je munten op het netwerk vinden voordat hij ze kan uitgeven. Dit gebeurt één keer; latere betalingen duren seconden.",
     "signedOnDevice": "Geverifieerd en ondertekend <b>op je apparaat</b>, daarna uitgezonden. Duurt meestal <b>enkele seconden</b>.",
     "chooseSafely": "<b>Kies veilig:</b> consolidatie wordt aanbevolen. ‘In delen verzenden’ zendt onafhankelijke transacties uit; geaccepteerde delen kunnen niet automatisch worden teruggedraaid als een later deel faalt.",
     "back": "Terug",
@@ -132,7 +132,7 @@
     "maturingHint": "Alleen {{spendable}} is nu besteedbaar. {{maturing}} komt nog binnen. Munten worden ongeveer 10 minuten na aankomst besteedbaar, ook het wisselgeld van een betaling die je net deed.",
     "notEnough": "Onvoldoende saldo: {{spendable}} besteedbaar, {{need}} nodig incl. tot {{maxFee}} netwerkkosten.",
     "catchingUp": "Nog bezig het netwerk bij te werken. Je kunt betalen zodra dit klaar is, zodat de wallet al je munten kent.",
-    "warmBanner": "<b>⚡ Je eerste betaling duurt een paar minuten.</b><br/>Je munten zoeken gebeurt één keer. Je kunt de betaling nu starten.",
+    "warmBanner": "<b>Je eerste betaling duurt een paar minuten.</b><br/>Je munten zoeken gebeurt één keer. Je kunt de betaling nu starten.",
     "reviewSend": "Verzending bekijken",
     "waitingForSync": "Nog bezig het netwerk te lezen. Je kunt verzenden zodra hij bij is.",
     "unknownFailure": "De betaling is geweigerd en de wallet kon niet lezen waarom. Controleer de geschiedenis voordat je het opnieuw probeert: staat de betaling daar, dan is ze verzonden.",
@@ -454,7 +454,7 @@
     "to": "Aan",
     "receivedAt": "Ontvangen op",
     "transaction": "Transactie",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "copyTxid": "Transactie-ID kopiëren",
     "copyAddress": "Adres kopiëren",
     "saveAsContact": "Opslaan als contact",
@@ -498,7 +498,12 @@
     "intro": "Donker is standaard. Kies licht, of volg je apparaat.",
     "themeDark": "Donker",
     "themeLight": "Licht",
-    "themeMatch": "Volg apparaat"
+    "themeMatch": "Volg apparaat",
+    "accent": "Accentkleur",
+    "accentMint": "Mint",
+    "accentIce": "IJs",
+    "accentLime": "Limoen",
+    "accentViolet": "Violet"
   },
   "signatures": {
     "title": "Handtekeningen",
@@ -549,7 +554,7 @@
     "preparing": "Voorbereiden…",
     "showViewKey": "Kijksleutel tonen",
     "qrAlt": "QR van kijksleutel",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "copyViewKey": "Kijksleutel kopiëren",
     "otherDevice": "Op het andere apparaat: open de portemonnee → <b>Bekijk een portemonnee</b>, plak dan deze sleutel (of scan de QR)."
   },
@@ -595,7 +600,7 @@
     "qrAlt": "QR voor betalingsverzoek",
     "enterAmount": "Voer een bedrag in",
     "shieldedRequest": "Privéverzoek",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "copyLink": "Betalingslink kopiëren",
     "share": "Delen",
     "hint": "De wallet van de betaler vult het bedrag en de notitie in. De betaler kan ze nog wijzigen."
@@ -630,7 +635,7 @@
     "connectPillZk": "Zero-knowledge",
     "connectPillSync": "Seconden tot sync",
     "settingsAria": "Instellingen",
-    "backToWallet": "← Wallet",
+    "backToWallet": "Wallet",
     "overviewAria": "Portemonneesaldo en acties",
     "receiveAria": "ZKAS ontvangen",
     "receive": "Ontvangen",
@@ -677,7 +682,7 @@
     "shielded": "Privé",
     "yourAddress": "Je privéadres",
     "tapToCopy": "Tik om te kopiëren",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "copyAddress": "Adres kopiëren",
     "share": "Delen",
     "sealed": "Bedragen, afzender, ontvanger: verzegeld.",
@@ -704,7 +709,7 @@
     "privateWarn": "Zorg dat niemand je scherm kan zien. De volgende tik toont je uitgavesleutel.",
     "privateReveal": "Ik ben op een privéplek. Toon",
     "keepPrivate": "Houd dit privé. Wie dit heeft, beheert je geld.",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "copy": "Kopiëren",
     "hide": "Verbergen"
   },
@@ -878,7 +883,7 @@
     "legacyWarn": "Deze portemonnee bestaat alleen op dit apparaat. Geen back-up, geen herstel.",
     "addressLabel": "Je privéadres",
     "seedLabel": "Herstelcode",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "copySeed": "Code kopiëren",
     "openWallet": "Open wallet",
     "verifyTitle": "Controleer je back-up",
@@ -1174,12 +1179,12 @@
   "networkGlobe": {
     "ambientCommitment": "noot commitment ⊕ #{{blue}}",
     "ambientCommitmentBare": "muntcommitment ⊕",
-    "ambientAnchor": "sinsemilla · anker ✓",
+    "ambientAnchor": "sinsemilla · anker",
     "ambientWork": "kHeavyHash · live werk",
     "ambientRelay": "private transactie relay",
     "ambientSealed": "{{txs}} betalingen · bedragen verzegeld",
     "ambientSealedBare": "bedragen verzegeld",
-    "ambientPeers": "peers: relaying ✓",
+    "ambientPeers": "peers: relaying",
     "txInfo_one": "{{count}} orchard actie · halo2 proof geverifieerd · gerelayed",
     "txInfo_other": "{{count}} orchard acties · halo2 proof geverifieerd · gerelayed",
     "blockTag": "⬢ {{blue}} · {{txs}} betalingen",
@@ -1665,7 +1670,7 @@
     "mandatory": "Verplicht"
   },
   "detailShell": {
-    "back": "← Netwerk",
+    "back": "Netwerk",
     "loading": "Laden…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "Transactie",
     "includeMemo": "Privé-memo opnemen in het bewijs",
     "copy": "Bewijs kopiëren",
-    "copied": "Gekopieerd ✓",
+    "copied": "Gekopieerd",
     "saveFile": "Opslaan als bestand",
     "disclosureNote": "Wie dit bewijs heeft, leert deze ene betaling kennen: de ontvanger, het bedrag en de notitie als je die hebt toegevoegd. Verder niets.",
     "close": "Sluiten",
@@ -2360,7 +2365,6 @@
     "blocked": "Geblokkeerd voor deze site in de browserinstellingen."
   },
   "fx": {
-    "sent": "Verzonden",
     "received": "Ontvangen"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Waarde van vandaag",
     "historyNote": "De waarden naast bedragen zijn tegen de koers van vandaag.",
     "rateFrom": "koers van {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Trillen",
+    "detail": "Een korte tik bij elke aanraking, en een patroon wanneer een betaling is verzonden of ontvangen."
   }
 }

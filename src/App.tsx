@@ -14,9 +14,12 @@ import { createPortal } from "react-dom";
 import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { parsePairingUri } from "./pairing";
-import { attachTapHaptics, successFeedback } from "./haptics";
+import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
 import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
 import { animationsOn, FxLayer, setAnimationsOn, showFx } from "./fx";
+import { motionAllowed } from "./lib/motion";
+import { Sheet, WORKSPACE_HOST_ID } from "./components/Sheet";
+import { SkeletonRows } from "./components/Skeleton";
 import { ensureNotificationPermission, notifyOs, useToast } from "./toast";
 import {
   loadTxs,
@@ -74,7 +77,7 @@ import {
 import { makeBackup, readBackup } from "./backup";
 import { listWallets as listAllWallets } from "./wallets";
 import { MANAGED_ZKAS_RPC, STANDALONE_ZKAS_RPC_EXAMPLE } from "./ports";
-import { ThemePicker } from "./components/ThemePicker";
+import { AccentPicker, ThemePicker } from "./components/ThemePicker";
 import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
 import { ensureChatEngine } from "./chatclient";
@@ -132,7 +135,7 @@ import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from ".
 import { OrbotHelp } from "./OrbotHelp";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowUpRight, ChevronDown, Eye, EyeOff, MessageCircle, Server, Settings, Trash2, WalletCards } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronUp, Eye, EyeOff, Lock, MessageCircle, Server, Settings, Trash2, TriangleAlert, WalletCards, X } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -420,8 +423,22 @@ function useCountUp(value: number): number {
   return shown;
 }
 
+/// The balance figure: the whole part and up to three decimals at full size, any further
+/// decimals small and muted, so a long fraction never shrinks the number as a whole. The
+/// character count sizes the figure down only when it would not fit its column.
+function BalanceFigure({ text, dp }: { text: string; dp: number }) {
+  const extra = Math.max(0, dp - 3);
+  const big = extra ? text.slice(0, -extra) : text;
+  return (
+    <span className="amt-num" style={{ ["--amt-ch" as string]: big.length + (extra ? 2 : 0) }}>
+      {big}
+      {extra > 0 && <span className="amt-rest">{text.slice(-extra)}</span>}
+    </span>
+  );
+}
+
 function prefersReducedMotion(): boolean {
-  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !motionAllowed();
 }
 
 /// How many recent device-recorded sends one poll will look up confirmations for.
@@ -1729,7 +1746,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // Android Back dismisses the Send/Receive sheet the way a backdrop tap does —
   // and, like the tap, never while a payment is broadcasting.
   const sheetOpen = (tab === "send" || tab === "receive") && !!reachable && !freshSeed && !!status?.has_wallet;
-  useBackClose(sheetOpen, () => { if (!engineBusy()) setTab("history"); });
 
   return (
     <div className={`wrap wallet-wrap${status?.has_wallet ? " has-wallet" : ""}`}>
@@ -1852,6 +1868,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             style={{ marginBottom: 12 }}
             onClick={() => onClearRoute?.()}
           >
+            <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
             {t("app.backToWallet")}
           </button>
           <SettingsPane status={status} />
@@ -1948,6 +1965,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             )}
           </section>
           <section className="wallet-workspace" aria-label={t("app.activityAria")}>
+            {/* On a desktop-width window Send, Receive, a payment's details and the PIN prompt
+                render here in place of History (components/Sheet.tsx). Empty otherwise. */}
+            <div id={WORKSPACE_HOST_ID} className="ws-host" />
             <div className="tabs" role="tablist" aria-label={t("app.sectionsAria")}>
             {(viewOnly ? tabs.filter((t) => t !== "send" && t !== "signatures" && t !== "tools") : tabs).map((t) => (
               <button
@@ -2004,7 +2024,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             {!viewOnly && toolsSeen.current && (
               <Pane visible={tab === "tools"}>
                 <PhoneBackToWallet onBack={() => setTab("history")} />
-                <Suspense fallback={<div className="card"><div className="muted small">{t("app.loading")}</div></div>}>
+                <Suspense fallback={<SkeletonRows rows={4} label={t("app.loading")} />}>
                   <WalletTools status={status} />
                 </Suspense>
               </Pane>
@@ -2021,18 +2041,14 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           balance/tabs around and there is nothing to scroll past to reach the form.
           Guarded: it will not close while a send is broadcasting (engineBusy), so an
           in-flight payment can never be interrupted by a stray backdrop tap. */}
-      {(tab === "send" || tab === "receive") && reachable && !freshSeed && status?.has_wallet && createPortal(
-        <div className="action-sheet-wrap" onClick={() => { if (!engineBusy()) setTab("history"); }}>
-          <div className="action-sheet" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="action-sheet-close"
-              onClick={() => { if (!engineBusy()) setTab("history"); }}
-              aria-label={t("app.close")}
-              title={t("app.close")}
-            >
-              ✕
-            </button>
-            <div className="action-sheet-body">
+      {status?.has_wallet && (
+        <Sheet
+          open={sheetOpen}
+          size="full"
+          label={tab === "receive" ? t("app.receive") : t("app.send")}
+          canClose={() => !engineBusy()}
+          onClose={() => { if (!engineBusy()) setTab("history"); }}
+        >
               {tab === "receive" && <Receive status={status} />}
               {tab === "send" && !viewOnly && (
                 <Send
@@ -2049,10 +2065,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                   outflow={Math.max(pendingOutFc(status), pendingTotal(txs))}
                 />
               )}
-            </div>
-          </div>
-        </div>,
-        document.body,
+        </Sheet>
       )}
     </div>
   );
@@ -2526,7 +2539,7 @@ function ConnectionButton() {
                 {/* One button holds the whole "run your own daemon" path — most people
                     never open it. Inside: scan a pairing QR, or type the address. */}
                 <button className={"connection-option" + (showAdd ? " active" : "")} disabled={busy !== null} onClick={() => setShowAdd((v) => !v)}>
-                  <span><b>{t("connectionButton.addOwnWalletd")}</b><small>{t("connectionButton.addOwnDesc")}</small></span><span>{showAdd ? "▲" : "▾"}</span>
+                  <span><b>{t("connectionButton.addOwnWalletd")}</b><small>{t("connectionButton.addOwnDesc")}</small></span><span>{showAdd ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</span>
                 </button>
                 {showAdd && (
                   <div className="connection-add firstrun-custom">
@@ -3437,9 +3450,8 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
   if (rebuilding) {
     return (
       <div className="card balance">
-        <div className="balance-glow" aria-hidden="true" />
         <div className="balance-label">
-          <span className="shield-badge" aria-hidden="true" />
+          <Lock size={14} strokeWidth={2} aria-hidden="true" />
           {t("balanceHero.label")}
         </div>
         <div className="amt">
@@ -3454,7 +3466,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
         ) : (
         <div className="sub">
           {snap ? t("balanceHero.lastConfirmed") : ""}
-          <span className="spin" style={{ width: 11, height: 11 }} />{" "}
+          <span className="spin sm" />{" "}
           {/* "rebuilding" is the wrong word for a wallet that has never scanned —
               nothing is being re-done, and it implies something was lost. */}
           {view.label}
@@ -3469,7 +3481,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           aria-valuemax={100}
           aria-label={firstScan ? t("balanceHero.ariaScanning") : t("balanceHero.ariaRebuilding")}
         >
-          <div className="syncbar-fill" style={{ width: `${Math.max(2, pct)}%` }} />
+          <div className="syncbar-fill" style={{ transform: `scaleX(${Math.max(2, pct) / 100})` }} />
         </div>}
         <div className="sub" style={{ marginTop: 8, fontSize: 12 }}>
           {resumeFrom
@@ -3517,7 +3529,6 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
   }
   return (
     <div className="card balance">
-      <div className="balance-glow" aria-hidden="true" />
       <button
         className="balance-eye"
         onClick={() => toggleBalancesHidden()}
@@ -3528,11 +3539,11 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
         {hide ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
       </button>
       <div className="balance-label">
-        <span className="shield-badge" aria-hidden="true" />
+        <Lock size={14} strokeWidth={2} aria-hidden="true" />
         {t("balanceHero.label")}
       </div>
       <div className="amt">
-        {hide ? <span className="amt-hidden">{MASK}</span> : formatAmount(animBal, balanceDp)}
+        {hide ? <span className="amt-hidden">{MASK}</span> : <BalanceFigure text={formatAmount(animBal, balanceDp)} dp={balanceDp} />}
         <span className="unit"> ZKAS</span>
       </div>
       {/* Always rendered, so hiding the balance cannot move the page.
@@ -3574,7 +3585,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           </span>
         ) : view.tone === "busy" ? (
           <>
-            <span className="spin" style={{ width: 11, height: 11 }} /> {view.label}
+            <span className="spin sm" /> {view.label}
             {view.pctFine ? ` ${view.pctFine}` : ""}
             {view.eta ? ` · ${view.eta}` : ""}
           </>
@@ -3609,7 +3620,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           measured live, the first send after a cold open spent 122s locating coins
           on top of a ~5 min background pass — a wallet that promises two minutes and
           takes six has lied, which is worse than quoting nothing. */}
-      <div className="sub warmnote notice-slot">{view.phase === "almost-ready" ? `⚡ ${view.detail}` : ""}</div>
+      <div className="sub warmnote notice-slot">{view.phase === "almost-ready" ? view.detail : ""}</div>
       <div className="sub notice-slot" style={{ color: "var(--ember)" }}>
         {/* Worded by whether WE can explain it.
             `pending_in` is value the daemon can see landing in blocks too near the tip to
@@ -3696,7 +3707,7 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
           >
             {/* Held a few seconds after the scan finishes (no flicker); full meanwhile, and the
                 scanning sentence below goes at once, so nothing contradicts "Up to date". */}
-            <div className="syncbar-fill" style={{ width: `${status.synced ? 100 : Math.max(2, pct)}%` }} />
+            <div className="syncbar-fill" style={{ transform: `scaleX(${(status.synced ? 100 : Math.max(2, pct)) / 100})` }} />
           </div>
           <div className="sub" style={{ marginTop: 8, fontSize: 12, visibility: status.synced ? "hidden" : undefined }}>
             {t("balanceHero.scanning")}
@@ -5322,7 +5333,6 @@ function TxDetail({
   onLabelSaved?: () => void;
 }) {
   const { t } = useTranslation();
-  useBackClose(true, onClose);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState("");
   const [label, setLabel] = useState(() => getTxLabel(row.txid));
@@ -5358,11 +5368,11 @@ function TxDetail({
       />
     );
   }
-  return createPortal(
-    <div className="modalwrap" onClick={onClose}>
-      <div className="card modalcard wide" onClick={(e) => e.stopPropagation()}>
-        <h2 style={{ marginTop: 0 }}>{kind}</h2>
-        <div className="amt" style={{ fontSize: 30, marginBottom: !hide && fmtFiat(row.amountZkas, price) ? 2 : 10 }}>
+  return (
+    <>
+      <Sheet onClose={onClose} labelledBy="tx-detail-kind" className="tx-detail">
+        <div id="tx-detail-kind" className="eyebrow tx-detail-kind">{kind}</div>
+        <div className={`amt amt-lg${row.kind === "sent" ? "" : " pos"}`} style={{ marginBottom: !hide && fmtFiat(row.amountZkas, price) ? 2 : 10 }}>
           {hide ? MASK : `${sign} ${formatAmount((row.voteAction ? row.feeSompi / 1e8 : row.amountZkas))}`}
           <span className="unit"> ZKAS</span>
         </div>
@@ -5459,12 +5469,12 @@ function TxDetail({
             </button>
           )}
           {row.recipient && !contact && (
-            <button className={"btn small" + (row.kind === "sent" ? " ghost" : "")} onClick={() => setSaving(true)}>
+            <button className="btn ghost small" onClick={() => setSaving(true)}>
               {t("txDetail.saveAsContact")}
             </button>
           )}
           {row.recipient && row.kind === "sent" && onSendAgain && (
-            <button className="btn small" onClick={() => onSendAgain(row.recipient!)}>
+            <button className="btn ghost small" onClick={() => onSendAgain(row.recipient!)}>
               {t("txDetail.sendAgain")}
             </button>
           )}
@@ -5479,15 +5489,11 @@ function TxDetail({
         </div>
         <p className="muted small" style={{ marginTop: 12 }}>
           {t("txDetail.explorerNote")}
-          </p>
-        <button className="btn ghost" onClick={onClose}>
-          {t("txDetail.close")}
-        </button>
-        {proving && <ProvePayment row={row} onClose={() => setProving(false)} />}
-        {saving && row.recipient && <SaveContactDialog address={row.recipient} onClose={() => setSaving(false)} />}
-      </div>
-    </div>,
-    document.body,
+        </p>
+      </Sheet>
+      {proving && <ProvePayment row={row} onClose={() => setProving(false)} />}
+      {saving && row.recipient && <SaveContactDialog address={row.recipient} onClose={() => setSaving(false)} />}
+    </>
   );
 }
 
@@ -5620,7 +5626,7 @@ function OpenPollCard({ address, synced, hasCoins, birthday }: { address: string
       <button type="button" className="poll-home-open" onClick={() => (window.location.hash = `#/vote?poll=${poll.id}`)}>
         <span className="poll-home-label">{t("vote.homeOpen")}</span>
         <span className="poll-home-title" dir="auto">{poll.title}</span>
-        <span className="poll-home-go">{t("vote.homeVote")} →</span>
+        <span className="poll-home-go">{t("vote.homeVote")} <ArrowRight className="dir-icon" size={14} aria-hidden="true" /></span>
       </button>
       <button
         type="button"
@@ -5629,7 +5635,7 @@ function OpenPollCard({ address, synced, hasCoins, birthday }: { address: string
         title={t("vote.homeDismiss")}
         onClick={() => void import("./vote").then((v) => { v.dismissHomePoll(poll.id); setPoll(null); })}
       >
-        ×
+        <X size={20} aria-hidden="true" />
       </button>
     </div>
   );
@@ -5640,6 +5646,7 @@ function PhoneBackToWallet({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
   return (
     <button type="button" className="btn ghost phone-only pane-back" onClick={onBack}>
+      <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
       {t("app.backToWallet")}
     </button>
   );
@@ -5975,10 +5982,35 @@ function AppearanceCard() {
         {t("appearanceCard.intro")}
       </p>
       <ThemePicker />
+      <label style={{ marginTop: 16 }}>{t("appearanceCard.accent")}</label>
+      <AccentPicker />
       <SoundSetting />
       <NotificationSetting />
       <AnimationSetting />
+      <VibrationSetting />
     </div>
+  );
+}
+
+/// Vibration (see `haptics.ts`): on unless turned off here. Phones only; the web and desktop
+/// builds never vibrate, so they do not show the switch.
+function VibrationSetting() {
+  const { t } = useTranslation();
+  const [on, setOn] = useState(hapticsOn());
+  if (!isNative()) return null;
+  return (
+    <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
+      <input
+        type="checkbox"
+        checked={on}
+        style={{ marginTop: 3 }}
+        onChange={(e) => {
+          setHapticsOn(e.target.checked);
+          setOn(e.target.checked);
+        }}
+      />
+      <span><b>{t("hapticSetting.title")}</b><br /><span className="muted small">{t("hapticSetting.detail")}</span></span>
+    </label>
   );
 }
 
@@ -6479,7 +6511,6 @@ function RequestAmount({ address }: { address: string }) {
       <MemoRoom memo={memo} />
 
       <div className={"qr-vault" + (ready ? "" : " empty")}>
-        <span className="qr-aura" aria-hidden="true" />
         <div className="qr-frame">
           <span className="qr-corner tl" aria-hidden="true" />
           <span className="qr-corner tr" aria-hidden="true" />
@@ -6600,7 +6631,6 @@ function Receive({ status }: { status: Status }) {
       {mode === "address" ? (
         <>
           <div className={qr ? "qr-vault" : "qr-vault empty"}>
-            <span className="qr-aura" aria-hidden="true" />
             <div className="qr-frame">
               <span className="qr-corner tl" aria-hidden="true" />
               <span className="qr-corner tr" aria-hidden="true" />
@@ -7631,6 +7661,7 @@ function Send({
       // prop belongs to an App that no longer exists and the record would be lost.
       deliverSent(buildRows(parts, toAddr));
     } catch (e) {
+      errorFeedback();
       // A PartialSendError means ≥1 chunk was ALREADY broadcast — real money in
       // flight. Record those rows (History + optimistic balance) BEFORE showing
       // the error, or the balance keeps displaying funds that already left and
@@ -7755,7 +7786,7 @@ function Send({
         </div>
         {feeExceedsAmount && (
           <p className="muted small" style={{ margin: "6px 0 0" }}>
-            ⚠ {t("send.feeExceedsAmount", { fee: formatAmount(feeCustom), amount: formatAmount(amt) })}
+            <TriangleAlert size={14} aria-hidden="true" style={{ verticalAlign: "-2px", color: "var(--warn)" }} /> {t("send.feeExceedsAmount", { fee: formatAmount(feeCustom), amount: formatAmount(amt) })}
           </p>
         )}
         <div className="confirm-row total">
@@ -7823,7 +7854,7 @@ function Send({
               {t("send.consolidateFirst")}
             </button>
           )}
-          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} disabled={busy} onClick={() => void doSend(fragmented, reservedHit)}>
+          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" disabled={busy} onClick={() => void doSend(fragmented, reservedHit)}>
             {busy ? (
               <>
                 <span className="spin" />{" "}
@@ -8633,13 +8664,7 @@ const History = memo(function History({
     return (
       <div className="card">
         <h2>{t("history.title")}</h2>
-        {chain === null && (
-          <div style={{ display: "grid", gap: 10 }}>
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="skel" style={{ height: 46 }} />
-            ))}
-          </div>
-        )}
+        <SkeletonRows loading={chain === null} rows={5} label={t("app.loading")} />
         {arrivingZkas > 0 ? (
           <ArrivingRow amount={arrivingZkas} />
         ) : (
@@ -8773,7 +8798,7 @@ const History = memo(function History({
       {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} />}
       {fresh && (
         <div className="sentbanner appear">
-          <span className="sent-check small">✓</span>
+          <span className="sent-check"><Check size={22} strokeWidth={2} aria-hidden="true" /></span>
           <div>
             <Trans i18nKey="history.sentPrivately" components={{ b: <b /> }} />
           </div>

@@ -4,8 +4,8 @@
     "signatureLabel": "Tandatangan (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "tandatangan tidak sah untuk alamat/mesej ini",
-    "valid": "✓ SAH: penandatangan mengawal alamat ini.",
-    "invalid": "✗ TIDAK SAH: {{reason}}",
+    "valid": "SAH: penandatangan mengawal alamat ini.",
+    "invalid": "TIDAK SAH: {{reason}}",
     "verify": "Sahkan",
     "title": "Sahkan mesej",
     "intro": "Berjalan sepenuhnya dalam pelayar anda. Tiada pelayan terlibat.",
@@ -106,7 +106,7 @@
     "memoSealed": "“{{memo}}” disulitkan dalam pembayaran. Penerima boleh membacanya, begitu juga sejarah anda sendiri.",
     "unlockLabel": "Frasa pemulihan · buka kunci tandatangan di sini",
     "unlockPlaceholder": "Frasa pemulihan 12 patah perkataan",
-    "warmingNote": "<b>⚡ Pembayaran pertama ini akan mengambil masa beberapa minit.</b> Dompet perlu mencari syiling anda dalam rangkaian sebelum boleh membelanjakannya. Ini berlaku sekali sahaja; pembayaran seterusnya hanya beberapa saat.",
+    "warmingNote": "<b>Pembayaran pertama ini akan mengambil masa beberapa minit.</b> Dompet perlu mencari syiling anda dalam rangkaian sebelum boleh membelanjakannya. Ini berlaku sekali sahaja; pembayaran seterusnya hanya beberapa saat.",
     "signedOnDevice": "Disahkan dan ditandatangani <b>pada peranti anda</b>, kemudian disiarkan. Biasanya mengambil <b>beberapa saat</b>.",
     "chooseSafely": "<b>Pilih dengan selamat:</b> penggabungan disyorkan. “Hantar berasingan” menyiarkan transaksi bebas; bahagian yang diterima tidak boleh dibatalkan secara automatik jika bahagian seterusnya gagal.",
     "back": "Kembali",
@@ -149,7 +149,7 @@
     "maturingHint": "Hanya {{spendable}} sedia dibelanjakan sekarang. {{maturing}} masih dalam perjalanan. Syiling boleh dibelanjakan kira-kira 10 minit selepas tiba, termasuk baki daripada pembayaran yang baru anda buat.",
     "notEnough": "Dana tidak cukup: {{spendable}} boleh belanja, perlukan {{need}} termasuk yuran sehingga {{maxFee}}.",
     "catchingUp": "Masih menyegerak dengan rangkaian. Anda boleh bayar selepas ia selesai, supaya dompet tahu semua syiling anda.",
-    "warmBanner": "<b>⚡ Pembayaran pertama anda akan mengambil masa beberapa minit.</b><br/>Mencari syiling anda berlaku sekali sahaja. Anda boleh mulakan pembayaran sekarang.",
+    "warmBanner": "<b>Pembayaran pertama anda akan mengambil masa beberapa minit.</b><br/>Mencari syiling anda berlaku sekali sahaja. Anda boleh mulakan pembayaran sekarang.",
     "reviewSend": "Semak hantaran",
     "waitingForSync": "Masih membaca rangkaian. Anda boleh hantar sebaik sahaja ia selesai menyegerak.",
     "unknownFailure": "Pembayaran ditolak dan dompet tidak dapat membaca sebabnya. Semak Sejarah sebelum mencuba lagi: jika pembayaran tersenarai di sana, ia telah dihantar.",
@@ -434,7 +434,12 @@
     "intro": "Gelap ialah lalai. Pilih cerah, atau ikut peranti anda.",
     "themeDark": "Gelap",
     "themeLight": "Cerah",
-    "themeMatch": "Ikut peranti"
+    "themeMatch": "Ikut peranti",
+    "accent": "Warna aksen",
+    "accentMint": "Pudina",
+    "accentIce": "Ais",
+    "accentLime": "Limau",
+    "accentViolet": "Ungu"
   },
   "signatures": {
     "title": "Tandatangan",
@@ -480,7 +485,7 @@
     "to": "Kepada",
     "receivedAt": "Diterima di",
     "transaction": "Transaksi",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "copyTxid": "Salin id transaksi",
     "copyAddress": "Salin alamat",
     "saveAsContact": "Simpan sebagai kenalan",
@@ -518,7 +523,7 @@
     "preparing": "Menyediakan…",
     "showViewKey": "Tunjuk kunci lihat",
     "qrAlt": "QR kunci lihat",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "copyViewKey": "Salin kunci lihat",
     "otherDevice": "Pada peranti lain: buka dompet → <b>Pantau dompet</b>, kemudian tampal kunci ini (atau imbas QR)."
   },
@@ -595,7 +600,7 @@
     "qrAlt": "QR permintaan bayaran",
     "enterAmount": "Masukkan jumlah",
     "shieldedRequest": "Permintaan peribadi",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "copyLink": "Salin pautan bayaran",
     "share": "Kongsi",
     "hint": "Dompet pembayar mengisi jumlah dan memo. Mereka masih boleh mengubahnya."
@@ -609,7 +614,7 @@
     "shielded": "Peribadi",
     "yourAddress": "Alamat peribadi anda",
     "tapToCopy": "Ketik untuk salin",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "copyAddress": "Salin alamat",
     "share": "Kongsi",
     "sealed": "Jumlah, pengirim, penerima: dimeterai.",
@@ -636,7 +641,7 @@
     "privateWarn": "Pastikan tiada sesiapa melihat skrin anda. Ketikan seterusnya memaparkan kunci perbelanjaan.",
     "privateReveal": "Saya di tempat peribadi. Dedahkan",
     "keepPrivate": "Rahsiakan ini. Sesiapa yang memilikinya boleh mengawal dana anda.",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "copy": "Salin",
     "hide": "Sembunyi"
   },
@@ -670,7 +675,7 @@
     "connectPillZk": "Sifar-pengetahuan",
     "connectPillSync": "Saat untuk segerak",
     "settingsAria": "Tetapan",
-    "backToWallet": "← Dompet",
+    "backToWallet": "Dompet",
     "overviewAria": "Baki dan tindakan dompet",
     "receiveAria": "Terima ZKAS",
     "receive": "Terima",
@@ -870,7 +875,7 @@
     "legacyWarn": "Dompet ini hanya wujud pada peranti ini. Tiada sandaran, tiada pemulihan.",
     "addressLabel": "Alamat peribadi anda",
     "seedLabel": "Kod pemulihan",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "copySeed": "Salin kod",
     "openWallet": "Buka dompet",
     "verifyTitle": "Semak sandaran anda",
@@ -1140,12 +1145,12 @@
   "networkGlobe": {
     "ambientCommitment": "komitmen nota ⊕ #{{blue}}",
     "ambientCommitmentBare": "komitmen syiling ⊕",
-    "ambientAnchor": "sinsemilla · anchor ✓",
+    "ambientAnchor": "sinsemilla · anchor",
     "ambientWork": "kHeavyHash · kerja langsung",
     "ambientRelay": "geganti transaksi peribadi",
     "ambientSealed": "{{txs}} pembayaran · jumlah dimeterai",
     "ambientSealedBare": "jumlah dimeterai",
-    "ambientPeers": "rakan: menyampai ✓",
+    "ambientPeers": "rakan: menyampai",
     "txInfo_one": "{{count}} tindakan orchard · bukti halo2 disahkan · digeganti",
     "txInfo_other": "{{count}} tindakan orchard · bukti halo2 disahkan · digeganti",
     "blockTag": "⬢ {{blue}} · {{txs}} pembayaran",
@@ -1631,7 +1636,7 @@
     "mandatory": "Wajib"
   },
   "detailShell": {
-    "back": "← Rangkaian",
+    "back": "Rangkaian",
     "loading": "Memuatkan…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "Transaksi",
     "includeMemo": "Sertakan nota peribadi dalam bukti",
     "copy": "Salin bukti",
-    "copied": "Disalin ✓",
+    "copied": "Disalin",
     "saveFile": "Simpan sebagai fail",
     "disclosureNote": "Sesiapa yang memegang bukti ini mengetahui satu pembayaran ini: penerima, jumlah, dan memo jika anda menyertakannya. Tiada yang lain.",
     "close": "Tutup",
@@ -2360,7 +2365,6 @@
     "blocked": "Disekat untuk laman ini dalam tetapan pelayar."
   },
   "fx": {
-    "sent": "Dihantar",
     "received": "Diterima"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Nilai hari ini",
     "historyNote": "Nilai di sebelah jumlah adalah pada kadar hari ini.",
     "rateFrom": "kadar {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Getaran",
+    "detail": "Getaran pendek apabila anda mengetik, dan corak getaran apabila bayaran dihantar atau diterima."
   }
 }

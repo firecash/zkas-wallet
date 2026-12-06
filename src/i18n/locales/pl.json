@@ -23,7 +23,7 @@
     "maturingHint": "Tylko {{spendable}} jest teraz gotowe do wydania. {{maturing}} jeszcze dociera. Monety można wydać około 10 minut po dotarciu, także resztę z płatności, którą właśnie wykonano.",
     "notEnough": "Za mało środków: {{spendable}} dostępne, potrzeba {{need}} z opłatą do {{maxFee}}.",
     "catchingUp": "Portfel wciąż nadrabia stan sieci. Zapłacisz, gdy skończy, aby portfel znał wszystkie twoje monety.",
-    "warmBanner": "<b>⚡ Pierwsza płatność zajmie kilka minut.</b><br/>Odnajdywanie monet odbywa się raz. Możesz rozpocząć płatność już teraz.",
+    "warmBanner": "<b>Pierwsza płatność zajmie kilka minut.</b><br/>Odnajdywanie monet odbywa się raz. Możesz rozpocząć płatność już teraz.",
     "reviewSend": "Sprawdź przelew",
     "needSeed": "To urządzenie nie ma jeszcze klucza tego portfela. Wpisz frazę odzyskiwania raz, aby odblokować wysyłanie.",
     "wrongSeed": "Ta fraza odzyskiwania należy do innego portfela, więc nie odblokowuje tego. Sprawdź, który portfel przywracasz, albo przełącz się na portfel, do którego należy.",
@@ -45,7 +45,7 @@
     "memoSealed": "„{{memo}}” jest zaszyfrowane w płatności. Odczyta to odbiorca, a także twoja własna historia.",
     "unlockLabel": "Fraza odzyskiwania · odblokowuje podpisywanie",
     "unlockPlaceholder": "Twoja 12-wyrazowa fraza odzyskiwania",
-    "warmingNote": "<b>⚡ Ta pierwsza płatność zajmie kilka minut.</b> Portfel musi odnaleźć twoje monety w sieci, zanim będzie mógł je wydać. Robi to raz; kolejne płatności trwają sekundy.",
+    "warmingNote": "<b>Ta pierwsza płatność zajmie kilka minut.</b> Portfel musi odnaleźć twoje monety w sieci, zanim będzie mógł je wydać. Robi to raz; kolejne płatności trwają sekundy.",
     "signedOnDevice": "Zweryfikowane i podpisane <b>na Twoim urządzeniu</b>, a następnie rozgłoszone. Zwykle trwa <b>kilka sekund</b>.",
     "chooseSafely": "<b>Wybierz bezpiecznie:</b> zalecana konsolidacja. „Wyślij w częściach” rozgłasza niezależne transakcje; zaakceptowanych części nie można automatycznie cofnąć, jeśli późniejsza część się nie powiedzie.",
     "back": "Wstecz",
@@ -123,8 +123,8 @@
     "signatureLabel": "Podpis (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "podpis nie zgadza się dla tego adresu/wiadomości",
-    "valid": "✓ WAŻNY: podpisujący kontroluje ten adres.",
-    "invalid": "✗ NIEWAŻNY: {{reason}}",
+    "valid": "WAŻNY: podpisujący kontroluje ten adres.",
+    "invalid": "NIEWAŻNY: {{reason}}",
     "verify": "Weryfikuj"
   },
   "history": {
@@ -384,7 +384,7 @@
     "to": "Do",
     "receivedAt": "Otrzymane na",
     "transaction": "Transakcja",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "copyTxid": "Kopiuj ID transakcji",
     "copyAddress": "Kopiuj adres",
     "saveAsContact": "Zapisz jako kontakt",
@@ -413,7 +413,7 @@
     "preparing": "Przygotowywanie…",
     "showViewKey": "Pokaż klucz podglądu",
     "qrAlt": "QR klucza podglądu",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "copyViewKey": "Kopiuj klucz podglądu",
     "otherDevice": "Na drugim urządzeniu: otwórz portfel → <b>Obserwuj portfel</b>, następnie wklej ten klucz (lub zeskanuj QR)."
   },
@@ -534,7 +534,7 @@
     "qrAlt": "Kod QR żądania płatności",
     "enterAmount": "Wpisz kwotę",
     "shieldedRequest": "Prywatne żądanie",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "copyLink": "Kopiuj link do płatności"
   },
   "receive": {
@@ -546,7 +546,7 @@
     "shielded": "Prywatny",
     "yourAddress": "Twój prywatny adres",
     "tapToCopy": "Dotknij, by skopiować",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "copyAddress": "Kopiuj adres",
     "share": "Udostępnij",
     "sealed": "Kwoty, nadawca, odbiorca: zapieczętowane.",
@@ -573,7 +573,7 @@
     "privateWarn": "Upewnij się, że nikt nie widzi ekranu. Następne dotknięcie pokaże klucz wydawania.",
     "privateReveal": "Jestem w prywatnym miejscu. Pokaż",
     "keepPrivate": "Trzymaj to w tajemnicy. Ktokolwiek to ma, kontroluje twoje środki.",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "copy": "Kopiuj",
     "hide": "Ukryj"
   },
@@ -591,7 +591,12 @@
     "intro": "Domyślnie ciemny. Wybierz jasny albo zgodnie z urządzeniem.",
     "themeDark": "Ciemny",
     "themeLight": "Jasny",
-    "themeMatch": "Jak urządzenie"
+    "themeMatch": "Jak urządzenie",
+    "accent": "Kolor akcentu",
+    "accentMint": "Miętowy",
+    "accentIce": "Lodowy",
+    "accentLime": "Limonkowy",
+    "accentViolet": "Fioletowy"
   },
   "signatures": {
     "title": "Podpisy",
@@ -678,7 +683,7 @@
     "connectPillZk": "Zero-knowledge",
     "connectPillSync": "Sekundy do synchronizacji",
     "settingsAria": "Ustawienia",
-    "backToWallet": "← Portfel",
+    "backToWallet": "Portfel",
     "overviewAria": "Saldo i akcje portfela",
     "receiveAria": "Odbierz ZKAS",
     "receive": "Odbierz",
@@ -854,7 +859,7 @@
     "legacyWarn": "Ten portfel istnieje tylko na tym urządzeniu. Brak kopii zapasowej = brak odzyskiwania.",
     "addressLabel": "Twój prywatny adres",
     "seedLabel": "Kod odzyskiwania",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "copySeed": "Kopiuj kod",
     "openWallet": "Otwórz portfel",
     "verifyTitle": "Sprawdź kopię zapasową",
@@ -1196,12 +1201,12 @@
   "networkGlobe": {
     "ambientCommitment": "zobowiązanie noty ⊕ #{{blue}}",
     "ambientCommitmentBare": "zobowiązanie monety ⊕",
-    "ambientAnchor": "sinsemilla · kotwica ✓",
+    "ambientAnchor": "sinsemilla · kotwica",
     "ambientWork": "kHeavyHash · bieżąca praca",
     "ambientRelay": "przekaz prywatnej transakcji",
     "ambientSealed": "Płatności: {{txs}} · kwoty zapieczętowane",
     "ambientSealedBare": "kwoty zapieczętowane",
-    "ambientPeers": "równorzędni: przekazują ✓",
+    "ambientPeers": "równorzędni: przekazują",
     "txInfo_one": "{{count}} akcja orchard · dowód halo2 zweryfikowany · przekazano",
     "txInfo_other": "{{count}} akcje orchard · dowód halo2 zweryfikowany · przekazano",
     "blockTag": "⬢ {{blue}} · płatności: {{txs}}",
@@ -1693,7 +1698,7 @@
     "mandatory": "Wymagane"
   },
   "detailShell": {
-    "back": "← Sieć",
+    "back": "Sieć",
     "loading": "Ładowanie…"
   },
   "lockScreen": {
@@ -1900,7 +1905,7 @@
     "tx": "Transakcja",
     "includeMemo": "Dołącz prywatną notatkę do dowodu",
     "copy": "Kopiuj dowód",
-    "copied": "Skopiowano ✓",
+    "copied": "Skopiowano",
     "saveFile": "Zapisz jako plik",
     "disclosureNote": "Kto ma ten dowód, poznaje tę jedną płatność: odbiorcę, kwotę i notatkę, jeśli ją dołączono. Nic więcej.",
     "close": "Zamknij",
@@ -2390,7 +2395,6 @@
     "blocked": "Zablokowane dla tej strony w ustawieniach przeglądarki."
   },
   "fx": {
-    "sent": "Wysłano",
     "received": "Otrzymano"
   },
   "animSetting": {
@@ -2648,5 +2652,9 @@
     "todayTitle": "Dzisiejsza wartość",
     "historyNote": "Wartości obok kwot są według dzisiejszego kursu.",
     "rateFrom": "kurs z {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Wibracje",
+    "detail": "Krótka wibracja przy dotknięciu oraz wzór, gdy płatność zostaje wysłana lub odebrana."
   }
 }

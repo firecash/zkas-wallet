@@ -4,8 +4,8 @@
     "signatureLabel": "İmza (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "imza bu adres/mesaj için geçerli değil",
-    "valid": "✓ GEÇERLİ: imzalayan bu adresi kontrol ediyor.",
-    "invalid": "✗ GEÇERSİZ: {{reason}}",
+    "valid": "GEÇERLİ: imzalayan bu adresi kontrol ediyor.",
+    "invalid": "GEÇERSİZ: {{reason}}",
     "verify": "Doğrula",
     "title": "Mesajı doğrula",
     "intro": "Tamamen tarayıcında çalışır. Sunucu kullanılmaz.",
@@ -92,7 +92,7 @@
     "maturingHint": "Şu an yalnızca {{spendable}} harcanabilir. {{maturing}} hâlâ geliyor. Coin'ler, geldikten yaklaşık 10 dakika sonra harcanabilir olur; az önce yaptığın bir ödemenin para üstü de buna dahil.",
     "notEnough": "Yetersiz bakiye: {{spendable}} harcanabilir, {{need}} gerekli ({{maxFee}} ücret dahil).",
     "catchingUp": "Ağa hâlâ yetişiliyor. Tamamlandığında ödeme yapabilirsin, böylece cüzdan tüm coin'lerini bilir.",
-    "warmBanner": "<b>⚡ İlk ödemen birkaç dakika sürecek.</b><br/>Coin'lerinin bulunması bir kez olur. Ödemeyi şimdi başlatabilirsin.",
+    "warmBanner": "<b>İlk ödemen birkaç dakika sürecek.</b><br/>Coin'lerinin bulunması bir kez olur. Ödemeyi şimdi başlatabilirsin.",
     "reviewSend": "Gönderimi incele",
     "needSeed": "Bu cihazda henüz bu cüzdanın anahtarı yok. Göndermeyi etkinleştirmek için kurtarma ifadenizi bir kez girin.",
     "wrongSeed": "Bu kurtarma ifadesi başka bir cüzdana ait, bu yüzden bu cüzdanı açmaz. Hangi cüzdanı geri yüklediğinizi kontrol edin veya ifadenin ait olduğu cüzdana geçin.",
@@ -114,7 +114,7 @@
     "memoSealed": "“{{memo}}” ödemenin içinde şifreli. Alıcı okuyabilir, kendi geçmişiniz de okuyabilir.",
     "unlockLabel": "Kurtarma ifadesi · imzalamayı açar",
     "unlockPlaceholder": "12 kelimelik kurtarma ifadeniz",
-    "warmingNote": "<b>⚡ İlk ödeme birkaç dakika sürecek.</b> Cüzdan, coin'lerinizi harcamadan önce onları ağda bulmalı. Bu bir kez yapılır; sonraki ödemeler saniyeler sürer.",
+    "warmingNote": "<b>İlk ödeme birkaç dakika sürecek.</b> Cüzdan, coin'lerinizi harcamadan önce onları ağda bulmalı. Bu bir kez yapılır; sonraki ödemeler saniyeler sürer.",
     "signedOnDevice": "<b>Cihazınızda</b> doğrulandı ve imzalandı, ardından yayınlandı. Genelde <b>birkaç saniye</b> sürer.",
     "chooseSafely": "<b>Güvenli seçin:</b> birleştirme önerilir. “Parçalara böl” bağımsız işlemler yayınlar; kabul edilen parçalar sonraki parça başarısız olursa otomatik geri alınamaz.",
     "back": "Geri",
@@ -410,7 +410,7 @@
     "to": "Alıcı",
     "receivedAt": "Alındığı adres",
     "transaction": "İşlem",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "copyTxid": "İşlem kimliğini kopyala",
     "copyAddress": "Adresi kopyala",
     "saveAsContact": "Kişi olarak kaydet",
@@ -448,7 +448,7 @@
     "preparing": "Hazırlanıyor…",
     "showViewKey": "Görüntüleme anahtarını göster",
     "qrAlt": "Görüntüleme anahtarı QR",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "copyViewKey": "Görüntüleme anahtarını kopyala",
     "otherDevice": "Diğer cihazda: cüzdanı aç → <b>Cüzdanı izle</b>, ardından bu anahtarı yapıştırın (veya QR'ı tarayın)."
   },
@@ -524,7 +524,12 @@
     "intro": "Varsayılan koyudur. Açık seçin veya cihazınızın ayarını izleyin.",
     "themeDark": "Koyu",
     "themeLight": "Açık",
-    "themeMatch": "Cihaza uy"
+    "themeMatch": "Cihaza uy",
+    "accent": "Vurgu rengi",
+    "accentMint": "Nane",
+    "accentIce": "Buz",
+    "accentLime": "Misket limonu",
+    "accentViolet": "Mor"
   },
   "signatures": {
     "title": "İmzalar",
@@ -595,7 +600,7 @@
     "qrAlt": "ödeme talebi QR",
     "enterAmount": "Bir miktar girin",
     "shieldedRequest": "Özel talep",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "copyLink": "Ödeme bağlantısını kopyala",
     "share": "Paylaş",
     "hint": "Ödeyenin cüzdanı miktarı ve notu doldurur. Yine de değiştirebilirler."
@@ -609,7 +614,7 @@
     "shielded": "Özel",
     "yourAddress": "Özel adresiniz",
     "tapToCopy": "Kopyalamak için dokun",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "copyAddress": "Adresi kopyala",
     "share": "Paylaş",
     "sealed": "Miktar, gönderen, alıcı: mühürlü.",
@@ -636,7 +641,7 @@
     "privateWarn": "Kimsenin ekranınızı göremediğinden emin olun. Son dokunuş harcama anahtarınızı gösterir.",
     "privateReveal": "Yalnızım. Göster",
     "keepPrivate": "Bunu gizli tutun. Sahip olan herkes fonlarınızı kontrol eder.",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "copy": "Kopyala",
     "hide": "Gizle"
   },
@@ -670,7 +675,7 @@
     "connectPillZk": "Sıfır bilgi",
     "connectPillSync": "Saniyeler içinde eşitlenir",
     "settingsAria": "Ayarlar",
-    "backToWallet": "← Cüzdan",
+    "backToWallet": "Cüzdan",
     "overviewAria": "Cüzdan bakiyesi ve işlemler",
     "receiveAria": "ZKAS al",
     "receive": "Al",
@@ -844,7 +849,7 @@
     "legacyWarn": "Bu cüzdan yalnızca bu cihazda var. Yedek yok, kurtarma yok.",
     "addressLabel": "Özel adresiniz",
     "seedLabel": "Kurtarma kodu",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "copySeed": "Kodu kopyala",
     "openWallet": "Cüzdanı aç",
     "verifyTitle": "Yedeğinizi kontrol edin",
@@ -1106,12 +1111,12 @@
   "networkGlobe": {
     "ambientCommitment": "not taahhüdü ⊕ #{{blue}}",
     "ambientCommitmentBare": "jeton taahhüdü ⊕",
-    "ambientAnchor": "sinsemilla · çapa ✓",
+    "ambientAnchor": "sinsemilla · çapa",
     "ambientWork": "kHeavyHash · canlı iş",
     "ambientRelay": "özel işlem aktarımı",
     "ambientSealed": "{{txs}} ödeme · miktarlar mühürlü",
     "ambientSealedBare": "miktarlar mühürlendi",
-    "ambientPeers": "eşler: aktarılıyor ✓",
+    "ambientPeers": "eşler: aktarılıyor",
     "txInfo_one": "{{count}} orchard eylemi · halo2 kanıtı doğrulandı · aktarıldı",
     "txInfo_other": "{{count}} orchard eylemi · halo2 kanıtı doğrulandı · aktarıldı",
     "blockTag": "⬢ {{blue}} · {{txs}} ödeme",
@@ -1631,7 +1636,7 @@
     "mandatory": "Zorunlu"
   },
   "detailShell": {
-    "back": "← Ağ",
+    "back": "Ağ",
     "loading": "Yükleniyor…"
   },
   "lockScreen": {
@@ -1872,7 +1877,7 @@
     "tx": "İşlem",
     "includeMemo": "Kanıta özel notu dahil et",
     "copy": "Kanıtı kopyala",
-    "copied": "Kopyalandı ✓",
+    "copied": "Kopyalandı",
     "saveFile": "Dosya olarak kaydet",
     "disclosureNote": "Bu kanıtı elinde bulunduran kişi yalnızca bu ödemeyi öğrenir: alıcıyı, miktarı ve eklediyseniz notu. Başka hiçbir şeyi değil.",
     "close": "Kapat",
@@ -2360,7 +2365,6 @@
     "blocked": "Bu site için tarayıcı ayarlarında engellendi."
   },
   "fx": {
-    "sent": "Gönderildi",
     "received": "Alındı"
   },
   "animSetting": {
@@ -2618,5 +2622,9 @@
     "todayTitle": "Bugünkü değer",
     "historyNote": "Tutarların yanındaki değerler bugünkü kurdandır.",
     "rateFrom": "{{date}} kuru"
+  },
+  "hapticSetting": {
+    "title": "Titreşim",
+    "detail": "Dokunduğunuzda kısa bir titreşim, bir ödeme gönderildiğinde veya alındığında ise bir titreşim deseni."
   }
 }

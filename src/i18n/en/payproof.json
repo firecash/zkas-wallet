@@ -8,7 +8,7 @@
     "tx": "Transaction",
     "includeMemo": "Include the private note in the proof",
     "copy": "Copy proof",
-    "copied": "Copied ✓",
+    "copied": "Copied",
     "saveFile": "Save as file",
     "disclosureNote": "Whoever holds this proof learns this one payment: the recipient, the amount, and the note if you included it. Nothing else.",
     "close": "Close",

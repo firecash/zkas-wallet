@@ -4,8 +4,8 @@
     "signatureLabel": "Firma (hex)",
     "signaturePlaceholder": "fvk‖sig hex…",
     "reasonMismatch": "la firma non corrisponde a questo indirizzo/messaggio",
-    "valid": "✓ VALIDA: il firmatario controlla questo indirizzo.",
-    "invalid": "✗ NON VALIDA: {{reason}}",
+    "valid": "VALIDA: il firmatario controlla questo indirizzo.",
+    "invalid": "NON VALIDA: {{reason}}",
     "verify": "Verifica",
     "title": "Verifica messaggio",
     "intro": "Funziona interamente nel browser. Nessun server coinvolto.",
@@ -90,7 +90,7 @@
     "memoSealed": "“{{memo}}” è cifrato nel pagamento. Il destinatario può leggerlo, e anche la tua cronologia.",
     "unlockLabel": "Frase di recupero · sblocca firma qui",
     "unlockPlaceholder": "Frase di recupero di 12 parole",
-    "warmingNote": "<b>⚡ Il primo pagamento richiede qualche minuto.</b> Il portafoglio deve localizzare le tue monete sulla rete prima di spenderle. Lo fa una sola volta; i pagamenti successivi richiedono secondi.",
+    "warmingNote": "<b>Il primo pagamento richiede qualche minuto.</b> Il portafoglio deve localizzare le tue monete sulla rete prima di spenderle. Lo fa una sola volta; i pagamenti successivi richiedono secondi.",
     "signedOnDevice": "Verificato e firmato <b>sul dispositivo</b>, poi trasmesso. Di solito richiede <b>pochi secondi</b>.",
     "chooseSafely": "<b>Scegli con cautela:</b> il consolidamento è consigliato. “Invia in parti” trasmette transazioni indipendenti; le parti accettate non possono essere annullate se una successiva fallisce.",
     "back": "Indietro",
@@ -133,7 +133,7 @@
     "maturingHint": "Solo {{spendable}} è spendibile ora. {{maturing}} sta ancora arrivando. Le monete diventano spendibili circa 10 minuti dopo l'arrivo, incluso il resto di un pagamento appena fatto.",
     "notEnough": "Fondi insufficienti: {{spendable}} spendibili, servono {{need}} incl. fino a {{maxFee}} di commissione.",
     "catchingUp": "Ancora in aggiornamento con la rete. Potrai pagare quando finisce, così il portafoglio conosce tutte le tue monete.",
-    "warmBanner": "<b>⚡ Il primo pagamento richiederà qualche minuto.</b><br/>La ricerca delle tue monete avviene una volta sola. Puoi avviare il pagamento ora.",
+    "warmBanner": "<b>Il primo pagamento richiederà qualche minuto.</b><br/>La ricerca delle tue monete avviene una volta sola. Puoi avviare il pagamento ora.",
     "reviewSend": "Rivedi invio",
     "waitingForSync": "Lettura della rete in corso. Puoi inviare appena è aggiornata.",
     "unknownFailure": "Pagamento rifiutato e il portafoglio non riesce a leggerne il motivo. Controlla la Cronologia prima di riprovare: se il pagamento è elencato lì, è partito.",
@@ -455,7 +455,7 @@
     "to": "A",
     "receivedAt": "Ricevuto il",
     "transaction": "Transazione",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "copyTxid": "Copia ID transazione",
     "copyAddress": "Copia indirizzo",
     "saveAsContact": "Salva come contatto",
@@ -500,7 +500,12 @@
     "intro": "Scuro è predefinito. Scegli chiaro, o segui il dispositivo.",
     "themeDark": "Scuro",
     "themeLight": "Chiaro",
-    "themeMatch": "Come il dispositivo"
+    "themeMatch": "Come il dispositivo",
+    "accent": "Colore d'accento",
+    "accentMint": "Menta",
+    "accentIce": "Ghiaccio",
+    "accentLime": "Lime",
+    "accentViolet": "Viola"
   },
   "signatures": {
     "title": "Firme",
@@ -552,7 +557,7 @@
     "preparing": "Preparazione…",
     "showViewKey": "Mostra chiave di sola lettura",
     "qrAlt": "QR chiave di sola lettura",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "copyViewKey": "Copia chiave di sola lettura",
     "otherDevice": "Sull'altro dispositivo: apri il portafoglio → <b>Osserva un portafoglio</b>, poi incolla questa chiave (o scansiona il QR)."
   },
@@ -598,7 +603,7 @@
     "qrAlt": "QR richiesta pagamento",
     "enterAmount": "Inserisci un importo",
     "shieldedRequest": "Richiesta privata",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "copyLink": "Copia link pagamento",
     "share": "Condividi",
     "hint": "Il portafoglio del pagatore inserisce importo e nota. Può ancora modificarli."
@@ -634,7 +639,7 @@
     "connectPillZk": "Zero-knowledge",
     "connectPillSync": "Secondi alla sinc.",
     "settingsAria": "Impostazioni",
-    "backToWallet": "← Portafoglio",
+    "backToWallet": "Portafoglio",
     "overviewAria": "Saldo e azioni portafoglio",
     "receiveAria": "Ricevi ZKAS",
     "receive": "Ricevi",
@@ -681,7 +686,7 @@
     "shielded": "Privato",
     "yourAddress": "Il tuo indirizzo privato",
     "tapToCopy": "Tocca per copiare",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "copyAddress": "Copia indirizzo",
     "share": "Condividi",
     "sealed": "Importi, mittente, destinatario: sigillati.",
@@ -708,7 +713,7 @@
     "privateWarn": "Assicurati che nessuno veda lo schermo. Al prossimo tocco apparirà la tua chiave di spesa.",
     "privateReveal": "Sono in un luogo privato. Mostra",
     "keepPrivate": "Tienilo privato. Chi lo possiede controlla i tuoi fondi.",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "copy": "Copia",
     "hide": "Nascondi"
   },
@@ -885,7 +890,7 @@
     "legacyWarn": "Questo portafoglio esiste solo su questo dispositivo. Nessun backup, nessun recupero.",
     "addressLabel": "Il tuo indirizzo privato",
     "seedLabel": "Codice di recupero",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "copySeed": "Copia codice",
     "openWallet": "Apri portafoglio",
     "verifyTitle": "Verifica il backup",
@@ -1185,12 +1190,12 @@
   "networkGlobe": {
     "ambientCommitment": "commitment nota ⊕ #{{blue}}",
     "ambientCommitmentBare": "impegno moneta ⊕",
-    "ambientAnchor": "sinsemilla · ancora ✓",
+    "ambientAnchor": "sinsemilla · ancora",
     "ambientWork": "kHeavyHash · lavoro live",
     "ambientRelay": "relay transazioni private",
     "ambientSealed": "{{txs}} pagamenti · importi sigillati",
     "ambientSealedBare": "importi sigillati",
-    "ambientPeers": "peer: relay ✓",
+    "ambientPeers": "peer: relay",
     "txInfo_one": "{{count}} azione orchard · prova halo2 verificata · relayata",
     "txInfo_other": "{{count}} azioni orchard · prova halo2 verificata · relayate",
     "blockTag": "⬢ {{blue}} · {{txs}} pagamenti",
@@ -1751,7 +1756,7 @@
     "mandatory": "Obbligatorio"
   },
   "detailShell": {
-    "back": "← Rete",
+    "back": "Rete",
     "loading": "Caricamento…"
   },
   "mainNav": {
@@ -1886,7 +1891,7 @@
     "tx": "Transazione",
     "includeMemo": "Includi la nota privata nella prova",
     "copy": "Copia prova",
-    "copied": "Copiato ✓",
+    "copied": "Copiato",
     "saveFile": "Salva come file",
     "disclosureNote": "Chiunque abbia questa prova conosce questo singolo pagamento: destinatario, importo e nota se l'hai inclusa. Nient'altro.",
     "close": "Chiudi",
@@ -2375,7 +2380,6 @@
     "blocked": "Bloccati per questo sito nelle impostazioni del browser."
   },
   "fx": {
-    "sent": "Inviato",
     "received": "Ricevuto"
   },
   "animSetting": {
@@ -2633,5 +2637,9 @@
     "todayTitle": "Valore di oggi",
     "historyNote": "I valori accanto agli importi sono al tasso di oggi.",
     "rateFrom": "tasso del {{date}}"
+  },
+  "hapticSetting": {
+    "title": "Vibrazione",
+    "detail": "Un breve tocco a ogni pressione e una sequenza quando un pagamento viene inviato o ricevuto."
   }
 }
