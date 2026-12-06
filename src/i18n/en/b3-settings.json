@@ -28,7 +28,7 @@
     "switch": "Switch",
     "move": "Move",
     "cancel": "Cancel",
-    "moveTitle": "Move your wallet to {{place}}?",
+    "moveTitle": "Move your wallet: {{place}}?",
     "thisComputerNode": "This computer's node",
     "nodeAddress": "Node address",
     "serverAddress": "Server address",
