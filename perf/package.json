@@ -1,0 +1,4 @@
+{
+  "//": "The speed harness is CommonJS (Playwright scripts run with plain node). See budget.mjs.",
+  "type": "commonjs"
+}
