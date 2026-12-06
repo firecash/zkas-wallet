@@ -1,0 +1,271 @@
+// The rows of History, out of App.tsx so they render only when what they show changes.
+//
+// Measured on a mid phone (4x CPU, A3 6 Dec): every History state change (opening a payment,
+// the eye, a filter) rendered every row again, and "Show all" mounted every row at once: 1.3 s
+// frozen at 500 rows, 17 s and 72,000 DOM nodes at 5,000. Here each row is its own memoised
+// component, the day grouping is computed once per list, and "Show all" mounts WINDOW rows and
+// adds the next WINDOW as the end of the list nears the screen.
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, Combine, Pickaxe, SquareCheck } from "lucide-react";
+import type { ChainHistoryRow } from "./api";
+import { loadStatusCache } from "./api";
+import { formatAmount } from "./i18n";
+import { MASK } from "./hidebal";
+import { fmtFiat, type ZkasPrice } from "./price";
+import { isConsolidationRow, usableTime, type VoteAction } from "./history";
+import { groupByDay } from "./historyGroups";
+import type { LocalTx } from "./localtx";
+import { VoteRowContent, type VoteRow } from "./VoteActivityView";
+import { CONF_RECENT_RETRY_MS } from "./lib/constants";
+
+export type HistoryChainRow = ChainHistoryRow & { voteAction?: VoteAction; votePoll?: string; voteTxids?: string[] };
+export type HistoryListRow = { t: "device"; ts: number; tx: LocalTx } | { t: "chain"; ts: number; daaScore: number; row: HistoryChainRow };
+export type HistoryDetailRow = ChainHistoryRow & { confs?: number };
+
+/** Contacts and labels, answered from memory (built by History once per label revision). */
+export interface HistoryLookups {
+  name: (address: string | null | undefined, fallback: string) => string;
+  label: (txid: string) => string;
+}
+
+/** App-level helpers the rows use. Pass one module-level object so it never changes identity. */
+export interface HistoryFormat {
+  confBadge: (tx: LocalTx) => string;
+  fmtClock: (ms: number) => string;
+  dayLabel: (dayStartMs: number | null) => string;
+  localTxToRow: (tx: LocalTx) => HistoryDetailRow;
+}
+
+/** Rows mounted per step once "Show all" is on. */
+export const HISTORY_WINDOW = 100;
+
+// A row is for recognising a payment, not verifying one: prefix, six characters, five.
+function rowAddr(a: string): string {
+  const s = a.trim();
+  const c = s.indexOf(":") + 1;
+  // Word joiners keep the shortened address one piece when the title wraps (Russian at a large
+  // font broke it after the ellipsis, leaving "dltsh" alone on the next line).
+  return s.length > c + 14 ? `${s.slice(0, c + 6)}⁠…⁠${s.slice(-5)}` : s;
+}
+
+interface RowProps {
+  item: HistoryListRow;
+  hide: boolean;
+  price: ZkasPrice | null;
+  fresh: boolean;
+  lookups: HistoryLookups;
+  fmt: HistoryFormat;
+  t: TFunction;
+  voteAddress: string | undefined;
+  onOpen: (row: HistoryDetailRow) => void;
+}
+
+function AmountCol({ neg, zkas, hide, price, t }: { neg: boolean; zkas: number; hide: boolean; price: ZkasPrice | null; t: TFunction }) {
+  const fiat = hide ? null : fmtFiat(zkas, price);
+  return (
+    <span className="txrow-amtcol">
+      <span className={"txrow-amt " + (neg ? "neg" : "pos")}>
+        <bdi dir="ltr">
+          {hide ? MASK : `${neg ? "−" : "+"} ${formatAmount(zkas)}`}
+          {!hide && <span className="tx-unit"> ZKAS</span>}
+        </bdi>
+      </span>
+      {fiat ? <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fiat}</span> : null}
+    </span>
+  );
+}
+
+function MetaLine({ state, when, memo, hide, t }: { state: string; when: string; memo?: string | null; hide: boolean; t: TFunction }) {
+  return (
+    <span className="tx-meta">
+      {state && <span className="tx-state">{state}</span>}
+      {state && " · "}
+      {when}
+      {memo && !hide ? <> · <span className="memo" dir="auto">{t("history.memoQuoted", { memo })}</span></> : null}
+    </span>
+  );
+}
+
+/** One History row. Memoised: it renders again only when its own row, the eye, the price, the language or the labels change. */
+export const HistoryRow = memo(function HistoryRow({ item, hide, price, fresh, lookups, fmt, t, voteAddress, onOpen }: RowProps) {
+  // With amounts sealed, a row also keeps who and why to itself.
+  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) }));
+  if (item.t === "device") {
+    const tx = item.tx;
+    const confs = tx.confs ?? 0;
+    // "Confirming" until the network has settled it; a payment not yet in a block says so.
+    const state = confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : fmt.confBadge(tx);
+    const label = lookups.label(tx.txid);
+    return (
+      <button type="button" className={"txrow" + (fresh ? " fresh" : "")} onClick={() => onOpen(fmt.localTxToRow(tx))}>
+        <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
+        <span className="tx-body">
+          <span className="tx-title">{sentTitle(tx.to)}</span>
+          <MetaLine state={state} when={fmt.fmtClock(tx.ts)} memo={tx.memo} hide={hide} t={t} />
+          {label && !hide && <span className="txrow-label">{label}</span>}
+        </span>
+        <AmountCol neg zkas={tx.amountFc} hide={hide} price={price} t={t} />
+      </button>
+    );
+  }
+  const r = item.row;
+  const when = usableTime(r.timestamp) ? fmt.fmtClock(r.timestamp) : t("history.daa", { daa: r.daaScore });
+  if (r.voteAction) {
+    return (
+      <button type="button" className="txrow txrow-vote-row" onClick={() => onOpen(r)}>
+        <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
+        <span className="tx-body">
+          <VoteRowContent row={r as VoteRow} address={voteAddress} f={{ time: when, fee: formatAmount(r.feeSompi / 1e8), hidden: hide }} />
+        </span>
+      </button>
+    );
+  }
+  const merge = isConsolidationRow(r);
+  // A consolidation moves value to yourself, so what actually LEFT the wallet is the fee.
+  const zkas = merge ? r.feeSompi / 1e8 : r.amountZkas;
+  const neg = r.kind === "sent";
+  const label = lookups.label(r.txid);
+  return (
+    <button type="button" className="txrow" onClick={() => onOpen(r)}>
+      <span className={"tx-ico " + (merge ? "merge" : r.kind === "coinbase" ? "mined" : neg ? "sent" : "recv")} aria-hidden="true">
+        {merge ? <Combine size={18} /> : r.kind === "coinbase" ? <Pickaxe size={18} /> : neg ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
+      </span>
+      <span className="tx-body">
+        <span className="tx-title">
+          {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? sentTitle(r.recipient) : t("txDetail.kindReceived")}
+        </span>
+        <MetaLine state="" when={when} memo={merge ? null : r.memo} hide={hide} t={t} />
+        {label && !hide && <span className="txrow-label">{label}</span>}
+      </span>
+      <AmountCol neg={neg} zkas={zkas} hide={hide} price={price} t={t} />
+    </button>
+  );
+});
+
+/// Stable keys: `txid:kind:n`, n counting earlier rows with the same txid and kind (one payment
+/// can bring several notes). The list index used before changed every key whenever a new row
+/// arrived on top, so React remounted the whole list on each new payment.
+function rowKeys(rows: HistoryListRow[]): string[] {
+  const seen = new Map<string, number>();
+  return rows.map((row) => {
+    const base = row.t === "device" ? `d:${row.tx.txid}` : `${row.row.txid}:${row.row.kind}`;
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n ? `${base}:${n}` : base;
+  });
+}
+
+export const HistoryList = memo(function HistoryList({
+  rows,
+  limit,
+  resetKey,
+  foldVotes,
+  hide,
+  price,
+  justSent,
+  lookups,
+  fmt,
+  onOpen,
+}: {
+  /** Every row that matches, newest first. */
+  rows: HistoryListRow[];
+  /** At most this many are shown ("Show all" passes Infinity: then windows of HISTORY_WINDOW). */
+  limit: number;
+  /** A new search or filter starts from the first window again. */
+  resetKey: string;
+  /** Fold each day's votes into one row (not while the Votes filter is on). */
+  foldVotes: boolean;
+  hide: boolean;
+  price: ZkasPrice | null;
+  justSent: string | null | undefined;
+  lookups: HistoryLookups;
+  fmt: HistoryFormat;
+  onOpen: (row: HistoryDetailRow) => void;
+}) {
+  const { t } = useTranslation();
+  // Days whose folded "Votes" row is open.
+  const [openVotes, setOpenVotes] = useState<Set<string>>(() => new Set());
+  // Without IntersectionObserver (old WebViews, tests) nothing would ever add a window: show all.
+  const canWindow = typeof IntersectionObserver !== "undefined";
+  const [windowed, setWindowed] = useState(HISTORY_WINDOW);
+  const [lastReset, setLastReset] = useState(resetKey);
+  if (lastReset !== resetKey) {
+    setLastReset(resetKey);
+    setWindowed(HISTORY_WINDOW);
+  }
+  const count = Number.isFinite(limit) ? limit : canWindow ? windowed : rows.length;
+  const shown = useMemo(() => rows.slice(0, count), [rows, count]);
+  const keys = useMemo(() => rowKeys(shown), [shown]);
+  const groups = useMemo(
+    () => groupByDay(shown, (x) => x.ts, (x) => foldVotes && x.t === "chain" && !!x.row.voteAction),
+    [shown, foldVotes],
+  );
+  // Read once per list, not once per vote row (each read parses the cached status).
+  const voteAddress = useMemo(() => (shown.some((x) => x.t === "chain" && x.row.voteAction) ? loadStatusCache()?.address ?? undefined : undefined), [shown]);
+
+  const more = useRef<HTMLDivElement | null>(null);
+  const hasMore = !Number.isFinite(limit) && canWindow && count < rows.length;
+  useEffect(() => {
+    const el = more.current;
+    if (!hasMore || !el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setWindowed((n) => n + HISTORY_WINDOW);
+      },
+      { rootMargin: "1500px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, count]);
+
+  const row = (item: HistoryListRow, index: number) => (
+    <HistoryRow
+      key={keys[index]}
+      item={item}
+      hide={hide}
+      price={price}
+      fresh={item.t === "device" && item.tx.txid === justSent}
+      lookups={lookups}
+      fmt={fmt}
+      t={t}
+      voteAddress={voteAddress}
+      onOpen={onOpen}
+    />
+  );
+  return (
+    <>
+      {groups.map((g) => (
+        <Fragment key={g.key}>
+          <div className="txday" role="heading" aria-level={3}>{fmt.dayLabel(g.dayStart)}</div>
+          {g.items.map((it) => {
+            if (it.kind === "row") return row(it.item, it.index);
+            const open = openVotes.has(g.key);
+            const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0) / 1e8;
+            return (
+              <Fragment key={`votes-${g.key}`}>
+                <button
+                  type="button"
+                  className="txrow txrow-votes"
+                  aria-expanded={open}
+                  onClick={() => setOpenVotes((prev) => { const next = new Set(prev); if (next.has(g.key)) next.delete(g.key); else next.add(g.key); return next; })}
+                >
+                  <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
+                  <span className="tx-body">
+                    <span className="tx-title">{t("history.votesCount", { count: it.items.length })}</span>
+                    <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : formatAmount(fee) })}</span>
+                  </span>
+                  <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
+                </button>
+                {open && <div className="txvotes">{it.items.map((v) => row(v.item, v.index))}</div>}
+              </Fragment>
+            );
+          })}
+        </Fragment>
+      ))}
+      {/* Where the next window is fetched; the negative margin cancels the list gap. */}
+      {hasMore && <div ref={more} style={{ height: 1, marginTop: -8 }} aria-hidden="true" />}
+    </>
+  );
+});

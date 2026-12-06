@@ -67,7 +67,8 @@ describe("display agrees with the sort", () => {
   it("both row views use the same predicate, not a bare > 0", () => {
     // If the sort distrusts a timestamp but the row still prints it, the list shows a 2087
     // date on a row placed among the undated ones — worse than either choice alone.
-    const app = readFileSync("src/App.tsx", "utf8");
+    // The History rows live in HistoryList.tsx (moved out of App.tsx so they render on their own).
+    const app = readFileSync("src/App.tsx", "utf8") + readFileSync("src/HistoryList.tsx", "utf8");
     expect(app).not.toMatch(/\{r\.timestamp > 0 \? fmtTime/);
     expect(app).not.toMatch(/\{row\.timestamp > 0 \? fmtTime/);
     expect((app.match(/usableTime\((?:r|row)\.timestamp\)/g) ?? []).length).toBe(2);

@@ -5,7 +5,9 @@ import { markInteractive, observePollFailure, observeStatus, useScreenLog } from
 import i18n, { currentLanguage, formatAmount, formatDate, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
-import { groupByDay, relativeDay } from "./historyGroups";
+import { relativeDay } from "./historyGroups";
+import { HistoryList, type HistoryFormat } from "./HistoryList";
+import { useDeferredValue } from "react";
 import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -8799,6 +8801,8 @@ function ArrivingRow({ amount }: { amount: number }) {
 }
 
 type HistoryFilter = "all" | "received" | "sent" | "coinbase" | "votes";
+/** What the History rows need from this file; one object, so the memoised list never sees it change. */
+const HISTORY_FMT: HistoryFormat = { confBadge, fmtClock, dayLabel, localTxToRow };
 
 const History = memo(function History({
   txs,
@@ -8874,8 +8878,6 @@ const History = memo(function History({
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  // Days whose folded "Votes" row is open.
-  const [openVotes, setOpenVotes] = useState<Set<string>>(() => new Set());
   // Bumped when a label is saved or the address book changes: the only two events
   // after which the per-render lookup tables below need rebuilding.
   const [labelRevision, setLabelRevision] = useState(0);
@@ -9029,7 +9031,20 @@ const History = memo(function History({
   }, [chain?.rows, older, txs]);
   // Search covers what a person actually remembers about a payment: who, what it
   // was for, and roughly how much — not the txid they never read.
-  const needle = q.trim().toLowerCase();
+  // Deferred: the field answers each key at once and the list follows when the main thread is
+  // free (a key cost 300 ms at 500 rows on a mid phone while the filter ran inside it).
+  const needle = useDeferredValue(q).trim().toLowerCase();
+  // What each row can be found by, lowercased once per list rather than once per row per key.
+  const searchText = useMemo(
+    () =>
+      new Map(
+        allRows.map((r) => {
+          const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : r.voteAction ? (pollByPrefix(r.votePoll)?.title ?? "") : "";
+          return [r, [who.toLowerCase(), (r.memo ?? "").toLowerCase(), lookups.label(r.txid).toLowerCase(), r.amountZkas.toFixed(8), r.txid.toLowerCase()].join("\n")];
+        }),
+      ),
+    [allRows, lookups],
+  );
   // Memoised on their real inputs so the `merged` sort below only re-runs when
   // rows, filter or search change — not on every status tick.
   const chainRows = useMemo(
@@ -9037,16 +9052,9 @@ const History = memo(function History({
       allRows.filter((r) => {
         if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && r.kind !== kindFilter) return false;
         if (!needle) return true;
-        const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : r.voteAction ? (pollByPrefix(r.votePoll)?.title ?? "") : "";
-        return (
-          who.toLowerCase().includes(needle) ||
-          (r.memo ?? "").toLowerCase().includes(needle) ||
-          lookups.label(r.txid).toLowerCase().includes(needle) ||
-          r.amountZkas.toFixed(8).includes(needle) ||
-          r.txid.toLowerCase().includes(needle)
-        );
+        return (searchText.get(r) ?? "").includes(needle);
       }),
-    [allRows, kindFilter, needle, lookups],
+    [allRows, kindFilter, needle, searchText],
   );
   // Device-local sends the chain scan hasn't caught up to yet stay on top as
   // 0-conf rows; once the chain reports the same transaction AS A SEND, the chain
@@ -9093,7 +9101,6 @@ const History = memo(function History({
       ]),
     [pending, chainRows],
   );
-  const shownRows = showAll ? merged : merged.slice(0, HISTORY_PAGE);
 
   // Notes locked by sends still awaiting chain confirmation. Their value includes
   // the change coming back, so this is shown as "held", never as an amount sent —
@@ -9245,92 +9252,6 @@ const History = memo(function History({
       </div>
     );
   }
-  const signed = (neg: boolean, zkas: number) => (
-    <span className={"txrow-amt " + (neg ? "neg" : "pos")}>
-      <bdi dir="ltr">
-        {hide ? MASK : `${neg ? "−" : "+"} ${formatAmount(zkas)}`}
-        {!hide && <span className="tx-unit"> ZKAS</span>}
-      </bdi>
-    </span>
-  );
-  const amountCol = (neg: boolean, zkas: number) => (
-    <span className="txrow-amtcol">
-      {signed(neg, zkas)}
-      {!hide && fmtFiat(zkas, price) ? <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(zkas, price)}</span> : null}
-    </span>
-  );
-  // With amounts sealed, a row also keeps who and why to itself.
-  // A row is for recognising a payment, not verifying one: prefix, six characters, five.
-  const rowAddr = (a: string) => {
-    const s = a.trim();
-    const c = s.indexOf(":") + 1;
-    // Word joiners keep the shortened address one piece when the title wraps (Russian at a large
-    // font broke it after the ellipsis, leaving "dltsh" alone on the next line).
-    return s.length > c + 14 ? `${s.slice(0, c + 6)}\u2060…\u2060${s.slice(-5)}` : s;
-  };
-  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) }));
-  const metaLine = (state: string, when: string, memo?: string | null) => (
-    <span className="tx-meta">
-      {state && <span className="tx-state">{state}</span>}
-      {state && " · "}
-      {when}
-      {memo && !hide ? <> · <span className="memo" dir="auto">{t("history.memoQuoted", { memo })}</span></> : null}
-    </span>
-  );
-  const renderRow = (row: (typeof shownRows)[number], ri: number) => {
-    if (row.t === "device") {
-      const tx = row.tx;
-      const confs = tx.confs ?? 0;
-      // "Confirming" until the network has settled it; a payment not yet in a block says so.
-      const state = confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : confBadge(tx);
-      return (
-        <button key={tx.txid} type="button" className={"txrow" + (tx.txid === justSent ? " fresh" : "")} onClick={() => setDetail(localTxToRow(tx))}>
-          <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
-          <span className="tx-body">
-            <span className="tx-title">{sentTitle(tx.to)}</span>
-            {metaLine(state, fmtClock(tx.ts), tx.memo)}
-            {lookups.label(tx.txid) && !hide && <span className="txrow-label">{lookups.label(tx.txid)}</span>}
-          </span>
-          {amountCol(true, tx.amountFc)}
-        </button>
-      );
-    }
-    const r = row.row;
-    const when = usableTime(r.timestamp) ? fmtClock(r.timestamp) : t("history.daa", { daa: r.daaScore });
-    // Index included deliberately: one transaction can produce several rows of the same kind
-    // (multiple notes received in one payment), and duplicate keys make React reorder and
-    // remount rows, which is what made the list jump around as the poll replaced it.
-    const key = `${r.txid}:${r.kind}:${ri}`;
-    if (r.voteAction) {
-      return (
-        <button key={key} type="button" className="txrow txrow-vote-row" onClick={() => setDetail(r)}>
-          <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
-          <span className="tx-body">
-            <VoteRowContent row={r as VoteRow} address={loadStatusCache()?.address ?? undefined} f={{ time: when, fee: formatAmount(r.feeSompi / 1e8), hidden: hide }} />
-          </span>
-        </button>
-      );
-    }
-    const merge = isConsolidationRow(r);
-    // A consolidation moves value to yourself, so what actually LEFT the wallet is the fee.
-    const zkas = merge ? r.feeSompi / 1e8 : r.amountZkas;
-    const neg = r.kind === "sent";
-    return (
-      <button key={key} type="button" className="txrow" onClick={() => setDetail(r)}>
-        <span className={"tx-ico " + (merge ? "merge" : r.kind === "coinbase" ? "mined" : neg ? "sent" : "recv")} aria-hidden="true">
-          {merge ? <Combine size={18} /> : r.kind === "coinbase" ? <Pickaxe size={18} /> : neg ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
-        </span>
-        <span className="tx-body">
-          <span className="tx-title">
-            {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? sentTitle(r.recipient) : t("txDetail.kindReceived")}
-          </span>
-          {metaLine("", when, merge ? null : r.memo)}
-          {lookups.label(r.txid) && !hide && <span className="txrow-label">{lookups.label(r.txid)}</span>}
-        </span>
-        {amountCol(neg, zkas)}
-      </button>
-    );
-  };
   return (
     <div className="card history">
       {header}
@@ -9369,34 +9290,18 @@ const History = memo(function History({
       <div className="txlist">
         {/* Device-recorded sends the chain scan has not caught up to yet sit on top;
             `notYetOnChain` keeps the two sources from showing the same payment twice. */}
-        {groupByDay(shownRows, (x) => x.ts, (x) => x.t === "chain" && !!x.row.voteAction && kindFilter !== "votes").map((g) => (
-          <Fragment key={g.key}>
-            <div className="txday" role="heading" aria-level={3}>{dayLabel(g.dayStart)}</div>
-            {g.items.map((it) => {
-              if (it.kind === "row") return renderRow(it.item, it.index);
-              const open = openVotes.has(g.key);
-              const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0) / 1e8;
-              return (
-                <Fragment key={`votes-${g.key}`}>
-                  <button
-                    type="button"
-                    className="txrow txrow-votes"
-                    aria-expanded={open}
-                    onClick={() => setOpenVotes((prev) => { const next = new Set(prev); if (next.has(g.key)) next.delete(g.key); else next.add(g.key); return next; })}
-                  >
-                    <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
-                    <span className="tx-body">
-                      <span className="tx-title">{t("history.votesCount", { count: it.items.length })}</span>
-                      <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : formatAmount(fee) })}</span>
-                    </span>
-                    <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
-                  </button>
-                  {open && <div className="txvotes">{it.items.map((v) => renderRow(v.item, v.index))}</div>}
-                </Fragment>
-              );
-            })}
-          </Fragment>
-        ))}
+        <HistoryList
+          rows={merged}
+          limit={showAll ? Infinity : HISTORY_PAGE}
+          resetKey={`${kindFilter}|${needle}`}
+          foldVotes={kindFilter !== "votes"}
+          hide={hide}
+          price={price}
+          justSent={justSent}
+          lookups={lookups}
+          fmt={HISTORY_FMT}
+          onOpen={setDetail}
+        />
       </div>
       {/* The first page asks the daemon for HISTORY_PAGE rows, so "more" is also
           what it says it holds beyond them, not only what is on screen. */}
