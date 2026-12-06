@@ -23,7 +23,7 @@ function status() {
 let HIST = null, HISTN = -1;
 function history(limit, offset) {
   if (HISTN !== S.rows) {
-    const T = Date.now(); const rows = [];
+    const T = +(process.env.FIXED_T || Date.now()); const rows = [];
     for (let i = 0; i < S.rows; i++) {
       const ago = 95 + i * 3700; const kind = i % 3 === 1 ? "sent" : "received"; const z = ((i * 7919) % 100000) / 8 + 0.5;
       const r = { kind, txid: crypto.createHash("sha256").update(String(i)).digest("hex"), daaScore: 10792073 - ago, timestamp: T - ago * 1000, amountSompi: Math.round(z * 1e8), amountZkas: z, feeSompi: kind === "sent" ? 3000000 : 0 };
