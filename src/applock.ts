@@ -244,6 +244,20 @@ export function isLockEnabled(): boolean {
   return real || Object.keys(legacyRecords()).length > 0;
 }
 
+/// isLockEnabled for the once-a-second idle check: answered again only when the lock record or
+/// the number of stored keys (a legacy record removed or added) has changed.
+let lockEnabledMemo: { key: string; on: boolean } | null = null;
+function lockEnabledNow(): boolean {
+  let key: string;
+  try {
+    key = `${localStorage.length}|${localStorage.getItem(LOCK_KEY) ?? ""}`;
+  } catch {
+    return isLockEnabled();
+  }
+  if (lockEnabledMemo?.key !== key) lockEnabledMemo = { key, on: isLockEnabled() };
+  return lockEnabledMemo.on;
+}
+
 function legacyRecords(): Record<string, Sealed & { kind?: "pin" | "passphrase" }> {
   const out: Record<string, Sealed & { kind?: "pin" | "passphrase" }> = {};
   // Guarded around the whole enumeration, and this one decided whether the app STARTS.
@@ -1273,7 +1287,9 @@ export function installAutoLock(onLocked: () => void): void {
     }
   });
   setInterval(() => {
-    if (document.hidden || !isLockEnabled() || !isUnlocked()) return;
+    // isUnlocked first: it is a memory read, and isLockEnabled parses the lock record and walks
+    // every storage key, once a second, on wallets that have no lock at all.
+    if (document.hidden || !isUnlocked() || !lockEnabledNow()) return;
     // Not while a payment is being sent. Watching the progress is not "interaction", so a
     // minute-long multi-part send hit the idle lock in the middle; the lock tears the whole
     // tree down, and the Send screen came back knowing nothing of the payment still going out.
