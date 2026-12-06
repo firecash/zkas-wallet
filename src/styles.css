@@ -4237,3 +4237,126 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 .settings-section { margin: 28px 0 4px; }
 .tabs { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; box-shadow: none; }
 .skel-rows { display: grid; gap: 8px; }
+
+/* ---- Navigation: the current page is marked by one bar that slides between the items.
+   No filled pill behind the active item. ---- */
+.app-page-links { position: relative; }
+.nav-mark {
+  position: absolute; top: 0; left: 0; z-index: 1;
+  pointer-events: none; opacity: 0;
+  transition: transform var(--t-base) var(--e-back);
+}
+.nav-mark::before {
+  content: ""; position: absolute;
+  left: calc(50% - 12px); bottom: 0; width: 24px; height: 3px;
+  background: var(--mint); border-radius: 0 0 3px 3px;
+}
+.app-page-links > button.active { background: transparent; box-shadow: none; color: var(--ink); }
+@media (min-width: 1100px) {
+  .nav-mark::before { left: 0; top: 8px; bottom: 8px; width: 2px; height: auto; border-radius: 2px; }
+  [dir="rtl"] .nav-mark::before { left: auto; right: 0; }
+  .app-page-links > button.active, [dir="rtl"] .app-page-links > button.active { background: var(--ember-soft); box-shadow: none; color: var(--ember-text); }
+}
+@media (max-width: 720px) {
+  /* Bottom bar: the mark sits on the bar's top edge. */
+  .app-shell:not(.desktop-shell) .nav-mark::before { top: -5px; bottom: auto; border-radius: 0 0 3px 3px; }
+  .app-shell:not(.desktop-shell) .app-page-links > button { color: var(--muted); }
+  .app-shell:not(.desktop-shell) .app-page-links > button.active { background: transparent; box-shadow: none; color: var(--ember-text); }
+}
+
+/* ---- Route transitions (lib/viewtransition.ts). A tab change cross-fades the page; the
+   navigation is its own layer and holds still. Engines without View Transitions switch at once. ---- */
+.app-switcher { view-transition-name: nav; }
+::view-transition-group(nav) { animation: none; }
+::view-transition-old(nav) { display: none; }
+::view-transition-new(nav) { animation: none; }
+::view-transition-old(root) { animation: fade-out 100ms var(--e-in) both; }
+::view-transition-new(root) { animation: scrim-in 160ms var(--e-out) both; }
+/* Into a detail page and back, on phones: the page slides over the one it came from. */
+@media (max-width: 639.98px) {
+  :root[data-vt="push"]::view-transition-old(root), :root[data-vt="push"]::view-transition-new(root),
+  :root[data-vt="pop"]::view-transition-old(root), :root[data-vt="pop"]::view-transition-new(root) { mix-blend-mode: normal; }
+  :root[data-vt="push"]::view-transition-new(root) { animation: push-in var(--t-enter) var(--e-out) both; }
+  :root[data-vt="push"]::view-transition-old(root) { animation: push-under var(--t-enter) var(--e-out) both; }
+  :root[data-vt="pop"]::view-transition-old(root) { z-index: 1; animation: push-in var(--t-exit) var(--e-in) both reverse; }
+  :root[data-vt="pop"]::view-transition-new(root) { animation: push-under var(--t-exit) var(--e-in) both reverse; }
+  :root[dir="rtl"][data-vt="push"]::view-transition-new(root) { animation-name: push-in-rtl; }
+  :root[dir="rtl"][data-vt="push"]::view-transition-old(root) { animation-name: push-under-rtl; }
+  :root[dir="rtl"][data-vt="pop"]::view-transition-old(root) { animation-name: push-in-rtl; }
+  :root[dir="rtl"][data-vt="pop"]::view-transition-new(root) { animation-name: push-under-rtl; }
+}
+@keyframes push-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes push-under { from { transform: none; opacity: 1; } to { transform: translateX(-22%); opacity: 0.6; } }
+@keyframes push-in-rtl { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes push-under-rtl { from { transform: none; opacity: 1; } to { transform: translateX(22%); opacity: 0.6; } }
+/* The browser's own pull-to-reload cannot interrupt a sync. */
+html, body { overscroll-behavior-y: contain; }
+
+/* ---- Accent (Settings, Appearance): Mint is the stylesheet's own pair and writes nothing.
+   Each alternate names its dark shades and its own darker light-theme shades; every pair
+   clears 4.5:1 as text on the ground and as a fill under its text colour. ---- */
+:root[data-accent="ice"] {
+  --mint: #6cc8ff; --ember: #6cc8ff; --ember-hover: #9bdaff; --ember-text: #6cc8ff; --good: #6cc8ff; --ember-ink: #04121c;
+  --ember-rgb: 108 200 255; --ember-soft: rgba(108, 200, 255, 0.1); --ember-line: rgba(108, 200, 255, 0.32);
+  --glow-1: rgba(108, 200, 255, 0.07); --glow-2: rgba(108, 200, 255, 0.04);
+}
+:root[data-accent="lime"] {
+  --mint: #a6e35a; --ember: #a6e35a; --ember-hover: #c0ee86; --ember-text: #a6e35a; --good: #a6e35a; --ember-ink: #0b1404;
+  --ember-rgb: 166 227 90; --ember-soft: rgba(166, 227, 90, 0.1); --ember-line: rgba(166, 227, 90, 0.32);
+  --glow-1: rgba(166, 227, 90, 0.07); --glow-2: rgba(166, 227, 90, 0.04);
+}
+:root[data-accent="violet"] {
+  --mint: #b49bff; --ember: #b49bff; --ember-hover: #cbbaff; --ember-text: #b49bff; --good: #b49bff; --ember-ink: #0d0820;
+  --ember-rgb: 180 155 255; --ember-soft: rgba(180, 155, 255, 0.1); --ember-line: rgba(180, 155, 255, 0.32);
+  --glow-1: rgba(180, 155, 255, 0.07); --glow-2: rgba(180, 155, 255, 0.04);
+}
+:root[data-theme="light"][data-accent="ice"] {
+  --mint: #1f6fb5; --ember: #1f6fb5; --ember-hover: #195c96; --ember-text: #185a94; --good: #185a94; --ember-ink: #ffffff;
+  --ember-rgb: 31 111 181; --ember-soft: rgba(31, 111, 181, 0.09); --ember-line: rgba(31, 111, 181, 0.3);
+  --glow-1: rgba(31, 111, 181, 0.06); --glow-2: rgba(31, 111, 181, 0.035);
+}
+:root[data-theme="light"][data-accent="lime"] {
+  --mint: #3d7a12; --ember: #3d7a12; --ember-hover: #32650e; --ember-text: #2f6209; --good: #2f6209; --ember-ink: #ffffff;
+  --ember-rgb: 61 122 18; --ember-soft: rgba(61, 122, 18, 0.09); --ember-line: rgba(61, 122, 18, 0.3);
+  --glow-1: rgba(61, 122, 18, 0.06); --glow-2: rgba(61, 122, 18, 0.035);
+}
+:root[data-theme="light"][data-accent="violet"] {
+  --mint: #6a4fd0; --ember: #6a4fd0; --ember-hover: #583fb8; --ember-text: #5a40c0; --good: #5a40c0; --ember-ink: #ffffff;
+  --ember-rgb: 106 79 208; --ember-soft: rgba(106, 79, 208, 0.09); --ember-line: rgba(106, 79, 208, 0.3);
+  --glow-1: rgba(106, 79, 208, 0.06); --glow-2: rgba(106, 79, 208, 0.035);
+}
+/* The check mark inside a ticked box takes the ink of the accent in use. */
+:root[data-theme="dark"][data-accent] { --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4l3 3 6-6.4' fill='none' stroke='%2304120d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.accent-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 520px) { .accent-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.accent-opt {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: var(--r-control); background: transparent;
+  color: var(--ink); font: 600 14px/20px var(--sans); text-align: start; overflow-wrap: anywhere; cursor: pointer;
+}
+.accent-opt.on { border-color: var(--ember); background: var(--ember-soft); }
+.accent-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #18d8bd; }
+.accent-opt[data-swatch="ice"] .accent-dot { background: #6cc8ff; }
+.accent-opt[data-swatch="lime"] .accent-dot { background: #a6e35a; }
+.accent-opt[data-swatch="violet"] .accent-dot { background: #b49bff; }
+:root[data-theme="light"] .accent-dot { background: #077a6d; }
+:root[data-theme="light"] .accent-opt[data-swatch="ice"] .accent-dot { background: #1f6fb5; }
+:root[data-theme="light"] .accent-opt[data-swatch="lime"] .accent-dot { background: #3d7a12; }
+:root[data-theme="light"] .accent-opt[data-swatch="violet"] .accent-dot { background: #6a4fd0; }
+
+/* ---- Light theme: the balance stays on a dark panel, with the dark inks inside it. The
+   identity surface is dark everywhere; sheets and lists follow the light tokens. ---- */
+:root[data-theme="light"] .wallet-wrap .card.balance {
+  --surface: #0b1613; --surface-2: #0f1d18; --border: #1b3029; --border-2: #28463c;
+  --ink: #eefaf6; --muted: #a6bab2; --dim: #718a80; --warn: #ffb454; --bad: #ff7a6b; --bad-text: #ff9c90;
+  --mint: #18d8bd; --ember: #18d8bd; --ember-hover: #4fe6d0; --ember-text: #18d8bd; --good: #18d8bd; --ember-ink: #04120d;
+  --ember-rgb: 24 216 189; --ember-soft: rgba(24, 216, 189, 0.1); --ember-line: rgba(24, 216, 189, 0.32);
+  --row-press: rgba(238, 250, 246, 0.06);
+  color: var(--ink);
+  background: var(--hero-glow), #0b1613;
+  border-radius: var(--r-panel);
+  padding: 20px;
+}
+:root[data-theme="light"][data-accent="ice"] .wallet-wrap .card.balance { --mint: #6cc8ff; --ember: #6cc8ff; --ember-hover: #9bdaff; --ember-text: #6cc8ff; --good: #6cc8ff; --ember-ink: #04121c; --ember-rgb: 108 200 255; --ember-soft: rgba(108, 200, 255, 0.1); --ember-line: rgba(108, 200, 255, 0.32); }
+:root[data-theme="light"][data-accent="lime"] .wallet-wrap .card.balance { --mint: #a6e35a; --ember: #a6e35a; --ember-hover: #c0ee86; --ember-text: #a6e35a; --good: #a6e35a; --ember-ink: #0b1404; --ember-rgb: 166 227 90; --ember-soft: rgba(166, 227, 90, 0.1); --ember-line: rgba(166, 227, 90, 0.32); }
+:root[data-theme="light"][data-accent="violet"] .wallet-wrap .card.balance { --mint: #b49bff; --ember: #b49bff; --ember-hover: #cbbaff; --ember-text: #b49bff; --good: #b49bff; --ember-ink: #0d0820; --ember-rgb: 180 155 255; --ember-soft: rgba(180, 155, 255, 0.1); --ember-line: rgba(180, 155, 255, 0.32); }
