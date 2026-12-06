@@ -6,7 +6,7 @@
 // component, the day grouping is computed once per list, and "Show all" mounts HISTORY_WINDOW rows
 // and adds the next HISTORY_WINDOW as the end of the list nears the screen. The eye re-renders only the
 // parts of a row that it changes (amount, fiat, who, memo, label), not the rows themselves.
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, Combine, Pickaxe, SquareCheck } from "lucide-react";
@@ -226,7 +226,9 @@ export const HistoryList = memo(function HistoryList({
     if (!hasMore || !el) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setWindowed((n) => n + HISTORY_WINDOW);
+        // A transition: React renders the next rows in slices between frames, so a fling that
+        // reaches the end of the window does not stall on one long render.
+        if (entries.some((e) => e.isIntersecting)) startTransition(() => setWindowed((n) => n + HISTORY_WINDOW));
       },
       { rootMargin: "1500px 0px" },
     );
