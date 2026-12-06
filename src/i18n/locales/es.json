@@ -67,7 +67,14 @@
     "undated": "Antes",
     "votes": "Votos",
     "votesFee": "Comisiones {{fee}} ZKAS",
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "sentTo": "Enviado a {{name}}",
+    "confirming": "Confirmando",
+    "searchAria": "Buscar pagos",
+    "votesCount_many": "{{count}} de votos",
+    "votesCount_one": "{{count}} voto",
+    "votesCount_other": "{{count}} votos",
+    "showEverything": "Mostrar todo"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -170,7 +177,33 @@
     "samePaymentTitle": "¿Es el mismo pago que antes?",
     "samePaymentBody": "El {{when}} se inició un pago de {{amount}} ZKAS a {{to}}, y la billetera nunca supo si salió. Si es ese pago, va con la misma solicitud, así que no se puede pagar dos veces. Si estás pagando otra vez a propósito, elige Pago nuevo.",
     "samePaymentSame": "El mismo pago",
-    "samePaymentNew": "Pago nuevo"
+    "samePaymentNew": "Pago nuevo",
+    "addressTypo": "Esta dirección tiene un error. Revísala o pégala de nuevo.",
+    "newAddress": "Dirección nueva",
+    "change": "Cambiar",
+    "clear": "Borrar",
+    "review": "Revisar",
+    "edit": "Editar",
+    "youSend": "Envías",
+    "sendAmount": "Enviar {{amount}} ZKAS",
+    "signedShort": "Firmado en este dispositivo. Unos {{n}} segundos.",
+    "firstPaymentSlow": "El primer pago tarda unos minutos. Los siguientes, segundos.",
+    "waitCatchingUp": "Poniéndose al día con la red. Podrás enviar cuando termine.",
+    "waitGettingReady": "Preparando tus monedas para gastarlas. Tarda unos segundos.",
+    "waitNoCoins": "Listo para recibir. Podrás enviar cuando tengas monedas.",
+    "waitStill": "Nada se ha enviado aún y nada puede perderse.",
+    "waitLong": "Puede tardar unos minutos si la red está ocupada. Si no hay respuesta en 5 minutos, la billetera se detiene y te dice si se envió algo.",
+    "leave": "Cerrar. Sigue enviando.",
+    "leaveNote": "Puedes cerrar esta pantalla. Mantén la app abierta: el pago sigue y la pantalla principal lo muestra.",
+    "sentNext": "Se confirma en unos segundos. Historial lo muestra arriba.",
+    "viewDetails": "Ver detalles",
+    "notSentTitle": "No enviado",
+    "coinsUnchanged": "Tus monedas no han cambiado.",
+    "tryAgain": "Reintentar",
+    "notConfirmedTitle": "Aún sin confirmar",
+    "checkHistory": "Ver Historial",
+    "notTwice": "No se puede pagar dos veces.",
+    "waitOffline": "Enviar requiere conexión."
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -671,7 +704,8 @@
     "browserWallet": "Billetera web. <b><a>Consigue la app</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari puede borrar esta billetera tras 7 días sin visitas. Respalda tu frase de recuperación y usa «Añadir a pantalla de inicio» o la app para evitarlo."
+    "text": "Safari puede borrar esta billetera tras 7 días sin visitas. Respalda tu frase de recuperación y usa «Añadir a pantalla de inicio» o la app para evitarlo.",
+    "short": "Safari puede borrar esta billetera tras 7 días sin uso. Haz un respaldo o añádela a tu pantalla de inicio."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponible (tienes {{current}}).",
@@ -878,7 +912,9 @@
     "notUpdating": "último saldo confirmado",
     "readyOnly": "{{spendable}} listos para gastar",
     "arrivingIncluded": "Incluye {{amount}} ZKAS entrantes. Confirmado, acreditándose en tu billetera",
-    "maturingEta": "<em>{{maturing}} madurando</em> · gastable en {{eta}} · {{spendable}} listo ahora"
+    "maturingEta": "<em>{{maturing}} madurando</em> · gastable en {{eta}} · {{spendable}} listo ahora",
+    "soFar": "hasta ahora",
+    "asOf": "a las {{time}}"
   },
   "onboard": {
     "pastedFromClipboard": "pegado del portapapeles",
@@ -1062,7 +1098,32 @@
     "behindDetail_many": "Ya puedes enviar: todo lo que necesita un pago ya está a la vista. La billetera aún lee los {{n}} bloques más nuevos, así que lo que llegó en ellos aún no se cuenta.",
     "readyToReceiveLabel": "Listo para recibir",
     "readyToReceiveDetail": "Tu saldo está al día. Ya puedes recibir monedas.",
-    "problemLabel": "Sin actualizar"
+    "problemLabel": "Sin actualizar",
+    "lineReady": "Listo · {{where}}",
+    "lineReadyToReceive": "Listo para recibir · {{where}}",
+    "lineViewOnly": "Solo lectura · {{where}}",
+    "lineUpToDate": "Al día · {{where}}",
+    "lineFinding": "Buscando tus monedas · {{pct}}",
+    "lineFindingBare": "Buscando tus monedas",
+    "lineCatchingUp": "Poniéndose al día · {{pct}}",
+    "lineGettingReady": "Preparando el pago · {{pct}}",
+    "lineOffline": "Sin conexión. Tus monedas están seguras.",
+    "lineNotUpdating": "Sin actualizar. Tus monedas están seguras.",
+    "lineArriving": "{{amount}} ZKAS llegando",
+    "lineArrivingEta": "{{amount}} ZKAS llegando · listo en {{eta}}",
+    "retry": "Reintentar",
+    "sheetTitle": "Estado de la billetera",
+    "rowReady": "Listo para gastar",
+    "rowArriving": "Llegando",
+    "rowArrivingHint": "Disponible en unos 10 minutos.",
+    "rowOnWay": "Enviado, en camino",
+    "rowCoins": "Monedas",
+    "rowRunsOn": "Funciona en",
+    "rowPrivacy": "Privacidad de red",
+    "technical": "Detalles técnicos",
+    "offlineFull": "Sin conexión. Tus monedas están en la red y no se pierde nada. La billetera se reconecta sola.",
+    "serviceDownFull": "{{where}} no respondió. Tus monedas están seguras. Inténtalo de nuevo o cambia dónde funciona tu billetera.",
+    "hostedReading": "El servicio de billetera lee la red por ti."
   },
   "desktopServices": {
     "desktopOnly": "Este control está disponible en la app de escritorio."
@@ -2641,5 +2702,14 @@
   "hapticSetting": {
     "title": "Vibración",
     "detail": "Un toque breve al pulsar y un patrón cuando se envía o se recibe un pago."
+  },
+  "notice": {
+    "sending": "Enviando {{amount}} ZKAS",
+    "notSent": "Un pago no se envió. Mira por qué.",
+    "backup": "Respalda tu frase de recuperación",
+    "incomplete": "Pueden faltar algunos pagos antiguos.",
+    "keepTab": "Mantén esta pestaña abierta mientras se pone al día.",
+    "keepApp": "Mantén ZKas abierto mientras se pone al día.",
+    "otherApps": "Poniéndose al día. Puedes usar otras apps."
   }
 }

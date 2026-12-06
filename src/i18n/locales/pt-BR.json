@@ -67,7 +67,14 @@
     "undated": "Antes",
     "votes": "Votos",
     "votesFee": "Taxas {{fee}} ZKAS",
-    "yesterday": "Ontem"
+    "yesterday": "Ontem",
+    "sentTo": "Enviado para {{name}}",
+    "confirming": "Confirmando",
+    "searchAria": "Buscar pagamentos",
+    "votesCount_many": "{{count}} votos",
+    "votesCount_one": "{{count}} voto",
+    "votesCount_other": "{{count}} votos",
+    "showEverything": "Mostrar tudo"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -170,7 +177,33 @@
     "samePaymentTitle": "É o mesmo pagamento de antes?",
     "samePaymentBody": "Um pagamento de {{amount}} ZKAS para {{to}} foi iniciado em {{when}}, e a carteira nunca soube se ele saiu. Se for esse pagamento, ele vai com a mesma solicitação, então não pode ser pago duas vezes. Se você está pagando de novo de propósito, escolha Novo pagamento.",
     "samePaymentSame": "Mesmo pagamento",
-    "samePaymentNew": "Novo pagamento"
+    "samePaymentNew": "Novo pagamento",
+    "addressTypo": "Este endereço tem um erro de digitação. Confira ou cole de novo.",
+    "newAddress": "Novo endereço",
+    "change": "Alterar",
+    "clear": "Limpar",
+    "review": "Revisar",
+    "edit": "Editar",
+    "youSend": "Você envia",
+    "sendAmount": "Enviar {{amount}} ZKAS",
+    "signedShort": "Assinado neste dispositivo. Cerca de {{n}} segundos.",
+    "firstPaymentSlow": "O primeiro pagamento leva alguns minutos. Os seguintes levam segundos.",
+    "waitCatchingUp": "Sincronizando com a rede. Você pode enviar quando terminar.",
+    "waitGettingReady": "Preparando suas moedas para gastar. Leva alguns segundos.",
+    "waitNoCoins": "Pronta para receber. Você pode enviar quando tiver moedas.",
+    "waitStill": "Nada foi enviado ainda e nada pode ser perdido.",
+    "waitLong": "Pode levar alguns minutos quando a rede está ocupada. Se não houver resposta em 5 minutos, a carteira para e avisa se algo foi enviado.",
+    "leave": "Fechar. O envio continua.",
+    "leaveNote": "Você pode fechar esta tela. Mantenha o app aberto: o pagamento continua e a tela inicial mostra.",
+    "sentNext": "Confirma em alguns segundos. O Histórico mostra no topo.",
+    "viewDetails": "Ver detalhes",
+    "notSentTitle": "Não enviado",
+    "coinsUnchanged": "Suas moedas não mudaram.",
+    "tryAgain": "Tentar de novo",
+    "notConfirmedTitle": "Ainda não confirmado",
+    "checkHistory": "Ver Histórico",
+    "notTwice": "Não pode ser pago duas vezes.",
+    "waitOffline": "Enviar precisa de conexão."
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -671,7 +704,8 @@
     "browserWallet": "Carteira no navegador. <b><a>Baixe o app</a></b>."
   },
   "safariEraseNotice": {
-    "text": "O Safari pode apagar esta carteira após 7 dias sem visita. Faça backup da frase de recuperação e use \"Adicionar à Tela de Início\" ou o app para evitar isso."
+    "text": "O Safari pode apagar esta carteira após 7 dias sem visita. Faça backup da frase de recuperação e use \"Adicionar à Tela de Início\" ou o app para evitar isso.",
+    "short": "O Safari pode apagar esta carteira após 7 dias sem uso. Faça backup ou adicione à Tela de Início."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponível (você tem {{current}}).",
@@ -870,7 +904,9 @@
     "notUpdating": "último saldo confirmado",
     "readyOnly": "{{spendable}} prontos para gastar",
     "arrivingIncluded": "Inclui {{amount}} ZKAS chegando. Confirmado, entrando na sua carteira",
-    "maturingEta": "<em>{{maturing}} amadurecendo</em> · disponível em {{eta}} · {{spendable}} pronto agora"
+    "maturingEta": "<em>{{maturing}} amadurecendo</em> · disponível em {{eta}} · {{spendable}} pronto agora",
+    "soFar": "até agora",
+    "asOf": "às {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "Esta carteira não tem frase de recuperação, então não é possível derivar uma conta dela. Use “Adicionar carteira separada”: ela recebe sua própria frase de recuperação, da qual você precisa fazer backup.",
@@ -1054,7 +1090,32 @@
     "behindDetail_many": "Você já pode enviar: tudo que um pagamento precisa já está visível. A carteira ainda está lendo os {{n}} blocos mais novos, então o que chegou neles ainda não foi contado.",
     "readyToReceiveLabel": "Pronta para receber",
     "readyToReceiveDetail": "Seu saldo está atualizado. Você já pode receber moedas.",
-    "problemLabel": "Sem atualizar"
+    "problemLabel": "Sem atualizar",
+    "lineReady": "Pronto · {{where}}",
+    "lineReadyToReceive": "Pronta para receber · {{where}}",
+    "lineViewOnly": "Somente leitura · {{where}}",
+    "lineUpToDate": "Atualizada · {{where}}",
+    "lineFinding": "Procurando suas moedas · {{pct}}",
+    "lineFindingBare": "Procurando suas moedas",
+    "lineCatchingUp": "Atualizando · {{pct}}",
+    "lineGettingReady": "Preparando pagamento · {{pct}}",
+    "lineOffline": "Offline. Suas moedas estão seguras.",
+    "lineNotUpdating": "Sem atualizar. Suas moedas estão seguras.",
+    "lineArriving": "{{amount}} ZKAS chegando",
+    "lineArrivingEta": "{{amount}} ZKAS chegando · pronto em {{eta}}",
+    "retry": "Tentar de novo",
+    "sheetTitle": "Status da carteira",
+    "rowReady": "Pronto para gastar",
+    "rowArriving": "Chegando",
+    "rowArrivingHint": "Disponível em cerca de 10 minutos.",
+    "rowOnWay": "Enviado, a caminho",
+    "rowCoins": "Moedas",
+    "rowRunsOn": "Roda em",
+    "rowPrivacy": "Privacidade da rede",
+    "technical": "Detalhes técnicos",
+    "offlineFull": "Sem conexão. Suas moedas estão na rede e nada se perdeu. A carteira reconecta sozinha.",
+    "serviceDownFull": "{{where}} não respondeu. Suas moedas estão seguras. Tente de novo ou mude onde sua carteira roda.",
+    "hostedReading": "O serviço de carteira está lendo a rede para você."
   },
   "desktopServices": {
     "desktopOnly": "Este controle está disponível no app para desktop."
@@ -2641,5 +2702,14 @@
   "hapticSetting": {
     "title": "Vibração",
     "detail": "Um toque curto ao tocar e um padrão quando um pagamento é enviado ou recebido."
+  },
+  "notice": {
+    "sending": "Enviando {{amount}} ZKAS",
+    "notSent": "Um pagamento não foi enviado. Veja por quê.",
+    "backup": "Faça backup da frase de recuperação",
+    "incomplete": "Alguns pagamentos antigos podem estar faltando.",
+    "keepTab": "Mantenha esta aba aberta enquanto atualiza.",
+    "keepApp": "Mantenha o ZKas aberto enquanto atualiza.",
+    "otherApps": "Atualizando. Você pode usar outros apps."
   }
 }

@@ -1,20 +1,17 @@
-// The one notice line above the balance.
-//
-// There used to be five: the browser-wallet note, the guessed-language bar, Safari's 7-day
-// erase warning, the Home Screen note and the desktop update. Each was a full card, several
-// could show at once, and on a phone they pushed Receive and Send below the fold. Now the
-// most useful one shows, as one calm line, and each can be dismissed (the language one by
-// keeping the language, as before).
+// The app's own notices: a newer desktop release, the guessed language, Safari's 7-day erase
+// rule, the Home Screen note. One shows at a time. With a wallet open they are candidates for
+// the home screen's single notice line (App.tsx, HomeNotice), ranked there with the wallet's
+// own; before a wallet exists the most useful one shows as a line on the welcome screen.
+// "Browser wallet. Get the app." is no longer a notice: it told every web visitor, on every
+// screen, that they were on the lesser product. Settings, About carries the link.
 import { useEffect, useState, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { checkForDesktopUpdate, isDesktop, type DesktopUpdate } from "./desktop";
 import { isNative } from "./api";
-import { browserModeChosen } from "./webengine";
 import { iosStandalone, isIosBrowser, safariMayEraseStorage } from "./lib/iosweb";
 import { currentLanguage, hasChosenLanguage, languageName, setLanguage } from "./i18n";
 import { APP_VERSION } from "./version";
-import { WALLET_DOWNLOAD } from "./lib/sitelinks";
 
 const KEY = "notice_dismissed_";
 // Safari's erase rule is a real risk to the wallet, so a dismissal of that one lasts a week
@@ -37,9 +34,10 @@ function remember(id: string, value = String(Date.now())) {
   }
 }
 
-type Notice = { id: string; body: ReactNode; onDismiss?: () => void };
+export type AppNotice = { id: string; body: ReactNode; text: string; dismiss: () => void; href?: string; hrefLabel?: string };
 
-export function TopNotice({ hasWallet, statusKnown }: { hasWallet: boolean; statusKnown: boolean }) {
+/** The app notices that apply right now, most important first. */
+export function useAppNotices(hasWallet: boolean, statusKnown: boolean): AppNotice[] {
   const { t } = useTranslation();
   const [, bump] = useState(0);
   const [update, setUpdate] = useState<DesktopUpdate | null>(null);
@@ -60,49 +58,54 @@ export function TopNotice({ hasWallet, statusKnown }: { hasWallet: boolean; stat
 
   const web = !isDesktop() && !isNative();
   const lang = currentLanguage();
-  const candidates: (Notice | null)[] = [
+  const done = (id: string, extra?: () => void) => () => {
+    extra?.();
+    remember(id);
+    bump((n) => n + 1);
+  };
+  const candidates: (AppNotice | null)[] = [
+    // Safari may erase the site's storage, and with it the wallet's keys, in any mode.
+    web && hasWallet && safariMayEraseStorage() && Date.now() - dismissedAt("safari-erase") > SAFARI_AGAIN_MS
+      ? { id: "safari-erase", body: t("safariEraseNotice.short"), text: t("safariEraseNotice.short"), dismiss: done("safari-erase") }
+      : null,
     // A newer desktop release: the app has no updater, so this is the only way to hear of it.
     update && (() => {
       try { return localStorage.getItem("desktop_update_dismissed") !== update.version; } catch { return true; }
     })()
       ? {
           id: "desktop-update",
+          text: t("desktopUpdateNotice.available", { version: update.version, current: APP_VERSION }),
+          href: update.url,
+          hrefLabel: t("desktopUpdateNotice.download"),
           body: (
             <>
               {t("desktopUpdateNotice.available", { version: update.version, current: APP_VERSION })}{" "}
               <a href={update.url} target="_blank" rel="noreferrer">{t("desktopUpdateNotice.download")}</a>
             </>
           ),
-          onDismiss: () => { try { localStorage.setItem("desktop_update_dismissed", update.version); } catch { /* best effort */ } },
+          dismiss: done("desktop-update", () => { try { localStorage.setItem("desktop_update_dismissed", update.version); } catch { /* best effort */ } }),
         }
       : null,
     // The language was guessed from the device: say so once.
     lang !== "en" && !hasChosenLanguage()
-      ? { id: "language", body: t("languagePicker.autoNotice", { name: languageName(lang) }), onDismiss: () => void setLanguage(lang) }
-      : null,
-    // Run in this browser, in Safari: the wallet itself can be erased.
-    web && hasWallet && browserModeChosen() && safariMayEraseStorage() && Date.now() - dismissedAt("safari-erase") > SAFARI_AGAIN_MS
-      ? { id: "safari-erase", body: t("safariEraseNotice.text") }
+      ? { id: "language", body: t("languagePicker.autoNotice", { name: languageName(lang) }), text: t("languagePicker.autoNotice", { name: languageName(lang) }), dismiss: done("language", () => void setLanguage(lang)) }
       : null,
     // iPhone: the Home Screen copy has its own storage. Said on both sides of the move.
     web && statusKnown && isIosBrowser() && iosStandalone() !== hasWallet && !iosLegacy && !dismissedAt("ios-install")
-      ? { id: "ios-install", body: iosStandalone() ? t("iosInstallNotice.installedCopy") : t("iosInstallNotice.beforeInstall") }
-      : null,
-    // The browser: one recommendation, the app.
-    web && !dismissedAt("browser-wallet")
-      ? {
-          id: "browser-wallet",
-          body: <Trans i18nKey="hostedNotice.browserWallet" components={{ b: <b />, a: <a href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer" /> }} />,
-        }
+      ? (() => {
+          const text = iosStandalone() ? t("iosInstallNotice.installedCopy") : t("iosInstallNotice.beforeInstall");
+          return { id: "ios-install", body: text, text, dismiss: done("ios-install") };
+        })()
       : null,
   ];
-  const notice = candidates.find((n): n is Notice => !!n);
+  return candidates.filter((n): n is AppNotice => !!n);
+}
+
+export function TopNotice({ hasWallet, statusKnown }: { hasWallet: boolean; statusKnown: boolean }) {
+  const { t } = useTranslation();
+  const notice = useAppNotices(hasWallet, statusKnown)[0];
   if (!notice) return null;
-  const dismiss = () => {
-    notice.onDismiss?.();
-    remember(notice.id);
-    bump((n) => n + 1);
-  };
+  const dismiss = notice.dismiss;
   return (
     <div className="topnotice" role="note" data-notice={notice.id}>
       <span className="topnotice-text">{notice.body}</span>

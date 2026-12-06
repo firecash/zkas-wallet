@@ -66,7 +66,12 @@
     "undated": "Sebelumnya",
     "votes": "Suara",
     "votesFee": "Biaya {{fee}} ZKAS",
-    "yesterday": "Kemarin"
+    "yesterday": "Kemarin",
+    "sentTo": "Dikirim ke {{name}}",
+    "confirming": "Mengonfirmasi",
+    "searchAria": "Cari pembayaran",
+    "votesCount_other": "{{count}} suara",
+    "showEverything": "Tampilkan semua"
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",
@@ -169,7 +174,33 @@
     "samePaymentTitle": "Apakah ini pembayaran yang sama seperti sebelumnya?",
     "samePaymentBody": "Pembayaran {{amount}} ZKAS ke {{to}} dimulai pada {{when}}, dan dompet tidak pernah tahu apakah pembayaran itu terkirim. Jika ini pembayaran itu, ia memakai permintaan yang sama, jadi tidak bisa terbayar dua kali. Jika Anda sengaja membayar lagi, pilih Pembayaran baru.",
     "samePaymentSame": "Pembayaran yang sama",
-    "samePaymentNew": "Pembayaran baru"
+    "samePaymentNew": "Pembayaran baru",
+    "addressTypo": "Alamat ini salah ketik. Periksa atau tempel lagi.",
+    "newAddress": "Alamat baru",
+    "change": "Ubah",
+    "clear": "Hapus",
+    "review": "Tinjau",
+    "edit": "Edit",
+    "youSend": "Anda kirim",
+    "sendAmount": "Kirim {{amount}} ZKAS",
+    "signedShort": "Ditandatangani di perangkat ini. Sekitar {{n}} detik.",
+    "firstPaymentSlow": "Pembayaran pertama butuh beberapa menit. Berikutnya hanya beberapa detik.",
+    "waitCatchingUp": "Sedang menyusul jaringan. Anda bisa kirim setelah selesai.",
+    "waitGettingReady": "Menyiapkan koin Anda untuk dibelanjakan. Ini butuh beberapa detik.",
+    "waitNoCoins": "Siap menerima. Anda bisa kirim setelah punya koin.",
+    "waitStill": "Belum ada yang terkirim dan tidak ada yang bisa hilang.",
+    "waitLong": "Ini bisa butuh beberapa menit saat jaringan sibuk. Jika tidak ada jawaban setelah 5 menit, dompet berhenti dan memberi tahu apakah ada yang terkirim.",
+    "leave": "Tutup. Pengiriman tetap berjalan.",
+    "leaveNote": "Anda bisa menutup layar ini. Biarkan aplikasi terbuka: pembayaran tetap berjalan dan layar utama menampilkannya.",
+    "sentNext": "Terkonfirmasi dalam beberapa detik. Riwayat menampilkannya paling atas.",
+    "viewDetails": "Lihat detail",
+    "notSentTitle": "Tidak terkirim",
+    "coinsUnchanged": "Koin Anda tidak berubah.",
+    "tryAgain": "Coba lagi",
+    "notConfirmedTitle": "Belum terkonfirmasi",
+    "checkHistory": "Cek Riwayat",
+    "notTwice": "Tidak bisa terbayar dua kali.",
+    "waitOffline": "Mengirim butuh koneksi."
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -667,7 +698,8 @@
     "browserWallet": "Dompet browser. <b><a>Dapatkan aplikasinya</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari bisa menghapus dompet ini setelah 7 hari tanpa kunjungan. Cadangkan frasa pemulihan, dan gunakan \"Tambah ke Layar Utama\" atau aplikasi untuk mencegahnya."
+    "text": "Safari bisa menghapus dompet ini setelah 7 hari tanpa kunjungan. Cadangkan frasa pemulihan, dan gunakan \"Tambah ke Layar Utama\" atau aplikasi untuk mencegahnya.",
+    "short": "Safari bisa menghapus dompet ini setelah 7 hari tidak dipakai. Cadangkan, atau tambahkan ke Layar Utama."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} tersedia (Anda punya {{current}}).",
@@ -871,7 +903,9 @@
     "notUpdating": "saldo terkonfirmasi terakhir",
     "readyOnly": "{{spendable}} siap dibelanjakan",
     "arrivingIncluded": "Termasuk {{amount}} ZKAS yang masuk. Terkonfirmasi, sedang masuk ke dompet Anda",
-    "maturingEta": "<em>{{maturing}} matang</em> · bisa dipakai dalam {{eta}} · {{spendable}} siap sekarang"
+    "maturingEta": "<em>{{maturing}} matang</em> · bisa dipakai dalam {{eta}} · {{spendable}} siap sekarang",
+    "soFar": "sejauh ini",
+    "asOf": "per {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "Dompet ini tidak punya frasa pemulihan, jadi akun tidak bisa diturunkan darinya. Gunakan “Tambah dompet terpisah”: dompet itu mendapat frasa pemulihan sendiri, yang harus Anda cadangkan.",
@@ -1052,7 +1086,32 @@
     "downloadingChain": "Mengunduh data jaringan… {{pct}}%",
     "readyToReceiveLabel": "Siap menerima",
     "readyToReceiveDetail": "Saldo Anda sudah terbaru. Anda bisa menerima koin sekarang.",
-    "problemLabel": "Tidak diperbarui"
+    "problemLabel": "Tidak diperbarui",
+    "lineReady": "Siap · {{where}}",
+    "lineReadyToReceive": "Siap menerima · {{where}}",
+    "lineViewOnly": "Hanya lihat · {{where}}",
+    "lineUpToDate": "Terbaru · {{where}}",
+    "lineFinding": "Mencari koin Anda · {{pct}}",
+    "lineFindingBare": "Mencari koin Anda",
+    "lineCatchingUp": "Mengejar · {{pct}}",
+    "lineGettingReady": "Menyiapkan pembayaran · {{pct}}",
+    "lineOffline": "Offline. Koin Anda aman.",
+    "lineNotUpdating": "Tidak diperbarui. Koin Anda aman.",
+    "lineArriving": "{{amount}} ZKAS masuk",
+    "lineArrivingEta": "{{amount}} ZKAS masuk · siap dalam {{eta}}",
+    "retry": "Coba lagi",
+    "sheetTitle": "Status dompet",
+    "rowReady": "Siap dibelanjakan",
+    "rowArriving": "Masuk",
+    "rowArrivingHint": "Bisa dibelanjakan dalam sekitar 10 menit.",
+    "rowOnWay": "Terkirim, dalam perjalanan",
+    "rowCoins": "Koin",
+    "rowRunsOn": "Berjalan di",
+    "rowPrivacy": "Privasi jaringan",
+    "technical": "Detail teknis",
+    "offlineFull": "Tidak ada koneksi. Koin Anda ada di jaringan dan tidak ada yang hilang. Dompet terhubung kembali sendiri.",
+    "serviceDownFull": "{{where}} tidak menjawab. Koin Anda aman. Coba lagi, atau ubah tempat dompet Anda berjalan.",
+    "hostedReading": "Layanan dompet membaca jaringan untuk Anda."
   },
   "desktopServices": {
     "desktopOnly": "Kontrol ini tersedia di aplikasi desktop."
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "Getaran",
     "detail": "Getaran singkat saat mengetuk, dan pola getar saat pembayaran dikirim atau diterima."
+  },
+  "notice": {
+    "sending": "Mengirim {{amount}} ZKAS",
+    "notSent": "Satu pembayaran tidak terkirim. Lihat alasannya.",
+    "backup": "Cadangkan frasa pemulihan Anda",
+    "incomplete": "Beberapa pembayaran lama mungkin belum tampil.",
+    "keepTab": "Biarkan tab ini terbuka selama menyusul.",
+    "keepApp": "Biarkan ZKas terbuka selama menyusul.",
+    "otherApps": "Sedang mengejar. Anda bisa memakai aplikasi lain."
   }
 }

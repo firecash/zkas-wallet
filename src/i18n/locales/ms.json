@@ -66,7 +66,12 @@
     "undated": "Lebih awal",
     "votes": "Undian",
     "votesFee": "Fi {{fee}} ZKAS",
-    "yesterday": "Semalam"
+    "yesterday": "Semalam",
+    "sentTo": "Dihantar kepada {{name}}",
+    "confirming": "Mengesahkan",
+    "searchAria": "Cari pembayaran",
+    "votesCount_other": "{{count}} undi",
+    "showEverything": "Tunjuk semua"
   },
   "vaultSetting": {
     "title": "Keselamatan & sandaran",
@@ -186,7 +191,33 @@
     "samePaymentTitle": "Adakah ini pembayaran yang sama seperti sebelum ini?",
     "samePaymentBody": "Pembayaran {{amount}} ZKAS kepada {{to}} dimulakan pada {{when}}, dan dompet tidak pernah tahu sama ada ia telah keluar. Jika ini pembayaran itu, ia menggunakan permintaan yang sama, jadi ia tidak boleh dibayar dua kali. Jika anda sengaja membayar sekali lagi, pilih Pembayaran baharu.",
     "samePaymentSame": "Pembayaran yang sama",
-    "samePaymentNew": "Pembayaran baharu"
+    "samePaymentNew": "Pembayaran baharu",
+    "addressTypo": "Alamat ini ada salah taip. Semak atau tampal semula.",
+    "newAddress": "Alamat baharu",
+    "change": "Ubah",
+    "clear": "Kosongkan",
+    "review": "Semak",
+    "edit": "Edit",
+    "youSend": "Anda hantar",
+    "sendAmount": "Hantar {{amount}} ZKAS",
+    "signedShort": "Ditandatangani pada peranti ini. Kira-kira {{n}} saat.",
+    "firstPaymentSlow": "Pembayaran pertama mengambil beberapa minit. Seterusnya hanya beberapa saat.",
+    "waitCatchingUp": "Sedang menyegerak dengan rangkaian. Anda boleh hantar selepas ia selesai.",
+    "waitGettingReady": "Menyediakan syiling anda untuk dibelanjakan. Ini mengambil beberapa saat.",
+    "waitNoCoins": "Sedia untuk menerima. Anda boleh hantar selepas ada syiling.",
+    "waitStill": "Belum ada apa-apa dihantar dan tiada apa boleh hilang.",
+    "waitLong": "Ini boleh mengambil beberapa minit apabila rangkaian sibuk. Jika tiada jawapan selepas 5 minit, dompet berhenti dan memberitahu sama ada apa-apa telah dihantar.",
+    "leave": "Tutup. Penghantaran diteruskan.",
+    "leaveNote": "Anda boleh tutup skrin ini. Biarkan aplikasi terbuka: pembayaran diteruskan dan skrin utama memaparkannya.",
+    "sentNext": "Ia disahkan dalam beberapa saat. Sejarah memaparkannya di atas sekali.",
+    "viewDetails": "Lihat butiran",
+    "notSentTitle": "Tidak dihantar",
+    "coinsUnchanged": "Syiling anda tidak berubah.",
+    "tryAgain": "Cuba lagi",
+    "notConfirmedTitle": "Belum disahkan",
+    "checkHistory": "Semak Sejarah",
+    "notTwice": "Ia tidak boleh dibayar dua kali.",
+    "waitOffline": "Menghantar memerlukan sambungan."
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -707,7 +738,8 @@
     "browserWallet": "Dompet pelayar. <b><a>Dapatkan aplikasi</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari mungkin memadam dompet ini selepas 7 hari tanpa lawatan. Sandarkan frasa pemulihan anda, dan gunakan \"Tambah ke Skrin Utama\" atau aplikasi untuk mengelakkannya."
+    "text": "Safari mungkin memadam dompet ini selepas 7 hari tanpa lawatan. Sandarkan frasa pemulihan anda, dan gunakan \"Tambah ke Skrin Utama\" atau aplikasi untuk mengelakkannya.",
+    "short": "Safari boleh memadam dompet ini selepas 7 hari tidak digunakan. Sandarkan, atau tambah ke Skrin Utama."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} tersedia (anda ada {{current}}).",
@@ -863,7 +895,9 @@
     "notUpdating": "baki disahkan terakhir",
     "readyOnly": "{{spendable}} sedia dibelanjakan",
     "arrivingIncluded": "Termasuk {{amount}} ZKAS yang sedang masuk. Disahkan, sedang masuk ke dompet anda",
-    "maturingEta": "<em>{{maturing}} sedang matang</em> · boleh dibelanjakan dalam {{eta}} · {{spendable}} sedia sekarang"
+    "maturingEta": "<em>{{maturing}} sedang matang</em> · boleh dibelanjakan dalam {{eta}} · {{spendable}} sedia sekarang",
+    "soFar": "setakat ini",
+    "asOf": "setakat {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "Dompet ini tiada frasa pemulihan, jadi akaun tidak boleh diterbitkan daripadanya. Guna “Tambah dompet berasingan”: ia mendapat frasa pemulihan sendiri, yang mesti anda sandarkan.",
@@ -1052,7 +1086,32 @@
     "downloadingChain": "Memuat turun data rangkaian… {{pct}}%",
     "readyToReceiveLabel": "Sedia untuk menerima",
     "readyToReceiveDetail": "Baki anda sudah terkini. Anda boleh menerima syiling sekarang.",
-    "problemLabel": "Tidak dikemas kini"
+    "problemLabel": "Tidak dikemas kini",
+    "lineReady": "Sedia · {{where}}",
+    "lineReadyToReceive": "Sedia untuk menerima · {{where}}",
+    "lineViewOnly": "Lihat sahaja · {{where}}",
+    "lineUpToDate": "Terkini · {{where}}",
+    "lineFinding": "Mencari syiling anda · {{pct}}",
+    "lineFindingBare": "Mencari syiling anda",
+    "lineCatchingUp": "Menyegerak · {{pct}}",
+    "lineGettingReady": "Bersedia untuk bayar · {{pct}}",
+    "lineOffline": "Luar talian. Syiling anda selamat.",
+    "lineNotUpdating": "Tidak dikemas kini. Syiling anda selamat.",
+    "lineArriving": "{{amount}} ZKAS sedang masuk",
+    "lineArrivingEta": "{{amount}} ZKAS sedang masuk · sedia dalam {{eta}}",
+    "retry": "Cuba lagi",
+    "sheetTitle": "Status dompet",
+    "rowReady": "Sedia dibelanjakan",
+    "rowArriving": "Sedang masuk",
+    "rowArrivingHint": "Boleh dibelanjakan dalam kira-kira 10 minit.",
+    "rowOnWay": "Dihantar, dalam perjalanan",
+    "rowCoins": "Syiling",
+    "rowRunsOn": "Berjalan pada",
+    "rowPrivacy": "Privasi rangkaian",
+    "technical": "Butiran teknikal",
+    "offlineFull": "Tiada sambungan. Syiling anda ada dalam rangkaian dan tiada apa yang hilang. Dompet bersambung semula sendiri.",
+    "serviceDownFull": "{{where}} tidak menjawab. Syiling anda selamat. Cuba lagi, atau ubah tempat dompet anda berjalan.",
+    "hostedReading": "Perkhidmatan dompet sedang membaca rangkaian untuk anda."
   },
   "desktopServices": {
     "desktopOnly": "Kawalan ini ada dalam aplikasi desktop."
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "Getaran",
     "detail": "Getaran pendek apabila anda mengetik, dan corak getaran apabila bayaran dihantar atau diterima."
+  },
+  "notice": {
+    "sending": "Menghantar {{amount}} ZKAS",
+    "notSent": "Satu pembayaran tidak dihantar. Lihat sebabnya.",
+    "backup": "Sandarkan frasa pemulihan anda",
+    "incomplete": "Beberapa pembayaran lama mungkin tiada.",
+    "keepTab": "Biarkan tab ini terbuka semasa ia menyegerak.",
+    "keepApp": "Biarkan ZKas terbuka semasa ia menyegerak.",
+    "otherApps": "Menyegerak. Anda boleh guna aplikasi lain."
   }
 }

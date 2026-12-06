@@ -67,7 +67,14 @@
     "undated": "Plus tôt",
     "votes": "Votes",
     "votesFee": "Frais {{fee}} ZKAS",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "sentTo": "Envoyé à {{name}}",
+    "confirming": "Confirmation",
+    "searchAria": "Rechercher des paiements",
+    "votesCount_many": "{{count}} de votes",
+    "votesCount_one": "{{count}} vote",
+    "votesCount_other": "{{count}} votes",
+    "showEverything": "Tout afficher"
   },
   "send": {
     "scanAria": "Scanner un QR",
@@ -170,7 +177,33 @@
     "samePaymentTitle": "Est-ce le même paiement qu'avant ?",
     "samePaymentBody": "Un paiement de {{amount}} ZKAS à {{to}} a été lancé le {{when}}, et le portefeuille n'a jamais su s'il était parti. Si c'est ce paiement, il part sous la même demande et ne peut pas être payé deux fois. Si vous payez à nouveau volontairement, choisissez Nouveau paiement.",
     "samePaymentSame": "Même paiement",
-    "samePaymentNew": "Nouveau paiement"
+    "samePaymentNew": "Nouveau paiement",
+    "addressTypo": "Cette adresse contient une erreur. Vérifiez-la ou collez-la de nouveau.",
+    "newAddress": "Nouvelle adresse",
+    "change": "Modifier",
+    "clear": "Effacer",
+    "review": "Vérifier",
+    "edit": "Modifier",
+    "youSend": "Vous envoyez",
+    "sendAmount": "Envoyer {{amount}} ZKAS",
+    "signedShort": "Signé sur cet appareil. Environ {{n}} secondes.",
+    "firstPaymentSlow": "Le premier paiement prend quelques minutes. Les suivants, quelques secondes.",
+    "waitCatchingUp": "Mise à jour avec le réseau en cours. Vous pourrez envoyer une fois terminée.",
+    "waitGettingReady": "Préparation de vos pièces pour la dépense. Cela prend quelques secondes.",
+    "waitNoCoins": "Prêt à recevoir. Vous pourrez envoyer dès que vous aurez des pièces.",
+    "waitStill": "Rien n'a encore été envoyé et rien ne peut être perdu.",
+    "waitLong": "Cela peut prendre quelques minutes si le réseau est chargé. Sans réponse après 5 minutes, le portefeuille s'arrête et vous dit si quelque chose a été envoyé.",
+    "leave": "Fermer. L'envoi continue.",
+    "leaveNote": "Vous pouvez fermer cet écran. Gardez l'appli ouverte : le paiement continue et l'accueil l'affiche.",
+    "sentNext": "Confirmation dans quelques secondes. L'Historique l'affiche en haut.",
+    "viewDetails": "Voir les détails",
+    "notSentTitle": "Non envoyé",
+    "coinsUnchanged": "Vos pièces sont inchangées.",
+    "tryAgain": "Réessayer",
+    "notConfirmedTitle": "Pas encore confirmé",
+    "checkHistory": "Voir l'Historique",
+    "notTwice": "Il ne peut pas être payé deux fois.",
+    "waitOffline": "L'envoi nécessite une connexion."
   },
   "sign": {
     "title": "Signer un message",
@@ -671,7 +704,8 @@
     "browserWallet": "Portefeuille navigateur. <b><a>Obtenez l'app</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari peut effacer ce portefeuille après 7 jours sans visite. Sauvegardez votre phrase de récupération et utilisez « Sur l'écran d'accueil » ou l'app pour l'éviter."
+    "text": "Safari peut effacer ce portefeuille après 7 jours sans visite. Sauvegardez votre phrase de récupération et utilisez « Sur l'écran d'accueil » ou l'app pour l'éviter.",
+    "short": "Safari peut effacer ce portefeuille après 7 jours sans utilisation. Sauvegardez-le ou ajoutez-le à votre écran d'accueil."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} disponible (vous avez {{current}}).",
@@ -878,7 +912,9 @@
     "notUpdating": "dernier solde confirmé",
     "readyOnly": "{{spendable}} disponibles",
     "arrivingIncluded": "Dont {{amount}} ZKAS en arrivée. Confirmé, en cours de crédit sur votre portefeuille",
-    "maturingEta": "<em>{{maturing}} en maturation</em> · dépensable dans {{eta}} · {{spendable}} prêt"
+    "maturingEta": "<em>{{maturing}} en maturation</em> · dépensable dans {{eta}} · {{spendable}} prêt",
+    "soFar": "à ce jour",
+    "asOf": "à {{time}}"
   },
   "recoverWallet": {
     "watchIntro": "Affiche le solde et l'historique sans phrase de récupération. Impossible d'envoyer : une clé de lecture seule n'autorise aucune dépense.",
@@ -1062,7 +1098,32 @@
     "behindDetail_many": "Vous pouvez envoyer maintenant : tout ce qu'il faut pour un paiement est déjà visible. Le portefeuille lit encore les {{n}} blocs les plus récents, donc ce qui y est arrivé n'est pas encore compté.",
     "readyToReceiveLabel": "Prêt à recevoir",
     "readyToReceiveDetail": "Votre solde est à jour. Vous pouvez recevoir des pièces dès maintenant.",
-    "problemLabel": "Pas de mise à jour"
+    "problemLabel": "Pas de mise à jour",
+    "lineReady": "Prêt · {{where}}",
+    "lineReadyToReceive": "Prêt à recevoir · {{where}}",
+    "lineViewOnly": "Lecture seule · {{where}}",
+    "lineUpToDate": "À jour · {{where}}",
+    "lineFinding": "Recherche de vos pièces · {{pct}}",
+    "lineFindingBare": "Recherche de vos pièces",
+    "lineCatchingUp": "Mise à jour · {{pct}}",
+    "lineGettingReady": "Préparation du paiement · {{pct}}",
+    "lineOffline": "Hors ligne. Vos pièces sont en sécurité.",
+    "lineNotUpdating": "Pas de mise à jour. Vos pièces sont en sécurité.",
+    "lineArriving": "{{amount}} ZKAS en arrivée",
+    "lineArrivingEta": "{{amount}} ZKAS en arrivée · prêt dans {{eta}}",
+    "retry": "Réessayer",
+    "sheetTitle": "État du portefeuille",
+    "rowReady": "Prêt à dépenser",
+    "rowArriving": "En arrivée",
+    "rowArrivingHint": "Disponible dans environ 10 minutes.",
+    "rowOnWay": "Envoyé, en route",
+    "rowCoins": "Pièces",
+    "rowRunsOn": "Tourne sur",
+    "rowPrivacy": "Confidentialité réseau",
+    "technical": "Détails techniques",
+    "offlineFull": "Pas de connexion. Vos pièces sont sur le réseau et rien n'est perdu. Le portefeuille se reconnecte tout seul.",
+    "serviceDownFull": "{{where}} n'a pas répondu. Vos pièces sont en sécurité. Réessayez, ou changez où tourne votre portefeuille.",
+    "hostedReading": "Le service de portefeuille lit le réseau pour vous."
   },
   "desktopServices": {
     "desktopOnly": "Cette option est disponible dans l'appli de bureau."
@@ -2641,5 +2702,14 @@
   "hapticSetting": {
     "title": "Vibration",
     "detail": "Une courte vibration à chaque appui, et un motif quand un paiement est envoyé ou reçu."
+  },
+  "notice": {
+    "sending": "Envoi de {{amount}} ZKAS",
+    "notSent": "Un paiement n'a pas été envoyé. Voir pourquoi.",
+    "backup": "Sauvegardez votre phrase de récupération",
+    "incomplete": "Certains anciens paiements peuvent manquer.",
+    "keepTab": "Gardez cet onglet ouvert pendant la mise à jour.",
+    "keepApp": "Gardez ZKas ouvert pendant la mise à jour.",
+    "otherApps": "Mise à jour en cours. Vous pouvez utiliser d'autres applis."
   }
 }

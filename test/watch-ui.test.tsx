@@ -181,8 +181,10 @@ describe("a device that holds the seed", () => {
     await mountApp();
     await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Manage wallet notes" })).toBeInTheDocument();
     expect(screen.queryByText("View only")).not.toBeInTheDocument();
+    // Coins are managed from the status sheet.
+    await userEvent.click(screen.getByRole("button", { name: /^Wallet status/ }));
+    expect(await screen.findByRole("button", { name: "Manage wallet notes" })).toBeInTheDocument();
   });
 
   it("offers coin management only when there are coins to combine", async () => {
@@ -191,6 +193,8 @@ describe("a device that holds the seed", () => {
     await mountApp();
     await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     expect(screen.getByRole("button", { name: "Send ZKAS" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Wallet status/ }));
+    await screen.findByText("Runs on");
     expect(screen.queryByRole("button", { name: "Manage wallet notes" })).not.toBeInTheDocument();
   });
 
@@ -202,7 +206,9 @@ describe("a device that holds the seed", () => {
     // intermediate "Show the link" step is gone — a watch LINK is no longer
     // offered, only the key itself. This test asserted both of those and so was
     // asserting a UI that no longer exists.
-    await userEvent.click(await screen.findByRole("button", { name: "Receive ZKAS" }));
+    // The key now lives in Settings with the wallet's other keys: it has nothing to do with
+    // being paid, and Receive holds only the address.
+    await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
     await userEvent.click(await screen.findByText("Wallet view-only key"));
     await userEvent.click(await screen.findByRole("button", { name: /Show view-only key/i }));
     // The bare key is what another tool needs, so copying it must be one tap.
@@ -222,9 +228,13 @@ describe("a device that holds the seed", () => {
     await mountApp();
     await screen.findByText(/Private balance/, {}, { timeout: 8000 });
     await userEvent.click(await screen.findByRole("button", { name: "Receive ZKAS" }));
-    expect(await screen.findByText("Wallet view-only key")).toBeInTheDocument();
-    // And the seed is still revealable from Settings, where it belongs.
+    // Receive is the address and nothing else.
+    await waitFor(() => expect(document.querySelector(".receive .addr-groups")).not.toBeNull());
+    expect(screen.queryByText("Wallet view-only key")).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    // The view-only key and the seed are both in Settings, where keys belong.
     await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
+    expect(await screen.findByText("Wallet view-only key")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Recovery phrase")).toBeInTheDocument());
   });
 });

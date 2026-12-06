@@ -66,7 +66,12 @@
     "undated": "이전",
     "votes": "투표",
     "votesFee": "수수료 {{fee}} ZKAS",
-    "yesterday": "어제"
+    "yesterday": "어제",
+    "sentTo": "{{name}}에게 보냄",
+    "confirming": "확인 중",
+    "searchAria": "결제 검색",
+    "votesCount_other": "투표 {{count}}건",
+    "showEverything": "모두 보기"
   },
   "send": {
     "scanAria": "QR 스캔",
@@ -169,7 +174,33 @@
     "samePaymentTitle": "이전과 같은 결제인가요?",
     "samePaymentBody": "{{when}}에 {{to}}(으)로 {{amount}} ZKAS 결제가 시작되었지만, 지갑은 그 결제가 나갔는지 확인하지 못했습니다. 그 결제라면 같은 요청으로 보내지므로 두 번 결제될 수 없습니다. 일부러 다시 결제하는 것이라면 새 결제를 선택하세요.",
     "samePaymentSame": "같은 결제",
-    "samePaymentNew": "새 결제"
+    "samePaymentNew": "새 결제",
+    "addressTypo": "주소에 오타가 있습니다. 확인하거나 다시 붙여넣으세요.",
+    "newAddress": "새 주소",
+    "change": "수정",
+    "clear": "지우기",
+    "review": "검토",
+    "edit": "편집",
+    "youSend": "보내는 금액",
+    "sendAmount": "{{amount}} ZKAS 보내기",
+    "signedShort": "이 기기에서 서명합니다. 약 {{n}}초.",
+    "firstPaymentSlow": "첫 결제는 몇 분 걸립니다. 이후 결제는 몇 초면 됩니다.",
+    "waitCatchingUp": "네트워크를 따라잡는 중입니다. 완료되면 보낼 수 있습니다.",
+    "waitGettingReady": "코인을 사용할 수 있게 준비 중입니다. 몇 초 걸립니다.",
+    "waitNoCoins": "받을 준비 완료. 코인이 생기면 보낼 수 있습니다.",
+    "waitStill": "아직 아무것도 전송되지 않았고, 잃을 것도 없습니다.",
+    "waitLong": "네트워크가 혼잡하면 몇 분 걸릴 수 있습니다. 5분이 지나도 응답이 없으면 지갑이 멈추고 전송 여부를 알려 드립니다.",
+    "leave": "닫기. 전송은 계속됩니다.",
+    "leaveNote": "이 화면은 닫아도 됩니다. 앱은 열어 두세요. 결제는 계속 진행되고 홈 화면에 표시됩니다.",
+    "sentNext": "몇 초 안에 확인됩니다. 거래 내역 맨 위에 표시됩니다.",
+    "viewDetails": "자세히 보기",
+    "notSentTitle": "전송 안 됨",
+    "coinsUnchanged": "코인은 그대로입니다.",
+    "tryAgain": "재시도",
+    "notConfirmedTitle": "아직 확인 안 됨",
+    "checkHistory": "거래 내역 확인",
+    "notTwice": "두 번 결제되지 않습니다.",
+    "waitOffline": "보내려면 연결이 필요합니다."
   },
   "sign": {
     "title": "메시지 서명",
@@ -667,7 +698,8 @@
     "browserWallet": "브라우저 지갑입니다. <b><a>앱 받기</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari는 7일 동안 방문하지 않으면 이 지갑을 삭제할 수 있습니다. 복구 구문을 백업하고 '홈 화면에 추가'나 앱을 사용하세요."
+    "text": "Safari는 7일 동안 방문하지 않으면 이 지갑을 삭제할 수 있습니다. 복구 구문을 백업하고 '홈 화면에 추가'나 앱을 사용하세요.",
+    "short": "Safari는 7일 동안 사용하지 않으면 이 지갑을 삭제할 수 있습니다. 백업하거나 홈 화면에 추가하세요."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 사용 가능 (현재 {{current}}).",
@@ -871,7 +903,9 @@
     "notUpdating": "마지막으로 확인된 잔액",
     "readyOnly": "{{spendable}} 사용 가능",
     "arrivingIncluded": "도착 중인 {{amount}} ZKAS 포함. 확인됨, 지갑에 반영 중",
-    "maturingEta": "<em>{{maturing}} 성숙 중</em> · {{eta}} 후 사용 가능 · {{spendable}} 지금 사용 가능"
+    "maturingEta": "<em>{{maturing}} 성숙 중</em> · {{eta}} 후 사용 가능 · {{spendable}} 지금 사용 가능",
+    "soFar": "지금까지",
+    "asOf": "{{time}} 기준"
   },
   "addAccountWallet": {
     "noPhrase": "이 지갑에는 복구 구문이 없어 계정을 파생할 수 없습니다. “별도 지갑 추가”를 사용하세요: 자체 복구 구문이 생기며, 반드시 백업해야 합니다.",
@@ -1052,7 +1086,32 @@
     "downloadingChain": "네트워크 데이터 다운로드 중… {{pct}}%",
     "readyToReceiveLabel": "받을 준비 완료",
     "readyToReceiveDetail": "잔액이 최신 상태입니다. 지금 코인을 받을 수 있습니다.",
-    "problemLabel": "업데이트 안 됨"
+    "problemLabel": "업데이트 안 됨",
+    "lineReady": "준비됨 · {{where}}",
+    "lineReadyToReceive": "받을 준비 완료 · {{where}}",
+    "lineViewOnly": "보기 전용 · {{where}}",
+    "lineUpToDate": "최신 상태 · {{where}}",
+    "lineFinding": "코인 찾는 중 · {{pct}}",
+    "lineFindingBare": "코인 찾는 중",
+    "lineCatchingUp": "따라잡는 중 · {{pct}}",
+    "lineGettingReady": "결제 준비 중 · {{pct}}",
+    "lineOffline": "오프라인. 코인은 안전합니다.",
+    "lineNotUpdating": "업데이트 안 됨. 코인은 안전합니다.",
+    "lineArriving": "{{amount}} ZKAS 도착 중",
+    "lineArrivingEta": "{{amount}} ZKAS 도착 중 · {{eta}} 후 사용 가능",
+    "retry": "재시도",
+    "sheetTitle": "지갑 상태",
+    "rowReady": "사용 가능",
+    "rowArriving": "도착 중",
+    "rowArrivingHint": "약 10분 후 사용 가능합니다.",
+    "rowOnWay": "전송됨, 진행 중",
+    "rowCoins": "코인",
+    "rowRunsOn": "실행 위치",
+    "rowPrivacy": "네트워크 프라이버시",
+    "technical": "기술 세부 정보",
+    "offlineFull": "연결이 없습니다. 코인은 네트워크에 있으며 아무것도 잃지 않습니다. 지갑이 자동으로 다시 연결됩니다.",
+    "serviceDownFull": "{{where}}에서 응답이 없습니다. 코인은 안전합니다. 다시 시도하거나 지갑 실행 위치를 변경하세요.",
+    "hostedReading": "지갑 서비스가 대신 네트워크를 읽고 있습니다."
   },
   "desktopServices": {
     "desktopOnly": "이 기능은 데스크톱 앱에서 사용 가능합니다."
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "진동",
     "detail": "탭할 때 짧게 진동하고, 결제를 보내거나 받을 때 패턴으로 진동합니다."
+  },
+  "notice": {
+    "sending": "{{amount}} ZKAS 보내는 중",
+    "notSent": "결제가 전송되지 않았습니다. 이유 보기.",
+    "backup": "복구 구문을 백업하세요",
+    "incomplete": "오래된 결제 일부가 빠져 있을 수 있습니다.",
+    "keepTab": "따라잡는 동안 이 탭을 열어 두세요.",
+    "keepApp": "따라잡는 동안 ZKas를 열어 두세요.",
+    "otherApps": "따라잡는 중. 다른 앱을 사용해도 됩니다."
   }
 }

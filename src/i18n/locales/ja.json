@@ -172,7 +172,12 @@
     "undated": "それ以前",
     "votes": "投票",
     "votesFee": "手数料 {{fee}} ZKAS",
-    "yesterday": "昨日"
+    "yesterday": "昨日",
+    "sentTo": "{{name}}に送信",
+    "confirming": "確認中",
+    "searchAria": "支払いを検索",
+    "votesCount_other": "{{count}}件の投票",
+    "showEverything": "すべて表示"
   },
   "vaultSetting": {
     "title": "セキュリティとバックアップ",
@@ -539,7 +544,8 @@
     "browserWallet": "ブラウザウォレットです。<b><a>アプリを入手</a></b>。"
   },
   "safariEraseNotice": {
-    "text": "Safariは7日間アクセスがないとこのウォレットを消去することがあります。復元フレーズをバックアップし、「ホーム画面に追加」またはアプリを使ってください。"
+    "text": "Safariは7日間アクセスがないとこのウォレットを消去することがあります。復元フレーズをバックアップし、「ホーム画面に追加」またはアプリを使ってください。",
+    "short": "Safariは7日間使わないとこのウォレットを消去することがあります。バックアップするか、ホーム画面に追加してください。"
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}}が利用可能です（現在{{current}}）。",
@@ -743,7 +749,9 @@
     "notUpdating": "最後に確認された残高",
     "readyOnly": "{{spendable}} 送金可能",
     "arrivingIncluded": "うち{{amount}} ZKASが着金中。確認済み、ウォレットに反映中",
-    "maturingEta": "<em>{{maturing}} 熟成中</em> · {{eta}}後に使用可 · {{spendable}} 使用可能"
+    "maturingEta": "<em>{{maturing}} 熟成中</em> · {{eta}}後に使用可 · {{spendable}} 使用可能",
+    "soFar": "これまで",
+    "asOf": "{{time}} 時点"
   },
   "recoverWallet": {
     "watchIntro": "リカバリーフレーズなしで残高と履歴を表示します。送金はできません。閲覧専用キーには送金権限がありません。",
@@ -924,7 +932,32 @@
     "downloadingChain": "ネットワークデータをダウンロード中… {{pct}}%",
     "readyToReceiveLabel": "受け取りの準備ができました",
     "readyToReceiveDetail": "残高は最新です。今すぐコインを受け取れます。",
-    "problemLabel": "更新されていません"
+    "problemLabel": "更新されていません",
+    "lineReady": "準備完了 · {{where}}",
+    "lineReadyToReceive": "受け取り可能 · {{where}}",
+    "lineViewOnly": "閲覧専用 · {{where}}",
+    "lineUpToDate": "最新 · {{where}}",
+    "lineFinding": "コインを探しています · {{pct}}",
+    "lineFindingBare": "コインを探しています",
+    "lineCatchingUp": "追いついています · {{pct}}",
+    "lineGettingReady": "支払い準備中 · {{pct}}",
+    "lineOffline": "オフライン。コインは安全です。",
+    "lineNotUpdating": "更新されていません。コインは安全です。",
+    "lineArriving": "{{amount}} ZKAS 着金中",
+    "lineArrivingEta": "{{amount}} ZKAS 着金中 · {{eta}}後に使用可",
+    "retry": "再試行",
+    "sheetTitle": "ウォレットの状態",
+    "rowReady": "使用可能",
+    "rowArriving": "着金中",
+    "rowArrivingHint": "約10分後に使用できます。",
+    "rowOnWay": "送信済み、処理中",
+    "rowCoins": "コイン",
+    "rowRunsOn": "実行場所",
+    "rowPrivacy": "ネットワークプライバシー",
+    "technical": "技術詳細",
+    "offlineFull": "接続がありません。コインはネットワーク上にあり、何も失われません。ウォレットは自動で再接続します。",
+    "serviceDownFull": "{{where}}が応答しませんでした。コインは安全です。再試行するか、ウォレットの実行場所を変更してください。",
+    "hostedReading": "ウォレットサービスが代わりにネットワークを読み取っています。"
   },
   "desktopServices": {
     "desktopOnly": "この操作はデスクトップアプリでのみ利用可能です。"
@@ -1835,7 +1868,33 @@
     "samePaymentTitle": "前回と同じ支払いですか？",
     "samePaymentBody": "{{when}}に{{to}}への{{amount}} ZKASの支払いが開始されましたが、送信されたかどうかをウォレットは確認できませんでした。その支払いであれば同じリクエストで送られるため、二重に支払われることはありません。意図してもう一度支払う場合は「新しい支払い」を選んでください。",
     "samePaymentSame": "同じ支払い",
-    "samePaymentNew": "新しい支払い"
+    "samePaymentNew": "新しい支払い",
+    "addressTypo": "アドレスに誤りがあります。確認するか、貼り付け直してください。",
+    "newAddress": "新しいアドレス",
+    "change": "変更",
+    "clear": "クリア",
+    "review": "確認",
+    "edit": "編集",
+    "youSend": "送信額",
+    "sendAmount": "{{amount}} ZKASを送信",
+    "signedShort": "この端末で署名します。約{{n}}秒。",
+    "firstPaymentSlow": "初回の支払いは数分かかります。以降は数秒です。",
+    "waitCatchingUp": "ネットワークに追いついています。完了すると送信できます。",
+    "waitGettingReady": "コインを使えるように準備中です。数秒かかります。",
+    "waitNoCoins": "受け取りの準備ができました。コインが届くと送信できます。",
+    "waitStill": "まだ何も送信されておらず、失われるものもありません。",
+    "waitLong": "ネットワークが混雑していると数分かかることがあります。5分たっても応答がなければウォレットは停止し、送信されたかどうかをお知らせします。",
+    "leave": "閉じる。送信は続きます。",
+    "leaveNote": "この画面は閉じて構いません。アプリは開いたままにしてください。支払いは続き、ホーム画面に表示されます。",
+    "sentNext": "数秒で確認されます。履歴の一番上に表示されます。",
+    "viewDetails": "詳細を見る",
+    "notSentTitle": "未送信",
+    "coinsUnchanged": "コインはそのままです。",
+    "tryAgain": "再試行",
+    "notConfirmedTitle": "まだ未確認",
+    "checkHistory": "履歴を確認",
+    "notTwice": "二重に支払われることはありません。",
+    "waitOffline": "送信には接続が必要です。"
   },
   "sign": {
     "title": "メッセージに署名",
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "バイブレーション",
     "detail": "タップ時に短く振動し、送金時と受け取り時にはパターンで振動します。"
+  },
+  "notice": {
+    "sending": "{{amount}} ZKASを送信中",
+    "notSent": "支払いが送信されませんでした。理由を見る。",
+    "backup": "リカバリーフレーズをバックアップ",
+    "incomplete": "古い支払いの一部が表示されていない可能性があります。",
+    "keepTab": "追いつくまでこのタブを開いたままにしてください。",
+    "keepApp": "追いつくまでZKasを開いたままにしてください。",
+    "otherApps": "追いついています。他のアプリを使えます。"
   }
 }

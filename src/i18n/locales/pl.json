@@ -100,7 +100,33 @@
     "samePaymentTitle": "Czy to ta sama płatność co wcześniej?",
     "samePaymentBody": "{{when}} rozpoczęto płatność {{amount}} ZKAS do {{to}}, a portfel nigdy nie dowiedział się, czy wyszła. Jeśli to ta płatność, pójdzie w ramach tego samego żądania, więc nie zostanie opłacona dwa razy. Jeśli celowo płacisz ponownie, wybierz Nowa płatność.",
     "samePaymentSame": "Ta sama płatność",
-    "samePaymentNew": "Nowa płatność"
+    "samePaymentNew": "Nowa płatność",
+    "addressTypo": "Ten adres zawiera literówkę. Sprawdź go lub wklej ponownie.",
+    "newAddress": "Nowy adres",
+    "change": "Zmień",
+    "clear": "Wyczyść",
+    "review": "Sprawdź",
+    "edit": "Edytuj",
+    "youSend": "Wysyłasz",
+    "sendAmount": "Wyślij {{amount}} ZKAS",
+    "signedShort": "Podpisane na tym urządzeniu. Około {{n}} sekund.",
+    "firstPaymentSlow": "Pierwsza płatność trwa kilka minut. Kolejne trwają sekundy.",
+    "waitCatchingUp": "Nadrabianie stanu sieci. Wyślesz, gdy się zakończy.",
+    "waitGettingReady": "Przygotowywanie monet do wydania. To potrwa kilka sekund.",
+    "waitNoCoins": "Gotowy do odbioru. Wyślesz, gdy będziesz mieć monety.",
+    "waitStill": "Nic jeszcze nie wysłano i nic nie może przepaść.",
+    "waitLong": "Przy dużym ruchu w sieci może to potrwać kilka minut. Jeśli po 5 minutach nie będzie odpowiedzi, portfel przerwie i powie, czy coś wysłano.",
+    "leave": "Zamknij. Wysyłanie trwa.",
+    "leaveNote": "Możesz zamknąć ten ekran. Nie zamykaj aplikacji: płatność trwa dalej, a ekran główny ją pokaże.",
+    "sentNext": "Potwierdzi się w kilka sekund. Historia pokaże ją na górze.",
+    "viewDetails": "Zobacz szczegóły",
+    "notSentTitle": "Nie wysłano",
+    "coinsUnchanged": "Twoje monety są bez zmian.",
+    "tryAgain": "Spróbuj ponownie",
+    "notConfirmedTitle": "Jeszcze nie potwierdzono",
+    "checkHistory": "Sprawdź Historię",
+    "notTwice": "Nie można zapłacić dwa razy.",
+    "waitOffline": "Wysyłanie wymaga połączenia."
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -182,7 +208,15 @@
     "undated": "Wcześniej",
     "votes": "Głosy",
     "votesFee": "Opłaty {{fee}} ZKAS",
-    "yesterday": "Wczoraj"
+    "yesterday": "Wczoraj",
+    "sentTo": "Wysłano do {{name}}",
+    "confirming": "Potwierdzanie",
+    "searchAria": "Szukaj płatności",
+    "votesCount_few": "{{count}} głosy",
+    "votesCount_many": "{{count}} głosów",
+    "votesCount_one": "{{count}} głos",
+    "votesCount_other": "{{count}} głosu",
+    "showEverything": "Pokaż wszystko"
   },
   "vaultSetting": {
     "title": "Bezpieczeństwo i kopia",
@@ -715,7 +749,8 @@
     "browserWallet": "Portfel w przeglądarce. <b><a>Pobierz aplikację</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari może usunąć ten portfel po 7 dniach bez odwiedzin. Zrób kopię zapasową frazy odzyskiwania i użyj „Do ekranu początkowego” lub aplikacji, aby tego uniknąć."
+    "text": "Safari może usunąć ten portfel po 7 dniach bez odwiedzin. Zrób kopię zapasową frazy odzyskiwania i użyj „Do ekranu początkowego” lub aplikacji, aby tego uniknąć.",
+    "short": "Safari może usunąć ten portfel po 7 dniach nieużywania. Zrób kopię zapasową lub dodaj go do ekranu początkowego."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} jest dostępny (masz {{current}}).",
@@ -847,7 +882,9 @@
     "notUpdating": "ostatnie potwierdzone saldo",
     "readyOnly": "{{spendable}} gotowe do wydania",
     "arrivingIncluded": "W tym {{amount}} ZKAS w drodze. Potwierdzone, trafia do portfela",
-    "maturingEta": "<em>{{maturing}} dojrzewa</em> · do wydania za {{eta}} · {{spendable}} gotowe teraz"
+    "maturingEta": "<em>{{maturing}} dojrzewa</em> · do wydania za {{eta}} · {{spendable}} gotowe teraz",
+    "soFar": "do tej pory",
+    "asOf": "stan na {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "Ten portfel nie ma frazy odzyskiwania, więc nie można z niego wyprowadzić konta. Użyj „Dodaj osobny portfel”: dostanie własną frazę odzyskiwania, której kopię musisz zachować.",
@@ -1106,7 +1143,32 @@
     "behindDetail_many": "Możesz już wysyłać: wszystko, czego potrzebuje płatność, jest widoczne. Portfel wciąż czyta najnowszych {{n}} bloków, więc to, co w nich dotarło, nie jest jeszcze policzone.",
     "readyToReceiveLabel": "Gotowy do odbioru",
     "readyToReceiveDetail": "Twoje saldo jest aktualne. Możesz już odbierać monety.",
-    "problemLabel": "Nie aktualizuje się"
+    "problemLabel": "Nie aktualizuje się",
+    "lineReady": "Gotowe · {{where}}",
+    "lineReadyToReceive": "Gotowy do odbioru · {{where}}",
+    "lineViewOnly": "Tylko do odczytu · {{where}}",
+    "lineUpToDate": "Aktualny · {{where}}",
+    "lineFinding": "Szukanie monet · {{pct}}",
+    "lineFindingBare": "Szukanie monet",
+    "lineCatchingUp": "Nadrabianie · {{pct}}",
+    "lineGettingReady": "Przygotowywanie płatności · {{pct}}",
+    "lineOffline": "Offline. Twoje monety są bezpieczne.",
+    "lineNotUpdating": "Nie aktualizuje się. Twoje monety są bezpieczne.",
+    "lineArriving": "{{amount}} ZKAS przychodzi",
+    "lineArrivingEta": "{{amount}} ZKAS przychodzi · gotowe za {{eta}}",
+    "retry": "Ponów",
+    "sheetTitle": "Stan portfela",
+    "rowReady": "Gotowe do wydania",
+    "rowArriving": "Przychodzące",
+    "rowArrivingHint": "Do wydania za około 10 minut.",
+    "rowOnWay": "Wysłane, w drodze",
+    "rowCoins": "Monety",
+    "rowRunsOn": "Gdzie działa",
+    "rowPrivacy": "Prywatność sieci",
+    "technical": "Szczegóły techniczne",
+    "offlineFull": "Brak połączenia. Twoje monety są w sieci i nic nie przepada. Portfel sam połączy się ponownie.",
+    "serviceDownFull": "{{where}} nie odpowiada. Twoje monety są bezpieczne. Spróbuj ponownie lub zmień miejsce, gdzie działa portfel.",
+    "hostedReading": "Usługa portfela czyta sieć za ciebie."
   },
   "desktopServices": {
     "desktopOnly": "Ta opcja jest dostępna w aplikacji desktopowej."
@@ -2656,5 +2718,14 @@
   "hapticSetting": {
     "title": "Wibracje",
     "detail": "Krótka wibracja przy dotknięciu oraz wzór, gdy płatność zostaje wysłana lub odebrana."
+  },
+  "notice": {
+    "sending": "Wysyłanie {{amount}} ZKAS",
+    "notSent": "Płatność nie została wysłana. Zobacz dlaczego.",
+    "backup": "Zrób kopię zapasową frazy odzyskiwania",
+    "incomplete": "Niektórych starszych płatności może brakować.",
+    "keepTab": "Nie zamykaj tej karty podczas nadrabiania.",
+    "keepApp": "Nie zamykaj ZKas podczas nadrabiania.",
+    "otherApps": "Nadrabianie. Możesz używać innych aplikacji."
   }
 }

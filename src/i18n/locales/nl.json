@@ -66,7 +66,13 @@
     "undated": "Eerder",
     "votes": "Stemmen",
     "votesFee": "Kosten {{fee}} ZKAS",
-    "yesterday": "Gisteren"
+    "yesterday": "Gisteren",
+    "sentTo": "Verzonden naar {{name}}",
+    "confirming": "Wordt bevestigd",
+    "searchAria": "Betalingen zoeken",
+    "votesCount_one": "{{count}} stem",
+    "votesCount_other": "{{count}} stemmen",
+    "showEverything": "Alles tonen"
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",
@@ -169,7 +175,33 @@
     "samePaymentTitle": "Is dit dezelfde betaling als eerder?",
     "samePaymentBody": "Op {{when}} is een betaling van {{amount}} ZKAS aan {{to}} gestart, en de wallet heeft nooit geweten of die is verstuurd. Is dit die betaling, dan gaat hij onder hetzelfde verzoek en kan hij niet twee keer betaald worden. Betaal je bewust nog een keer, kies dan Nieuwe betaling.",
     "samePaymentSame": "Dezelfde betaling",
-    "samePaymentNew": "Nieuwe betaling"
+    "samePaymentNew": "Nieuwe betaling",
+    "addressTypo": "Dit adres bevat een typfout. Controleer het of plak het opnieuw.",
+    "newAddress": "Nieuw adres",
+    "change": "Wijzigen",
+    "clear": "Wissen",
+    "review": "Controleren",
+    "edit": "Bewerken",
+    "youSend": "Je verzendt",
+    "sendAmount": "Verzend {{amount}} ZKAS",
+    "signedShort": "Ondertekend op dit apparaat. Ongeveer {{n}} seconden.",
+    "firstPaymentSlow": "De eerste betaling duurt een paar minuten. Latere duren seconden.",
+    "waitCatchingUp": "Het netwerk wordt bijgewerkt. Je kunt verzenden zodra dit klaar is.",
+    "waitGettingReady": "Je munten worden klaargemaakt om uit te geven. Dit duurt een paar seconden.",
+    "waitNoCoins": "Klaar om te ontvangen. Je kunt verzenden zodra je munten hebt.",
+    "waitStill": "Er is nog niets verzonden en er kan niets verloren gaan.",
+    "waitLong": "Dit kan een paar minuten duren als het netwerk druk is. Komt er na 5 minuten geen antwoord, dan stopt de wallet en meldt of er iets is verzonden.",
+    "leave": "Sluiten. Verzenden gaat door.",
+    "leaveNote": "Je kunt dit scherm sluiten. Houd de app open: de betaling gaat door en het startscherm toont hem.",
+    "sentNext": "Hij wordt binnen een paar seconden bevestigd. In Geschiedenis staat hij bovenaan.",
+    "viewDetails": "Details bekijken",
+    "notSentTitle": "Niet verzonden",
+    "coinsUnchanged": "Je munten zijn ongewijzigd.",
+    "tryAgain": "Opnieuw proberen",
+    "notConfirmedTitle": "Nog niet bevestigd",
+    "checkHistory": "Bekijk Geschiedenis",
+    "notTwice": "Er kan niet twee keer worden betaald.",
+    "waitOffline": "Verzenden vereist een verbinding."
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -667,7 +699,8 @@
     "browserWallet": "Browserwallet. <b><a>Download de app</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari kan deze portemonnee wissen na 7 dagen zonder bezoek. Maak een back-up van je herstelzin en gebruik 'Zet op beginscherm' of de app om dat te voorkomen."
+    "text": "Safari kan deze portemonnee wissen na 7 dagen zonder bezoek. Maak een back-up van je herstelzin en gebruik 'Zet op beginscherm' of de app om dat te voorkomen.",
+    "short": "Safari kan deze wallet wissen na 7 dagen zonder gebruik. Maak een back-up of zet hem op je beginscherm."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} is beschikbaar (je hebt {{current}}).",
@@ -871,7 +904,9 @@
     "notUpdating": "laatst bevestigde saldo",
     "readyOnly": "{{spendable}} klaar om uit te geven",
     "arrivingIncluded": "Inclusief {{amount}} ZKAS onderweg. Bevestigd, wordt bijgeschreven",
-    "maturingEta": "<em>{{maturing}} rijpt</em> · uitgeefbaar over {{eta}} · {{spendable}} nu klaar"
+    "maturingEta": "<em>{{maturing}} rijpt</em> · uitgeefbaar over {{eta}} · {{spendable}} nu klaar",
+    "soFar": "tot nu toe",
+    "asOf": "stand van {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "Deze wallet heeft geen herstelzin, dus er kan geen account van worden afgeleid. Gebruik ‘Aparte wallet toevoegen’: die krijgt een eigen herstelzin, waarvan je een back-up moet maken.",
@@ -1086,7 +1121,32 @@
     "downloadingChain": "Netwerkgegevens downloaden… {{pct}}%",
     "readyToReceiveLabel": "Klaar om te ontvangen",
     "readyToReceiveDetail": "Je saldo is bijgewerkt. Je kunt nu munten ontvangen.",
-    "problemLabel": "Wordt niet bijgewerkt"
+    "problemLabel": "Wordt niet bijgewerkt",
+    "lineReady": "Klaar · {{where}}",
+    "lineReadyToReceive": "Klaar om te ontvangen · {{where}}",
+    "lineViewOnly": "Alleen bekijken · {{where}}",
+    "lineUpToDate": "Bijgewerkt · {{where}}",
+    "lineFinding": "Je munten zoeken · {{pct}}",
+    "lineFindingBare": "Je munten zoeken",
+    "lineCatchingUp": "Bijwerken · {{pct}}",
+    "lineGettingReady": "Betalen voorbereiden · {{pct}}",
+    "lineOffline": "Offline. Je munten zijn veilig.",
+    "lineNotUpdating": "Wordt niet bijgewerkt. Je munten zijn veilig.",
+    "lineArriving": "{{amount}} ZKAS komt binnen",
+    "lineArrivingEta": "{{amount}} ZKAS komt binnen · klaar over {{eta}}",
+    "retry": "Opnieuw",
+    "sheetTitle": "Walletstatus",
+    "rowReady": "Klaar om uit te geven",
+    "rowArriving": "Komt binnen",
+    "rowArrivingHint": "Besteedbaar over ongeveer 10 minuten.",
+    "rowOnWay": "Verzonden, onderweg",
+    "rowCoins": "Munten",
+    "rowRunsOn": "Draait op",
+    "rowPrivacy": "Netwerkprivacy",
+    "technical": "Technische details",
+    "offlineFull": "Geen verbinding. Je munten staan op het netwerk en er gaat niets verloren. De wallet verbindt vanzelf opnieuw.",
+    "serviceDownFull": "{{where}} gaf geen antwoord. Je munten zijn veilig. Probeer het opnieuw of wijzig waar je wallet draait.",
+    "hostedReading": "De walletservice leest het netwerk voor je."
   },
   "desktopServices": {
     "desktopOnly": "Dit onderdeel is beschikbaar in de desktop-app."
@@ -2626,5 +2686,14 @@
   "hapticSetting": {
     "title": "Trillen",
     "detail": "Een korte tik bij elke aanraking, en een patroon wanneer een betaling is verzonden of ontvangen."
+  },
+  "notice": {
+    "sending": "{{amount}} ZKAS verzenden",
+    "notSent": "Een betaling is niet verzonden. Bekijk waarom.",
+    "backup": "Maak een back-up van je herstelzin",
+    "incomplete": "Sommige oudere betalingen kunnen ontbreken.",
+    "keepTab": "Houd dit tabblad open tijdens het bijwerken.",
+    "keepApp": "Houd ZKas open tijdens het bijwerken.",
+    "otherApps": "Bijwerken. Je kunt andere apps gebruiken."
   }
 }

@@ -43,6 +43,7 @@ const PER_WALLET_PREFIXES = [
   // swept at all and survived the removal of the wallet it described — and on a shielded
   // chain a label is often the entire disclosure, since the chain itself says nothing.
   "zkas_tx_labels_v1_",
+  "history_cache_", // the newest history rows, kept for opening with no connection
 ];
 
 /**

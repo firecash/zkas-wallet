@@ -100,7 +100,33 @@
     "samePaymentTitle": "这是之前的同一笔付款吗？",
     "samePaymentBody": "{{when}} 发起了一笔向 {{to}} 支付 {{amount}} ZKAS 的付款，钱包始终不知道它是否已发出。如果就是那笔付款，它会使用同一个请求，因此不会被付两次。如果你是有意再付一次，请选择“新付款”。",
     "samePaymentSame": "同一笔付款",
-    "samePaymentNew": "新付款"
+    "samePaymentNew": "新付款",
+    "addressTypo": "此地址有误。请检查或重新粘贴。",
+    "newAddress": "新地址",
+    "change": "更改",
+    "clear": "清除",
+    "review": "检查",
+    "edit": "编辑",
+    "youSend": "你发送",
+    "sendAmount": "发送 {{amount}} ZKAS",
+    "signedShort": "在本设备上签名。约 {{n}} 秒。",
+    "firstPaymentSlow": "首次付款需要几分钟。之后只需几秒。",
+    "waitCatchingUp": "正在与网络同步。完成后即可发送。",
+    "waitGettingReady": "正在准备可用于支付的币，需要几秒钟。",
+    "waitNoCoins": "可以收款。有币后即可发送。",
+    "waitStill": "尚未发送任何内容，也不会丢失任何东西。",
+    "waitLong": "网络繁忙时可能需要几分钟。如果 5 分钟后仍无响应，钱包会停止并告诉你是否已发送。",
+    "leave": "关闭，继续发送",
+    "leaveNote": "你可以关闭此页面。请保持 App 打开：付款会继续，并显示在首页。",
+    "sentNext": "几秒内即可确认。它会显示在历史记录顶部。",
+    "viewDetails": "查看详情",
+    "notSentTitle": "未发送",
+    "coinsUnchanged": "你的币没有变化。",
+    "tryAgain": "重试",
+    "notConfirmedTitle": "尚未确认",
+    "checkHistory": "查看历史记录",
+    "notTwice": "不会重复支付。",
+    "waitOffline": "发送需要网络连接。"
   },
   "sign": {
     "title": "签名消息",
@@ -180,7 +206,12 @@
     "undated": "更早",
     "votes": "投票",
     "votesFee": "手续费 {{fee}} ZKAS",
-    "yesterday": "昨天"
+    "yesterday": "昨天",
+    "sentTo": "已发送给 {{name}}",
+    "confirming": "确认中",
+    "searchAria": "搜索付款",
+    "votesCount_other": "{{count}} 票",
+    "showEverything": "显示全部"
   },
   "vaultSetting": {
     "title": "安全与备份",
@@ -707,7 +738,8 @@
     "browserWallet": "浏览器钱包。<b><a>获取应用</a></b>。"
   },
   "safariEraseNotice": {
-    "text": "7 天未访问，Safari 可能会清除此钱包。请备份助记词，并使用“添加到主屏幕”或 App 来避免。"
+    "text": "7 天未访问，Safari 可能会清除此钱包。请备份助记词，并使用“添加到主屏幕”或 App 来避免。",
+    "short": "7 天未使用，Safari 可能会清除此钱包。请备份，或将它添加到主屏幕。"
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 已可用（当前为 {{current}}）。",
@@ -837,7 +869,9 @@
     "notUpdating": "最后确认的余额",
     "readyOnly": "{{spendable}} 可用",
     "arrivingIncluded": "含 {{amount}} ZKAS 到账中。已确认，正在入账",
-    "maturingEta": "<em>{{maturing}} 成熟中</em> · {{eta}}后可用 · {{spendable}} 现可用"
+    "maturingEta": "<em>{{maturing}} 成熟中</em> · {{eta}}后可用 · {{spendable}} 现可用",
+    "soFar": "目前",
+    "asOf": "截至 {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "此钱包没有助记词，无法派生账户。请使用“添加独立钱包”：它会生成自己的助记词，你必须备份。",
@@ -1086,7 +1120,32 @@
     "downloadingChain": "正在下载网络数据… {{pct}}%",
     "readyToReceiveLabel": "可以收款",
     "readyToReceiveDetail": "您的余额已是最新。现在可以接收币。",
-    "problemLabel": "未更新"
+    "problemLabel": "未更新",
+    "lineReady": "就绪 · {{where}}",
+    "lineReadyToReceive": "可以收款 · {{where}}",
+    "lineViewOnly": "仅查看 · {{where}}",
+    "lineUpToDate": "已是最新 · {{where}}",
+    "lineFinding": "正在查找你的币 · {{pct}}",
+    "lineFindingBare": "正在查找你的币",
+    "lineCatchingUp": "正在同步 · {{pct}}",
+    "lineGettingReady": "正在准备支付 · {{pct}}",
+    "lineOffline": "离线。你的币是安全的。",
+    "lineNotUpdating": "未在更新。你的币是安全的。",
+    "lineArriving": "{{amount}} ZKAS 到账中",
+    "lineArrivingEta": "{{amount}} ZKAS 到账中 · {{eta}}后可用",
+    "retry": "重试",
+    "sheetTitle": "钱包状态",
+    "rowReady": "可花费",
+    "rowArriving": "到账中",
+    "rowArrivingHint": "约 10 分钟后可花费。",
+    "rowOnWay": "已发送，途中",
+    "rowCoins": "币",
+    "rowRunsOn": "运行位置",
+    "rowPrivacy": "网络隐私",
+    "technical": "技术详情",
+    "offlineFull": "无网络连接。你的币在网络上，不会丢失。钱包会自动重新连接。",
+    "serviceDownFull": "{{where}} 没有响应。你的币是安全的。请重试，或更改钱包的运行位置。",
+    "hostedReading": "钱包服务正在为你读取网络数据。"
   },
   "desktopServices": {
     "desktopOnly": "此控件仅在桌面应用可用。"
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "振动",
     "detail": "轻触时短促振动，付款发出或到账时以特定节奏振动。"
+  },
+  "notice": {
+    "sending": "正在发送 {{amount}} ZKAS",
+    "notSent": "有一笔付款未发送。查看原因。",
+    "backup": "备份你的助记词",
+    "incomplete": "部分较早的付款可能缺失。",
+    "keepTab": "同步期间请保持此标签页打开。",
+    "keepApp": "同步期间请保持 ZKas 打开。",
+    "otherApps": "正在同步。你可以使用其他 App。"
   }
 }

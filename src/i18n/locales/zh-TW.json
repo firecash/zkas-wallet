@@ -100,7 +100,33 @@
     "samePaymentTitle": "這是之前的同一筆付款嗎？",
     "samePaymentBody": "{{when}} 發起了一筆向 {{to}} 支付 {{amount}} ZKAS 的付款，錢包始終不知道它是否已送出。如果就是那筆付款，它會使用同一個請求，因此不會被付兩次。如果你是有意再付一次，請選擇「新付款」。",
     "samePaymentSame": "同一筆付款",
-    "samePaymentNew": "新付款"
+    "samePaymentNew": "新付款",
+    "addressTypo": "此地址有誤。請檢查或重新貼上。",
+    "newAddress": "新地址",
+    "change": "變更",
+    "clear": "清除",
+    "review": "檢視",
+    "edit": "編輯",
+    "youSend": "你發送",
+    "sendAmount": "發送 {{amount}} ZKAS",
+    "signedShort": "在此裝置上簽署。約 {{n}} 秒。",
+    "firstPaymentSlow": "首次付款需要幾分鐘。之後只需幾秒。",
+    "waitCatchingUp": "正在與網路同步。完成後即可發送。",
+    "waitGettingReady": "正在準備可用於付款的幣，需要幾秒鐘。",
+    "waitNoCoins": "可以收款。有幣後即可發送。",
+    "waitStill": "尚未發送任何內容，也不會遺失任何東西。",
+    "waitLong": "網路繁忙時可能需要幾分鐘。如果 5 分鐘後仍無回應，錢包會停止並告訴你是否已發送。",
+    "leave": "關閉，繼續發送",
+    "leaveNote": "你可以關閉此畫面。請保持 App 開啟：付款會繼續，並顯示在首頁。",
+    "sentNext": "幾秒內即可確認。它會顯示在歷史記錄頂端。",
+    "viewDetails": "查看詳情",
+    "notSentTitle": "未發送",
+    "coinsUnchanged": "你的幣沒有變動。",
+    "tryAgain": "重試",
+    "notConfirmedTitle": "尚未確認",
+    "checkHistory": "查看歷史記錄",
+    "notTwice": "不會重複付款。",
+    "waitOffline": "發送需要網路連線。"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -169,7 +195,12 @@
     "undated": "更早",
     "votes": "投票",
     "votesFee": "手續費 {{fee}} ZKAS",
-    "yesterday": "昨天"
+    "yesterday": "昨天",
+    "sentTo": "已發送給 {{name}}",
+    "confirming": "確認中",
+    "searchAria": "搜尋付款",
+    "votesCount_other": "{{count}} 票",
+    "showEverything": "顯示全部"
   },
   "sign": {
     "title": "簽署訊息",
@@ -667,7 +698,8 @@
     "browserWallet": "瀏覽器錢包。<b><a>取得應用程式</a></b>。"
   },
   "safariEraseNotice": {
-    "text": "7 天未造訪，Safari 可能會清除此錢包。請備份助記詞，並使用「加入主畫面」或 App 來避免。"
+    "text": "7 天未造訪，Safari 可能會清除此錢包。請備份助記詞，並使用「加入主畫面」或 App 來避免。",
+    "short": "7 天未使用，Safari 可能會清除此錢包。請備份，或將它加入主畫面。"
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} 現已推出（你目前版本為 {{current}}）。",
@@ -863,7 +895,9 @@
     "notUpdating": "最後確認的餘額",
     "readyOnly": "{{spendable}} 可用",
     "arrivingIncluded": "含 {{amount}} ZKAS 到帳中。已確認，正在入帳",
-    "maturingEta": "<em>{{maturing}} 成熟中</em> · {{eta}}後可用 · {{spendable}} 現可用"
+    "maturingEta": "<em>{{maturing}} 成熟中</em> · {{eta}}後可用 · {{spendable}} 現可用",
+    "soFar": "目前",
+    "asOf": "截至 {{time}}"
   },
   "iosInstallNotice": {
     "installedCopy": "在 Safari 中已有錢包？它不會與此安裝版本共用。請在此使用恢復短語復原。",
@@ -1044,7 +1078,32 @@
     "downloadingChain": "正在下載網路資料… {{pct}}%",
     "readyToReceiveLabel": "可以收款",
     "readyToReceiveDetail": "您的餘額已是最新。現在可以接收幣。",
-    "problemLabel": "未更新"
+    "problemLabel": "未更新",
+    "lineReady": "就緒 · {{where}}",
+    "lineReadyToReceive": "可以收款 · {{where}}",
+    "lineViewOnly": "僅觀看 · {{where}}",
+    "lineUpToDate": "已是最新 · {{where}}",
+    "lineFinding": "正在尋找你的幣 · {{pct}}",
+    "lineFindingBare": "正在尋找你的幣",
+    "lineCatchingUp": "正在趕上進度 · {{pct}}",
+    "lineGettingReady": "正在準備付款 · {{pct}}",
+    "lineOffline": "離線。你的幣很安全。",
+    "lineNotUpdating": "未在更新。你的幣很安全。",
+    "lineArriving": "{{amount}} ZKAS 到帳中",
+    "lineArrivingEta": "{{amount}} ZKAS 到帳中 · {{eta}}後可用",
+    "retry": "重試",
+    "sheetTitle": "錢包狀態",
+    "rowReady": "可花費",
+    "rowArriving": "到帳中",
+    "rowArrivingHint": "約 10 分鐘後可花費。",
+    "rowOnWay": "已發送，處理中",
+    "rowCoins": "幣",
+    "rowRunsOn": "執行位置",
+    "rowPrivacy": "網路隱私",
+    "technical": "技術細節",
+    "offlineFull": "沒有網路連線。你的幣在網路上，不會遺失。錢包會自動重新連線。",
+    "serviceDownFull": "{{where}} 沒有回應。你的幣很安全。請重試，或變更錢包的執行位置。",
+    "hostedReading": "錢包服務正在為你讀取網路資料。"
   },
   "desktopServices": {
     "desktopOnly": "此功能僅限桌面版應用程式使用。"
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "振動",
     "detail": "輕觸時短促振動，付款送出或入帳時以特定節奏振動。"
+  },
+  "notice": {
+    "sending": "正在發送 {{amount}} ZKAS",
+    "notSent": "有一筆付款未發送。查看原因。",
+    "backup": "備份你的恢復短語",
+    "incomplete": "部分較早的付款可能缺漏。",
+    "keepTab": "同步期間請保持此分頁開啟。",
+    "keepApp": "同步期間請保持 ZKas 開啟。",
+    "otherApps": "正在趕上進度。你可以使用其他 App。"
   }
 }

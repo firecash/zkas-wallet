@@ -66,7 +66,12 @@
     "undated": "Trước đó",
     "votes": "Phiếu bầu",
     "votesFee": "Phí {{fee}} ZKAS",
-    "yesterday": "Hôm qua"
+    "yesterday": "Hôm qua",
+    "sentTo": "Đã gửi cho {{name}}",
+    "confirming": "Đang xác nhận",
+    "searchAria": "Tìm khoản thanh toán",
+    "votesCount_other": "{{count}} phiếu bầu",
+    "showEverything": "Hiện tất cả"
   },
   "send": {
     "scanAria": "Quét mã QR",
@@ -169,7 +174,33 @@
     "samePaymentTitle": "Đây có phải là khoản thanh toán trước đó không?",
     "samePaymentBody": "Một khoản thanh toán {{amount}} ZKAS tới {{to}} đã bắt đầu vào {{when}}, và ví chưa bao giờ biết nó đã được gửi đi hay chưa. Nếu đây là khoản thanh toán đó, nó dùng cùng một yêu cầu, nên không thể bị trả hai lần. Nếu bạn cố ý trả thêm lần nữa, hãy chọn Thanh toán mới.",
     "samePaymentSame": "Cùng khoản thanh toán",
-    "samePaymentNew": "Thanh toán mới"
+    "samePaymentNew": "Thanh toán mới",
+    "addressTypo": "Địa chỉ này có lỗi gõ. Hãy kiểm tra hoặc dán lại.",
+    "newAddress": "Địa chỉ mới",
+    "change": "Thay đổi",
+    "clear": "Xóa",
+    "review": "Xem lại",
+    "edit": "Sửa",
+    "youSend": "Bạn gửi",
+    "sendAmount": "Gửi {{amount}} ZKAS",
+    "signedShort": "Ký trên thiết bị này. Khoảng {{n}} giây.",
+    "firstPaymentSlow": "Khoản thanh toán đầu tiên mất vài phút. Các lần sau chỉ mất vài giây.",
+    "waitCatchingUp": "Đang bắt kịp mạng. Bạn có thể gửi khi xong.",
+    "waitGettingReady": "Đang chuẩn bị xu để chi tiêu. Mất vài giây.",
+    "waitNoCoins": "Sẵn sàng nhận. Bạn có thể gửi khi có xu.",
+    "waitStill": "Chưa gửi gì và không thể mất gì.",
+    "waitLong": "Việc này có thể mất vài phút khi mạng bận. Nếu sau 5 phút không có phản hồi, ví sẽ dừng và cho bạn biết đã gửi gì hay chưa.",
+    "leave": "Đóng. Vẫn tiếp tục gửi.",
+    "leaveNote": "Bạn có thể đóng màn hình này. Hãy giữ ứng dụng mở: khoản thanh toán vẫn tiếp tục và hiện trên màn hình chính.",
+    "sentNext": "Sẽ được xác nhận sau vài giây. Lịch sử hiện nó ở trên cùng.",
+    "viewDetails": "Xem chi tiết",
+    "notSentTitle": "Chưa gửi",
+    "coinsUnchanged": "Xu của bạn không thay đổi.",
+    "tryAgain": "Thử lại",
+    "notConfirmedTitle": "Chưa được xác nhận",
+    "checkHistory": "Xem Lịch sử",
+    "notTwice": "Không thể bị trả hai lần.",
+    "waitOffline": "Cần có kết nối để gửi."
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -667,7 +698,8 @@
     "browserWallet": "Ví trình duyệt. <b><a>Tải ứng dụng</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari có thể xóa ví này sau 7 ngày không truy cập. Hãy sao lưu cụm từ khôi phục và dùng \"Thêm vào MH chính\" hoặc ứng dụng để tránh điều đó."
+    "text": "Safari có thể xóa ví này sau 7 ngày không truy cập. Hãy sao lưu cụm từ khôi phục và dùng \"Thêm vào MH chính\" hoặc ứng dụng để tránh điều đó.",
+    "short": "Safari có thể xóa ví này sau 7 ngày không dùng. Hãy sao lưu hoặc thêm vào MH chính."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} có sẵn (bạn có {{current}}).",
@@ -863,7 +895,9 @@
     "notUpdating": "số dư đã xác nhận gần nhất",
     "readyOnly": "{{spendable}} sẵn sàng để chi",
     "arrivingIncluded": "Gồm {{amount}} ZKAS đang đến. Đã xác nhận, đang vào ví",
-    "maturingEta": "<em>{{maturing}} đang chín</em> · chi tiêu được sau {{eta}} · {{spendable}} sẵn sàng"
+    "maturingEta": "<em>{{maturing}} đang chín</em> · chi tiêu được sau {{eta}} · {{spendable}} sẵn sàng",
+    "soFar": "đến nay",
+    "asOf": "tính đến {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "Ví này không có cụm từ khôi phục, nên không thể tạo tài khoản từ nó. Dùng “Thêm ví riêng”: ví đó có cụm từ khôi phục riêng, và bạn phải sao lưu nó.",
@@ -1044,7 +1078,32 @@
     "downloadingChain": "Đang tải dữ liệu mạng… {{pct}}%",
     "readyToReceiveLabel": "Sẵn sàng nhận",
     "readyToReceiveDetail": "Số dư của bạn đã được cập nhật. Bạn có thể nhận coin ngay bây giờ.",
-    "problemLabel": "Không cập nhật"
+    "problemLabel": "Không cập nhật",
+    "lineReady": "Sẵn sàng · {{where}}",
+    "lineReadyToReceive": "Sẵn sàng nhận · {{where}}",
+    "lineViewOnly": "Chỉ xem · {{where}}",
+    "lineUpToDate": "Đã cập nhật · {{where}}",
+    "lineFinding": "Đang tìm xu của bạn · {{pct}}",
+    "lineFindingBare": "Đang tìm xu của bạn",
+    "lineCatchingUp": "Đang bắt kịp · {{pct}}",
+    "lineGettingReady": "Đang chuẩn bị thanh toán · {{pct}}",
+    "lineOffline": "Ngoại tuyến. Xu của bạn an toàn.",
+    "lineNotUpdating": "Không cập nhật. Xu của bạn an toàn.",
+    "lineArriving": "{{amount}} ZKAS đang đến",
+    "lineArrivingEta": "{{amount}} ZKAS đang đến · sẵn sàng sau {{eta}}",
+    "retry": "Thử lại",
+    "sheetTitle": "Trạng thái ví",
+    "rowReady": "Sẵn sàng để chi",
+    "rowArriving": "Đang đến",
+    "rowArrivingHint": "Chi tiêu được sau khoảng 10 phút.",
+    "rowOnWay": "Đã gửi, đang trên đường",
+    "rowCoins": "Xu",
+    "rowRunsOn": "Chạy trên",
+    "rowPrivacy": "Riêng tư mạng",
+    "technical": "Chi tiết kỹ thuật",
+    "offlineFull": "Không có kết nối. Xu của bạn nằm trên mạng và không mất gì. Ví sẽ tự kết nối lại.",
+    "serviceDownFull": "{{where}} không phản hồi. Xu của bạn an toàn. Hãy thử lại hoặc đổi nơi ví chạy.",
+    "hostedReading": "Dịch vụ ví đang đọc mạng giúp bạn."
   },
   "desktopServices": {
     "desktopOnly": "Tính năng này có sẵn trên ứng dụng máy tính."
@@ -2626,5 +2685,14 @@
   "hapticSetting": {
     "title": "Rung",
     "detail": "Rung ngắn khi bạn chạm, và rung theo nhịp khi một khoản thanh toán được gửi hoặc nhận."
+  },
+  "notice": {
+    "sending": "Đang gửi {{amount}} ZKAS",
+    "notSent": "Một khoản thanh toán chưa được gửi. Xem lý do.",
+    "backup": "Sao lưu cụm từ khôi phục",
+    "incomplete": "Có thể thiếu một số khoản thanh toán cũ.",
+    "keepTab": "Giữ tab này mở trong khi ví bắt kịp.",
+    "keepApp": "Giữ ZKas mở trong khi ví bắt kịp.",
+    "otherApps": "Đang bắt kịp. Bạn có thể dùng ứng dụng khác."
   }
 }

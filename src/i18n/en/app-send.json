@@ -125,7 +125,8 @@
     "tryAgain": "Try again",
     "notConfirmedTitle": "Not confirmed yet",
     "checkHistory": "Check History",
-    "notTwice": "It cannot be paid twice."
+    "notTwice": "It cannot be paid twice.",
+    "waitOffline": "Sending needs a connection."
   },
   "sign": {
     "title": "Sign message",
@@ -205,7 +206,14 @@
     "undated": "Earlier",
     "votes": "Votes",
     "votesFee": "Fees {{fee}} ZKAS",
-    "filterAria": "Show"
+    "filterAria": "Show",
+    "sentTo": "Sent to {{name}}",
+    "confirming": "Confirming",
+    "searchAria": "Search payments",
+    "votesCount_one": "{{count}} vote",
+    "votesCount_other": "{{count}} votes",
+    "showEverything": "Show everything",
+    "waitsForConnection": "History shows here when the wallet reconnects."
   },
   "vaultSetting": {
     "title": "Security & backup",

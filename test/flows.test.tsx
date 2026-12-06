@@ -103,7 +103,9 @@ describe("history", () => {
     expect(await screen.findByText(/Nothing yet/)).toBeInTheDocument();
     expect(screen.queryByText(/Turn history off/)).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Recover full history" }));
+    // Housekeeping lives in the History filter sheet, not under an empty list.
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    await user.click(await screen.findByRole("button", { name: "Recover full history" }));
     expect(await screen.findByRole("heading", { name: "Recover full history" })).toBeInTheDocument();
     expect(screen.getByText(/anyone with its data can read them/i)).toBeInTheDocument();
 
@@ -144,7 +146,9 @@ describe("balance truthfulness", () => {
     // rather than presenting the daemon's zeros as an empty wallet. Asserted on
     // MEANING, not wording: the exact phrasing lives in `status.ts` and is allowed
     // to improve without breaking this guarantee.
-    expect(await screen.findByText(/opening your wallet|setting up|catching up/i)).toBeInTheDocument();
+    // (waitFor, not findBy: the first-open shape says "Opening your wallet" too, and is
+    // replaced by the wallet's own line.)
+    await waitFor(() => expect(screen.getByText(/opening your wallet|setting up|catching up/i)).toBeInTheDocument());
     expect(screen.queryByText("0.00000000")).toBeNull();
   });
 
@@ -152,8 +156,11 @@ describe("balance truthfulness", () => {
     current = base({ balance_fc: "5.00000000", spendable_fc: "1.00000000", maturing_fc: "4.00000000" });
     await mountApp();
     // "maturing" was our word for it; a user reads "ready to spend" and "arriving".
-    expect(await screen.findByText(/ready to spend/i)).toBeInTheDocument();
-    expect(await screen.findByText(/arriving/i)).toBeInTheDocument();
+    // One status line: it names what is arriving. The split is one tap away, in the sheet.
+    expect(await screen.findByText(/4 ZKAS arriving/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Wallet status/ }));
+    expect(await screen.findByText(/^Ready to spend$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Arriving$/)).toBeInTheDocument();
   });
 });
 

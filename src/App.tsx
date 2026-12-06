@@ -6,10 +6,10 @@ import { NodeUpdateNotice } from "./components/NodeUpdateNotice";
 import { BridgeUpdateNotice } from "./components/BridgeUpdateNotice";
 import i18n, { formatAmount, formatDate } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
-import { TopNotice } from "./TopNotice";
+import { TopNotice, useAppNotices } from "./TopNotice";
 import { groupByDay, relativeDay } from "./historyGroups";
 import { ProvePayment } from "./PaymentProof";
-import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment } from "react";
+import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, DEFAULT_WALLETD_PORT, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
@@ -51,9 +51,10 @@ import { foldVoteRows, pollByPrefix, voteOf } from "./voteActivity";
 import { VoteDetail, VoteRowContent, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
-import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendMarker } from "./lib/sendjob";
+import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendJob, type SendMarker } from "./lib/sendjob";
 import { readLocal, writeLocal } from "./lib/safestore";
 import { safariMayEraseStorage } from "./lib/iosweb";
+import { WALLET_DOWNLOAD } from "./lib/sitelinks";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
@@ -138,7 +139,7 @@ import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from ".
 import { OrbotHelp } from "./OrbotHelp";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronUp, Eye, EyeOff, Lock, MessageCircle, ScanLine, Server, Settings, Trash2, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, EyeOff, Combine, Info, Lock, MessageCircle, Pickaxe, ScanLine, Search, Server, Settings, SlidersHorizontal, SquareCheck, Trash2, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -1592,6 +1593,14 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     setTab("send");
   }, []);
 
+  // The address QR is drawn while the wallet idles, so Receive paints it in its first frame.
+  useEffect(() => {
+    const address = status?.address;
+    if (!address) return;
+    const timer = window.setTimeout(() => void addressQr(address), 1200);
+    return () => window.clearTimeout(timer);
+  }, [status?.address]);
+
   // Native app: every tap on a control answers with a soft haptic tick.
   useEffect(() => attachTapHaptics(), []);
   // Sound can only start after a gesture: arm it on the first one, so an arrival is heard.
@@ -1764,52 +1773,60 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
 
   // Android Back dismisses the Send/Receive sheet the way a backdrop tap does —
   // and, like the tap, never while a payment is broadcasting.
-  const sheetOpen = (tab === "send" || tab === "receive") && !!reachable && !freshSeed && !!status?.has_wallet;
+  // The wallet stays on screen when the connection or the service is down: the address, the
+  // last balance and the history are on this device, and showing an address must never need a
+  // server. Only a rejected token, or a desktop engine that stopped, has no wallet view to show.
+  const offlineView = reachable === false && !reachAuth && !!status?.has_wallet && !isDesktop();
+  const up = !!reachable || offlineView;
+  const noNetwork = typeof navigator !== "undefined" && navigator.onLine === false;
+  const down: "offline" | "service" | null = offlineView ? (noNetwork ? "offline" : "service") : pollStalled && noNetwork ? "offline" : null;
+  const sheetOpen = (tab === "send" || tab === "receive") && up && !freshSeed && !!status?.has_wallet;
 
   return (
     <div className={`wrap wallet-wrap${status?.has_wallet ? " has-wallet" : ""}`}>
       <FxLayer />
       <div className="wallet-topline">
         <WalletBar />
-        {/* Only once a wallet exists. Before that the connection is not a chip in
-            the corner to be noticed or missed — it is the thing being decided, and
-            it belongs in the disclosure on the screen that decides it. */}
-        {status?.has_wallet && <ConnectionButton />}
-        {/* Chat is a place you go, not part of the wallet: once turned on it is a small
-            button up here, and turning it on lives in Settings. It used to be a full-width
-            row under Send that pushed the history down on every phone. */}
-        {status?.has_wallet && chatEnabled() && (
-          <button
-            type="button"
-            className="chat-chip"
-            onClick={() => setShowChat(true)}
-            aria-label={chatUnread > 0 ? t("app.chatUnreadAria", { n: chatUnread }) : t("app.chatAria")}
-            title={t("app.chat")}
-          >
-            <MessageCircle size={19} aria-hidden="true" />
-            {chatUnread > 0 && <span className="chat-chip-badge">{chatUnread > 99 ? "99+" : chatUnread}</span>}
-          </button>
+        {status?.has_wallet ? (
+          <>
+            {/* Chat is always one tap away. Off: the button opens the question that turns it
+                on. Nothing else lives in this bar: where the wallet runs is in the status
+                line, the language in Settings. */}
+            <button
+              type="button"
+              className="topbar-btn chat-chip"
+              onClick={() => (chatEnabled() ? setShowChat(true) : setShowChatConsent(true))}
+              aria-label={chatUnread > 0 ? t("app.chatUnreadAria", { n: chatUnread }) : t("app.chatAria")}
+              title={t("app.chat")}
+            >
+              <MessageCircle size={20} aria-hidden="true" />
+              {chatUnread > 0 && <span className="chat-chip-badge">{chatUnread > 99 ? "99+" : chatUnread}</span>}
+            </button>
+            <EyeButton />
+            <ConnectionButton hiddenTrigger />
+          </>
+        ) : (
+          <>
+            <LanguageButton compact />
+            <TopNotice hasWallet={false} statusKnown={!!status} />
+          </>
         )}
-        <LanguageButton compact />
-        <TopNotice hasWallet={!!status?.has_wallet} statusKnown={!!status} />
       </div>
-      {/* First-ever open (nothing cached yet): a designed connecting state while the
-          first status call is in flight, never a stretch of empty page. A shield
-          drawing itself, over the wallet's two promises. */}
+      {/* First-ever open (nothing cached yet): the wallet's own layout at its final size,
+          as shapes, while the first status call is in flight. Never a stretch of empty page. */}
       {reachable === null && !status && (
-        <div className="card connecting">
-          {/* The same mark the boot splash and the route loader show. This card
-              used to draw the old shield motif — a fourth distinct loading
-              identity after the inline splash, the React loader and the app, in
-              a sequence that is otherwise continuous. */}
-          <div className="bl-logo connect-mark" aria-hidden="true">
-            <img src="./zkas-mark.png" width={72} height={72} alt="" />
+        <div className="home-skel" role="status" aria-label={t("app.connectTitle")}>
+          <span className="skel skel-label" />
+          <span className="skel skel-balance" />
+          <div className="status-line busy">
+            <span className="status-dot busy" aria-hidden="true" />
+            <span className="status-text">{t("status.openingLabel")}</span>
           </div>
-          <div className="connect-title">{t("app.connectTitle")}</div>
-          <div className="connect-sub">
-            <span className="connect-pill">{t("app.connectPillZk")}</span>
-            <span className="connect-pill">{t("app.connectPillSync")}</span>
+          <div className="quick-actions" aria-hidden="true">
+            <span className="qa qa-receive" />
+            <span className="qa qa-send" />
           </div>
+          <SkeletonRows rows={5} label={t("app.loading")} />
         </div>
       )}
       {(showChatConsent || showChat) && (
@@ -1833,7 +1850,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           )}
         </Suspense>
       )}
-      {reachable === false && <Setup error={reachError} tokenRejected={reachAuth} />}
+      {reachable === false && !offlineView && <Setup error={reachError} tokenRejected={reachAuth} />}
       {/* Seed backup takes priority and stays until dismissed — independent of has_wallet. */}
       {reachable && freshSeed && (
         <SeedBackup
@@ -1880,7 +1897,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       {/* Not inside `.wallet-dashboard`: at ≥1100px that is the two-column grid,
           and Settings as its only child sat in the narrow balance column with the
           right ~60% of the page empty. A plain full-width section instead. */}
-      {reachable && !freshSeed && status && status.has_wallet && routeSticky && (
+      {up && !freshSeed && status && status.has_wallet && routeSticky && (
         <section className="pane appear settings-route" aria-label={t("app.settingsAria")}>
           <button
             className="btn ghost"
@@ -1893,7 +1910,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           <SettingsPane status={status} />
         </section>
       )}
-      {reachable && !freshSeed && status && status.has_wallet && !routeSticky && (
+      {up && !freshSeed && status && status.has_wallet && !routeSticky && (
         <div className="wallet-dashboard">
           <section className="wallet-overview" aria-label={t("app.overviewAria")}>
             {/* A waiting node update is shown HERE as well as on the Node page: that page is the
@@ -1901,29 +1918,23 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 consensus fork fails closed — it stops accepting payments and serves a chain that
                 has stopped moving, which reaches the user as a stale balance and a refused send.
                 Renders nothing on web, in the mobile shell, or when no update is pending. */}
-            <NodeUpdateNotice />
-            <BridgeUpdateNotice />
             <BalanceHero
               status={status}
               txs={txs}
               stalled={pollStalled}
-              // Notes left the action grid, where it was a full-size target for
-              // something most people never touch. It is not GONE: it is a chip on
-              // the hero, next to the figure it actually explains.
+              down={down}
+              downError={reachError}
+              onRetry={() => {
+                failedPolls.current = 0;
+                void refresh();
+              }}
+              // Coins are housekeeping: a row in the status sheet, never a chip on the balance.
               onManageNotes={
                 viewOnly || !walletCanSpend({ online: true, synced: status.synced, spendReady: status.spend_ready, network: status?.network })
                   ? undefined
                   : () => setShowConsolidate(true)
               }
             />
-            {!viewOnly && (
-              <OpenPollCard
-                address={status.address ?? ""}
-                synced={!!status.synced}
-                hasCoins={parseFloat(status.balance_fc || "0") > 0}
-                birthday={status.birthday}
-              />
-            )}
           {/* The two things people open a wallet to DO, as the two biggest targets on
               the screen.
               Before this they were tabs — 13px text in a 9px-padded pill, the same
@@ -1955,23 +1966,27 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 // Up to date but not able to pay YET (a new wallet's first ~10 minutes) opens
                 // the Send screen anyway: it says why and when, where a greyed button said
                 // nothing at all. The screen's own Review button keeps the real gate.
-                disabled={
-                  !walletCanSpend({ online: true, synced: status.synced, spendReady: status.spend_ready, network: status?.network }) &&
-                  !(status.synced && signerCanSign(status?.network))
-                }
+                // Never dead: while the wallet cannot pay, Send still opens and says why and
+                // when. It only looks quieter.
+                data-waiting={!walletCanSpend({ online: !down, synced: status.synced, spendReady: status.spend_ready, network: status?.network }) || undefined}
                 aria-label={t("app.sendAria")}
                 title={t("app.send")}
               >
                 <ArrowUpRight className="qa-icon" aria-hidden="true" size={19} strokeWidth={2.2} />
                 <span className="qa-label">{t("app.send")}</span>
               </button>}
-              {viewOnly && (
-                <div className="qa qa-viewonly" aria-live="polite">
-                  <span className="qa-label">{t("app.viewOnly")}</span>
-                  <span className="qa-detail">{t("app.viewOnlyDetail")}</span>
-                </div>
-              )}
             </div>
+            {viewOnly && (
+              <p className="viewonly-line" aria-live="polite">
+                <b>{t("app.viewOnly")}</b> <span>{t("app.viewOnlyDetail")}</span>
+              </p>
+            )}
+            {/* One notice, under the actions, never above the balance. A waiting node update is
+                shown here as well as on the Node page: a node left behind a consensus fork fails
+                closed. Those two render nothing on web, in the phone app, or with no update. */}
+            <NodeUpdateNotice />
+            <BridgeUpdateNotice />
+            <HomeNotice status={status} viewOnly={viewOnly} down={!!down} sendJob={sendJob} onOpenSend={() => setTab("send")} />
             {showConsolidate && (
               <ConsolidateDialog
                 status={status}
@@ -2031,6 +2046,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 justSent={justSent}
                 synced={!!status?.synced}
                 daaScore={status?.daa_score}
+                down={!!down}
                 onSendAnother={onSendAnother}
               />
             </Pane>
@@ -2071,6 +2087,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
               {tab === "send" && !viewOnly && (
                 <Send
                   status={status}
+                  offline={!!down}
                   onSent={onSent}
                   prefillTo={sendPrefill}
                   onPrefillConsumed={() => setSendPrefill(null)}
@@ -2214,7 +2231,7 @@ function WalletBar() {
 /// is not taken for an outage.
 let desktopSwitching = false;
 
-function ConnectionButton() {
+function ConnectionButton({ hiddenTrigger = false }: { hiddenTrigger?: boolean } = {}) {
   const { t } = useTranslation();
   const desktop = isDesktop();
   const [open, setOpen] = useState(false);
@@ -2381,6 +2398,17 @@ function ConnectionButton() {
     ? onion ? t("connectionButton.labelTor") : hosted ? t("connectionButton.labelPublicService") : cfg?.mode === "local" ? t("connectionButton.labelMyNode") : cfg?.mode === "custom" ? currentProfile?.name ?? t("connectionButton.labelMyNode") : t("connectionButton.labelThisComputer")
     : embeddedChosen() ? t("connectionButton.labelOnPhone") : browserModeChosen() ? t("connectionButton.labelBrowser") : onion ? t("connectionButton.labelTor") : hosted ? t("connectionButton.labelWeb") : currentProfile?.name ?? t("connectionButton.labelMyWalletd");
 
+  // The status line names where the wallet runs, and its sheet opens this dialog.
+  useEffect(() => publishConnLabel(label), [label]);
+  useEffect(() => {
+    const onOpen = () => {
+      setOpen(true);
+      void refresh();
+    };
+    window.addEventListener("zkas-open-connection", onOpen);
+    return () => window.removeEventListener("zkas-open-connection", onOpen);
+  }, [refresh]);
+
   // No page reload after a switch: `setNodeSource` has already re-pointed the
   // app at the restarted engine, and the 1 s status poll reads the base afresh on
   // every tick — SelfHost.tsx changes the engine the same way. A reload here threw
@@ -2471,7 +2499,7 @@ function ConnectionButton() {
   const serviceLabel = desktop ? t("connectionButton.chainSource") : embeddedChosen() || browserModeChosen() ? t("connectionButton.eyebrow") : t("connectionButton.walletService");
   return (
     <>
-      <button className="connection-button" onClick={() => { setOpen(true); void refresh(); }} aria-label={t("connectionButton.connectionAria", { label })} title={t("connectionButton.connectionAria", { label })}>
+      <button className="connection-button" hidden={hiddenTrigger || undefined} onClick={() => { setOpen(true); void refresh(); }} aria-label={t("connectionButton.connectionAria", { label })} title={t("connectionButton.connectionAria", { label })}>
         <Server aria-hidden="true" size={17} strokeWidth={2.2} />
         <span><small title={serviceLabel}>{serviceLabel}</small><b title={label}>{label}</b></span>
         <ChevronDown aria-hidden="true" size={15} />
@@ -3317,7 +3345,24 @@ function friendlyDaemonError(msg: string): string {
   return i18n.t("daemonError.generic");
 }
 
-function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; txs: LocalTx[]; stalled?: boolean; onManageNotes?: () => void }) {
+function BalanceHero({
+  status,
+  txs,
+  stalled,
+  onManageNotes,
+  down,
+  downError,
+  onRetry,
+}: {
+  status: Status;
+  txs: LocalTx[];
+  stalled?: boolean;
+  onManageNotes?: () => void;
+  /** The wallet cannot be reached: no connection at all, or the service does not answer. */
+  down?: "offline" | "service" | null;
+  downError?: string | null;
+  onRetry?: () => void;
+}) {
   // NB: every hook here runs BEFORE the `restoring` early return below. That
   // return comes and goes with the daemon's scan state, so a hook placed after
   // it would change hook order between renders — React's "rendered fewer hooks
@@ -3471,308 +3516,282 @@ function BalanceHero({ status, txs, stalled, onManageNotes }: { status: Status; 
   /// only the number goes.
   const noticeAmt = (v: number) => (hide ? MASK : formatAmount(v));
 
-  if (rebuilding) {
-    return (
-      <div className="card balance">
-        <div className="balance-label">
-          <Lock size={14} strokeWidth={2} aria-hidden="true" />
-          {t("balanceHero.label")}
-        </div>
-        <div className="amt">
-          {snap ? formatAmount(snap.balanceFc) : "—"}
-          <span className="unit"> ZKAS</span>
-        </div>
-        {offline ? (
-          // The same calm offline line as the settled card: no spinner, no bar pretending to move.
-          <div className="sub">
-            <span className="status-stale"><span className="status-dot off" aria-hidden="true" />{view.label}</span>
-          </div>
-        ) : (
-        <div className="sub">
-          {snap ? t("balanceHero.lastConfirmed") : ""}
-          <span className="spin sm" />{" "}
-          {/* "rebuilding" is the wrong word for a wallet that has never scanned —
-              nothing is being re-done, and it implies something was lost. */}
-          {view.label}
-          {view.pctFine ? ` · ${view.pctFine}` : ""}
-        </div>
-        )}
-        {!offline && <div
-          className="syncbar"
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={firstScan ? t("balanceHero.ariaScanning") : t("balanceHero.ariaRebuilding")}
-        >
-          <div className="syncbar-fill" style={{ transform: `scaleX(${Math.max(2, pct) / 100})` }} />
-        </div>}
-        <div className="sub" style={{ marginTop: 8, fontSize: 12 }}>
-          {resumeFrom
-            ? t("balanceHero.resuming", { block: resumeFrom.scanned_blocks.toLocaleString() })
-            : t("balanceHero.foundSoFar", { amount: formatAmount(partialFc) })}
-          {!resumeFrom && view.eta ? ` · ${view.eta}` : ""}
-          {/* A block count that moves on EVERY poll. Even at one decimal the percent
-              can hold still for seconds on a million-block chain, and a figure that
-              does not move is read as a hang no matter what the words say. */}
-          {view.progress && (
-            <>
-              <br />
-              <span style={{ fontVariantNumeric: "tabular-nums", opacity: 0.8 }}>
-                {t("balanceHero.blockOf", { scanned: view.progress.scanned.toLocaleString(), total: view.progress.total.toLocaleString() })}
-              </span>
-            </>
-          )}
-        </div>
-        {offline || problem ? (
-          <div className="msg calm">
-            {offline ? view.detail : friendlyDaemonError(status.error ?? "")}
-            {problem && (
-              <details className="setup-advanced" style={{ marginTop: 6 }}>
-                <summary>{t("daemonError.details")}</summary>
-                <code style={{ fontSize: 12, overflowWrap: "anywhere" }}>{status.error}</code>
-              </details>
-            )}
-          </div>
-        ) : (
-          <div className="sub" style={{ marginTop: 6, fontSize: 12 }}>
-            {view.detail} {t("balanceHero.keepsGoing")}
-          </div>
-        )}
-        {status.missing_history && (
-          <div className="msg warn">
-            {status.history_from_daa != null ? (
-              <Trans i18nKey="balanceHero.prunedRebuildFrom" values={{ block: status.history_from_daa.toLocaleString() }} components={{ b: <b /> }} />
-            ) : (
-              <Trans i18nKey="balanceHero.prunedRebuild" components={{ b: <b /> }} />
-            )}
-          </div>
-        )}
-      </div>
-    );
-  }
+  const where = useConnLabel();
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    const open = () => setSheet(true);
+    window.addEventListener("zkas-open-status", open);
+    return () => window.removeEventListener("zkas-open-status", open);
+  }, []);
+  // The scan percent as shown: it never goes down while one scan runs, and it never reads 100
+  // before the wallet says it is synced. One decimal under 10%, whole numbers above.
+  const pctSeen = useRef<{ key: string; max: number }>({ key: "", max: 0 });
+  const pctKey = `${activeToken() ?? ""}:${scanFrom ?? 0}`;
+  if (status.synced || pctSeen.current.key !== pctKey) pctSeen.current = { key: pctKey, max: 0 };
+  const warmPct = view.phase === "almost-ready" && view.pct != null ? view.pct : null;
+  const rawPct = warmPct ?? (view.pctFine ? parseFloat(view.pctFine) : null);
+  if (rawPct != null && Number.isFinite(rawPct)) pctSeen.current.max = Math.max(pctSeen.current.max, Math.min(rawPct, 99.9));
+  const pctNow = rawPct == null ? null : pctSeen.current.max;
+  const pctStr = pctNow == null ? null : pctNow < 10 ? `${formatAmount((Math.floor(pctNow * 10) / 10).toFixed(1))}%` : `${Math.min(99, Math.floor(pctNow))}%`;
+
+  // What the figure is. A number the wallet cannot vouch for right now is drawn muted and
+  // says how old it is; a scan's running count says "so far". Never a stale number in full ink.
+  const unreachable = !!down;
+  const stale = unreachable || offline || problem || !!stalled;
+  const soFar = rebuilding && !snap && !stale;
+  const headline = rebuilding ? (snap ? snap.balanceFc : partialFc) : shownBal;
+  const settled = !rebuilding && !stale && view.phase !== "opening";
+  const ageMs = snap?.ts && stale ? snap.ts : null;
+  const ageText = ageMs ? t("balanceHero.asOf", { time: new Date(ageMs).toDateString() === new Date().toDateString() ? fmtClock(ageMs) : fmtTime(ageMs) }) : "";
+  const fiat = !hide && fmtFiat(headline, price);
+  const viewer = isWatchOnly();
+
+  // ONE line says what the wallet is doing. Priority: a problem, then the sync state, then
+  // money on its way out, then money arriving, then "Ready".
+  type Line = { tone: "ok" | "busy" | "warn"; text: string; right?: string | null; retry?: boolean };
+  const arrivingAmt = changeNotice.shown ? 0 : inNotice.shown && !ownActivityExplainsRise(txs) ? inNotice.amount : arrivingRest > 0.00000001 && !ownActivityExplainsRise(txs) ? arrivingRest : 0;
+  const line: Line = (() => {
+    if (unreachable) return down === "offline" ? { tone: "warn", text: t("status.lineOffline"), retry: true } : { tone: "warn", text: t("status.lineNotUpdating") };
+    if (offline || problem || stalled) return { tone: "warn", text: t("status.lineNotUpdating") };
+    if (view.phase === "opening") return { tone: "busy", text: view.label };
+    if (view.phase === "setting-up") return { tone: "busy", text: pctStr ? t("status.lineFinding", { pct: pctStr }) : t("status.lineFindingBare"), right: view.eta };
+    if (view.phase === "catching-up") return view.canSpend ? { tone: "busy", text: view.label } : { tone: "busy", text: pctStr ? t("status.lineCatchingUp", { pct: pctStr }) : view.label, right: view.eta };
+    if (view.phase === "almost-ready") return { tone: "busy", text: pctStr ? t("status.lineGettingReady", { pct: pctStr }) : view.label, right: view.eta };
+    if (outNotice.shown)
+      return {
+        tone: "ok",
+        text: outConfirmed
+          ? t("balanceHero.sentConfirmed", { amount: noticeAmt(outNotice.amount) })
+          : pendingCount > 1
+            ? t("balanceHero.sentOnWayMany", { amount: noticeAmt(outNotice.amount), n: pendingCount })
+            : t("balanceHero.sentOnWay", { amount: noticeAmt(outNotice.amount) }),
+      };
+    if (changeNotice.shown) return { tone: "ok", text: ownActivityExplainsRise(txs) ? t("balanceHero.changeFromPayment", { amount: noticeAmt(changeNotice.amount) }) : t("balanceHero.changeOwnTx", { amount: noticeAmt(changeNotice.amount) }) };
+    if (inNotice.shown && ownActivityExplainsRise(txs)) return { tone: "ok", text: t("balanceHero.changeFromPayment", { amount: noticeAmt(inNotice.amount) }) };
+    if (arrivingAmt > 0)
+      return {
+        tone: "ok",
+        text: status.maturing_eta_secs
+          ? t("status.lineArrivingEta", { amount: noticeAmt(arrivingAmt), eta: formatDuration(status.maturing_eta_secs) })
+          : t("status.lineArriving", { amount: noticeAmt(arrivingAmt) }),
+      };
+    const withWhere = (key: "status.lineReady" | "status.lineReadyToReceive" | "status.lineViewOnly" | "status.lineUpToDate", bare: string) => (where ? t(key, { where }) : bare);
+    if (viewer) return { tone: "ok", text: withWhere("status.lineViewOnly", t("app.viewOnly")) };
+    if (!view.canSpend && view.label === t("status.readyToReceiveLabel")) return { tone: "ok", text: withWhere("status.lineReadyToReceive", view.label) };
+    if (!view.canSpend) return { tone: "ok", text: withWhere("status.lineUpToDate", view.label) };
+    return { tone: "ok", text: withWhere("status.lineReady", view.label) };
+  })();
+  // The hairline: only while a scan with a known position runs. Its slot is always there.
+  const barOn = line.tone === "busy" && pctNow != null;
+  // What happened, whether the money is safe, what to do: the sheet's one paragraph.
+  const detailText = unreachable
+    ? down === "offline"
+      ? t("status.offlineFull")
+      : t("status.serviceDownFull", { where: where || t("connectionButton.walletService") })
+    : offline
+      ? view.detail
+      : problem
+        ? friendlyDaemonError(status.error ?? "")
+        : stalled
+          ? t("status.serviceDownFull", { where: where || t("connectionButton.walletService") })
+          : view.detail;
+  const technical = [
+    view.progress ? t("balanceHero.blockOf", { scanned: view.progress.scanned.toLocaleString(), total: view.progress.total.toLocaleString() }) : "",
+    rebuilding && !resumeFrom ? t("balanceHero.foundSoFar", { amount: noticeAmt(partialFc) }) : "",
+    resumeFrom ? t("balanceHero.resuming", { block: resumeFrom.scanned_blocks.toLocaleString() }) : "",
+    problem ? (status.error ?? "") : "",
+    unreachable && downError ? downError : "",
+  ].filter(Boolean);
+
   return (
-    <div className="card balance">
-      <button
-        className="balance-eye"
-        onClick={() => toggleBalancesHidden()}
-        aria-label={hide ? t("balanceHero.showBalance") : t("balanceHero.hideBalance")}
-        aria-pressed={hide}
-        title={hide ? t("balanceHero.showBalance") : t("balanceHero.hideBalance")}
-      >
-        {hide ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-      </button>
+    <div className={"card balance" + (settled ? "" : " unsettled") + (stale ? " stale" : "")}>
       <div className="balance-label">
         <Lock size={14} strokeWidth={2} aria-hidden="true" />
         {t("balanceHero.label")}
       </div>
       <div className="amt">
-        {hide ? <span className="amt-hidden">{MASK}</span> : <BalanceFigure text={formatAmount(animBal, balanceDp)} dp={balanceDp} />}
+        {hide ? (
+          <span className="amt-hidden">{MASK}</span>
+        ) : rebuilding && !snap && resumeFrom ? (
+          <span className="amt-num">—</span>
+        ) : (
+          <BalanceFigure text={rebuilding ? formatAmount(headline) : formatAmount(animBal, balanceDp)} dp={rebuilding ? (trimFc(headline.toFixed(8)).split(".")[1] ?? "").length : balanceDp} />
+        )}
         <span className="unit"> ZKAS</span>
+        {soFar && !hide && <span className="amt-sofar">{t("balanceHero.soFar")}</span>}
       </div>
-      {/* Always rendered, so hiding the balance cannot move the page.
-          Every other line in this card is deliberately height-reserved — there is a
-          comment above each explaining why — and this one was missed: toggling the
-          eye removed it outright and shifted everything below up by ~42px, moving
-          Receive from y=725 to y=683. A privacy control that makes the page jump
-          draws the eye straight to the thing it just hid. */}
-      <div className="balance-fiat" aria-hidden={hide || !fmtFiat(shownBal, price) ? true : undefined}>
-        {!hide && fmtFiat(shownBal, price) ? <FiatFigure zkas={shownBal} price={price} /> : "\u00a0"}
+      {/* Always rendered, so hiding the balance or losing the price cannot move the page. */}
+      <div className="balance-fiat" aria-hidden={!fiat && !ageText ? true : undefined}>
+        {fiat ? <FiatFigure zkas={headline} price={price} /> : null}
+        {fiat && ageText ? " · " : null}
+        {ageText || (fiat ? null : " ")}
       </div>
-      {/* The note count, where it belongs: small, beside the amount it explains, and
-          only when there is something to manage. It used to be a quarter of the action
-          grid -- a full-size target for something most people never touch. */}
-      {onManageNotes && (status.note_count ?? 0) >= 2 && (
-        <button className="balance-notes" onClick={onManageNotes} aria-label={t("app.notesAria")}>
-          {/* `count` drives the plural form ("1 note" / "2 notes"); `n` is passed too so
-              the non-plural base key still interpolates in locales that have no plural
-              forms yet and resolve to it, keeping their own translation. */}
-          {t("app.notesManage", { count: status.note_count ?? 0, n: status.note_count ?? 0 })}
-        </button>
-      )}
-      {/* Fixed height, deliberately. This line's content changes as the wallet
-          works — "Ready" one second, "Setting up 44% · about 5 minutes left" the
-          next — and with height driven by content the whole card grew and shrank
-          under the user's eyes, shoving everything below it up and down. Reserving
-          the space costs a few pixels and stops the page moving. */}
-      <div className="sub balance-status">
-        {/* Note count is OUR unit, not the user's — they have an amount, not
-            "notes". It stays only where it explains something (fees, why a big
-            payment needs splitting), not in the headline. */}
-        {offline || problem ? (
-          // One status model: a problem is never shown beside "Up to date" or a green dot.
-          // Offline is said calmly (no spinner pretending to work); the note below says the
-          // money is safe and what to do.
-          <span className="status-stale">
-            <span className="status-dot off" aria-hidden="true" />
-            {offline ? view.label : t("status.problemLabel")}
-          </span>
-        ) : view.tone === "busy" ? (
-          <>
-            <span className="spin sm" /> {view.label}
-            {view.pctFine ? ` ${view.pctFine}` : ""}
-            {view.eta ? ` · ${view.eta}` : ""}
-          </>
-        ) : (
-          // Settled: a calm dot, not a bare word.
-          //
-          // "Ready" alone sat directly under the balance in the same grey as every
-          // other line, so the most reassuring state the wallet has looked identical
-          // to a warning. A green dot is read before any word is, and it costs one
-          // glance instead of one read — which is the whole job of this line when
-          // nothing is wrong.
-          stalled ? (
-            // Nothing is arriving, so this figure is the last the daemon confirmed and
-            // the line says so — in the SAME height-reserved slot, because every line in
-            // this card is fixed-height on purpose (see the comments above) and adding a
-            // row here would shove Receive down the page.
-            //
-            // Deliberately without the green dot: that dot is read before any word is,
-            // and its whole job is to say nothing is wrong. Showing it beside a figure
-            // that has stopped updating is the reassurance pointed the wrong way.
-            <span className="status-stale">{t("balanceHero.notUpdating")}</span>
+      <button type="button" className={"status-line " + line.tone} onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={t("status.sheetTitle") + ": " + line.text}>
+        <span className={"status-dot" + (line.tone === "ok" ? "" : line.tone === "warn" ? " warn" : " busy")} aria-hidden="true" />
+        {/* Read out when the state changes, not once a second: the percent is kept out of
+            what assistive tech hears as a change (the button's label carries it on focus). */}
+        <span className="status-text" role="status">
+          {pctStr && line.text.includes(pctStr) ? (
+            <>
+              {line.text.slice(0, line.text.indexOf(pctStr))}
+              <span aria-hidden="true">{pctStr}</span>
+              {line.text.slice(line.text.indexOf(pctStr) + pctStr.length)}
+            </>
           ) : (
-          <span className="status-ok">
-            <span className="status-dot" aria-hidden="true" />
-            {view.label}
-          </span>
-          )
-        )}
-      </div>
-      {/* The wording lives in `status.ts` with every other state, so this can no
-          longer drift from what the headline says. It used to promise "~1–2 min";
-          measured live, the first send after a cold open spent 122s locating coins
-          on top of a ~5 min background pass — a wallet that promises two minutes and
-          takes six has lied, which is worse than quoting nothing. */}
-      <div className="sub warmnote notice-slot">{view.phase === "almost-ready" ? view.detail : ""}</div>
-      <div className="sub notice-slot" style={{ color: "var(--ember)" }}>
-        {/* Worded by whether WE can explain it.
-            `pending_in` is value the daemon can see landing in blocks too near the tip to
-            ingest — and the change from your own payment lands there too. Announcing that
-            as money "arriving" told users they had been paid when they had in fact just
-            paid someone else; reported live as a "+100 ZKAS arriving" ten minutes after
-            their own send. While a payment of ours is still settling, the same number is
-            true but means something else entirely, so it is named for what it is. */}
-        {/* `pending_change` is the daemon saying it outright: this is our own send's
-            change, known from the moment of submit rather than inferred from the
-            chain. When a daemon restarted mid-send the figure still arrives the old
-            way, via `pending_in`, so that branch stays. */}
-        {changeNotice.shown
-          ? ownActivityExplainsRise(txs)
-            ? t("balanceHero.changeFromPayment", { amount: noticeAmt(changeNotice.amount) })
-            : // No send recorded on this device: the daemon merged this wallet's own notes
-              // in the background (or another device paid from the same wallet).
-              t("balanceHero.changeOwnTx", { amount: noticeAmt(changeNotice.amount) })
-          : inNotice.shown
-            ? ownActivityExplainsRise(txs)
-              ? t("balanceHero.changeFromPayment", { amount: noticeAmt(inNotice.amount) })
-              : t("balanceHero.arrivingIncluded", { amount: noticeAmt(inNotice.amount) })
-            : ""}
-      </div>
-      <div className="sub notice-slot" style={{ color: "var(--ember)" }}>
-        {outNotice.shown
-          ? // "updating your balance shortly" said nothing a user needed and was the
-            // longest string in the card, so it wrapped to a second line and was the
-            // thing that made the box change size. "Confirmed" is the whole message.
-            outConfirmed
-            ? t("balanceHero.sentConfirmed", { amount: formatAmount(outNotice.amount) })
-            : pendingCount > 1
-              ? t("balanceHero.sentOnWayMany", { amount: formatAmount(outNotice.amount), n: pendingCount })
-              : t("balanceHero.sentOnWay", { amount: formatAmount(outNotice.amount) })
-          : ""}
-      </div>
-      <div className="sub notice-slot">
-        {/* The line above already names our own change (or an incoming payment) — and
-            `maturing` includes that same money, so this line said it a second time:
-            "1,379 coming back as change" then "13,379 arriving · 24 ready to spend" (live
-            report, 1 Nov). Here only what the line above does NOT explain is "arriving";
-            when nothing is left, only the ready-to-spend figure remains. */}
-        {arrivingRest > 0.00000001 ? (
-          // "Checking the chain" only while it is: an up-to-date wallet whose anchor is a
-          // moment away said "Up to date" and "checking the chain" at once (test wallet, 2 Nov).
-          view.canSpend || view.phase === "ready" ? (
-            <span>
-              {/* With an estimate (browser mode measures it), say WHEN: "0.5 arriving · 0 ready to
-                  spend" sat unchanged for 17 minutes on a received coin (test wallet, 2 Nov). */}
-              <Trans
-                i18nKey={status.maturing_eta_secs ? "balanceHero.maturingEta" : "balanceHero.readyAndArriving"}
-                values={{ spendable: noticeAmt(Math.max(0, spendable)), maturing: noticeAmt(arrivingRest), eta: formatDuration(status.maturing_eta_secs ?? 0) }}
-                components={{ em: <span style={{ color: "var(--ember)" }} /> }}
-              />
-            </span>
-          ) : (
-            // "Ready to spend" here means a note has MATURED. It is not a claim that
-            // the wallet can pay — while it is still scanning it cannot, and saying
-            // both at once is what made the app look like it was contradicting
-            // itself: this line offered a figure, and Send then refused it.
-            <span>
-              <Trans
-                i18nKey="balanceHero.arrivingOnly"
-                values={{ maturing: noticeAmt(arrivingRest) }}
-                components={{ em: <span style={{ color: "var(--ember)" }} /> }}
-              />
-            </span>
-          )
-        ) : maturing > 0.00000001 && view.canSpend ? (
-          t("balanceHero.readyOnly", { spendable: noticeAmt(Math.max(0, spendable)) })
-        ) : (
-          ""
-        )}
-      </div>
-      {syncing && !offline && !problem && (
-        <>
-          <div
-            className="syncbar"
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={t("balanceHero.ariaSync")}
-          >
-            {/* Held a few seconds after the scan finishes (no flicker); full meanwhile, and the
-                scanning sentence below goes at once, so nothing contradicts "Up to date". */}
-            <div className="syncbar-fill" style={{ transform: `scaleX(${(status.synced ? 100 : Math.max(2, pct)) / 100})` }} />
-          </div>
-          <div className="sub" style={{ marginTop: 8, fontSize: 12, visibility: status.synced ? "hidden" : undefined }}>
-            {t("balanceHero.scanning")}
-            {/* The estimate was computed for every syncing wallet but only ever
-                rendered in the rebuild card, so the plain sync — where a user sits
-                watching a percentage that barely moves — was the one case with no
-                idea how long. `useScanEta` says nothing until it has 20s of real
-                rate, so an absent value here means "not known yet", not "instant". */}
-            {eta ? ` ${fmtEta(eta)}.` : ""}
-          </div>
-        </>
-      )}
-      {status.missing_history && (
-        <div className="msg warn">
-          {status.history_from_daa != null ? (
-            <Trans i18nKey="balanceHero.lowerBoundFrom" values={{ block: status.history_from_daa.toLocaleString() }} components={{ b: <b /> }} />
-          ) : (
-            <Trans i18nKey="balanceHero.lowerBound" components={{ b: <b /> }} />
+            line.text
           )}
-        </div>
-      )}
-      {/* Only real faults get the red box.
-          The daemon used to put transient states here — "updating…", "loading…" —
-          which are set whenever its sync loop happens to hold the wallet lock. That
-          flickered on and off with the lock, so a perfectly healthy wallet strobed a
-          red error under its balance. Fixed in the daemon, but a client must not be
-          one version away from doing that to somebody again: a lower-case message
-          ending in an ellipsis is a progress note, not a failure, and the status line
-          above already says what the wallet is doing. */}
-      {(offline || problem) && (
-        <div className="msg calm">
-          {offline ? view.detail : friendlyDaemonError(status.error ?? "")}
-          {problem && (
-          <details className="setup-advanced" style={{ marginTop: 6 }}>
-            <summary>{t("daemonError.details")}</summary>
-            <code style={{ fontSize: 12, overflowWrap: "anywhere" }}>{status.error}</code>
-          </details>
+        </span>
+        {line.right ? <span className="status-right">{line.right}</span> : null}
+        {line.retry ? (
+          <span className="status-right status-retry">{t("status.retry")}</span>
+        ) : (
+          <ChevronRight className="status-chev dir-icon" size={18} aria-hidden="true" />
+        )}
+      </button>
+      <div
+        className={"syncbar hairline" + (barOn ? " on" : "")}
+        role={barOn ? "progressbar" : undefined}
+        aria-valuenow={barOn ? Math.floor(pctNow ?? 0) : undefined}
+        aria-valuemin={barOn ? 0 : undefined}
+        aria-valuemax={barOn ? 100 : undefined}
+        aria-label={barOn ? t("balanceHero.ariaSync") : undefined}
+        aria-hidden={barOn ? undefined : true}
+      >
+        <div className="syncbar-fill" style={{ transform: `scaleX(${barOn ? Math.max(2, pctNow ?? 0) / 100 : 0})` }} />
+      </div>
+      {sheet && (
+        <Sheet onClose={() => setSheet(false)} labelledBy="status-sheet-title" className="status-sheet">
+          <h2 id="status-sheet-title" className="sheet-title">{t("status.sheetTitle")}</h2>
+          <div className={"status-sheet-line " + line.tone}>
+            <span className={"status-dot" + (line.tone === "ok" ? "" : line.tone === "warn" ? " warn" : " busy")} aria-hidden="true" />
+            <b>{line.text}</b>
+            {line.right ? <span className="muted">{line.right}</span> : null}
+          </div>
+          <p className="status-sheet-detail">{detailText}</p>
+          {/* Where the scan runs decides what the wait asks of the user. */}
+          {!stale && !status.synced && !browserModeChosen() && !embeddedChosen() && !isDesktop() && <p className="muted small">{t("status.hostedReading")} {t("balanceHero.keepsGoing")}</p>}
+          {(stale || unreachable) && (
+            <div className="status-sheet-actions">
+              <button className="btn" onClick={() => { setSheet(false); onRetry?.(); }}>
+                {t("setup.retry")}
+              </button>
+              {unreachable && embeddedChosen() && <RestartEngineButton />}
+            </div>
           )}
-        </div>
+          {status.missing_history && (
+            <div className="msg warn small">
+              {status.history_from_daa != null ? (
+                <Trans i18nKey="balanceHero.lowerBoundFrom" values={{ block: status.history_from_daa.toLocaleString() }} components={{ b: <b /> }} />
+              ) : (
+                <Trans i18nKey="balanceHero.lowerBound" components={{ b: <b /> }} />
+              )}
+            </div>
+          )}
+          <dl className="detail-rows">
+            <div className="detail-row">
+              <dt>{t("status.rowReady")}</dt>
+              <dd className="mono">{t("send.zkasAmount", { amount: noticeAmt(Math.max(0, spendable)) })}</dd>
+            </div>
+            {maturing > 0.00000001 && (
+              <div className="detail-row">
+                <dt>
+                  {t("status.rowArriving")}
+                  <small>{status.maturing_eta_secs ? formatDuration(status.maturing_eta_secs) : t("status.rowArrivingHint")}</small>
+                </dt>
+                <dd className="mono">{t("send.zkasAmount", { amount: noticeAmt(maturing) })}</dd>
+              </div>
+            )}
+            {outflow > 0.00000001 && (
+              <div className="detail-row">
+                <dt>{t("status.rowOnWay")}</dt>
+                <dd className="mono">{t("send.zkasAmount", { amount: noticeAmt(outflow) })}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="detail-nav">
+            {onManageNotes && (status.note_count ?? 0) >= 2 && (
+              <button type="button" className="nav-row" aria-label={t("app.notesAria")} onClick={() => { setSheet(false); onManageNotes(); }}>
+                <span>{t("status.rowCoins")}</span>
+                <span className="nav-row-value">{hide ? MASK : status.note_count}</span>
+                <ChevronRight className="dir-icon" size={18} aria-hidden="true" />
+              </button>
+            )}
+            <button type="button" className="nav-row" onClick={() => { setSheet(false); window.dispatchEvent(new Event("zkas-open-connection")); }}>
+              <span>{t("status.rowRunsOn")}</span>
+              <span className="nav-row-value">{where}</span>
+              <ChevronRight className="dir-icon" size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className="nav-row" onClick={() => { setSheet(false); window.location.hash = "#/settings"; }}>
+              <span>{t("status.rowPrivacy")}</span>
+              <span className="nav-row-value">{networkPrivacyLabel()}</span>
+              <ChevronRight className="dir-icon" size={18} aria-hidden="true" />
+            </button>
+          </div>
+          {technical.length > 0 && (
+            <details className="setup-advanced status-technical">
+              <summary>{t("status.technical")}</summary>
+              {technical.map((line2, i) => (
+                <p key={i} className="muted small" style={{ overflowWrap: "anywhere" }}>{line2}</p>
+              ))}
+            </details>
+          )}
+        </Sheet>
       )}
     </div>
+  );
+}
+
+/// Phone: the engine runs inside the app, and reloading the page does not restart it (the
+/// native process survives a WebView reload). This stops and starts it in place.
+function RestartEngineButton() {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <>
+      <button
+        className="btn ghost"
+        disabled={busy}
+        onClick={() =>
+          void (async () => {
+            setBusy(true);
+            setError("");
+            try {
+              await stopEmbedded();
+              const url = await ensureEmbedded();
+              if (url) setBase(url);
+              location.reload();
+            } catch (cause) {
+              setError((cause as Error).message || String(cause));
+              setBusy(false);
+            }
+          })()
+        }
+      >
+        {busy ? t("setup.checking") : t("setup.restartEngine")}
+      </button>
+      {error && <div className="msg err" role="alert">{error}</div>}
+    </>
+  );
+}
+
+/// Where the wallet runs, in one word ("Web", "This browser", "My node"): computed by
+/// ConnectionButton, which owns the facts, and read by the status line.
+let connLabelNow = "";
+const connLabelSubs = new Set<() => void>();
+function publishConnLabel(label: string): void {
+  if (label === connLabelNow) return;
+  connLabelNow = label;
+  connLabelSubs.forEach((f) => f());
+}
+function useConnLabel(): string {
+  return useSyncExternalStore(
+    (l) => {
+      connLabelSubs.add(l);
+      return () => connLabelSubs.delete(l);
+    },
+    () => connLabelNow,
+    () => connLabelNow,
   );
 }
 
@@ -5619,57 +5638,160 @@ function MemoRoom({ memo }: { memo: string }) {
   );
 }
 
-/// "A poll is open" on the wallet home, for a poll this wallet can still vote in.
+/// The home screen's one notice line, under Receive and Send.
 ///
-/// Voting lived only behind Settings > Vote, where nobody found it ("where voting?"). One line
-/// under the balance, gone once the wallet has voted or the person closes it. Nothing is asked
-/// until the wallet is synced, and the list is asked at most every 30 minutes (`pollToVote`).
-function OpenPollCard({ address, synced, hasCoins, birthday }: { address: string; synced: boolean; hasCoins: boolean; birthday?: number }) {
+/// At most one, never above the balance. Ranked, highest first: a payment of this wallet's
+/// that is being sent or was refused; the recovery phrase not backed up; Safari's erase rule;
+/// a balance that may be incomplete; an update; an open poll; what the wallet needs while it
+/// catches up; the guessed language; the Home Screen note. A notice stays at least half a
+/// second before a higher one may take its place, so the line never flickers.
+type HomeNoticeItem = {
+  id: string;
+  tone: "info" | "warn" | "busy";
+  text: string;
+  /** What a tap does. None: the tap opens the full text. */
+  action?: () => void;
+  actionLabel?: string;
+  href?: string;
+  dismiss?: () => void;
+};
+
+function HomeNotice({ status, viewOnly, down, sendJob, onOpenSend }: { status: Status; viewOnly: boolean; down: boolean; sendJob: SendJob | null; onOpenSend: () => void }) {
   const { t } = useTranslation();
+  const hide = useHideBalances();
+  const app = useAppNotices(true, true);
+  const address = status.address ?? "";
+  const synced = !!status.synced;
+  const hasCoins = parseFloat(status.balance_fc || "0") > 0;
+  // "A poll is open", for a poll this wallet can still vote in. Nothing is asked until the
+  // wallet is synced, and the list is asked at most every 30 minutes (`pollToVote`).
   const [poll, setPoll] = useState<{ id: string; title: string } | null>(null);
   useEffect(() => {
-    if (!synced || !address) return;
+    if (!synced || !address || viewOnly) return;
     let live = true;
     const ask = () =>
       void import("./vote")
-        .then((v) => v.pollToVote(address, { hasCoins, birthday }))
+        .then((v) => v.pollToVote(address, { hasCoins, birthday: status.birthday }))
         .then((p) => live && setPoll(p ? { ...p, title: safeText(p.title) } : null))
         .catch(() => undefined);
     ask();
-    // Every 5 minutes: cheap (the list and each answer are remembered for 30 minutes), and a
-    // wallet whose engine was still starting on the first pass is answered on the next.
     const timer = window.setInterval(ask, 5 * 60_000);
     return () => {
       live = false;
       clearInterval(timer);
     };
-  }, [address, synced, hasCoins, birthday]);
-  if (!poll) return null;
+  }, [address, synced, hasCoins, status.birthday, viewOnly]);
+  const [full, setFull] = useState<HomeNoticeItem | null>(null);
+
+  const items: HomeNoticeItem[] = [];
+  const sending = sendJob && sendJob.kind !== "batch" ? sendJob : null;
+  if (sending && !sending.settled) items.push({ id: "sending", tone: "busy", text: t("notice.sending", { amount: hide ? MASK : formatAmount(sending.amountFc) }), action: onOpenSend });
+  else if (sending?.settled && sending.error) items.push({ id: "not-sent", tone: "warn", text: t("notice.notSent"), action: onOpenSend });
+  if (backupPending(activeToken() ?? "default")) items.push({ id: "backup", tone: "warn", text: t("notice.backup"), action: () => (window.location.hash = "#/settings") });
+  const safari = app.find((n) => n.id === "safari-erase");
+  if (safari) items.push({ id: safari.id, tone: "warn", text: safari.text, dismiss: safari.dismiss });
+  if (status.missing_history) items.push({ id: "incomplete", tone: "warn", text: t("notice.incomplete"), action: () => window.dispatchEvent(new Event("zkas-open-status")) });
+  const update = app.find((n) => n.id === "desktop-update");
+  if (update) items.push({ id: update.id, tone: "info", text: update.text, href: update.href, actionLabel: update.hrefLabel, dismiss: update.dismiss });
+  if (poll && !down)
+    items.push({
+      id: "poll",
+      tone: "info",
+      text: `${t("vote.homeOpen")}: ${poll.title}`,
+      action: () => (window.location.hash = `#/vote?poll=${poll.id}`),
+      actionLabel: t("vote.homeVote"),
+      dismiss: () => void import("./vote").then((v) => { v.dismissHomePoll(poll.id); setPoll(null); }),
+    });
+  // While it catches up: what this way of running the wallet asks of its owner. The wallet
+  // service asks nothing (it keeps going by itself), so it adds no line.
+  if (!synced && !down) {
+    if (browserModeChosen()) items.push({ id: "keep-tab", tone: "info", text: t("notice.keepTab") });
+    else if (embeddedChosen()) items.push({ id: "keep-app", tone: "info", text: bgSyncEnabled() ? t("notice.otherApps") : t("notice.keepApp") });
+  }
+  for (const n of app) if (n.id === "language" || n.id === "ios-install") items.push({ id: n.id, tone: "info", text: n.text, dismiss: n.dismiss });
+
+  // Half a second of dwell before a higher notice may replace the one on screen.
+  const top = items[0] ?? null;
+  const [shown, setShown] = useState<HomeNoticeItem | null>(top);
+  const since = useRef(0);
+  const topKey = top ? `${top.id}:${top.text}` : "";
+  useEffect(() => {
+    const now = Date.now();
+    const wait = shown && top && shown.id !== top.id && items.some((i) => i.id === shown.id) ? Math.max(0, 500 - (now - since.current)) : 0;
+    const apply = () => {
+      since.current = Date.now();
+      setShown(top);
+    };
+    if (wait === 0) {
+      apply();
+      return;
+    }
+    const timer = window.setTimeout(apply, wait);
+    return () => window.clearTimeout(timer);
+    // Re-run when the top candidate changes; `items` is rebuilt every render.
+  }, [topKey]);
+  const n = shown && items.find((i) => i.id === shown.id) ? items.find((i) => i.id === shown.id)! : top;
+
+  if (!n) {
+    // The slot is held while the wallet catches up, so the list below does not move when a
+    // notice comes and goes.
+    return !synced ? <div className="home-notice-slot" aria-hidden="true" /> : null;
+  }
+  const Icon = n.tone === "busy" ? null : n.tone === "warn" ? TriangleAlert : Info;
+  const body = (
+    <>
+      {Icon ? <Icon className="home-notice-icon" size={18} aria-hidden="true" /> : <span className="spin sm home-notice-icon" aria-hidden="true" />}
+      <span className="home-notice-text" dir="auto">{n.text}</span>
+      {n.actionLabel ? <span className="home-notice-go">{n.actionLabel}</span> : null}
+      {(n.action || n.href) && <ChevronRight className="home-notice-chev dir-icon" size={18} aria-hidden="true" />}
+    </>
+  );
   return (
-    <div className="card poll-home" role="note">
-      <button type="button" className="poll-home-open" onClick={() => (window.location.hash = `#/vote?poll=${poll.id}`)}>
-        <span className="poll-home-label">{t("vote.homeOpen")}</span>
-        <span className="poll-home-title" dir="auto">{poll.title}</span>
-        <span className="poll-home-go">{t("vote.homeVote")} <ArrowRight className="dir-icon" size={14} aria-hidden="true" /></span>
-      </button>
-      <button
-        type="button"
-        className="poll-home-close"
-        aria-label={t("vote.homeDismiss")}
-        title={t("vote.homeDismiss")}
-        onClick={() => void import("./vote").then((v) => { v.dismissHomePoll(poll.id); setPoll(null); })}
-      >
-        <X size={20} aria-hidden="true" />
-      </button>
+    <div className={"home-notice " + n.tone} role="note" data-notice={n.id}>
+      {n.href ? (
+        <a className="home-notice-main" href={n.href} target="_blank" rel="noreferrer">{body}</a>
+      ) : (
+        <button type="button" className="home-notice-main" onClick={n.action ?? (() => setFull(n))}>{body}</button>
+      )}
+      {n.dismiss && (
+        <button type="button" className="topnotice-x" onClick={n.dismiss} aria-label={n.id === "poll" ? t("vote.homeDismiss") : t("topNotice.dismiss")} title={n.id === "poll" ? t("vote.homeDismiss") : t("topNotice.dismiss")}>
+          <X size={18} aria-hidden="true" />
+        </button>
+      )}
+      {full && (
+        <Sheet onClose={() => setFull(null)} label={full.text} className="notice-sheet" workspace={false}>
+          <p className="notice-full" dir="auto">{full.text}</p>
+          <button type="button" className="btn ghost" onClick={() => setFull(null)}>{t("app.close")}</button>
+        </Sheet>
+      )}
     </div>
   );
 }
 
-/** The way back from a wallet pane opened from Settings on a phone, where there is no tab row. */
+/// The eye: seals or opens every amount in the app. In the top bar, beside the wallet's name.
+function EyeButton() {
+  const { t } = useTranslation();
+  const hide = useHideBalances();
+  return (
+    <button
+      type="button"
+      className="topbar-btn balance-eye"
+      data-haptic="medium"
+      onClick={() => toggleBalancesHidden()}
+      aria-label={hide ? t("balanceHero.showBalance") : t("balanceHero.hideBalance")}
+      aria-pressed={hide}
+      title={hide ? t("balanceHero.showBalance") : t("balanceHero.hideBalance")}
+    >
+      {hide ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+    </button>
+  );
+}
+
+/** The way back from a wallet pane opened from Settings, now that there is no tab row. */
 function PhoneBackToWallet({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
   return (
-    <button type="button" className="btn ghost phone-only pane-back" onClick={onBack}>
+    <button type="button" className="btn ghost pane-back" onClick={onBack}>
       <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
       {t("app.backToWallet")}
     </button>
@@ -5890,6 +6012,13 @@ function SettingsPane({ status }: { status: Status }) {
         </>
       )}
 
+      {/* The view-only key left Receive: it has nothing to do with being paid, and a newcomer
+          could send the wrong string. It lives with the wallet's other keys. */}
+      {!viewOnly && (
+        <Collapsible title={t("receive.viewKeyTitle")} summary={t("receive.viewKeySummary")}>
+          <WatchOnAnotherDevice status={status} />
+        </Collapsible>
+      )}
       <SettingsSection label={t("settingsPane.sectionWallet")} />
       <Collapsible title={t("settingsPane.wallets")} summary={walletCountLabel()}>
         <SwitchWallet />
@@ -6183,6 +6312,12 @@ function AboutCard() {
       <p className="muted small" style={{ marginTop: 0 }}>
         {t("aboutCard.blurb")}
       </p>
+      {/* The web wallet says where the apps are here, once, not as a bar on every screen. */}
+      {!isDesktop() && !isNative() && (
+        <p className="muted small" style={{ marginTop: 0 }}>
+          <Trans i18nKey="hostedNotice.browserWallet" components={{ b: <b />, a: <a href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer" /> }} />
+        </p>
+      )}
       <a href="https://zkas.info/code/wallet" target="_blank" rel="noreferrer">
         {t("aboutCard.sourceCode")}
       </a>
@@ -6492,10 +6627,27 @@ function RescanButton({ label, hint, daaScore }: { label: string; hint: string; 
 /// QR that the payer's Send screen auto-fills (parsePaymentUri consumes it). The
 /// amount and note are a REQUEST — the payer can still change them. Rendered as a
 /// panel inside Receive's segmented toggle (no self-managed open state).
-function RequestAmount({ address }: { address: string }) {
+/// The address QR as a data URL, from the per-address cache or drawn now. Synchronous, so the
+/// Receive sheet has its code in the first frame it paints.
+function addressQr(addr: string): string {
+  if (!addr) return "";
+  const cached = readLocal("qr_" + addr);
+  if (cached) return cached;
+  try {
+    const url = dotQrDataUrl(addr, { size: 440, margin: 2 });
+    try {
+      writeLocal("qr_" + addr, url);
+    } catch {
+      /* best-effort cache */
+    }
+    return url;
+  } catch {
+    return "";
+  }
+}
+
+function RequestAmount({ address, addressCode }: { address: string; addressCode: string }) {
   const { t, i18n } = useTranslation();
-  // What was typed, kept as typed; the request carries the VALUE read from the whole text
-  // (a plain ASCII decimal), and nothing at all while that text is malformed or ambiguous.
   const [typed, setTyped] = useState("");
   const read = parseAmountText(typed, decimalMarkFor(i18n.language));
   const amount = read.kind === "ok" ? read.value : "";
@@ -6518,38 +6670,35 @@ function RequestAmount({ address }: { address: string }) {
     setCopied(ok);
     setTimeout(() => setCopied(false), 1500);
   };
-  // `address` can be "" while the daemon has the wallet but has not opened it
-  // yet (api.ts documents exactly this). Without it in the gate, a fully styled
-  // QR rendered for the URI "?amount=5" — a request that pays nobody, with Copy
-  // and Share enabled.
   const ready = !!address && !!amount.trim() && !!qr;
+  // Before an amount is typed the tile holds the plain address code, so it never jumps.
+  const shown = ready ? qr : addressCode;
   return (
     <div className="request-amount">
-      <label>{t("requestAmount.amountLabel")}</label>
-      <input value={typed} onChange={(e) => setTyped(typedAmount(e.target.value))} placeholder="0.00" inputMode="decimal" autoFocus />
-      {read.kind === "invalid" && <div className="fieldhint bad">{t("send.checkAmount")}</div>}
-      <label>{t("requestAmount.memoLabel")}</label>
+      <label htmlFor="request-amount">{t("requestAmount.amountLabel")}</label>
+      <div className={"amount-field" + (read.kind === "invalid" ? " bad" : "")}>
+        <input
+          id="request-amount"
+          className="send-amount"
+          value={typed}
+          onChange={(e) => setTyped(typedAmount(e.target.value))}
+          placeholder="0.00"
+          inputMode="decimal"
+          autoComplete="off"
+          aria-invalid={read.kind === "invalid" ? true : undefined}
+          aria-describedby={read.kind === "invalid" ? "request-amount-error" : undefined}
+          autoFocus
+        />
+        <span className="amount-unit" aria-hidden="true">ZKAS</span>
+      </div>
+      {read.kind === "invalid" && <div className="fieldhint bad" id="request-amount-error" role="alert">{t("send.checkAmount")}</div>}
+      <label htmlFor="request-memo">{t("requestAmount.memoLabel")}</label>
       {/* Capped by BYTES, not characters: the field is 512 bytes of UTF-8, and 400
           characters only fits inside that in ASCII. See clampUtf8Bytes. */}
-      <input value={memo} onChange={(e) => setMemo(clampUtf8Bytes(e.target.value, MEMO_MAX_BYTES))} placeholder={t("requestAmount.memoPlaceholder")} />
+      <input id="request-memo" value={memo} onChange={(e) => setMemo(clampUtf8Bytes(e.target.value, MEMO_MAX_BYTES))} placeholder={t("requestAmount.memoPlaceholder")} />
       <MemoRoom memo={memo} />
-
-      <div className={"qr-vault" + (ready ? "" : " empty")}>
-        <div className="qr-frame">
-          <span className="qr-corner tl" aria-hidden="true" />
-          <span className="qr-corner tr" aria-hidden="true" />
-          <span className="qr-corner bl" aria-hidden="true" />
-          <span className="qr-corner br" aria-hidden="true" />
-          {ready
-            ? <img src={qr} alt={t("requestAmount.qrAlt")} onClick={copy} style={{ cursor: "pointer" }} />
-            : <span className="qr-await" aria-hidden="true"><span className="shield-chip-mark" />{t("requestAmount.enterAmount")}</span>}
-        </div>
-        {ready && (
-          <span className="shield-chip" aria-hidden="true"><span className="shield-chip-mark" />{t("requestAmount.shieldedRequest")}</span>
-        )}
-      </div>
-
-      <div className="row" style={{ marginTop: 14 }}>
+      {/* The actions sit directly under the two fields, so the keyboard never covers them. */}
+      <div className="receive-actions">
         <button className={"btn copybtn" + (copied ? " copied" : "")} disabled={!ready} onClick={copy}>
           {copied ? t("requestAmount.copied") : t("requestAmount.copyLink")}
         </button>
@@ -6559,7 +6708,14 @@ function RequestAmount({ address }: { address: string }) {
           </button>
         )}
       </div>
-      <div className="fieldhint muted">{t("requestAmount.hint")}</div>
+      <div className="qr-frame small">
+        <span className="qr-corner tl" aria-hidden="true" />
+        <span className="qr-corner tr" aria-hidden="true" />
+        <span className="qr-corner bl" aria-hidden="true" />
+        <span className="qr-corner br" aria-hidden="true" />
+        {shown ? <img src={shown} alt={ready ? t("requestAmount.qrAlt") : t("receive.qrAlt")} /> : <span className="skel qr-skel" />}
+      </div>
+      <div className="fieldhint muted" style={{ textAlign: "center" }}>{t("requestAmount.hint")}</div>
     </div>
   );
 }
@@ -6567,27 +6723,14 @@ function RequestAmount({ address }: { address: string }) {
 function Receive({ status }: { status: Status }) {
   const { t } = useTranslation();
   const addr = status.address || "";
-  // The address QR never changes, so it's cached after the first render and shows
-  // instantly on every later open — no beat where the card has a QR-shaped hole.
-  // readLocal: a useState initialiser runs during render, and the bare accessor throws
-  // rather than returning null on a browser with site data blocked — which would take the
-  // Receive screen down over a cached QR image. The QR is recomputed below anyway when the
-  // cache misses, so there is nothing to lose by reading it safely.
-  const [qr, setQr] = useState(() => (addr && readLocal("qr_" + addr)) || "");
-  const [copied, setCopied] = useState(false);
+  // In the first frame: from the cache, or drawn on the spot.
+  const [qr, setQr] = useState(() => addressQr(addr));
+  const [copied, setCopied] = useState<"" | "ok" | "failed">("");
   const [mode, setMode] = useState<"address" | "request">("address");
-  // Whether anything on this device can actually spend what arrives here.
-  //
-  // Measured gap: with a stored seed deriving a DIFFERENT address, this screen showed the
-  // wallet's address with nothing to say the key was missing, and the mismatch surfaced
+  const addrRef = useRef<HTMLButtonElement>(null);
+  // The spending key for this address may not be on this device. This used to surface
   // only at "Confirm & send". Somebody can fund an address this device cannot spend from
-  // and not learn of it until they try to move the coins.
-  //
-  // Only ever set from a DEFINITE answer. `deviceCanSign` returns null while the signer
-  // is not ready or any candidate secret is undecidable, and that stays silent: a wrong
-  // "cannot spend" on a healthy wallet would be worse than the late failure, which at
-  // least refuses to sign. It is account-aware and cached, so this is one derivation per
-  // wallet rather than per render.
+  // and learn it only when they try to move the coins, so Receive says it first.
   const [cannotSpend, setCannotSpend] = useState(false);
   useEffect(() => {
     if (!addr) return;
@@ -6598,122 +6741,77 @@ function Receive({ status }: { status: Status }) {
     return () => { live = false; };
   }, [addr]);
   useEffect(() => {
-    if (!addr) return; // never blank an already-rendered QR on a transient empty poll
-    const cached = readLocal("qr_" + addr);
-    if (cached) {
-      setQr(cached);
-      return;
-    }
-    // Synchronous now: drawing the SVG is string work, where toDataURL rasterised
-    // a canvas. The cache stays because it is still free, and the pre-warm on the
-    // app shell keeps the very first open instant.
-    try {
-      const url = dotQrDataUrl(addr, { size: 440, margin: 2 });
-      setQr(url);
-      try {
-        writeLocal("qr_" + addr, url);
-      } catch {
-        /* best-effort cache */
-      }
-    } catch {
-      /* an address we cannot encode leaves the placeholder up */
-    }
+    // Never blank an already-rendered QR on a transient empty poll.
+    if (addr) setQr((prev) => addressQr(addr) || prev);
   }, [addr]);
   const copy = async () => {
-    // Copying "" succeeds — `navigator.clipboard.writeText("")` resolves — so an
-    // address the daemon has not produced yet reported "Copied ✓" while putting
-    // nothing on the clipboard (or emptying it). TxDetail already guards this;
-    // Receive, where people actually copy their address, did not.
     if (!addr) return;
     const ok = await copyText(addr);
-    setCopied(ok);
-    setTimeout(() => setCopied(false), 1600);
+    setCopied(ok ? "ok" : "failed");
+    if (!ok && addrRef.current) {
+      // The clipboard was refused: select the address, so the system's own Copy works.
+      const range = document.createRange();
+      range.selectNodeContents(addrRef.current);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    setTimeout(() => setCopied(""), ok ? 1500 : 6000);
   };
-  return (
-    <div className="card">
-      <h2>{t("receive.title")}</h2>
-      {/* Said BEFORE the address, because it changes whether the address should be used
-          at all. Coins sent here are not lost — the key exists somewhere, and restoring
-          the phrase on this device recovers them — so the wording says what is true
-          rather than alarming someone about funds that are safe. */}
-      {cannotSpend && (
-        <div className="rcv-nokey" role="status">
-          {t("receive.cannotSpendHere")}
-        </div>
-      )}
-
-      <div className="rcv-toggle" role="tablist" aria-label={t("receive.modeAria")}>
-        <button type="button" role="tab" aria-selected={mode === "address"} className={"rcv-seg" + (mode === "address" ? " on" : "")} title={t("receive.modeAddress")} onClick={() => setMode("address")}>
-          {t("receive.modeAddress")}
+  if (mode === "request") {
+    return (
+      <div className="card receive">
+        <button type="button" className="linkbtn sheet-edit" onClick={() => setMode("address")}>
+          <ChevronLeft className="dir-icon" size={18} aria-hidden="true" />
+          {t("receive.title")}
         </button>
-        <button type="button" role="tab" aria-selected={mode === "request"} className={"rcv-seg" + (mode === "request" ? " on" : "")} title={t("receive.modeRequest")} onClick={() => setMode("request")}>
-          {t("receive.modeRequest")}
-        </button>
-        <span className="rcv-seg-ind" data-mode={mode} aria-hidden="true" />
+        <h2>{t("receive.requestLink")}</h2>
+        <RequestAmount address={addr} addressCode={qr} />
       </div>
-
-      {mode === "address" ? (
-        <>
-          <div className={qr ? "qr-vault" : "qr-vault empty"}>
-            <div className="qr-frame">
-              <span className="qr-corner tl" aria-hidden="true" />
-              <span className="qr-corner tr" aria-hidden="true" />
-              <span className="qr-corner bl" aria-hidden="true" />
-              <span className="qr-corner br" aria-hidden="true" />
-              {qr ? (
-                <img src={qr} alt={t("receive.qrAlt")} onClick={copy} style={{ cursor: "pointer" }} />
-              ) : (
-                /* `.qr-await` has been in the stylesheet all along and was never
-                   rendered, so a cache miss showed a blank white square with no
-                   explanation — which is what "Receive is slow" looks like. */
-                <span className="qr-await">
-                  <span className="shield-chip-mark" aria-hidden="true" />
-                  {t("receive.qrBuilding")}
-                </span>
-              )}
-            </div>
-            <span className="shield-chip" aria-hidden="true"><span className="shield-chip-mark" />{t("receive.shielded")}</span>
-          </div>
-
-          <label>{t("receive.yourAddress")}</label>
-          <div className="addr" onClick={copy} style={{ cursor: "pointer" }} title={t("receive.tapToCopy")}>
-            {addr}
-          </div>
-          <div className="row" style={{ marginTop: 12 }}>
-            <button className={"btn copybtn" + (copied ? " copied" : "")} disabled={!addr} onClick={copy}>
-              {copied ? t("receive.copied") : t("receive.copyAddress")}
-            </button>
-            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-              <button className="btn ghost" disabled={!addr} onClick={() => { if (addr) void navigator.share({ text: addr }).catch(() => {}); }}>
-                {t("receive.share")}
-              </button>
-            )}
-          </div>
-
-          <div className="privacy-terse" role="note">
-            <span className="privacy-terse-mark" aria-hidden="true" />
-            {t("receive.sealed")}
-          </div>
-        </>
-      ) : (
-        <RequestAmount address={addr} />
-      )}
-
-      {!isWatchOnly() && (
-        <Collapsible title={t("receive.viewKeyTitle")} summary={t("receive.viewKeySummary")}>
-          <WatchOnAnotherDevice status={status} />
-        </Collapsible>
-      )}
-
-      {/* Only where it is true: the note says the seed sits behind the app lock. */}
-      {isLockEnabled() && (
-        <p className="muted small" style={{ marginTop: 18 }}>
-          <Trans i18nKey="receive.seedMoved" components={{ b: <b /> }} />
+    );
+  }
+  return (
+    <div className="card receive">
+      <h2>{t("receive.title")}</h2>
+      {/* Only where it is true, and before the address, because it changes whether the
+          address should be used at all. Coins sent here are not lost. */}
+      {cannotSpend && (
+        <p className="rcv-nokey" role="status">
+          <TriangleAlert size={16} aria-hidden="true" />
+          <span title={t("receive.cannotSpendHere")}>{t("receive.cannotSpendShort")}</span>
         </p>
       )}
+      <button type="button" className="qr-frame" onClick={copy} aria-label={t("receive.tapToCopy")} disabled={!addr}>
+        <span className="qr-corner tl" aria-hidden="true" />
+        <span className="qr-corner tr" aria-hidden="true" />
+        <span className="qr-corner bl" aria-hidden="true" />
+        <span className="qr-corner br" aria-hidden="true" />
+        {qr ? <img src={qr} alt={t("receive.qrAlt")} /> : <span className="skel qr-skel" />}
+      </button>
+      <button type="button" ref={addrRef} className="addr-copy" onClick={copy} title={t("receive.tapToCopy")} aria-label={t("receive.yourAddress") + ": " + addr} disabled={!addr}>
+        <AddressText address={addr} />
+      </button>
+      <div className="receive-actions">
+        <button className={"btn copybtn" + (copied === "ok" ? " copied" : "")} disabled={!addr} onClick={copy}>
+          {copied === "ok" ? t("receive.copied") : copied === "failed" ? t("receive.selectCopy") : t("receive.copyAddress")}
+        </button>
+        {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+          <button className="btn ghost" disabled={!addr} onClick={() => { if (addr) void navigator.share({ text: addr }).catch(() => {}); }}>
+            {t("receive.share")}
+          </button>
+        )}
+        <button type="button" className="linkbtn receive-request-link" disabled={!addr} onClick={() => setMode("request")}>
+          {t("receive.requestLink")}
+        </button>
+      </div>
+      <p className="privacy-line" role="note">
+        <Lock size={14} aria-hidden="true" />
+        {t("receive.sealed")}
+      </p>
     </div>
   );
 }
+
 
 /// Settings card that reveals the recovery seed — deliberately, never by one
 /// stray tap. It used to be a single button inside Receive; "reveal" pressed in
@@ -7145,8 +7243,11 @@ function Send({
   outflow,
   onLeave,
   onViewTx,
+  offline = false,
 }: {
   status: Status | null;
+  /** The connection or the service is down: the form stays readable, Review waits. */
+  offline?: boolean;
   onSent: (sent: Omit<LocalTx, "pending">[], opts?: { stay?: boolean; shown?: boolean }) => void;
   /** Close the sheet. A payment in flight keeps going (lib/sendjob); the home screen shows it. */
   onLeave: () => void;
@@ -7442,7 +7543,7 @@ function Send({
   // The same predicate every other spend control uses. Reading `synced` here let the
   // button stay enabled in the one state where the daemon refuses the payment.
   const canProceed =
-    addrGood && amtValid && !feeBad && !overspend && walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network });
+    addrGood && amtValid && !feeBad && !overspend && walletCanSpend({ online: !!status && !offline, synced: !!status?.synced, spendReady: status?.spend_ready , network: status?.network });
 
   const setMax = () => {
     const max = Math.max(0, spendable - feeReserve);
@@ -7800,7 +7901,7 @@ function Send({
     }
   };
 
-  const canSpendNow = walletCanSpend({ online: !!status, synced: !!status?.synced, spendReady: status?.spend_ready, network: status?.network });
+  const canSpendNow = walletCanSpend({ online: !!status && !offline, synced: !!status?.synced, spendReady: status?.spend_ready, network: status?.network });
   // Why Review is not available yet: one line, above the button, and nothing else says it.
   // "Catching up" is right while the wallet is still scanning, and wrong when this device
   // cannot sign for the network the service is on (that never resolves by waiting), or when
@@ -7808,7 +7909,9 @@ function Send({
   const notCaughtUp = signerCanSign(status?.network) ? t("send.waitCatchingUp") : t("send.networkNotSignable", { network: status?.network ?? "" });
   const waitReason = canSpendNow
     ? null
-    : signerCanSign(status?.network) && status?.synced && status?.spend_ready === false && !status?.warming
+    : offline
+      ? t("send.waitOffline")
+      : signerCanSign(status?.network) && status?.synced && status?.spend_ready === false && !status?.warming
       ? noCoinsYet(status)
         ? t("send.waitNoCoins")
         : t("send.waitGettingReady")
@@ -8498,6 +8601,34 @@ function dayLabel(dayStartMs: number | null): string {
 /// Seeded from here, a remount paints the last answer at once and the poll
 /// refreshes it behind. Never persisted: it lives exactly as long as the page.
 const historyCache = new Map<string, ChainHistory>();
+
+/// The newest rows, kept on the device per wallet, so History has something to show when the
+/// wallet opens with no connection (the wallet must stay on screen with what it knows). The
+/// same class of record as the cached status and this device's own sends, removed with the
+/// wallet (walletstate.ts). A handful of rows, rewritten only when they change.
+const HISTORY_KEPT_ROWS = 30;
+const historyKeptKey = (token: string) => `history_cache_${token}`;
+let historyKeptLast = "";
+function keepHistory(token: string, h: ChainHistory): void {
+  try {
+    const rows = (h.rows ?? []).slice(0, HISTORY_KEPT_ROWS);
+    const body = JSON.stringify({ total: h.total, rows });
+    if (body === historyKeptLast) return;
+    historyKeptLast = body;
+    writeLocal(historyKeptKey(token), body);
+  } catch {
+    /* a convenience: without storage History waits for the connection */
+  }
+}
+function keptHistory(token: string): ChainHistory | null {
+  try {
+    const d = JSON.parse(readLocal(historyKeptKey(token)) || "null") as { total?: number; rows?: ChainHistoryRow[] } | null;
+    if (!d || !Array.isArray(d.rows) || d.rows.length === 0) return null;
+    return { total: typeof d.total === "number" ? d.total : d.rows.length, rows: d.rows, pendingOutgoing: [] } as unknown as ChainHistory;
+  } catch {
+    return null;
+  }
+}
 const NO_ROWS: ChainHistoryRow[] = [];
 
 /// Is a freshly polled history the same list as the one on screen? The 15 s poll
@@ -8529,6 +8660,8 @@ function ArrivingRow({ amount }: { amount: number }) {
   );
 }
 
+type HistoryFilter = "all" | "received" | "sent" | "coinbase" | "votes";
+
 const History = memo(function History({
   txs,
   arrivingZkas = 0,
@@ -8536,8 +8669,11 @@ const History = memo(function History({
   onSendAnother,
   synced,
   daaScore,
+  down = false,
 }: {
   txs: LocalTx[];
+  /** No connection: what is on the device is shown, and nothing pretends to load. */
+  down?: boolean;
   justSent?: string | null;
   onSendAnother?: (prefillAddress?: string) => void;
   synced?: boolean;
@@ -8555,7 +8691,7 @@ const History = memo(function History({
   const price = useZkasPrice();
   const hide = useHideBalances();
   const historyKey = activeToken() ?? "default";
-  const [chain, setChainState] = useState<ChainHistory | null>(() => historyCache.get(historyKey) ?? null);
+  const [chain, setChainState] = useState<ChainHistory | null>(() => historyCache.get(historyKey) ?? keptHistory(historyKey));
   // The arriving amount, held until the history row it becomes has loaded. The row went from
   // "Arriving" to "Nothing yet" for ~12 s on a wallet whose payment had just settled: the
   // balance had it, the history list had not been fetched again yet (test wallet, 2 Nov).
@@ -8573,6 +8709,7 @@ const History = memo(function History({
   const setChain = useCallback(
     (h: ChainHistory) => {
       historyCache.set(historyKey, h);
+      keepHistory(historyKey, h);
       setChainState((prev) => (prev && sameHistory(prev, h) ? prev : h));
     },
     [historyKey],
@@ -8595,7 +8732,10 @@ const History = memo(function History({
     return () => window.removeEventListener("zkas-open-tx", open);
   }, []);
   const [q, setQ] = useState("");
-  const [kindFilter, setKindFilter] = useState<"all" | "received" | "sent" | "coinbase">("all");
+  const [kindFilter, setKindFilter] = useState<HistoryFilter>("all");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   // Days whose folded "Votes" row is open.
   const [openVotes, setOpenVotes] = useState<Set<string>>(() => new Set());
   // Bumped when a label is saved or the address book changes: the only two events
@@ -8757,7 +8897,7 @@ const History = memo(function History({
   const chainRows = useMemo(
     () =>
       allRows.filter((r) => {
-        if (kindFilter !== "all" && r.kind !== kindFilter) return false;
+        if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && r.kind !== kindFilter) return false;
         if (!needle) return true;
         const who = r.recipient ? `${lookups.name(r.recipient, "")} ${r.recipient}` : r.voteAction ? (pollByPrefix(r.votePoll)?.title ?? "") : "";
         return (
@@ -8823,237 +8963,312 @@ const History = memo(function History({
   const heldZkas = (chain?.pendingOutgoing ?? []).reduce((s, p) => s + p.amountZkas, 0);
   const heldTxids = new Set((chain?.pendingOutgoing ?? []).map((p) => p.txid)).size;
 
-  // Keyed on the UNFILTERED sources: a search or filter that matches nothing is
-  // reported inside the list view ("nothing matches"), not by hiding the filters.
-  if (notYetOnChain.length === 0 && allRows.length === 0) {
-    return (
-      <div className="card">
-        <h2>{t("history.title")}</h2>
-        <SkeletonRows loading={chain === null} rows={5} label={t("app.loading")} />
-        {arrivingZkas > 0 ? (
-          <ArrivingRow amount={arrivingZkas} />
-        ) : (
-          <p className="muted small" style={{ marginTop: 0 }}>
-            {chain === null
-              ? ""
-              : recovering
-                ? t("history.recovering")
-                : t("history.empty")}
-          </p>
-        )}
-        {/* A browser-mode wallet already holds its whole history since its birthday, and the
-            rescan this asks a wallet service for is exactly what that mode never contacts. */}
-        {chain !== null && !recovering && !browserModeChosen() && (
-          <button className="btn ghost small" onClick={() => setAskRecover(true)} disabled={busy}>
-            {busy ? t("history.starting") : t("history.recoverFull")}
-          </button>
-        )}
-        {err && <div className="msg err">{err}</div>}
-        {askRecover && (
-          <RecoverHistoryDialog
-            daaScore={loadStatusCache()?.daa_score ?? 0}
-            known={knownBirthday()}
-            onCancel={() => setAskRecover(false)}
-            onConfirm={(birthday) => void recover(birthday)}
-          />
-        )}
-      </div>
-    );
-  }
-  const renderRow = (row: (typeof shownRows)[number], ri: number) => {
-            if (row.t === "device") {
-              const tx = row.tx;
-              return (
-                <button
-                  key={tx.txid}
-                  type="button"
-                  className={"txrow" + (tx.txid === justSent ? " fresh" : "")}
-                  style={{ textAlign: "start", width: "100%", font: "inherit", color: "inherit" }}
-                  onClick={() => setDetail(localTxToRow(tx))}
-                >
-                  <div className="txrow-main">
-                    <span className="txrow-amtcol">
-                      <span className="txrow-amt neg">{hide ? MASK : t("history.minusZkas", { amount: formatAmount(tx.amountFc) })}</span>
-                      {!hide && fmtFiat(tx.amountFc, price) ? <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(tx.amountFc, price)}</span> : null}
-                    </span>
-                    <span className={"txrow-badge " + ((tx.confs ?? 0) >= 1 ? "done" : "pending")}>{confBadge(tx)}</span>
-                  </div>
-                  <div className="txrow-sub">
-                    <span className="mono">{t("history.toAddr", { addr: shortAddr(tx.to) })}</span>
-                    <span>{fmtClock(tx.ts)}</span>
-                  </div>
-                  {lookups.label(tx.txid) && <div className="txrow-label">{lookups.label(tx.txid)}</div>}
-                </button>
-              );
-            }
-            const r = row.row;
-            const when = usableTime(r.timestamp) ? fmtClock(r.timestamp) : t("history.daa", { daa: r.daaScore });
-            return (
-              <button
-                // Index included deliberately: one transaction can produce several rows of
-                // the same kind (multiple notes received in one payment), and duplicate keys
-                // make React reorder and remount rows — which is what made the list jump
-                // around as the 15s poll replaced it.
-                key={`${r.txid}:${r.kind}:${ri}`}
-                type="button"
-                className="txrow"
-                style={{ textAlign: "start", width: "100%", font: "inherit", color: "inherit" }}
-                onClick={() => setDetail(r)}
-              >
-                {r.voteAction ? (
-                  <VoteRowContent
-                    row={r as VoteRow}
-                    address={loadStatusCache()?.address ?? undefined}
-                    f={{ time: when, fee: formatAmount((r.feeSompi / 1e8)), hidden: hide }}
-                  />
-                ) : (<>
-                <div className="txrow-main">
-                  {/* The amount stays on one line and the fiat value sits under it: side by
-                      side they wrapped mid-figure on a 360px phone. A consolidation moves value
-                      to yourself, so what actually LEFT the wallet is the fee. */}
-                  <span className="txrow-amtcol">
-                    <span className={"txrow-amt " + (r.kind === "sent" ? "neg" : "pos")}>
-                      {hide ? MASK : r.kind === "sent"
-                        ? t("history.minusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })
-                        : t("history.plusZkas", { amount: formatAmount((isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas)) })}
-                    </span>
-                    {!hide && fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price) ? (
-                      <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(isConsolidationRow(r) ? r.feeSompi / 1e8 : r.amountZkas, price)}</span>
-                    ) : null}
-                  </span>
-                  <span className={"txrow-badge " + (r.kind === "sent" ? "done" : "recv")}>
-                    {r.kind === "coinbase"
-                      ? t("history.badgeMined")
-                      : isConsolidationRow(r)
-                        ? t("history.badgeConsolidated")
-                        : r.kind === "received"
-                          ? t("history.badgeReceived")
-                          : t("history.badgeSent")}
-                  </span>
-                </div>
-                <div className="txrow-sub">
-                  {isConsolidationRow(r) ? (
-                    <span>{t("history.mergedNotes")}</span>
-                  ) : r.kind === "sent" && r.recipient ? (
-                    <span className={lookups.contact(r.recipient) ? "" : "mono"}>
-                      {t("history.toAddr", { addr: lookups.name(r.recipient, shortAddr(r.recipient)) })}
-                    </span>
-                  ) : r.memo ? (
-                    <span className="memo">{t("history.memoQuoted", { memo: r.memo })}</span>
-                  ) : (
-                    <span className="mono">{shortAddr(r.txid)}</span>
-                  )}
-                  <span>{when}</span>
-                </div>
-                {r.kind === "sent" && r.memo && (
-                  <div className="txrow-sub">
-                    <span className="memo">{t("history.memoQuoted", { memo: r.memo })}</span>
-                  </div>
-                )}
-                </>)}
-                {lookups.label(r.txid) && <div className="txrow-label">{lookups.label(r.txid)}</div>}
-              </button>
-            );
+  const kindLabel = (k: HistoryFilter) =>
+    k === "all" ? t("history.filterAll") : k === "coinbase" ? t("history.filterMined") : k === "sent" ? t("history.filterSent") : k === "votes" ? t("history.votes") : t("history.filterReceived");
+  const exportCsv = () => {
+    // Built on-device: exporting your own records must not mean handing them to a server.
+    // Through `exportFile`, because an `<a download>` is a silent no-op inside a Capacitor
+    // WebView and inside Tauri; and it says what happened.
+    const name = `zkas-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    void (async () => {
+      try {
+        const how = await exportFile(name, "text/csv", historyCsv(allRows));
+        toast.show("good", exportMessage(how, name));
+      } catch {
+        toast.show("bad", t("history.exportFailed"));
+      }
+    })();
   };
-  return (
-    <div className="card">
-      <div className="history-heading">
-        <h2>{t("history.title")}</h2>
-      </div>
-      {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} />}
-      {fresh && (
-        <div className="sentbanner appear">
-          <span className="sent-check"><Check size={22} strokeWidth={2} aria-hidden="true" /></span>
-          <div>
-            <Trans i18nKey="history.sentPrivately" components={{ b: <b /> }} />
-          </div>
-          {/* Explicit arrow, not the bare handler: passing it directly would hand
-              the click event in as the "prefill address" argument. */}
-          {onSendAnother && (
-            <button className="btn ghost small" style={{ flex: "none" }} onClick={() => onSendAnother()}>
-              {t("history.sendAnother")}
-            </button>
-          )}
+  const nothingYet = notYetOnChain.length === 0 && allRows.length === 0;
+  // The header: the title, and the two tools. Housekeeping (export, recover, rescan) lives in
+  // the filter sheet, never under the list.
+  const header = (
+    <div className={"history-heading" + (searchOpen ? " searching" : "")}>
+      <h2>{t("history.title")}</h2>
+      {allRows.length > 3 && (
+        <div className="history-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            ref={searchRef}
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("history.searchPlaceholder")}
+            aria-label={t("history.searchAria")}
+            enterKeyHint="search"
+          />
+          <button
+            type="button"
+            className="icon-btn history-search-close"
+            aria-label={t("send.clear")}
+            title={t("send.clear")}
+            onClick={() => {
+              setQ("");
+              setSearchOpen(false);
+            }}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
       )}
       {allRows.length > 3 && (
-        <div className="filterbar">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("history.searchPlaceholder")} />
-          {/* One row, always: a segmented control, not chips that wrapped raggedly in
-              German and Russian. */}
-          <div className="segmented" role="group" aria-label={t("history.filterAria")}>
-            {(["all", "received", "sent", "coinbase"] as const).map((k) => {
-              const label = k === "all" ? t("history.filterAll") : k === "coinbase" ? t("history.filterMined") : k === "sent" ? t("history.filterSent") : t("history.filterReceived");
-              return (
-                <button key={k} type="button" className={kindFilter === k ? "on" : ""} aria-pressed={kindFilter === k} onClick={() => setKindFilter(k)}>
-                  {label}
-                </button>
-              );
-            })}
+        <button
+          type="button"
+          className="icon-btn history-search-open"
+          aria-label={t("history.searchAria")}
+          title={t("history.searchAria")}
+          aria-expanded={searchOpen}
+          onClick={() => {
+            setSearchOpen(true);
+            requestAnimationFrame(() => searchRef.current?.focus());
+          }}
+        >
+          <Search size={20} aria-hidden="true" />
+        </button>
+      )}
+      {chain !== null && (
+        <button type="button" className={"icon-btn history-filter-open" + (kindFilter !== "all" ? " on" : "")} aria-label={t("history.filterAria")} title={t("history.filterAria")} aria-haspopup="dialog" onClick={() => setFilterOpen(true)}>
+          <SlidersHorizontal size={20} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+  const filterSheet = filterOpen && (
+    <Sheet onClose={() => setFilterOpen(false)} labelledBy="history-filter-title" className="history-filter">
+      <h2 id="history-filter-title" className="sheet-title">{t("history.filterAria")}</h2>
+      <div className="filter-list" role="radiogroup" aria-labelledby="history-filter-title">
+        {(["all", "received", "sent", "coinbase", "votes"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={kindFilter === k}
+            className={"filter-opt" + (kindFilter === k ? " on" : "")}
+            data-haptic="select"
+            onClick={() => {
+              setKindFilter(k);
+              setFilterOpen(false);
+            }}
+          >
+            <span className="filter-radio" aria-hidden="true" />
+            {kindLabel(k)}
+          </button>
+        ))}
+      </div>
+      <div className="filter-links">
+        {allRows.length > 0 && (
+          <button type="button" className="linkbtn" onClick={exportCsv}>
+            {t("history.exportCsv")}
+          </button>
+        )}
+        {/* A browser-mode wallet already holds its whole history since its birthday, and the
+            rescan this asks a wallet service for is exactly what that mode never contacts. */}
+        {!recovering && !browserModeChosen() && (
+          <button type="button" className="linkbtn" disabled={busy} onClick={() => { setFilterOpen(false); setAskRecover(true); }}>
+            {busy ? t("history.starting") : t("history.recoverFull")}
+          </button>
+        )}
+      </div>
+      <RescanButton label={t("history.somethingMissing")} hint={t("history.rescanHint")} daaScore={daaScore} />
+    </Sheet>
+  );
+  const recoverDialog = askRecover && (
+    <RecoverHistoryDialog
+      daaScore={loadStatusCache()?.daa_score ?? 0}
+      known={knownBirthday()}
+      onCancel={() => setAskRecover(false)}
+      onConfirm={(birthday) => void recover(birthday)}
+    />
+  );
+
+  // Keyed on the UNFILTERED sources: a search or filter that matches nothing is
+  // reported inside the list view ("nothing matches"), not by hiding the filters.
+  if (nothingYet) {
+    return (
+      <div className="card history">
+        {header}
+        <SkeletonRows loading={chain === null && !down} rows={5} label={t("app.loading")} />
+        {chain === null && down ? (
+          <p className="muted">{t("history.waitsForConnection")}</p>
+        ) : arrivingZkas > 0 ? (
+          <ArrivingRow amount={arrivingZkas} />
+        ) : chain !== null ? (
+          <div className="history-empty">
+            {/* Ghost rows: the shape of what will be here. */}
+            <div className="ghost-rows" aria-hidden="true">
+              <span /><span /><span />
+            </div>
+            <p className="muted">{recovering ? t("history.recovering") : t("history.empty")}</p>
           </div>
+        ) : null}
+        {err && <div className="msg err" role="alert">{err}</div>}
+        {filterSheet}
+        {recoverDialog}
+      </div>
+    );
+  }
+  const signed = (neg: boolean, zkas: number) => (
+    <span className={"txrow-amt " + (neg ? "neg" : "pos")}>
+      <bdi dir="ltr">
+        {hide ? MASK : `${neg ? "−" : "+"} ${formatAmount(zkas)}`}
+        {!hide && <span className="tx-unit"> ZKAS</span>}
+      </bdi>
+    </span>
+  );
+  const amountCol = (neg: boolean, zkas: number) => (
+    <span className="txrow-amtcol">
+      {signed(neg, zkas)}
+      {!hide && fmtFiat(zkas, price) ? <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(zkas, price)}</span> : null}
+    </span>
+  );
+  // With amounts sealed, a row also keeps who and why to itself.
+  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, shortAddr(to)) }));
+  const metaLine = (state: string, when: string, memo?: string | null) => (
+    <span className="tx-meta">
+      {state && <span className="tx-state">{state}</span>}
+      {state && " · "}
+      {when}
+      {memo && !hide ? <> · <span className="memo" dir="auto">{t("history.memoQuoted", { memo })}</span></> : null}
+    </span>
+  );
+  const renderRow = (row: (typeof shownRows)[number], ri: number) => {
+    if (row.t === "device") {
+      const tx = row.tx;
+      const confs = tx.confs ?? 0;
+      // "Confirming" until the network has settled it; a payment not yet in a block says so.
+      const state = confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : confBadge(tx);
+      return (
+        <button key={tx.txid} type="button" className={"txrow" + (tx.txid === justSent ? " fresh" : "")} onClick={() => setDetail(localTxToRow(tx))}>
+          <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
+          <span className="tx-body">
+            <span className="tx-title">{sentTitle(tx.to)}</span>
+            {metaLine(state, fmtClock(tx.ts), tx.memo)}
+            {lookups.label(tx.txid) && !hide && <span className="txrow-label">{lookups.label(tx.txid)}</span>}
+          </span>
+          {amountCol(true, tx.amountFc)}
+        </button>
+      );
+    }
+    const r = row.row;
+    const when = usableTime(r.timestamp) ? fmtClock(r.timestamp) : t("history.daa", { daa: r.daaScore });
+    // Index included deliberately: one transaction can produce several rows of the same kind
+    // (multiple notes received in one payment), and duplicate keys make React reorder and
+    // remount rows, which is what made the list jump around as the poll replaced it.
+    const key = `${r.txid}:${r.kind}:${ri}`;
+    if (r.voteAction) {
+      return (
+        <button key={key} type="button" className="txrow txrow-vote-row" onClick={() => setDetail(r)}>
+          <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
+          <span className="tx-body">
+            <VoteRowContent row={r as VoteRow} address={loadStatusCache()?.address ?? undefined} f={{ time: when, fee: formatAmount(r.feeSompi / 1e8), hidden: hide }} />
+          </span>
+        </button>
+      );
+    }
+    const merge = isConsolidationRow(r);
+    // A consolidation moves value to yourself, so what actually LEFT the wallet is the fee.
+    const zkas = merge ? r.feeSompi / 1e8 : r.amountZkas;
+    const neg = r.kind === "sent";
+    return (
+      <button key={key} type="button" className="txrow" onClick={() => setDetail(r)}>
+        <span className={"tx-ico " + (merge ? "merge" : r.kind === "coinbase" ? "mined" : neg ? "sent" : "recv")} aria-hidden="true">
+          {merge ? <Combine size={18} /> : r.kind === "coinbase" ? <Pickaxe size={18} /> : neg ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
+        </span>
+        <span className="tx-body">
+          <span className="tx-title">
+            {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? sentTitle(r.recipient) : t("txDetail.kindReceived")}
+          </span>
+          {metaLine("", when, merge ? null : r.memo)}
+          {lookups.label(r.txid) && !hide && <span className="txrow-label">{lookups.label(r.txid)}</span>}
+        </span>
+        {amountCol(neg, zkas)}
+      </button>
+    );
+  };
+  return (
+    <div className="card history">
+      {header}
+      {/* Wide screens have room for the filter as chips; the same state as the sheet. */}
+      {allRows.length > 3 && (
+        <div className="segmented history-chips" role="group" aria-label={t("history.filterAria")}>
+          {(["all", "received", "sent", "coinbase"] as const).map((k) => (
+            <button key={k} type="button" className={kindFilter === k ? "on" : ""} aria-pressed={kindFilter === k} onClick={() => setKindFilter(k)}>
+              {kindLabel(k)}
+            </button>
+          ))}
         </div>
       )}
-      {/* The fiat beside each row is what the amount is worth TODAY, not what it was worth
-          then: said once, above the list. */}
-      {!hide && merged.length > 0 && fmtFiat(1, price) && <p className="muted small history-fiat-note">{t("displayCurrency.historyNote")}</p>}
-      {/* ONE list, so ONE empty state. These used to be two guards keyed on the
-          individual sources, which contradicted the rendered list the moment the two
-          disagreed: the screen announced "nothing matches" directly above rows it
-          was showing. */}
+      {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} />}
+      {recovering && (
+        <p className="muted small" role="status">
+          <span className="spin sm" /> {t("history.recovering")}
+        </p>
+      )}
+      {/* ONE list, so ONE empty state. */}
       {(allRows.length > 0 || txs.length > 0) && merged.length === 0 && (
-        <p className="muted small">{t("history.nothingMatches")}</p>
+        <p className="muted small history-nomatch">
+          {t("history.nothingMatches")}{" "}
+          <button
+            type="button"
+            className="linkbtn"
+            onClick={() => {
+              setQ("");
+              setKindFilter("all");
+            }}
+          >
+            {t("history.showEverything")}
+          </button>
+        </p>
       )}
       <div className="txlist">
         {/* Device-recorded sends the chain scan has not caught up to yet sit on top;
             `notYetOnChain` keeps the two sources from showing the same payment twice. */}
-          {groupByDay(shownRows, (x) => x.ts, (x) => x.t === "chain" && !!x.row.voteAction).map((g) => (
-            <Fragment key={g.key}>
-              <div className="txday" role="heading" aria-level={3}>{dayLabel(g.dayStart)}</div>
-              {g.items.map((it) => {
-                if (it.kind === "row") return renderRow(it.item, it.index);
-                const open = openVotes.has(g.key);
-                const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0) / 1e8;
-                return (
-                  <Fragment key={`votes-${g.key}`}>
-                    <button
-                      type="button"
-                      className="txrow txrow-votes"
-                      aria-expanded={open}
-                      style={{ textAlign: "start", width: "100%", font: "inherit", color: "inherit" }}
-                      onClick={() => setOpenVotes((prev) => { const next = new Set(prev); if (next.has(g.key)) next.delete(g.key); else next.add(g.key); return next; })}
-                    >
-                      <div className="txrow-main">
-                        <span className="txrow-vote"><span className="txrow-vote-head">{t("history.votes")}</span><span className="txrow-votes-n">{it.items.length}</span></span>
-                        <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
-                      </div>
-                      <div className="txrow-sub"><span>{t("history.votesFee", { fee: hide ? MASK : formatAmount(fee) })}</span></div>
-                    </button>
-                    {open && <div className="txvotes">{it.items.map((v) => renderRow(v.item, v.index))}</div>}
-                  </Fragment>
-                );
-              })}
-            </Fragment>
-          ))}
-
+        {groupByDay(shownRows, (x) => x.ts, (x) => x.t === "chain" && !!x.row.voteAction && kindFilter !== "votes").map((g) => (
+          <Fragment key={g.key}>
+            <div className="txday" role="heading" aria-level={3}>{dayLabel(g.dayStart)}</div>
+            {g.items.map((it) => {
+              if (it.kind === "row") return renderRow(it.item, it.index);
+              const open = openVotes.has(g.key);
+              const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0) / 1e8;
+              return (
+                <Fragment key={`votes-${g.key}`}>
+                  <button
+                    type="button"
+                    className="txrow txrow-votes"
+                    aria-expanded={open}
+                    onClick={() => setOpenVotes((prev) => { const next = new Set(prev); if (next.has(g.key)) next.delete(g.key); else next.add(g.key); return next; })}
+                  >
+                    <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
+                    <span className="tx-body">
+                      <span className="tx-title">{t("history.votesCount", { count: it.items.length })}</span>
+                      <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : formatAmount(fee) })}</span>
+                    </span>
+                    <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
+                  </button>
+                  {open && <div className="txvotes">{it.items.map((v) => renderRow(v.item, v.index))}</div>}
+                </Fragment>
+              );
+            })}
+          </Fragment>
+        ))}
       </div>
       {/* The first page asks the daemon for HISTORY_PAGE rows, so "more" is also
-          what it says it holds beyond them — not only what is on screen. */}
+          what it says it holds beyond them, not only what is on screen. */}
       {!showAll && (merged.length > HISTORY_PAGE || (chain?.total ?? 0) > allRows.length) && (
-        <button className="btn ghost small" onClick={() => setShowAll(true)}>
+        <button type="button" className="linkbtn history-more" onClick={() => setShowAll(true)}>
           {(chain?.total ?? 0) > allRows.length ? t("history.showAllRows") : t("history.showAllN", { n: merged.length })}
         </button>
       )}
       {/* Showing everything the daemon will serve, and it still is not everything. Saying
-          so beats a view that quietly stops: the button is gone by now, so without this
-          line the missing rows are invisible. */}
+          so beats a view that quietly stops. */}
       {showAll && (chain?.total ?? 0) > allRows.length && (
         <div style={{ marginTop: 14 }}>
           <p className="muted small">{t("history.truncated", { shown: allRows.length, total: chain?.total ?? 0 })}</p>
-          {/* A real next page, via the daemon's `offset`. Asking for HISTORY_MAX again from
-              where the loaded rows end walks backwards through the whole history, instead of
-              stopping at the first page — which was all this client could ever reach. */}
+          {/* A real next page, via the daemon's `offset`. */}
+          {loadingOlder && <SkeletonRows rows={3} label={t("history.loadingOlder")} />}
           <button
-            className="btn ghost small"
+            type="button"
+            className="linkbtn history-more"
             disabled={loadingOlder}
             onClick={() => {
               setLoadingOlder(true);
@@ -9070,41 +9285,8 @@ const History = memo(function History({
       )}
       {heldTxids > 0 && (
         <p className="muted small" style={{ marginTop: 14 }}>
-          {/* Every row above this reads `••••••` when the eye is on; this line was
-              printing the exact figure held in flight. */}
           {t("history.held", { count: heldTxids, amount: hide ? MASK : formatAmount(heldZkas) })}
         </p>
-      )}
-      <RescanButton label={t("history.somethingMissing")} hint={t("history.rescanHint")} daaScore={daaScore} />
-
-      <p className="muted small" style={{ marginTop: 14 }}>
-        {t("history.recoveredNote")}
-      </p>
-      {allRows.length > 0 && (
-        <button
-          className="btn ghost small"
-          onClick={() => {
-            // Built on-device: exporting your own records must not mean handing them
-            // to a server.
-            //
-            // Goes through `exportFile` because the `<a download>` this used to do is a
-            // silent no-op inside a Capacitor WebView and inside Tauri — the button
-            // worked on the web and did nothing at all on the apps, with no error to
-            // show for it. And it now SAYS what happened, so "nothing appeared" can
-            // never again be indistinguishable from success.
-            const name = `zkas-history-${new Date().toISOString().slice(0, 10)}.csv`;
-            void (async () => {
-              try {
-                const how = await exportFile(name, "text/csv", historyCsv(allRows));
-                toast.show("good", exportMessage(how, name));
-              } catch {
-                toast.show("bad", t("history.exportFailed"));
-              }
-            })();
-          }}
-        >
-          {t("history.exportCsv")}
-        </button>
       )}
       {detail && (
         <TxDetail
@@ -9117,7 +9299,9 @@ const History = memo(function History({
           }}
         />
       )}
-      {err && <div className="msg err">{err}</div>}
+      {err && <div className="msg err" role="alert">{err}</div>}
+      {filterSheet}
+      {recoverDialog}
     </div>
   );
 });

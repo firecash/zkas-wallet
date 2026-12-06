@@ -44,7 +44,8 @@
     "browserWallet": "Browser wallet. <b><a>Get the app</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari may erase this wallet after 7 days without a visit. Back up your recovery phrase, and use Add to Home Screen or the app to avoid it."
+    "text": "Safari may erase this wallet after 7 days without a visit. Back up your recovery phrase, and use Add to Home Screen or the app to avoid it.",
+    "short": "Safari can erase this wallet after 7 days unused. Back up, or add it to your Home Screen."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} is available (you have {{current}}).",
@@ -118,5 +119,14 @@
   },
   "topNotice": {
     "dismiss": "Dismiss"
+  },
+  "notice": {
+    "sending": "Sending {{amount}} ZKAS",
+    "notSent": "A payment was not sent. See why.",
+    "backup": "Back up your recovery phrase",
+    "incomplete": "Some older payments may be missing.",
+    "keepTab": "Keep this tab open while it catches up.",
+    "keepApp": "Keep ZKas open while it catches up.",
+    "otherApps": "Catching up. You can use other apps."
   }
 }

@@ -99,7 +99,9 @@
     "notUpdating": "last confirmed balance",
     "readyOnly": "{{spendable}} ready to spend",
     "arrivingIncluded": "Includes {{amount}} ZKAS arriving. Confirmed, settling into your wallet",
-    "maturingEta": "<em>{{maturing}} maturing</em> · spendable in {{eta}} · {{spendable}} ready now"
+    "maturingEta": "<em>{{maturing}} maturing</em> · spendable in {{eta}} · {{spendable}} ready now",
+    "soFar": "so far",
+    "asOf": "as of {{time}}"
   },
   "addAccountWallet": {
     "noPhrase": "This wallet has no recovery phrase, so an account cannot be derived from it. Use “Add separate wallet”: it gets its own recovery phrase, which you must back up.",
@@ -246,6 +248,9 @@
     "nodeBusy": "The public node is at capacity and turned this wallet away. Your coins are safe. It retries on its own, or you can switch to the other node in Settings → Network privacy."
   },
   "receive": {
-    "cannotSpendHere": "This device can't spend from this address. Anything sent here is safe, but you'll need this wallet's recovery phrase on this device to move it."
+    "cannotSpendHere": "This device can't spend from this address. Anything sent here is safe, but you'll need this wallet's recovery phrase on this device to move it.",
+    "requestLink": "Request an amount",
+    "selectCopy": "Select and copy",
+    "cannotSpendShort": "This device cannot spend from this address."
   }
 }

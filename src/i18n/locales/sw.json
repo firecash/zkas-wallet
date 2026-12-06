@@ -66,7 +66,13 @@
     "undated": "Awali",
     "votes": "Kura",
     "votesFee": "Ada {{fee}} ZKAS",
-    "yesterday": "Jana"
+    "yesterday": "Jana",
+    "sentTo": "Imetumwa kwa {{name}}",
+    "confirming": "Inathibitishwa",
+    "searchAria": "Tafuta malipo",
+    "votesCount_one": "Kura {{count}}",
+    "votesCount_other": "Kura {{count}}",
+    "showEverything": "Onyesha yote"
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",
@@ -169,7 +175,33 @@
     "samePaymentTitle": "Je, haya ni malipo yale yale ya awali?",
     "samePaymentBody": "Malipo ya {{amount}} ZKAS kwa {{to}} yalianzishwa {{when}}, na pochi haikujua kama yalitoka. Ikiwa haya ndiyo malipo hayo, yanaenda kwa ombi lile lile, kwa hivyo hayawezi kulipwa mara mbili. Ikiwa unalipa tena kwa makusudi, chagua Malipo mapya.",
     "samePaymentSame": "Malipo yale yale",
-    "samePaymentNew": "Malipo mapya"
+    "samePaymentNew": "Malipo mapya",
+    "addressTypo": "Anwani hii ina kosa la kuandika. Ikague au ibandike tena.",
+    "newAddress": "Anwani mpya",
+    "change": "Badilisha",
+    "clear": "Futa",
+    "review": "Kagua",
+    "edit": "Hariri",
+    "youSend": "Unatuma",
+    "sendAmount": "Tuma {{amount}} ZKAS",
+    "signedShort": "Imesainiwa kwenye kifaa hiki. Kama sekunde {{n}}.",
+    "firstPaymentSlow": "Malipo ya kwanza huchukua dakika chache. Yanayofuata huchukua sekunde.",
+    "waitCatchingUp": "Inapatana na mtandao. Unaweza kutuma ikimaliza.",
+    "waitGettingReady": "Inaandaa sarafu zako kutumika. Huchukua sekunde chache.",
+    "waitNoCoins": "Tayari kupokea. Unaweza kutuma ukishapata sarafu.",
+    "waitStill": "Hakuna kilichotumwa bado na hakuna kinachoweza kupotea.",
+    "waitLong": "Hii inaweza kuchukua dakika chache mtandao ukiwa na shughuli nyingi. Kusipokuwa na jibu baada ya dakika 5, pochi husimama na kukuambia kama chochote kilitumwa.",
+    "leave": "Funga. Inaendelea kutuma.",
+    "leaveNote": "Unaweza kufunga skrini hii. Acha programu wazi: malipo yanaendelea na skrini ya mwanzo inayaonyesha.",
+    "sentNext": "Yanathibitishwa ndani ya sekunde chache. Historia inayaonyesha juu.",
+    "viewDetails": "Tazama maelezo",
+    "notSentTitle": "Haijatumwa",
+    "coinsUnchanged": "Sarafu zako hazijabadilika.",
+    "tryAgain": "Jaribu tena",
+    "notConfirmedTitle": "Bado haijathibitishwa",
+    "checkHistory": "Angalia Historia",
+    "notTwice": "Hayawezi kulipwa mara mbili.",
+    "waitOffline": "Kutuma kunahitaji muunganisho."
   },
   "sign": {
     "title": "Saini ujumbe",
@@ -667,7 +699,8 @@
     "browserWallet": "Pochi ya kivinjari. <b><a>Pata programu</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari inaweza kufuta mkoba huu baada ya siku 7 bila kutembelewa. Hifadhi rudufu maneno yako ya kurejesha, na utumie \"Ongeza kwenye Skrini ya Nyumbani\" au programu ili kuepuka hilo."
+    "text": "Safari inaweza kufuta mkoba huu baada ya siku 7 bila kutembelewa. Hifadhi rudufu maneno yako ya kurejesha, na utumie \"Ongeza kwenye Skrini ya Nyumbani\" au programu ili kuepuka hilo.",
+    "short": "Safari inaweza kufuta pochi hii baada ya siku 7 bila kutumika. Hifadhi nakala, au iongeze kwenye Skrini ya Nyumbani."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} inapatikana (una {{current}}).",
@@ -863,7 +896,9 @@
     "notUpdating": "salio la mwisho lililothibitishwa",
     "readyOnly": "{{spendable}} tayari kutumika",
     "arrivingIncluded": "Inajumuisha {{amount}} ZKAS zinazowasili. Zimethibitishwa, zinaingia kwenye pochi yako",
-    "maturingEta": "<em>{{maturing}} zinakomaa</em> · zitatumika baada ya {{eta}} · {{spendable}} tayari sasa"
+    "maturingEta": "<em>{{maturing}} zinakomaa</em> · zitatumika baada ya {{eta}} · {{spendable}} tayari sasa",
+    "soFar": "kufikia sasa",
+    "asOf": "kufikia {{time}}"
   },
   "iosInstallNotice": {
     "installedCopy": "Una pochi kwenye Safari? Haishirikiwi na nakala hii iliyosakinishwa. Irejeshe hapa kwa maneno yake ya kurejesha.",
@@ -1052,7 +1087,32 @@
     "downloadingChain": "Inapakua data ya mtandao… {{pct}}%",
     "readyToReceiveLabel": "Tayari kupokea",
     "readyToReceiveDetail": "Salio lako ni la sasa. Unaweza kupokea sarafu sasa.",
-    "problemLabel": "Haisasishwi"
+    "problemLabel": "Haisasishwi",
+    "lineReady": "Tayari · {{where}}",
+    "lineReadyToReceive": "Tayari kupokea · {{where}}",
+    "lineViewOnly": "Kutazama tu · {{where}}",
+    "lineUpToDate": "Imesasishwa · {{where}}",
+    "lineFinding": "Inatafuta sarafu zako · {{pct}}",
+    "lineFindingBare": "Inatafuta sarafu zako",
+    "lineCatchingUp": "Inafikia · {{pct}}",
+    "lineGettingReady": "Inajiandaa kulipa · {{pct}}",
+    "lineOffline": "Nje ya mtandao. Sarafu zako ziko salama.",
+    "lineNotUpdating": "Haisasishwi. Sarafu zako ziko salama.",
+    "lineArriving": "{{amount}} ZKAS zinawasili",
+    "lineArrivingEta": "{{amount}} ZKAS zinawasili · tayari baada ya {{eta}}",
+    "retry": "Jaribu tena",
+    "sheetTitle": "Hali ya pochi",
+    "rowReady": "Tayari kutumika",
+    "rowArriving": "Zinawasili",
+    "rowArrivingHint": "Zitatumika baada ya kama dakika 10.",
+    "rowOnWay": "Zimetumwa, ziko njiani",
+    "rowCoins": "Sarafu",
+    "rowRunsOn": "Inaendeshwa kwenye",
+    "rowPrivacy": "Faragha ya mtandao",
+    "technical": "Maelezo ya kiufundi",
+    "offlineFull": "Hakuna muunganisho. Sarafu zako ziko kwenye mtandao na hakuna kilichopotea. Pochi huunganisha tena yenyewe.",
+    "serviceDownFull": "{{where}} haikujibu. Sarafu zako ziko salama. Jaribu tena, au badilisha mahali pochi yako inaendeshwa.",
+    "hostedReading": "Huduma ya pochi inakusomea mtandao."
   },
   "desktopServices": {
     "desktopOnly": "Kidhibiti hiki kinapatikana kwenye programu ya kompyuta."
@@ -2626,5 +2686,14 @@
   "hapticSetting": {
     "title": "Mtetemo",
     "detail": "Mtetemo mfupi unapogusa, na mtindo wa mtetemo malipo yanapotumwa au kupokelewa."
+  },
+  "notice": {
+    "sending": "Inatuma {{amount}} ZKAS",
+    "notSent": "Malipo hayakutumwa. Ona sababu.",
+    "backup": "Hifadhi nakala ya maneno yako ya kurejesha",
+    "incomplete": "Baadhi ya malipo ya zamani huenda yanakosekana.",
+    "keepTab": "Acha kichupo hiki wazi inapopatana.",
+    "keepApp": "Acha ZKas wazi inapopatana.",
+    "otherApps": "Inafikia. Unaweza kutumia programu nyingine."
   }
 }

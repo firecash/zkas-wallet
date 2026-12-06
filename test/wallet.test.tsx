@@ -110,7 +110,9 @@ describe("the wallet a user actually touches", () => {
     // before and "starting/scanning" for one that never has (no snapshot to compare
     // against). Which word appears is not what this test guards — landing in the
     // early-return branch at all is, because that is where the hook-order bug lived.
-    expect(await screen.findByText(/opening your wallet|setting up|catching up/i)).toBeInTheDocument();
+    // (waitFor, not findBy: the first-open shape says "Opening your wallet" too, and is
+    // replaced by the wallet's own line.)
+    await waitFor(() => expect(screen.getByText(/opening your wallet|setting up|catching up/i)).toBeInTheDocument());
     statusOverride = {};
     await waitFor(() => expect(screen.getByText(/Private balance/)).toBeInTheDocument(), { timeout: 6000 });
     // And the balance itself is on screen, not an error card.
@@ -124,6 +126,8 @@ describe("the wallet a user actually touches", () => {
     // must warn, prominently, and tell the user not to rescan.
     statusOverride = { missing_history: true };
     await mountApp();
+    // One line on the home screen says so; a tap opens the full explanation.
+    await userEvent.click(await screen.findByText("Some older payments may be missing."));
     expect(await screen.findByText(/lower bound/)).toBeInTheDocument();
     expect(screen.getByText(/coins are safe on the network/)).toBeInTheDocument();
   });
@@ -137,21 +141,22 @@ describe("the wallet a user actually touches", () => {
     const view = await mountApp();
     // "Offline" when the daemon says its node is gone, "Not updating" when it reports the
     // fault only as an error: either way one calm line, never a spinner or "Up to date".
-    expect(await screen.findByText(/^(Offline|Not updating)$/)).toBeInTheDocument();
-    expect(screen.getByText(/Your money is safe on the network/)).toBeInTheDocument();
+    // The one status line says what is wrong and that the money is safe, in the same breath.
+    expect(await screen.findByText(/^(Offline|Not updating)\. Your coins are safe\.$/)).toBeInTheDocument();
     expect(screen.queryByText(/Balances appear as the wallet scans/)).toBeNull();
     expect(screen.queryByText(/Up to date|^Ready$/)).toBeNull();
     expect(view.container.querySelector(".balance .msg.err")).toBeNull();
     expect(view.container.querySelector(".balance-status .spin")).toBeNull();
-    expect(view.container.querySelector(".balance .syncbar")).toBeNull();
+    expect(view.container.querySelector(".balance .syncbar.on")).toBeNull();
+    expect(view.container.querySelector(".balance .status-line .spin")).toBeNull();
   });
 
   it("never shows a problem beside a green 'ready' line", async () => {
     statusOverride = { error: "rpc error: something broke" };
     const view = await mountApp();
-    expect(await screen.findByText("Not updating")).toBeInTheDocument();
-    expect(view.container.querySelector(".balance-status .status-ok")).toBeNull();
-    expect(screen.getByText(/Your money is safe/)).toBeInTheDocument();
+    expect(await screen.findByText("Not updating. Your coins are safe.")).toBeInTheDocument();
+    expect(view.container.querySelector(".balance .status-line.ok")).toBeNull();
+    expect(view.container.querySelector(".balance .status-dot:not(.warn)")).toBeNull();
   });
 
   // Chat left the main column: Receive and Send are the last thing above the history.
@@ -186,10 +191,12 @@ describe("the wallet a user actually touches", () => {
     await mountApp();
     const receive = await screen.findByRole("button", { name: "Receive ZKAS" });
     // Not already showing the address on launch...
-    expect(screen.queryByText(ADDRESS)).toBeNull();
-    // ...and one tap gets there.
+    expect(document.querySelector(".addr-groups")).toBeNull();
+    // ...and one tap gets there: the whole address, grouped for reading, and character for
+    // character the wallet's own (the groups are spaced by layout, never by characters).
     await user.click(receive);
-    await waitFor(() => expect(screen.getByText(ADDRESS)).toBeInTheDocument());
+    await waitFor(() => expect(document.querySelector(".receive .addr-groups")?.textContent).toBe(ADDRESS));
+    expect(screen.getByRole("button", { name: "Copy address" })).toBeEnabled();
   });
 
   it("switches tabs, and Settings is reachable from the gear", async () => {
@@ -284,6 +291,7 @@ describe("the wallet a user actually touches", () => {
     // not need to predict, it needs to be honest.
     statusOverride = { note_count: 4, spendable_sompi: "500000000", maturing_sompi: "1" };
     await mountApp();
+    await userEvent.click(await screen.findByRole("button", { name: /^Wallet status/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Manage wallet notes" }));
 
     expect(await screen.findByText("Hold this many")).toBeInTheDocument();
@@ -293,6 +301,7 @@ describe("the wallet a user actually touches", () => {
   it("offers a real choice once the wallet holds enough notes", async () => {
     statusOverride = { note_count: 120, spendable_sompi: "500000000" };
     await mountApp();
+    await userEvent.click(await screen.findByRole("button", { name: /^Wallet status/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Manage wallet notes" }));
     for (const n of ["1", "2", "3", "5"]) {
       expect(await screen.findByRole("button", { name: n })).toBeEnabled();
@@ -302,6 +311,8 @@ describe("the wallet a user actually touches", () => {
   it("keeps consolidation on the main wallet screen", async () => {
     statusOverride = { note_count: 120, spendable_sompi: "500000000" };
     await mountApp();
+    // Coins are housekeeping: one tap away in the status sheet, not a chip on the balance.
+    await userEvent.click(await screen.findByRole("button", { name: /^Wallet status/ }));
     const action = await screen.findByRole("button", { name: "Manage wallet notes" });
     expect(action).toBeEnabled();
     expect(action).toHaveTextContent("120");

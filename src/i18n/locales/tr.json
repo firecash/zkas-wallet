@@ -66,7 +66,13 @@
     "undated": "Daha önce",
     "votes": "Oylar",
     "votesFee": "Ücretler {{fee}} ZKAS",
-    "yesterday": "Dün"
+    "yesterday": "Dün",
+    "sentTo": "{{name}} kişisine gönderildi",
+    "confirming": "Onaylanıyor",
+    "searchAria": "Ödemelerde ara",
+    "votesCount_one": "{{count}} oy",
+    "votesCount_other": "{{count}} oy",
+    "showEverything": "Tümünü göster"
   },
   "send": {
     "scanAria": "QR Tara",
@@ -169,7 +175,33 @@
     "samePaymentTitle": "Bu, önceki ödemeyle aynı mı?",
     "samePaymentBody": "{{when}} tarihinde {{to}} adresine {{amount}} ZKAS tutarında bir ödeme başlatıldı ve cüzdan bunun gidip gitmediğini hiç öğrenemedi. Bu o ödemeyse aynı istekle gider, bu yüzden iki kez ödenemez. Bilerek yeniden ödüyorsanız Yeni ödeme'yi seçin.",
     "samePaymentSame": "Aynı ödeme",
-    "samePaymentNew": "Yeni ödeme"
+    "samePaymentNew": "Yeni ödeme",
+    "addressTypo": "Bu adreste yazım hatası var. Kontrol edin veya yeniden yapıştırın.",
+    "newAddress": "Yeni adres",
+    "change": "Değiştir",
+    "clear": "Temizle",
+    "review": "İncele",
+    "edit": "Düzenle",
+    "youSend": "Gönderdiğiniz",
+    "sendAmount": "{{amount}} ZKAS gönder",
+    "signedShort": "Bu cihazda imzalanır. Yaklaşık {{n}} saniye.",
+    "firstPaymentSlow": "İlk ödeme birkaç dakika sürer. Sonrakiler saniyeler sürer.",
+    "waitCatchingUp": "Ağ yakalanıyor. Bitince gönderebilirsiniz.",
+    "waitGettingReady": "Coin'leriniz harcamaya hazırlanıyor. Birkaç saniye sürer.",
+    "waitNoCoins": "Almaya hazır. Coin'iniz olunca gönderebilirsiniz.",
+    "waitStill": "Henüz hiçbir şey gönderilmedi ve hiçbir şey kaybolamaz.",
+    "waitLong": "Ağ yoğunken bu birkaç dakika sürebilir. 5 dakika içinde yanıt gelmezse cüzdan durur ve bir şey gönderilip gönderilmediğini söyler.",
+    "leave": "Kapat. Gönderim sürer.",
+    "leaveNote": "Bu ekranı kapatabilirsiniz. Uygulamayı açık tutun: ödeme devam eder ve ana ekranda görünür.",
+    "sentNext": "Birkaç saniyede onaylanır. Geçmiş'te en üstte görünür.",
+    "viewDetails": "Ayrıntıları gör",
+    "notSentTitle": "Gönderilmedi",
+    "coinsUnchanged": "Coin'leriniz değişmedi.",
+    "tryAgain": "Tekrar dene",
+    "notConfirmedTitle": "Henüz onaylanmadı",
+    "checkHistory": "Geçmiş'e bak",
+    "notTwice": "İki kez ödenemez.",
+    "waitOffline": "Göndermek için bağlantı gerekir."
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -707,7 +739,8 @@
     "browserWallet": "Tarayıcı cüzdanı. <b><a>Uygulamayı edinin</a></b>."
   },
   "safariEraseNotice": {
-    "text": "Safari, 7 gün ziyaret edilmezse bu cüzdanı silebilir. Kurtarma ifadenizi yedekleyin ve bunu önlemek için \"Ana Ekrana Ekle\" ya da uygulamayı kullanın."
+    "text": "Safari, 7 gün ziyaret edilmezse bu cüzdanı silebilir. Kurtarma ifadenizi yedekleyin ve bunu önlemek için \"Ana Ekrana Ekle\" ya da uygulamayı kullanın.",
+    "short": "Safari, 7 gün kullanılmazsa bu cüzdanı silebilir. Yedekleyin veya Ana Ekrana ekleyin."
   },
   "desktopUpdateNotice": {
     "available": "ZKas Wallet {{version}} kullanıma hazır (sürümünüz: {{current}}).",
@@ -837,7 +870,9 @@
     "notUpdating": "son onaylanan bakiye",
     "readyOnly": "{{spendable}} harcanmaya hazır",
     "arrivingIncluded": "Gelmekte olan {{amount}} ZKAS dahil. Onaylandı, cüzdanınıza yerleşiyor",
-    "maturingEta": "<em>{{maturing}} olgunlaşıyor</em> · {{eta}} içinde harcanabilir · {{spendable}} şimdi hazır"
+    "maturingEta": "<em>{{maturing}} olgunlaşıyor</em> · {{eta}} içinde harcanabilir · {{spendable}} şimdi hazır",
+    "soFar": "şu ana kadar",
+    "asOf": "{{time}} itibarıyla"
   },
   "addAccountWallet": {
     "noPhrase": "Bu cüzdanın kurtarma ifadesi yok, bu nedenle ondan bir hesap türetilemez. “Ayrı cüzdan ekle”yi kullanın: kendi kurtarma ifadesini alır ve onu yedeklemeniz gerekir.",
@@ -1018,7 +1053,32 @@
     "downloadingChain": "Ağ verisi indiriliyor… %{{pct}}",
     "readyToReceiveLabel": "Almaya hazır",
     "readyToReceiveDetail": "Bakiyeniz güncel. Artık coin alabilirsiniz.",
-    "problemLabel": "Güncellenmiyor"
+    "problemLabel": "Güncellenmiyor",
+    "lineReady": "Hazır · {{where}}",
+    "lineReadyToReceive": "Almaya hazır · {{where}}",
+    "lineViewOnly": "Salt izleme · {{where}}",
+    "lineUpToDate": "Güncel · {{where}}",
+    "lineFinding": "Coin'leriniz bulunuyor · {{pct}}",
+    "lineFindingBare": "Coin'leriniz bulunuyor",
+    "lineCatchingUp": "Yakalıyor · {{pct}}",
+    "lineGettingReady": "Ödemeye hazırlanıyor · {{pct}}",
+    "lineOffline": "Çevrimdışı. Coin'leriniz güvende.",
+    "lineNotUpdating": "Güncellenmiyor. Coin'leriniz güvende.",
+    "lineArriving": "{{amount}} ZKAS geliyor",
+    "lineArrivingEta": "{{amount}} ZKAS geliyor · {{eta}} içinde hazır",
+    "retry": "Yeniden dene",
+    "sheetTitle": "Cüzdan durumu",
+    "rowReady": "Harcanmaya hazır",
+    "rowArriving": "Geliyor",
+    "rowArrivingHint": "Yaklaşık 10 dakika içinde harcanabilir.",
+    "rowOnWay": "Gönderildi, yolda",
+    "rowCoins": "Coin'ler",
+    "rowRunsOn": "Çalıştığı yer",
+    "rowPrivacy": "Ağ gizliliği",
+    "technical": "Teknik ayrıntılar",
+    "offlineFull": "Bağlantı yok. Coin'leriniz ağda ve hiçbir şey kaybolmadı. Cüzdan kendiliğinden yeniden bağlanır.",
+    "serviceDownFull": "{{where}} yanıt vermedi. Coin'leriniz güvende. Tekrar deneyin veya cüzdanınızın çalıştığı yeri değiştirin.",
+    "hostedReading": "Cüzdan hizmeti ağı sizin için okuyor."
   },
   "desktopServices": {
     "desktopOnly": "Bu kontrol yalnızca masaüstü uygulamasında kullanılabilir."
@@ -2626,5 +2686,14 @@
   "hapticSetting": {
     "title": "Titreşim",
     "detail": "Dokunduğunuzda kısa bir titreşim, bir ödeme gönderildiğinde veya alındığında ise bir titreşim deseni."
+  },
+  "notice": {
+    "sending": "{{amount}} ZKAS gönderiliyor",
+    "notSent": "Bir ödeme gönderilmedi. Nedenini görün.",
+    "backup": "Kurtarma ifadenizi yedekleyin",
+    "incomplete": "Bazı eski ödemeler eksik olabilir.",
+    "keepTab": "Yakalarken bu sekmeyi açık tutun.",
+    "keepApp": "Yakalarken ZKas'ı açık tutun.",
+    "otherApps": "Yakalıyor. Başka uygulamaları kullanabilirsiniz."
   }
 }
