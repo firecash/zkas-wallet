@@ -81,6 +81,74 @@ export function ensureSigner(): Promise<void> {
   return ready;
 }
 
+// ---- Derivation off the main thread -------------------------------------------------------
+//
+// Address derivation (a phrase's account, a seed's address) is the slow part of the signer:
+// ~160 ms per call on a mid phone, and Review needed one, twenty when the stored phrase did not
+// own the address (3.3 s frozen, A3 6 Dec). It runs in a worker that loads its own copy of the
+// signer from the same inlined bytes. Where workers are missing or the worker fails to start
+// (an old WebView, a CSP without worker-src, tests), the same call runs here as before.
+type WorkerCall = { type: "account_address"; mnemonic: string; network: string; account: number } | { type: "address_from_seed"; seed: string; network: string };
+let deriveWorker: Promise<Worker | null> | null = null;
+let deriveSeq = 0;
+const derivePending = new Map<number, { resolve: (v: string) => void; reject: (e: unknown) => void }>();
+
+function startDeriveWorker(): Promise<Worker | null> {
+  if (deriveWorker) return deriveWorker;
+  deriveWorker = (async () => {
+    if (typeof Worker === "undefined") return null;
+    try {
+      const { WASM_B64 } = await import("./wasm-base64.js");
+      const w = new Worker(new URL("./derive-worker.ts", import.meta.url), { type: "module" });
+      const broken = () => {
+        // Every call still waiting is answered here instead, and later calls stay here.
+        deriveWorker = Promise.resolve(null);
+        w.terminate();
+        for (const p of derivePending.values()) p.reject(WORKER_DOWN);
+        derivePending.clear();
+      };
+      w.onerror = broken;
+      w.onmessage = (e: MessageEvent<{ id: number; value?: string; error?: string }>) => {
+        const p = derivePending.get(e.data.id);
+        if (!p) return;
+        derivePending.delete(e.data.id);
+        if (e.data.error !== undefined) p.reject(e.data.error);
+        else p.resolve(e.data.value ?? "");
+      };
+      await new Promise<string>((resolve, reject) => {
+        const id = ++deriveSeq;
+        derivePending.set(id, { resolve, reject });
+        w.postMessage({ id, type: "init", b64: WASM_B64 });
+      });
+      return w;
+    } catch {
+      deriveWorker = Promise.resolve(null);
+      return null;
+    }
+  })();
+  return deriveWorker;
+}
+
+const WORKER_DOWN = Symbol("derive-worker-down");
+
+/** Run `call` in the derivation worker, or `here()` on this thread when there is none. */
+async function offMain(call: WorkerCall, here: () => string): Promise<string> {
+  const w = await startDeriveWorker();
+  if (w) {
+    try {
+      return await new Promise<string>((resolve, reject) => {
+        const id = ++deriveSeq;
+        derivePending.set(id, { resolve, reject });
+        w.postMessage({ id, ...call });
+      });
+    } catch (e) {
+      if (e !== WORKER_DOWN) throw e; // the signer's own answer (a bad phrase): same as here
+    }
+  }
+  await ensureSigner();
+  return here();
+}
+
 /** Generate a brand-new wallet (random seed + address) entirely on-device. */
 export async function generateWallet(network: Network): Promise<LocalWallet> {
   await ensureSigner();
@@ -126,8 +194,7 @@ export function looksLikeHexSeed(secret: string): boolean {
 
 /** Derive the `firecash:` address for an existing seed, on-device. */
 export async function addressFromSeed(seedHex: string, network: Network): Promise<string> {
-  await ensureSigner();
-  return address_from_seed(seedHex.trim(), network);
+  return offMain({ type: "address_from_seed", seed: seedHex.trim(), network }, () => address_from_seed(seedHex.trim(), network));
 }
 
 /** Sign a message on-device. The seed never leaves this page. */
@@ -421,6 +488,5 @@ export async function accountSeedHex(mnemonic: string, account: number): Promise
 
 /** The `zkas:` address of one account of a phrase — for previews and discovery. */
 export async function accountAddress(mnemonic: string, network: Network, account: number): Promise<string> {
-  await ensureSigner();
-  return account_address(mnemonic, network, account);
+  return offMain({ type: "account_address", mnemonic, network, account }, () => account_address(mnemonic, network, account));
 }
