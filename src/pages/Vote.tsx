@@ -1014,12 +1014,18 @@ export function Vote() {
   const reachable = voteServiceBase() !== null;
   useEffect(() => {
     let live = true;
-    const tick = () => void api.status().then((s) => live && setStatus(s)).catch(() => undefined);
-    tick();
+    const ask = () => void api.status().then((s) => live && setStatus(s)).catch(() => undefined);
+    // Nobody reads a hidden page: no request and no render until it is shown again.
+    const tick = () => {
+      if (!document.hidden) ask();
+    };
+    ask();
     const timer = window.setInterval(tick, 5_000);
+    document.addEventListener("visibilitychange", tick);
     return () => {
       live = false;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
     };
   }, []);
   const refresh = useCallback(async () => {
@@ -1043,7 +1049,9 @@ export function Vote() {
   }, [reachable]);
   useEffect(() => {
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 30_000);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 30_000);
     return () => clearInterval(timer);
   }, [refresh]);
   // Sealed votes the relay holds go to the other counters too, when the user asked for that.

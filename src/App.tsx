@@ -2,12 +2,14 @@ import { useTranslation, Trans } from "react-i18next";
 import { elapsedSince } from "./lib/elapsed";
 import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARGIN } from "./lib/syncrate";
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
-import i18n, { currentLanguage, formatAmount, formatDate, isolate, languageName } from "./i18n";
+import i18n, { currentLanguage, formatAmount, formatDate, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
-import { groupByDay, relativeDay } from "./historyGroups";
+import { relativeDay } from "./historyGroups";
+import { HistoryList, type HistoryFormat } from "./HistoryList";
+import { useDeferredValue } from "react";
 import { ProvePayment } from "./PaymentProof";
-import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, Fragment, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
@@ -45,7 +47,7 @@ import { estimateDuration, recordDuration, remainingLabel } from "./timing";
 import { forgetReceipts, loadBaseline, recordArrival, saveBaseline } from "./receipts";
 import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./history";
 import { foldVoteRows, shortFee, voteOf } from "./voteActivity";
-import { VoteDetail, VoteRowContent, voteRowText, type VoteRow } from "./VoteActivityView";
+import { VoteDetail, voteRowText, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
 import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendJob, type SendMarker } from "./lib/sendjob";
@@ -132,7 +134,7 @@ import { adoptViewKey } from "./lib/watchadopt";
 import { APP_BUILT, APP_VERSION, platformName, versionLine, versionTag } from "./version";
 import { desktopServices } from "./desktop-services";
 import { ServiceLogsDialog } from "./components/ServiceLogsDialog";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Combine, Copy, Info, Lock, MessageCircle, Palette, Pickaxe, ScanLine, Search, Server, Settings, SlidersHorizontal, SquareCheck, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Copy, Info, Lock, MessageCircle, Palette, ScanLine, Search, Server, Settings, SlidersHorizontal, TriangleAlert, UserRound, WalletCards, X } from "lucide-react";
 import { useHideBalances, toggleBalancesHidden, balancesHidden, MASK } from "./hidebal";
 import { useBackClose } from "./lib/backclose";
 // Chat is opt-in and most wallets never turn it on, yet its screens were ~32 KB
@@ -6737,10 +6739,18 @@ function RequestAmount({ address, addressCode }: { address: string; addressCode:
     const qs = p.toString();
     return qs ? `${address}?${qs}` : address;
   }, [address, amount, memo]);
+  // Drawn 150 ms after the last key, not on every key: a 440 px code cost 100+ ms per key on a
+  // mid phone (A3). The first code of the sheet is drawn at once.
+  const qrDrawn = qr !== "";
   useEffect(() => {
     if (!amount.trim()) return;
-    try { setQr(dotQrDataUrl(uri, { size: 440, margin: 2 })); } catch { /* an unencodable URI leaves the previous code up */ }
-  }, [uri, amount]);
+    const draw = () => {
+      try { setQr(dotQrDataUrl(uri, { size: 440, margin: 2 })); } catch { /* an unencodable URI leaves the previous code up */ }
+    };
+    if (!qrDrawn) return draw();
+    const timer = window.setTimeout(draw, 150);
+    return () => window.clearTimeout(timer);
+  }, [uri, amount, qrDrawn]);
   const copy = async () => {
     const ok = await copyText(uri);
     setCopied(ok);
@@ -7104,38 +7114,17 @@ function QrScanner({ onResult, onClose }: { onResult: (text: string) => void; on
 
   useEffect(() => {
     let stream: MediaStream | null = null;
-    let raf = 0;
     let done = false;
-    // jsQR is 130 KB — 38% of the wallet's main chunk — and the ONLY thing that
-    // uses it is this scanner, which mounts behind a deliberate tap. Loading it
-    // with the camera instead of with the app takes that weight off the landing
-    // screen for everyone who never scans anything.
-    let decode: typeof import("jsqr").default | null = null;
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    // The decoder (BarcodeDetector, else jsQR in a worker, 8 looks a second: see lib/qrscan.ts)
+    // and jsQR's 130 KB load with the camera, not with the app: only this scanner uses them.
+    let stopDecode: (() => void) | null = null;
+    const video = videoRef.current;
 
     const stop = () => {
       done = true;
-      cancelAnimationFrame(raf);
+      stopDecode?.();
       stream?.getTracks().forEach((t) => t.stop());
-    };
-
-    const tick = () => {
-      const v = videoRef.current;
-      if (done || !v || !ctx) return;
-      if (v.readyState === v.HAVE_ENOUGH_DATA && v.videoWidth) {
-        canvas.width = v.videoWidth;
-        canvas.height = v.videoHeight;
-        ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-        const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = decode?.(data, width, height, { inversionAttempts: "dontInvert" });
-        if (code?.data) {
-          stop();
-          onResult(code.data);
-          return;
-        }
-      }
-      raf = requestAnimationFrame(tick);
+      if (video) video.srcObject = null;
     };
 
     (async () => {
@@ -7143,11 +7132,10 @@ function QrScanner({ onResult, onClose }: { onResult: (text: string) => void; on
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("no-camera-api");
         // Fetched alongside the permission prompt, so it is ready by the time
         // there are frames to read.
-        const [decoder, cam] = await Promise.all([
-          import("jsqr"),
+        const [scan, cam] = await Promise.all([
+          import("./lib/qrscan"),
           navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }),
         ]);
-        decode = decoder.default;
         stream = cam;
         if (done) { stream.getTracks().forEach((t) => t.stop()); return; }
         const v = videoRef.current;
@@ -7155,7 +7143,11 @@ function QrScanner({ onResult, onClose }: { onResult: (text: string) => void; on
         v.srcObject = stream;
         v.setAttribute("playsinline", "true");
         await v.play();
-        raf = requestAnimationFrame(tick);
+        if (done) return;
+        stopDecode = scan.startQrDecode(v, (text) => {
+          stop();
+          onResult(text);
+        });
       } catch (e) {
         const name = (e as Error).name || (e as Error).message;
         setErr(
@@ -8811,6 +8803,8 @@ function ArrivingRow({ amount }: { amount: number }) {
 }
 
 type HistoryFilter = "all" | "received" | "sent" | "coinbase" | "votes";
+/** What the History rows need from this file; one object, so the memoised list never sees it change. */
+const HISTORY_FMT: HistoryFormat = { confBadge, fmtClock, dayLabel, localTxToRow };
 
 const History = memo(function History({
   txs,
@@ -8886,8 +8880,6 @@ const History = memo(function History({
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  // Days whose folded "Votes" row is open.
-  const [openVotes, setOpenVotes] = useState<Set<string>>(() => new Set());
   // Bumped when a label is saved or the address book changes: the only two events
   // after which the per-render lookup tables below need rebuilding.
   const [labelRevision, setLabelRevision] = useState(0);
@@ -9041,7 +9033,28 @@ const History = memo(function History({
   }, [chain?.rows, older, txs]);
   // Search covers what a person actually remembers about a payment: who, what it
   // was for, and roughly how much — not the txid they never read.
-  const needle = q.trim().toLowerCase();
+  // Deferred: the field answers each key at once and the list follows when the main thread is
+  // free (a key cost 300 ms at 500 rows on a mid phone while the filter ran inside it).
+  const needle = useDeferredValue(q).trim().toLowerCase();
+  // What each row can be found by, lowercased once per list rather than once per row per key,
+  // and only once a search starts.
+  const searching = needle !== "";
+  const searchText = useMemo(() => {
+    if (!searching) return null;
+    // Read once per list, not once per vote row (each read parses the cached status).
+    const address = allRows.some((r) => r.voteAction) ? (loadStatusCache()?.address ?? undefined) : undefined;
+    return new Map(
+      allRows.map((r) => {
+        // A vote is found by what it says (the answer, the poll, "vote") and by its fee.
+        const who = r.recipient
+          ? `${lookups.name(r.recipient, "")} ${r.recipient}`
+          : r.voteAction
+            ? `${voteRowText(t, r as VoteRow, address)} ${t("history.votes")} ${(r.feeSompi / 1e8).toFixed(8)} ${shortFee(r.feeSompi)}`
+            : "";
+        return [r, [who.toLowerCase(), (r.memo ?? "").toLowerCase(), lookups.label(r.txid).toLowerCase(), r.amountZkas.toFixed(8), r.txid.toLowerCase()].join("\n")];
+      }),
+    );
+  }, [allRows, lookups, searching, t]);
   // Memoised on their real inputs so the `merged` sort below only re-runs when
   // rows, filter or search change — not on every status tick.
   const chainRows = useMemo(
@@ -9050,21 +9063,9 @@ const History = memo(function History({
         // "Sent" lists payments: a vote is listed under Votes, not as a payment it never was.
         if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && (r.kind !== kindFilter || !!r.voteAction)) return false;
         if (!needle) return true;
-        // A vote is found by what it says (the answer, the poll, "vote") and by its fee.
-        const who = r.recipient
-          ? `${lookups.name(r.recipient, "")} ${r.recipient}`
-          : r.voteAction
-            ? `${voteRowText(t, r as VoteRow, loadStatusCache()?.address ?? undefined)} ${t("history.votes")} ${(r.feeSompi / 1e8).toFixed(8)} ${shortFee(r.feeSompi)}`
-            : "";
-        return (
-          who.toLowerCase().includes(needle) ||
-          (r.memo ?? "").toLowerCase().includes(needle) ||
-          lookups.label(r.txid).toLowerCase().includes(needle) ||
-          r.amountZkas.toFixed(8).includes(needle) ||
-          r.txid.toLowerCase().includes(needle)
-        );
+        return (searchText?.get(r) ?? "").includes(needle);
       }),
-    [allRows, kindFilter, needle, lookups, t],
+    [allRows, kindFilter, needle, searchText],
   );
   // Device-local sends the chain scan hasn't caught up to yet stay on top as
   // 0-conf rows; once the chain reports the same transaction AS A SEND, the chain
@@ -9111,7 +9112,6 @@ const History = memo(function History({
       ]),
     [pending, chainRows],
   );
-  const shownRows = showAll ? merged : merged.slice(0, HISTORY_PAGE);
 
   // Notes locked by sends still awaiting chain confirmation. Their value includes
   // the change coming back, so this is shown as "held", never as an amount sent —
@@ -9263,92 +9263,6 @@ const History = memo(function History({
       </div>
     );
   }
-  const signed = (neg: boolean, zkas: number) => (
-    <span className={"txrow-amt " + (neg ? "neg" : "pos")}>
-      <bdi dir="ltr">
-        {hide ? MASK : `${neg ? "−" : "+"} ${formatAmount(zkas)}`}
-        {!hide && <span className="tx-unit"> ZKAS</span>}
-      </bdi>
-    </span>
-  );
-  const amountCol = (neg: boolean, zkas: number) => (
-    <span className="txrow-amtcol">
-      {signed(neg, zkas)}
-      {!hide && fmtFiat(zkas, price) ? <span className="txrow-fiat" title={t("displayCurrency.todayTitle")}>{fmtFiat(zkas, price)}</span> : null}
-    </span>
-  );
-  // With amounts sealed, a row also keeps who and why to itself.
-  // A row is for recognising a payment, not verifying one: prefix, six characters, five.
-  const rowAddr = (a: string) => {
-    const s = a.trim();
-    const c = s.indexOf(":") + 1;
-    // Word joiners keep the shortened address one piece when the title wraps (Russian at a large
-    // font broke it after the ellipsis, leaving "dltsh" alone on the next line).
-    return s.length > c + 14 ? `${s.slice(0, c + 6)}\u2060…\u2060${s.slice(-5)}` : s;
-  };
-  const sentTitle = (to: string | null | undefined) => (hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) }));
-  const metaLine = (state: string, when: string, memo?: string | null) => (
-    <span className="tx-meta">
-      {state && <span className="tx-state">{state}</span>}
-      {state && " · "}
-      {when}
-      {memo && !hide ? <> · <span className="memo" dir="auto">{t("history.memoQuoted", { memo })}</span></> : null}
-    </span>
-  );
-  const renderRow = (row: (typeof shownRows)[number], ri: number) => {
-    if (row.t === "device") {
-      const tx = row.tx;
-      const confs = tx.confs ?? 0;
-      // "Confirming" until the network has settled it; a payment not yet in a block says so.
-      const state = confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : confBadge(tx);
-      return (
-        <button key={tx.txid} type="button" className={"txrow" + (tx.txid === justSent ? " fresh" : "")} onClick={() => setDetail(localTxToRow(tx))}>
-          <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
-          <span className="tx-body">
-            <span className="tx-title">{sentTitle(tx.to)}</span>
-            {metaLine(state, fmtClock(tx.ts), tx.memo)}
-            {lookups.label(tx.txid) && !hide && <span className="txrow-label">{lookups.label(tx.txid)}</span>}
-          </span>
-          {amountCol(true, tx.amountFc)}
-        </button>
-      );
-    }
-    const r = row.row;
-    const when = usableTime(r.timestamp) ? fmtClock(r.timestamp) : t("history.daa", { daa: r.daaScore });
-    // Index included deliberately: one transaction can produce several rows of the same kind
-    // (multiple notes received in one payment), and duplicate keys make React reorder and
-    // remount rows, which is what made the list jump around as the poll replaced it.
-    const key = `${r.txid}:${r.kind}:${ri}`;
-    if (r.voteAction) {
-      return (
-        <button key={key} type="button" className="txrow txrow-vote-row" onClick={() => setDetail(r)}>
-          <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
-          <span className="tx-body">
-            <VoteRowContent row={r as VoteRow} address={loadStatusCache()?.address ?? undefined} f={{ time: when, fee: formatAmount(r.feeSompi / 1e8), hidden: hide }} />
-          </span>
-        </button>
-      );
-    }
-    const merge = isConsolidationRow(r);
-    // A consolidation moves value to yourself, so what actually LEFT the wallet is the fee.
-    const zkas = merge ? r.feeSompi / 1e8 : r.amountZkas;
-    const neg = r.kind === "sent";
-    return (
-      <button key={key} type="button" className="txrow" onClick={() => setDetail(r)}>
-        <span className={"tx-ico " + (merge ? "merge" : r.kind === "coinbase" ? "mined" : neg ? "sent" : "recv")} aria-hidden="true">
-          {merge ? <Combine size={18} /> : r.kind === "coinbase" ? <Pickaxe size={18} /> : neg ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
-        </span>
-        <span className="tx-body">
-          <span className="tx-title">
-            {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? sentTitle(r.recipient) : t("txDetail.kindReceived")}
-          </span>
-          {metaLine("", when, merge ? null : r.memo)}
-          {lookups.label(r.txid) && !hide && <span className="txrow-label">{lookups.label(r.txid)}</span>}
-        </span>
-        {amountCol(neg, zkas)}
-      </button>
-    );
-  };
   return (
     <div className="card history">
       {header}
@@ -9387,34 +9301,18 @@ const History = memo(function History({
       <div className="txlist">
         {/* Device-recorded sends the chain scan has not caught up to yet sit on top;
             `notYetOnChain` keeps the two sources from showing the same payment twice. */}
-        {groupByDay(shownRows, (x) => x.ts, (x) => x.t === "chain" && !!x.row.voteAction && kindFilter !== "votes").map((g) => (
-          <Fragment key={g.key}>
-            <div className="txday" role="heading" aria-level={3}>{dayLabel(g.dayStart)}</div>
-            {g.items.map((it) => {
-              if (it.kind === "row") return renderRow(it.item, it.index);
-              const open = openVotes.has(g.key);
-              const fee = it.items.reduce((sum, v) => sum + (v.item.t === "chain" ? v.item.row.feeSompi : 0), 0);
-              return (
-                <Fragment key={`votes-${g.key}`}>
-                  <button
-                    type="button"
-                    className="txrow txrow-votes"
-                    aria-expanded={open}
-                    onClick={() => setOpenVotes((prev) => { const next = new Set(prev); if (next.has(g.key)) next.delete(g.key); else next.add(g.key); return next; })}
-                  >
-                    <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
-                    <span className="tx-body">
-                      <span className="tx-title">{t("history.votesCount", { count: it.items.length })}</span>
-                      <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : isolate(shortFee(fee)) })}</span>
-                    </span>
-                    <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
-                  </button>
-                  {open && <div className="txvotes">{it.items.map((v) => renderRow(v.item, v.index))}</div>}
-                </Fragment>
-              );
-            })}
-          </Fragment>
-        ))}
+        <HistoryList
+          rows={merged}
+          limit={showAll ? Infinity : HISTORY_PAGE}
+          resetKey={`${kindFilter}|${needle}`}
+          foldVotes={kindFilter !== "votes"}
+          hide={hide}
+          price={price}
+          justSent={justSent}
+          lookups={lookups}
+          fmt={HISTORY_FMT}
+          onOpen={setDetail}
+        />
       </div>
       {/* The first page asks the daemon for HISTORY_PAGE rows, so "more" is also
           what it says it holds beyond them, not only what is on screen. */}

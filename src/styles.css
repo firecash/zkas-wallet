@@ -1248,12 +1248,15 @@ select { appearance: none; cursor: pointer; }
   border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--ember), transparent);
   box-shadow: 0 0 12px var(--ember);
+  top: 0;
   animation: scansweep 2.6s ease-in-out infinite alternate;
 }
+/* The sweep moves by transform (the compositor alone): animating `top` laid the scanner out again
+   on every frame. 12 % to 88 % of the window, whose side is min(72vw, 300px). */
 @keyframes scansweep {
-  from { top: 12%; opacity: 0.35; }
+  from { transform: translateY(calc(min(72vw, 300px) * 0.12)); opacity: 0.35; }
   50%  { opacity: 1; }
-  to   { top: 88%; opacity: 0.35; }
+  to   { transform: translateY(calc(min(72vw, 300px) * 0.88)); opacity: 0.35; }
 }
 /* Controls sit below the window, clear of the safe areas. */
 .scan-ui {

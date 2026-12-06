@@ -182,17 +182,38 @@ export function networkOfAddress(addr: string): Network {
 /// one that owns an address. Derivation is cheap and local.
 export const ACCOUNT_SCAN_LIMIT = 20;
 
+/// Answers already worked out this session, keyed by SHA-256(address, phrase): memory only, never
+/// the phrase itself. Review, the backup and the orphan search each asked again: twenty
+/// derivations when the phrase does not own the address (the derivations themselves run in the
+/// signer's worker, see signer/index.ts).
+const accountAnswers = new Map<string, number | null>();
+async function accountAnswerKey(phrase: string, expectedAddress: string): Promise<string | null> {
+  try {
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${expectedAddress}\n${phrase}`));
+    return Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return null; // no WebCrypto (an insecure origin): no cache, same answers
+  }
+}
+
 /// Which account of `phrase` derives `expectedAddress` (0..ACCOUNT_SCAN_LIMIT), or null.
 export async function phraseAccountFor(phrase: string, expectedAddress: string, limit = ACCOUNT_SCAN_LIMIT): Promise<number | null> {
+  const key = limit === ACCOUNT_SCAN_LIMIT ? await accountAnswerKey(phrase, expectedAddress) : null;
+  if (key !== null && accountAnswers.has(key)) return accountAnswers.get(key) ?? null;
   const net = networkOfAddress(expectedAddress);
+  let found: number | null = null;
   for (let i = 0; i < limit; i++) {
     try {
-      if ((await accountAddress(phrase, net, i)) === expectedAddress) return i;
+      if ((await accountAddress(phrase, net, i)) === expectedAddress) {
+        found = i;
+        break;
+      }
     } catch {
-      return null; // not a usable phrase
+      return null; // not a usable phrase (or no signer now): nothing is remembered
     }
   }
-  return null;
+  if (key !== null) accountAnswers.set(key, found);
+  return found;
 }
 
 /// Resolve a user-entered secret against the wallet it must open.

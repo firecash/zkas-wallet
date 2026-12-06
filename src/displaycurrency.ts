@@ -110,6 +110,20 @@ export function isCryptoUnit(code: string): boolean {
   return (CRYPTO_UNITS as readonly string[]).includes(code);
 }
 
+// One Intl.NumberFormat per (language, options): History formats a fiat value per row on every
+// render, and each call built one to three formatters.
+const numberFmtCache = new Map<string, Intl.NumberFormat>();
+function numberFormat(lang: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = lang + "|" + JSON.stringify(opts);
+  let f = numberFmtCache.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(lang, opts); // throws for an unknown currency: never cached
+    if (numberFmtCache.size > 64) numberFmtCache.clear();
+    numberFmtCache.set(key, f);
+  }
+  return f;
+}
+
 /**
  * A money value in `currency`, in `lang`'s way of writing numbers, with Western digits.
  * Fiat through Intl.NumberFormat (its own minor units: 2 for EUR, 0 for JPY, 3 for KWD; one more
@@ -119,22 +133,22 @@ export function isCryptoUnit(code: string): boolean {
 export function formatMoney(value: number, currency: string, lang: string, lessThan: (amount: string) => string): string {
   const latn = { numberingSystem: "latn" } as Intl.NumberFormatOptions;
   if (isCryptoUnit(currency)) {
-    const nf = new Intl.NumberFormat(lang, { ...latn, maximumSignificantDigits: 4 });
-    if (value > 0 && value < 1e-8) return lessThan(`${new Intl.NumberFormat(lang, { ...latn, minimumFractionDigits: 8, maximumFractionDigits: 8 }).format(1e-8)} ${currency}`);
+    const nf = numberFormat(lang, { ...latn, maximumSignificantDigits: 4 });
+    if (value > 0 && value < 1e-8) return lessThan(`${numberFormat(lang, { ...latn, minimumFractionDigits: 8, maximumFractionDigits: 8 }).format(1e-8)} ${currency}`);
     return `${nf.format(value)} ${currency}`;
   }
   let nf: Intl.NumberFormat;
   try {
-    nf = new Intl.NumberFormat(lang, { ...latn, style: "currency", currency });
+    nf = numberFormat(lang, { ...latn, style: "currency", currency });
   } catch {
-    nf = new Intl.NumberFormat("en", { ...latn, style: "currency", currency: "USD" });
-    if (currency !== "USD") return `${new Intl.NumberFormat(lang, { ...latn, maximumFractionDigits: 2 }).format(value)} ${currency}`;
+    nf = numberFormat("en", { ...latn, style: "currency", currency: "USD" });
+    if (currency !== "USD") return `${numberFormat(lang, { ...latn, maximumFractionDigits: 2 }).format(value)} ${currency}`;
   }
   const digits = nf.resolvedOptions().maximumFractionDigits ?? 2;
   const unit = 10 ** -digits;
   if (value > 0 && value < unit) return lessThan(nf.format(unit));
   if (value > 0 && value < 1 && digits > 0) {
-    return new Intl.NumberFormat(lang, { ...latn, style: "currency", currency, minimumFractionDigits: digits + 1, maximumFractionDigits: digits + 1 }).format(value);
+    return numberFormat(lang, { ...latn, style: "currency", currency, minimumFractionDigits: digits + 1, maximumFractionDigits: digits + 1 }).format(value);
   }
   return nf.format(value);
 }

@@ -122,11 +122,18 @@ function splitFeed(blocks: BlockSummary[]): { payments: FeedRow[]; rewards: Feed
   return { payments, rewards };
 }
 
+/// The same recent blocks, in the same order, with the same transactions.
+function sameBlocks(a: BlockSummary[] | null | undefined, b: BlockSummary[] | null | undefined): boolean {
+  if (!a || !b || a.length !== b.length) return a === b;
+  return a.every((x, i) => x.block_hash === b[i].block_hash && (x.txs?.length ?? 0) === (b[i].txs?.length ?? 0));
+}
+
 function DashboardView() {
   const { t } = useTranslation();
   const navigate = useRouteNavigate();
   const [data, setData] = useState<Dashboard | null>(() => cachedDashboard());
   const dataRef = useRef(data);
+  const cacheWrittenAt = useRef(0);
   const fullRefreshInFlight = useRef(false);
   const blocksRefreshInFlight = useRef(false);
   const [error, setError] = useState("");
@@ -163,7 +170,12 @@ function DashboardView() {
       };
       dataRef.current = next;
       setData(next);
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
+      // ~73 KB of JSON, written synchronously on every 15 s refresh (292 KB a minute while Explore
+      // was open). The copy only serves the next visit: once a minute is enough.
+      if (Date.now() - cacheWrittenAt.current > 60_000) {
+        cacheWrittenAt.current = Date.now();
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
+      }
       setError("");
     } catch {
       setError(dataRef.current ? t("dashboardView.liveUnavailable") : t("dashboardView.notResponding"));
@@ -174,22 +186,38 @@ function DashboardView() {
 
   // A snapshot older than a couple of poll intervals is not a live feed, and the
   // chrome around it must say so.
+  // The 3 s blocks poll records its time in `dataRef` only, so an unchanged answer renders nothing;
+  // this 5 s tick renders only while the snapshot is stale (its age label moves) or turns stale.
   const [nowTick, setNowTick] = useState(() => Date.now());
+  const staleShown = useRef(false);
   useEffect(() => {
-    const timer = window.setInterval(() => setNowTick(Date.now()), 5_000);
+    const timer = window.setInterval(() => {
+      const d = dataRef.current;
+      const isStale = !!d && Date.now() - d.savedAt > 30_000;
+      if (isStale || isStale !== staleShown.current) setNowTick(Date.now());
+    }, 5_000);
     return () => window.clearInterval(timer);
   }, []);
-  const stale = !!data && nowTick - data.savedAt > 30_000;
-  const ageLabel = ago(Math.floor(data ? data.savedAt / 1000 : 0));
+  const savedAt = dataRef.current?.savedAt ?? data?.savedAt ?? 0;
+  const stale = !!data && nowTick - savedAt > 30_000;
+  staleShown.current = stale;
+  const ageLabel = ago(Math.floor(data ? savedAt / 1000 : 0));
 
   const refreshBlocks = useCallback(async () => {
     if (blocksRefreshInFlight.current) return;
     blocksRefreshInFlight.current = true;
     try {
       const blocks = await explorerApi.recentBlocks();
-      setData((previous) => {
-        if (!previous) return previous;
-        const next = { ...previous, blocks, savedAt: Date.now() };
+      const previous = dataRef.current;
+      if (!previous) return;
+      // Most answers are the list already on screen: keep the time, skip the render.
+      if (sameBlocks(previous.blocks, blocks)) {
+        dataRef.current = { ...previous, savedAt: Date.now() };
+        return;
+      }
+      setData((before) => {
+        if (!before) return before;
+        const next = { ...before, blocks, savedAt: Date.now() };
         dataRef.current = next;
         return next;
       });
@@ -455,14 +483,53 @@ function LiveFrame({ title }: { title: string }) {
   const { t } = useTranslation();
   const [loaded, setLoaded] = useState(false);
   const [late, setLate] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
+  // The live view is a page with two canvases on animation-frame loops, and explorer.zkas.info is
+  // the same site as the wallet, so it runs on the wallet's own main thread (an Android WebView
+  // has no other): at 4x CPU it held that thread at ~100 % while Explore was open, every tap there
+  // waited 200-320 ms, and its load dropped ~100 frames of the tab switch (A3 6 Dec). So it mounts
+  // once Explore has painted and gone idle, and only while its box is on screen and the page is
+  // visible; scrolled away or hidden it is unmounted and costs nothing. A placeholder of the same
+  // size and colour holds its place, so nothing moves.
+  const box = useRef<HTMLDivElement | null>(null);
+  const [settled, setSettled] = useState(false);
+  const [onScreen, setOnScreen] = useState(() => typeof IntersectionObserver === "undefined");
+  const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
   useEffect(() => {
-    if (loaded) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idle = 0;
+    // After the tab switch has painted, then when the main thread is free (at most 1.2 s later).
+    const timer = window.setTimeout(() => {
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setSettled(true), { timeout: 1_200 });
+      else setSettled(true);
+    }, 300);
+    const onVis = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    const el = box.current;
+    let io: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => setOnScreen(entries.some((e) => e.isIntersecting)), { rootMargin: "80px 0px" });
+      io.observe(el);
+    }
+    return () => {
+      window.clearTimeout(timer);
+      if (idle) w.cancelIdleCallback?.(idle);
+      document.removeEventListener("visibilitychange", onVis);
+      io?.disconnect();
+    };
+  }, []);
+  const mounted = settled && onScreen && visible;
+  // An unmounted frame loads again from scratch: fade it in again, and time its load from then.
+  useEffect(() => {
+    if (!mounted) setLoaded(false);
+  }, [mounted]);
+  useEffect(() => {
+    if (loaded || !mounted) return;
     const timer = window.setTimeout(() => setLate(true), 6_000);
     return () => window.clearTimeout(timer);
-  }, [loaded]);
+  }, [loaded, mounted]);
   return (
-    <div className={"explorer-live-box" + (loaded ? " loaded" : "")}>
-      {!(late && !loaded) && (
+    <div ref={box} className={"explorer-live-box" + (loaded ? " loaded" : "")}>
+      {!(late && !loaded) && (mounted ? (
         <iframe
           className="explorer-live-frame"
           src={`${EXPLORER_SITE}/live?embed=1`}
@@ -479,7 +546,9 @@ function LiveFrame({ title }: { title: string }) {
           // (English only as of 5 Dec), so none is passed.
           {...({ credentialless: "" } as Record<string, string>)}
         />
-      )}
+      ) : (
+        <div className="explorer-live-frame" aria-hidden="true" />
+      ))}
       {late && !loaded && (
         <div className="explorer-live-down" role="status">
           <p>{t("liveView.down")}</p>

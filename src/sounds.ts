@@ -83,6 +83,13 @@ export function unlockAudio(): () => void {
   };
   document.addEventListener("pointerdown", arm, true);
   document.addEventListener("keydown", arm, true);
+  // Building the AudioContext and its limiter took ~50 ms inside the FIRST tap on a mid phone.
+  // Built while the page is idle instead, it waits suspended (no output, no audio focus) and the
+  // first gesture only resumes it. Not built at all while sound effects are off.
+  if (soundsOn()) {
+    const idle = (globalThis as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(() => void context(), { timeout: 5_000 });
+  }
   return done;
 }
 

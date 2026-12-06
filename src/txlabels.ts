@@ -58,8 +58,24 @@ function read(): Labels {
   }
 }
 
+/// The last parse, reused while the stored text is unchanged. History asks once per row, and each
+/// ask parsed the whole label store: 5,000 parses when a long list was searched or opened.
+/// Writers (setTxLabel) parse their own copy, so this object is never mutated.
+let parsed: { k: string; raw: string; labels: Labels } | null = null;
+function readCached(): Labels {
+  try {
+    const k = key();
+    const raw = localStorage.getItem(k);
+    if (raw === null) return read();
+    if (parsed?.k !== k || parsed.raw !== raw) parsed = { k, raw, labels: read() };
+    return parsed.labels;
+  } catch {
+    return read();
+  }
+}
+
 export function getTxLabel(txid: string): string {
-  const value = read()[txid.toLowerCase()];
+  const value = readCached()[txid.toLowerCase()];
   return typeof value === "string" ? value : "";
 }
 

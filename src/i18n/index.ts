@@ -241,8 +241,25 @@ export function isolate(s: string): string {
   return LANGUAGES.find((l) => l.code === currentLanguage())?.rtl ? `⁨${s}⁩` : s;
 }
 
+// One Intl.DateTimeFormat per (language, options). Building one costs 0.1-0.2 ms on a mid phone
+// and History built one or two per row on every render. Emptied when the page comes back to the
+// foreground, so a time zone changed while away (travel) is picked up.
+const dateFmtCache = new Map<string, Intl.DateTimeFormat>();
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) dateFmtCache.clear();
+  });
+}
 export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" }): string {
-  return new Intl.DateTimeFormat(currentLanguage(), opts).format(d);
+  const lang = currentLanguage();
+  const key = lang + "|" + JSON.stringify(opts);
+  let f = dateFmtCache.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(lang, opts);
+    if (dateFmtCache.size > 64) dateFmtCache.clear();
+    dateFmtCache.set(key, f);
+  }
+  return f.format(d);
 }
 
 void i18n.use(initReactI18next).init({

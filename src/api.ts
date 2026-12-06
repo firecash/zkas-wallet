@@ -607,7 +607,9 @@ export function saveStatusCache(s: Status) {
     const previous = statusCacheWrites.get(key);
     // elapsedSince: a negative elapsed reads as "written moments ago", so the cache write
     // would be skipped every time and the cached status would stop advancing.
-    if (previous?.meaningful === meaningful && elapsedSince(previous.at, now) < 5_000) return;
+    // Up to date and unchanged, nothing a reopened wallet shows differs: once a minute then.
+    // Scan progress keeps its five seconds.
+    if (previous?.meaningful === meaningful && elapsedSince(previous.at, now) < (s.synced ? 60_000 : 5_000)) return;
     localStorage.setItem(key, JSON.stringify(s));
     statusCacheWrites.set(key, { meaningful, at: now });
   } catch {

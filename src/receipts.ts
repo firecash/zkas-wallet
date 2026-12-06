@@ -96,7 +96,12 @@ export function loadBaseline(): number | null {
 export function saveBaseline(balanceFc: number): void {
   if (!Number.isFinite(balanceFc)) return;
   try {
-    writeLocal(baselineKey(), String(balanceFc));
+    // The status poll calls this every second; the value changes a few times a day. Writing only
+    // a changed value took ~50 storage writes a minute off an idle wallet.
+    const key = baselineKey();
+    const value = String(balanceFc);
+    if (readLocal(key) === value) return;
+    writeLocal(key, value);
   } catch {
     /* best-effort; a lost baseline costs one missed announcement, never money */
   }
