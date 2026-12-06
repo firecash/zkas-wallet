@@ -3967,6 +3967,9 @@ input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
   align-items: center;
 }
 .app-wordmark span { color: var(--ember-text); }
+/* The mark is a name, not a sentence: in a right-to-left layout the flex row would put "Kas"
+   before "Z". */
+.app-wordmark { direction: ltr; }
 .app-page-links > button {
   display: inline-flex;
   align-items: center;
@@ -4763,6 +4766,10 @@ body.reduced-effects :is(.pin-dots.working .pin-dot, .lockform.refuse .pin-dots,
 .detail-rows.tx .tx-label-row:has(.tx-label-editor) { flex-wrap: wrap; }
 .detail-rows.tx .tx-label-row:has(.tx-label-editor) dd { flex: 1 1 100%; }
 .detail-rows.tx .tx-label-row .linkbtn { min-height: 32px; padding-block: 4px; text-align: end; }
+/* The label row is a row like the others at every width: name left, action right. The phone
+   rule that stacks it (max-width 620px) and the form's block label do not apply here. */
+.detail-rows.tx .tx-label-row { flex-direction: row; align-items: center; }
+.detail-rows.tx .tx-label-row dt label { display: inline; margin: 0; font: inherit; color: inherit; }
 .tx-status { justify-content: flex-end; text-align: end; }
 .tx-status .status-dot { flex: none; }
 /* A row's words wrap; they are never cut. */
