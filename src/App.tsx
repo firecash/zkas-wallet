@@ -2,8 +2,6 @@ import { useTranslation, Trans } from "react-i18next";
 import { elapsedSince } from "./lib/elapsed";
 import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARGIN } from "./lib/syncrate";
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
-import { NodeUpdateNotice } from "./components/NodeUpdateNotice";
-import { BridgeUpdateNotice } from "./components/BridgeUpdateNotice";
 import i18n, { currentLanguage, formatAmount, formatDate, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
@@ -34,7 +32,7 @@ import {
   loadSnapshot,
   type LocalTx,
 } from "./localtx";
-import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, signLocal, verifyLocal, type Network } from "./signer";
+import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, isValidMnemonic, signLocal, verifyLocal, type Network } from "./signer";
 import { ReservedCoinsError, reservations } from "./reserve";
 import { answerSamePayment, paymentIntent, retryStanding, consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
@@ -612,10 +610,20 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
   // Settings opens chat (or its consent sheet) through this event: the overlay lives here.
+  // Settings > Wallets > Chat off closes it and drops the unread count (nothing connects).
   useEffect(() => {
     const open = () => (chatEnabled() ? setShowChat(true) : setShowChatConsent(true));
+    const off = () => {
+      setShowChat(false);
+      setShowChatConsent(false);
+      setChatUnread(0);
+    };
     window.addEventListener("zkas:open-chat", open);
-    return () => window.removeEventListener("zkas:open-chat", open);
+    window.addEventListener("zkas:chat-off", off);
+    return () => {
+      window.removeEventListener("zkas:open-chat", open);
+      window.removeEventListener("zkas:chat-off", off);
+    };
   }, []);
   const [reachable, setReachable] = useState<boolean | null>(() => (loadStatusCache() ? true : null));
   const [reachError, setReachError] = useState<string | null>(null);
@@ -703,7 +711,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   const [freshSeed, setFreshSeed] = useState<{ seed: string; address: string; registration?: Promise<string> } | null>(() => {
     const token = readLocal("wallet_token") || "default";
     const address = backupPending(token);
-    if (!address) return null;
+    // Only where the phrase is owed at create (Safari tab on iPhone). Elsewhere a pending backup
+    // is the home notice and the Receive gate, not a screen forced on every start (A2 3.3).
+    if (!address || !backupAtCreate()) return null;
     // The PHRASE, not the key derived from it. `create()` stores
     // `accountSeedHex(mnemonic, 0)` under the token and keeps the mnemonic
     // separately, so reading `getDeviceSeed()` here handed SeedBackup 64 hex
@@ -737,6 +747,21 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // auto-repair with: show a recovery screen, never a bare "create a new wallet"
   // over someone's existing wallet.
   const [walletLost, setWalletLost] = useState(false);
+  /// "Back up your recovery phrase", opened from the home notice, Receive or Settings: the phrase
+  /// (behind the PIN when the policy asks for it) and the two-word check.
+  const [backupFlow, setBackupFlow] = useState<{ seed: string; address: string } | null>(null);
+  useEffect(() => {
+    const open = () => {
+      const address = backupPending(readLocal("wallet_token") || "default") ?? loadStatusCache()?.address ?? undefined;
+      if (!address) return;
+      void guardedRun("backup", async () => {
+        const seed = await walletBackupSecret(address);
+        setBackupFlow({ seed, address });
+      }).catch(() => undefined);
+    };
+    window.addEventListener("zkas:backup-now", open);
+    return () => window.removeEventListener("zkas:backup-now", open);
+  }, []);
   const recoveryNeeded = useRef(false);
   // On-device send history; drives the optimistic (0-conf) balance and History tab.
   const [txs, setTxs] = useState<LocalTx[]>(() => loadTxs());
@@ -1829,14 +1854,40 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           }}
         />
       )}
+      {/* The backup, opened on purpose (the home notice, Receive, Settings): the words at once,
+          two to check, "Not now" leaves it pending. */}
+      {backupFlow && !freshSeed && (
+        <Sheet size="full" onClose={() => setBackupFlow(null)} label={t("seedBackup.title")} workspace={false} className="backup-sheet">
+          <SeedBackup
+            seed={backupFlow.seed}
+            address={backupFlow.address}
+            onDone={() => {
+              clearBackupPending(readLocal("wallet_token") || "default");
+              setBackupFlow(null);
+              setStatus((prev) => (prev ? { ...prev } : prev));
+            }}
+            onLater={() => setBackupFlow(null)}
+          />
+        </Sheet>
+      )}
       {reachable && !freshSeed && walletLost && (
         <RecoverWallet onRecovered={refresh} onStartOver={() => setWalletLost(false)} />
       )}
       {reachable && !freshSeed && !walletLost && status && !status.has_wallet && (
-        <Onboard status={status} onCreated={(seed, address, registration) => {
-                  markBackupPending(readLocal("wallet_token") || "default", address);
-                  setFreshSeed({ seed, address, registration });
-                }} onImported={refresh} />
+        <Onboard
+          status={status}
+          onCreated={(seed, address, registration) => {
+            markBackupPending(readLocal("wallet_token") || "default", address);
+            setFreshSeed({ seed, address, registration });
+          }}
+          onOpened={(address) => {
+            // Registered: open the wallet now, as still opening (zeros are "not known yet"); the
+            // next poll fills it in. The same step SeedBackup's onDone takes.
+            setStatus((prev) => (prev && !prev.has_wallet ? { ...prev, has_wallet: true, address, loading: true, synced: false, scanned_blocks: 0 } : prev));
+            void refresh();
+          }}
+          onImported={refresh}
+        />
       )}
       {/* Settings is its own screen, the way a phone expects: the nav opens it,
           Back leaves it, and the wallet underneath keeps whichever tab the user
@@ -1926,8 +1977,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
             {/* One notice, under the actions, never above the balance. A waiting node update is
                 shown here as well as on the Node page: a node left behind a consensus fork fails
                 closed. Those two render nothing on web, in the phone app, or with no update. */}
-            <NodeUpdateNotice />
-            <BridgeUpdateNotice />
+            {/* Node and mining-software updates are part of the one notice line (A2 3.5 #3),
+                and keep their cards on the Node and Mine pages. */}
             <HomeNotice status={status} viewOnly={viewOnly} down={!!down} sendJob={sendJob} onOpenSend={() => setTab("send")} />
             {showConsolidate && (
               <ConsolidateDialog
@@ -3643,12 +3694,21 @@ async function walletBackupSecret(expectedAddress?: string): Promise<string> {
   return resolveDeviceSeed(expectedAddress);
 }
 
+/// Must the recovery phrase be written down before the new wallet opens? Only in a Safari tab on
+/// an iPhone, where the site's storage (the only copy of the key) can be erased after 7 days
+/// unused (A2 3.3). Everywhere else the wallet opens at once and the backup is the home notice,
+/// required before Receive shows the address.
+function backupAtCreate(): boolean {
+  return safariMayEraseStorage();
+}
+
 function SeedBackup({
   seed,
   address,
   registration,
   onDone,
   onAbandon,
+  onLater,
 }: {
   seed: string;
   address: string;
@@ -3656,6 +3716,9 @@ function SeedBackup({
   registration?: Promise<string>;
   onDone: () => void;
   onAbandon?: () => void;
+  /// Opened on purpose from the "Back up your recovery phrase" notice (B3, A2 3.3): the words
+  /// show at once (the owner asked for them) and "Not now" leaves, with the notice still up.
+  onLater?: () => void;
 }) {
   const { t } = useTranslation();
   // The phrase is on screen: no screenshots or switcher thumbnail (Android), and
@@ -3698,7 +3761,7 @@ function SeedBackup({
   // straight into the wallet is how people discover, months later, that they
   // never wrote anything down. A legacy hex seed keeps the old single screen.
   const [step, setStep] = useState<"read" | "verify">("read");
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(!!onLater);
   // Which words to ask for. Chosen once (lazy init) so they cannot reshuffle
   // under the user mid-answer.
   const [quiz] = useState<number[]>(() => {
@@ -3707,9 +3770,11 @@ function SeedBackup({
       const j = Math.floor(Math.random() * (i + 1));
       [idx[i], idx[j]] = [idx[j], idx[i]];
     }
-    return idx.slice(0, 3).sort((a, b) => a - b);
+    // Two words, chosen at random (A2 3.3): enough to catch a mis-copied phrase in the place
+    // that loses wallets, one screen, no third round.
+    return idx.slice(0, 2).sort((a, b) => a - b);
   });
-  const [answers, setAnswers] = useState<string[]>(["", "", ""]);
+  const [answers, setAnswers] = useState<string[]>(["", ""]);
   const [quizErr, setQuizErr] = useState("");
   // Three choices per asked position: the real word plus two decoys taken from
   // the user's OWN phrase. Same-phrase decoys are deliberate — they test that the
@@ -3798,14 +3863,15 @@ function SeedBackup({
         </p>
         {quiz.map((w, i) => (
           <div key={w} style={{ marginTop: 14 }}>
-            <label>{t("seedBackup.wordN", { n: w + 1 })}</label>
-            <div className="seed-choices">
+            <label id={`seed-q-${w}`}>{t("seedBackup.wordN", { n: w + 1 })}</label>
+            <div className="seed-choices" role="radiogroup" aria-labelledby={`seed-q-${w}`}>
               {options[i].map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   className={"seed-choice" + (answers[i] === opt ? " on" : "")}
-                  aria-pressed={answers[i] === opt}
+                  role="radio"
+                  aria-checked={answers[i] === opt}
                   onClick={() => {
                     const next = [...answers];
                     next[i] = opt;
@@ -3887,13 +3953,12 @@ function SeedBackup({
       <button className="btn" style={{ marginTop: 16 }} disabled={!revealed} onClick={() => setStep("verify")}>
         {t("seedBackup.written")}
       </button>
-
-      <details style={{ marginTop: 14 }}>
-        <summary className="muted small">{t("seedBackup.alsoFile")}</summary>
-        <div style={{ marginTop: 10 }}><DeviceSeedBackup /></div>
-        <label style={{ marginTop: 12 }}>{t("seedBackup.addressLabel")}</label>
-        <div className="addr">{address}</div>
-      </details>
+      {/* The encrypted backup file lives in Settings > Security > Backup file (A2 3.6 row 8). */}
+      {onLater && (
+        <button type="button" className="linkbtn" style={{ marginTop: 8 }} onClick={onLater}>
+          {t("backupFlow.later")}
+        </button>
+      )}
     </div>
   );
 }
@@ -4135,14 +4200,20 @@ function SyncDestination() {
 function Onboard({
   status,
   onCreated,
+  onOpened,
   onImported,
 }: {
   status: Status | null;
+  /** Safari tab on iPhone: the phrase screen comes first (see `backupAtCreate`). */
   onCreated: (seed: string, address: string, registration?: Promise<string>) => void;
+  /** Everywhere else: the wallet is registered and opens; its backup is the home notice. */
+  onOpened: (address: string) => void;
   onImported: () => void;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<"choose" | "import" | "backup" | "restorefile" | "watch">("choose");
+  /// "I already have a wallet": one sheet, three ways (A2 3.3).
+  const [bring, setBring] = useState(false);
   const [watchInput, setWatchInput] = useState("");
   const [scanningKey, setScanningKey] = useState(false);
   const [importHex, setImportHex] = useState("");
@@ -4151,6 +4222,24 @@ function Onboard({
   const [restorePass, setRestorePass] = useState("");
   const [birthday, setBirthday] = useState("");
   const [createdDate, setCreatedDate] = useState("");
+  const [when, setWhen] = useState<"month" | "year" | "early" | "date" | "unsure">("unsure");
+  // A whole phrase whose checksum fails says so under the field, before Restore (A4 F21).
+  const [phraseBad, setPhraseBad] = useState(false);
+  useEffect(() => {
+    const v = importHex.trim();
+    const words = v.split(/\s+/).filter(Boolean);
+    if (/^[0-9a-fA-F]{64}$/.test(v) || ![12, 15, 18, 21, 24].includes(words.length)) {
+      setPhraseBad(false);
+      return;
+    }
+    let live = true;
+    void isValidMnemonic(words.join(" ").toLowerCase())
+      .then((ok) => live && setPhraseBad(!ok))
+      .catch(() => live && setPhraseBad(false));
+    return () => {
+      live = false;
+    };
+  }, [importHex]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   /** Switching away from a stuck engine, so the escape button can show progress. */
@@ -4290,8 +4379,19 @@ function Onboard({
         },
       );
       registration.catch(() => undefined); // surfaced by the backup screen, not as unhandled
-      // The backup screen shows the PHRASE — that is what restores everything.
-      onCreated(w.mnemonic, w.address, registration);
+      if (backupAtCreate()) {
+        // Safari tab on iPhone: storage can be erased after 7 days, so the phrase comes first.
+        onCreated(w.mnemonic, w.address, registration);
+        return;
+      }
+      // ONE TAP (A2 3.3): the wallet opens as soon as it is registered. The phrase is still
+      // owed: the backup is marked pending BEFORE the registration is awaited, so a page closed
+      // meanwhile still shows the notice on the next visit, and Receive does not show the address
+      // until it is done (no money arrives in a wallet that is not backed up). A failed
+      // registration rolls this back (`rollback` clears the pending mark too).
+      markBackupPending(token || "default", w.address);
+      const registered = await registration;
+      onOpened(registered);
     } catch (e) {
       setError(failureText(e));
     } finally {
@@ -4557,18 +4657,43 @@ function Onboard({
         <label>{t("onboard.seedLabel")}</label>
         <SecretTextarea value={importHex} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setImportHex(e.target.value)} placeholder={t("onboard.importPlaceholder")} />
         {phraseHint() && <div className="muted small" style={{ marginTop: -4, marginBottom: 6 }}>{phraseHint()}</div>}
-        <label>{t("onboard.createdWhen")}</label>
-        <input type="date" value={createdDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setCreatedDate(e.target.value)} />
-        <div className="msg small" style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--muted)" }}>
-          {t("onboard.scanHint")}
-          </div>
+        {!phraseHint() && phraseBad && <div className="msg warn small" role="status" style={{ marginTop: -4, marginBottom: 6 }}>{t("onboard.phraseInvalid")}</div>}
+        {/* "About when did you first use it?" (A2 3.3): Not sure is preselected and safe; an
+            earlier guess is safe too. "This year" maps to its first day, so a guess never starts
+            after the wallet's first payment. */}
+        <label id="restore-when">{t("onboard.whenTitle")}</label>
+        <div className="when-choices" role="radiogroup" aria-labelledby="restore-when">
+          {(["month", "year", "early", "date", "unsure"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={when === k}
+              className={"chip" + (when === k ? " on" : "")}
+              onClick={() => {
+                setWhen(k);
+                const now = new Date();
+                const pad = (n: number) => String(n).padStart(2, "0");
+                if (k === "month") setCreatedDate(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`);
+                else if (k === "year") setCreatedDate(`${now.getFullYear()}-01-01`);
+                else if (k !== "date") setCreatedDate("");
+              }}
+            >
+              {k === "month" ? t("onboard.whenMonth") : k === "year" ? t("onboard.whenYear") : k === "early" ? t("onboard.whenEarly") : k === "date" ? t("onboard.whenDate") : t("onboard.whenUnsure")}
+            </button>
+          ))}
+        </div>
+        {when === "date" && (
+          <input type="date" aria-labelledby="restore-when" value={createdDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setCreatedDate(e.target.value)} />
+        )}
+        <p className="muted small" style={{ marginTop: 6 }}>{t("onboard.whenHint")}</p>
         {/* "Exact block height (overrides the date)" sat on screen next to the
             date for everybody. Someone restoring a phone they no longer have
             cannot answer either question, and two unanswerable fields above a
             greyed-out button read as "you are missing something". It is a real
             option for people who know their height, so it stays — folded. */}
         <details className="setup-advanced">
-          <summary>{t("onboard.advancedHeight")}</summary>
+          <summary>{t("onboard.advancedShort")}</summary>
           <input
             value={birthday}
             onChange={(e) => setBirthday(e.target.value.replace(/[^0-9]/g, ""))}
@@ -4664,12 +4789,14 @@ function Onboard({
     );
   }
 
+  // Browser mode has no wallet service: while its engine loads the network's position the
+  // button waits, and the words say what is happening there, never "your wallet service" (A4 F10).
+  const inBrowser = browserModeChosen();
   return (
     <div className="card center onboard-welcome">
-      {/* One line, then the choice that matters: where the wallet runs, and what each
-          way shares. (The language is the flag in the top bar.) */}
+      {/* One decision (A2 3.3): create, or bring a wallet you already have. Where it runs is
+          the line under the buttons, and that line is the way to change it. */}
       <h2 className="onboard-title">{t("onboard.welcomeLine")}</h2>
-      <SyncDestination />
       {error && <div className="msg err">{error}</div>}
       {/* Creating before the first status answer means birthday 0 — a brand-new
           wallet would then scan ALL 850k+ blocks for history it cannot have.
@@ -4677,73 +4804,81 @@ function Onboard({
       <button className="btn" disabled={busy || !status?.daa_score} onClick={() => void guardedRun("wallet", create)}>
         {busy ? <span className="spin" /> : status?.daa_score ? t("onboard.createNew") : t("onboard.connecting")}
       </button>
-      {/* Why the button is dead, and a way out of it.
-          A local engine that is still syncing answers status with daa_score 0,
-          so this button stayed disabled reading "Connecting…" with no
-          explanation — and `ConnectionButton`, the only in-app way to change
-          where the wallet connects, renders solely once a wallet EXISTS. A new
-          user whose engine was slow had a dead screen and no escape. */}
-      {!busy && !status?.daa_score && (
-        <div className="stack" style={{ marginTop: 10 }}>
-          <p className="muted small" style={{ margin: 0 }}>{t("onboard.connectingWhy")}</p>
-          <button
-            className="btn ghost small"
-            disabled={leaving}
-            onClick={async () => {
-              setLeaving(true);
-              try {
-                // Both existing switches, kept as they are elsewhere: the desktop
-                // shell is pinned to a remote base, everything else just clears
-                // its base and falls back to the hosted default.
-                if (embeddedChosen()) {
-                  setEmbeddedChosen(false);
-                  await stopEmbedded().catch(() => undefined);
-                }
-                if (browserModeChosen()) {
-                  setBrowserModeChosen(false);
-                  stopBrowserEngine();
-                }
-                if (isDesktop()) {
-                  const url = await findReachableDaemon(HOSTED_WALLETD_URL, "", 20_000);
-                  setDesktopRemoteBase(url);
-                  setBase(url);
-                } else {
-                  setBase("");
-                }
-                setWalletdBearer("");
-                location.reload();
-              } catch (e) {
-                setError(String((e as Error)?.message ?? e));
-                setLeaving(false);
-              }
-            }}
-          >
-            {leaving ? t("onboard.connecting") : t("onboard.usePublicInstead")}
-          </button>
-        </div>
-      )}
-      {/* The three ways to bring an EXISTING wallet, grouped under one heading and
-          demoted to secondary — so the primary decision (create) stands alone, and
-          "restore" is one button, not two identical ones split by platform. */}
-      <div className="settings-section" style={{ textAlign: "center", margin: "14px 0 2px" }}>
+      <button type="button" className="btn ghost" disabled={busy} onClick={() => setBring(true)}>
         {t("onboard.alreadyHave")}
-      </div>
-      {/* Compact, so the whole screen fits above a phone's bottom bar (it covered "Import a
-          recovery phrase" at 360px in Russian). Desktop too: it used to get the
-          path-typing screen while web/mobile got a file chooser for the same decrypt. */}
-      <div className="onboard-more">
-        <button className="btn ghost small" onClick={() => setMode("import")}>
-          {t("onboard.importPhrase")}
+      </button>
+      {/* Why the button waits, and a way out (never the only way). */}
+      {!busy && !status?.daa_score && (
+        <WaitingForTip
+          inBrowser={inBrowser}
+          leaving={leaving}
+          onLeave={async () => {
+            setLeaving(true);
+            try {
+              const { switchRunMode } = await import("./runmode");
+              const r = await switchRunMode({ where: "service", tor: false }, { timeoutMessage: t("whereRuns.timedOut") });
+              if (r.reload) location.reload();
+              else setLeaving(false);
+            } catch (e) {
+              setError(String((e as Error)?.message ?? e));
+              setLeaving(false);
+            }
+          }}
+        />
+      )}
+      <SyncDestination />
+      {/* The web wallet says once, quietly, that the apps exist (A2 3.5: no longer a bar). */}
+      {!isDesktop() && !isNative() && (
+        <p className="welcome-apps">
+          <a href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer">{t("onboard.alsoApps")}</a>
+        </p>
+      )}
+      {bring && (
+        <Sheet onClose={() => setBring(false)} label={t("onboard.bringTitle")} workspace={false}>
+          <h2 className="sheet-title">{t("onboard.bringTitle")}</h2>
+          <div className="srows">
+            <button type="button" className="srow" onClick={() => { setBring(false); setMode("import"); }}>
+              <span className="srow-text"><span className="srow-label">{t("onboard.importPhrase")}</span><span className="srow-help">{t("onboard.bringPhraseHelp")}</span></span>
+              <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className="srow" onClick={() => { setBring(false); setMode("restorefile"); }}>
+              <span className="srow-text"><span className="srow-label">{t("onboard.restoreFromFile")}</span><span className="srow-help">{t("onboard.bringFileHelp")}</span></span>
+              <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className="srow" onClick={() => { setBring(false); setMode("watch"); }}>
+              <span className="srow-text"><span className="srow-label">{t("onboard.watchWallet")}</span><span className="srow-help">{t("onboard.bringWatchHelp")}</span></span>
+              <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+/// Under the Create button while it waits for the network's position. In browser mode the
+/// engine is loading it (no wallet service is involved); after 15 s it says so and offers Try
+/// again. The way to the ZKas wallet service is a small link, never the only button (A4 F10).
+function WaitingForTip({ inBrowser, leaving, onLeave }: { inBrowser: boolean; leaving: boolean; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLate(true), 15_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div className="stack waiting-tip" style={{ marginTop: 10 }}>
+      <p className="muted small" style={{ margin: 0 }} role="status">
+        {inBrowser ? (late ? t("onboard.browserLate") : t("onboard.browserLoading")) : t("onboard.connectingWhy")}
+      </p>
+      {inBrowser && late && (
+        <button type="button" className="btn ghost small" onClick={() => location.reload()}>
+          {t("onboard.tryAgain")}
         </button>
-        <button className="btn ghost small" onClick={() => setMode("restorefile")}>
-          {t("onboard.restoreFromFile")}
-        </button>
-        {/* Watching needs no key of your own: the one option that never creates
-            something to lose. */}
-        <button className="btn ghost small" onClick={() => setMode("watch")}>
-          {t("onboard.watchWallet")}
-        </button>
-      </div>
+      )}
+      <button type="button" className="linkbtn" disabled={leaving} onClick={onLeave}>
+        {leaving ? t("onboard.connecting") : t("onboard.usePublicInstead")}
+      </button>
     </div>
   );
 }
@@ -5193,6 +5328,7 @@ function HomeNotice({ status, viewOnly, down, sendJob, onOpenSend }: { status: S
   const { t } = useTranslation();
   const hide = useHideBalances();
   const app = useAppNotices(true, true);
+  const parts3 = useComponentUpdates();
   const address = status.address ?? "";
   const synced = !!status.synced;
   const hasCoins = parseFloat(status.balance_fc || "0") > 0;
@@ -5220,12 +5356,30 @@ function HomeNotice({ status, viewOnly, down, sendJob, onOpenSend }: { status: S
   const sending = sendJob && sendJob.kind !== "batch" ? sendJob : null;
   if (sending && !sending.settled) items.push({ id: "sending", tone: "busy", text: t("notice.sending", { amount: hide ? MASK : formatAmount(sending.amountFc) }), action: onOpenSend });
   else if (sending?.settled && sending.error) items.push({ id: "not-sent", tone: "warn", text: t("notice.notSent"), action: onOpenSend });
-  if (backupPending(activeToken() ?? "default")) items.push({ id: "backup", tone: "warn", text: t("notice.backup"), action: () => (window.location.hash = "#/settings") });
+  // Notice 1 (A2 3.5): cannot be dismissed; tapping it opens the backup itself.
+  if (backupPending(activeToken() ?? "default")) items.push({ id: "backup", tone: "warn", text: t("notice.backup"), actionLabel: t("backupFlow.backUp"), action: () => window.dispatchEvent(new Event("zkas:backup-now")) });
   const safari = app.find((n) => n.id === "safari-erase");
   if (safari) items.push({ id: safari.id, tone: "warn", text: safari.text, dismiss: safari.dismiss });
   if (status.missing_history) items.push({ id: "incomplete", tone: "warn", text: t("notice.incomplete"), action: () => window.dispatchEvent(new Event("zkas-open-status")) });
+  // Notice 3 (A2 3.5): one line for every update this computer has waiting. The app's own can be
+  // dismissed per version; a node or mining-software update cannot (a node behind a consensus
+  // change fails closed), so with one of those the line has no cross.
   const update = app.find((n) => n.id === "desktop-update");
-  if (update) items.push({ id: update.id, tone: "info", text: update.text, href: update.href, actionLabel: update.hrefLabel, dismiss: update.dismiss });
+  const parts = [
+    ...(update ? [t("notice.updateWallet", { version: update.version ?? "" })] : []),
+    ...(parts3.node !== null ? [t("notice.updateNode", { version: parts3.node })] : []),
+    ...(parts3.bridge !== null ? [t("notice.updateMining")] : []),
+  ];
+  if (parts.length) {
+    const component = parts3.node !== null || parts3.bridge !== null;
+    items.push({
+      id: "update",
+      tone: component ? "warn" : "info",
+      text: t("notice.updateReady", { what: parts.join(" · ") }),
+      ...(update && !component ? { href: update.href, dismiss: update.dismiss } : { action: () => (window.location.hash = parts3.node !== null ? "#/node" : "#/mine") }),
+      actionLabel: t("notice.update"),
+    });
+  }
   if (poll && !down)
     items.push({
       id: "poll",
@@ -5299,6 +5453,31 @@ function HomeNotice({ status, viewOnly, down, sendJob, onOpenSend }: { status: S
       )}
     </div>
   );
+}
+
+/// Desktop: a node or mining-software (bridge) update waiting, checked every minute (the same
+/// question the Node and Mine pages ask). Nothing anywhere else.
+function useComponentUpdates(): { node: string | null; bridge: string | null } {
+  const [u, setU] = useState<{ node: string | null; bridge: string | null }>({ node: null, bridge: null });
+  useEffect(() => {
+    if (!isDesktop()) return;
+    let live = true;
+    const check = async () => {
+      const config = await desktopServices.config().catch(() => null);
+      if (!live || !config) return;
+      setU({
+        node: config.components.zkas_node && config.components.zkas_node_update_available ? (config.zkas_release ?? "") : null,
+        bridge: config.components.bridge_update_available ? (config.bridge_release ?? "") : null,
+      });
+    };
+    void check();
+    const id = window.setInterval(() => void check(), 60_000);
+    return () => {
+      live = false;
+      window.clearInterval(id);
+    };
+  }, []);
+  return u;
 }
 
 /// The eye: seals or opens every amount in the app. In the top bar, beside the wallet's name.
@@ -5654,7 +5833,9 @@ function SettingsList({ status, current }: { status: Status; current: SetGroup |
 
 function pageTitle(t: TFunction, id: string): string {
   switch (id) {
-    case "security": case "wallets": case "runs": case "look": case "about":
+    case "runs":
+      return t("whereRuns.title");
+    case "security": case "wallets": case "look": case "about":
       return groupLabel(t, id);
     case "security-adv": case "wallets-adv": case "runs-adv":
       return t("settingsHome.advanced");
@@ -5766,7 +5947,17 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
       body = <PinPaymentsSetting />;
       break;
     case "phrase":
-      body = viewOnly ? null : <RevealSeedCard expectedAddress={status.address ?? undefined} />;
+      body = viewOnly ? null : (
+        <>
+          {backupPending(token) && (
+            <div className="msg warn backup-owed">
+              <p style={{ marginTop: 0 }}>{t("backupFlow.gateBody")}</p>
+              <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("zkas:backup-now"))}>{t("backupFlow.backUp")}</button>
+            </div>
+          )}
+          <RevealSeedCard expectedAddress={status.address ?? undefined} />
+        </>
+      );
       break;
     case "backupfile":
       body = desktop ? <BackupWallet /> : <DeviceSeedBackup />;
@@ -5899,7 +6090,6 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
       body = (
         <div className="srows">
           <div className="srow srow-block">
-            <span className="srow-label">{t("settingsHome.language")}</span>
             <LanguagePicker />
           </div>
           <div className="srow srow-block">
@@ -6191,12 +6381,7 @@ function AboutCard() {
       <p className="muted small" style={{ marginTop: 0 }}>
         {t("aboutCard.blurb")}
       </p>
-      {/* The web wallet says where the apps are here, once, not as a bar on every screen. */}
-      {!isDesktop() && !isNative() && (
-        <p className="muted small" style={{ marginTop: 0 }}>
-          <Trans i18nKey="hostedNotice.browserWallet" components={{ b: <b />, a: <a href={WALLET_DOWNLOAD} target="_blank" rel="noreferrer" /> }} />
-        </p>
-      )}
+      {/* The web wallet's "Get the app" is its own row in Settings > About. */}
       <a href="https://zkas.info/code/wallet" target="_blank" rel="noreferrer">
         {t("aboutCard.sourceCode")}
       </a>
@@ -6637,6 +6822,20 @@ function Receive({ status }: { status: Status }) {
     }
     setTimeout(() => setCopied(""), ok ? 1500 : 6000);
   };
+  // No money arrives in a wallet that is not backed up (owner decision, B3): until the phrase
+  // of a wallet created here is written down and checked, Receive asks for that instead of
+  // showing the address. Not for a view-only wallet (it has no phrase on this device).
+  if (!isWatchOnly() && backupPending(activeToken() ?? "default")) {
+    return (
+      <div className="card receive receive-backup-gate">
+        <h2>{t("backupFlow.gateTitle")}</h2>
+        <p className="muted">{t("backupFlow.gateBody")}</p>
+        <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("zkas:backup-now"))}>
+          {t("backupFlow.backUp")}
+        </button>
+      </div>
+    );
+  }
   if (mode === "request") {
     return (
       <div className="card receive">
@@ -9872,24 +10071,6 @@ function BiometricToggle() {
   );
 }
 
-/// Pointing the app at a daemon that is not the on-device engine means it is no
-/// longer running on this phone — so stop saying that it is.
-///
-/// Every deliberate exit from phone mode clears the flag (leaveEmbedded, the
-/// onboarding "use public instead", leaveEngine, FirstRunConnect's failure path).
-/// The two places where a person types a URL by hand did not, and the flag is what
-/// the connection button and the privacy label read. The result was an app showing
-/// "On this phone" while posting `fvk_hex` to a remote server through /watch and
-/// /prepare — including the auto-repair, which fires on its own. A wallet may not
-/// tell someone their keys never leave the device while it is sending them away.
-async function leavePhoneModeIfRemote(url: string): Promise<void> {
-  if (!embeddedChosen()) return;
-  const loopback = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(url.trim());
-  if (loopback) return; // a self-hosted engine on this device is still "on this phone"
-  setEmbeddedChosen(false);
-  // Nothing will talk to it any more; let it release the battery and the port.
-  await stopEmbedded().catch(() => {});
-}
 
 function AppLockSetting() {
   const { t } = useTranslation();
@@ -10935,8 +11116,15 @@ function Setup({ error: requestError, tokenRejected }: { error?: string | null; 
           <strong>{formatAmount(lastSeen.balance_fc)} ZKAS</strong>{/* i18n-ignore: ticker */}
         </div>
       )}
-      <div className="msg warn">{t("setup.safeOnChain")}</div>
-      <p className="muted small">{isNative() ? t("setup.nativeDown") : t("setup.hostedDown")}</p>
+      {/* "Your money is safe" once on this screen (A2 3.5). */}
+      {isNative() ? (
+        <>
+          <div className="msg warn">{t("setup.safeOnChain")}</div>
+          <p className="muted small">{t("setup.nativeDown")}</p>
+        </>
+      ) : (
+        <div className="msg warn">{t("setup.hostedDown")}</div>
+      )}
       {error && <div className="msg err">{error}</div>}
       <button className="btn" disabled={busy} onClick={() => location.reload()}>
         {busy ? t("setup.checking") : t("setup.retry")}
@@ -10969,37 +11157,11 @@ function Setup({ error: requestError, tokenRejected }: { error?: string | null; 
           {t("setup.restartEngine")}
         </button>
       )}
-      <details className="setup-advanced">
-        <summary>{t("setup.advanced")}</summary>
-        <p className="muted small">
-          <Trans i18nKey="setup.privacyNote" components={{ code: <code />, b: <b /> }} />
-        </p>
-        <p className="muted small">{isNative() ? t("setup.nativeTransports") : t("setup.webTransports")}</p>
-        <label>{t("setup.daemonUrl")}</label>
-      <div className="row">
-        <input value={base} onChange={(e) => setB(e.target.value)} className="mono" placeholder={isNative() ? "http://192.168.1.20:8501" : "https://wallet.example.com"} />
-        <button
-          className="btn small"
-          style={{ flex: "0 0 auto" }}
-          disabled={busy || !base.trim()}
-          onClick={() => void (async () => {
-            setBusy(true);
-            setError("");
-            try {
-              const url = await findReachableDaemon(base, getWalletdBearer());
-              await leavePhoneModeIfRemote(url);
-              setBase(url);
-              location.reload();
-            } catch (cause) {
-              setError((cause as Error).message || String(cause));
-              setBusy(false);
-            }
-          })()}
-        >
-          {busy ? t("setup.checking") : t("setup.save")}
-        </button>
-        </div>
-      </details>
+      {/* The one way to change where the wallet runs (A2 3.2): the same screen as Settings,
+          not a URL box of its own. */}
+      <button type="button" className="linkbtn setup-change" onClick={() => window.dispatchEvent(new Event("zkas-open-connection"))}>
+        {t("setup.advanced")}
+      </button>
     </div>
   );
 }

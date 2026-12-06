@@ -233,21 +233,7 @@ function DashboardView() {
           passes the same gate every fetch does: with Tor on it is not loaded at all. */}
       {clearnetAllowed() ? (
         <section className="explorer-live-hero" aria-label={t("dashboardView.heroAria")}>
-          <iframe
-            className="explorer-live-frame"
-            src={`${EXPLORER_SITE}/live?embed=1`}
-            title={t("dashboardView.heroTitle")}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-same-origin"
-            // The wallet page can be cross-origin isolated (its browser engine needs
-            // threads). explorer.zkas.info/live answers with Cross-Origin-Embedder-Policy:
-            // require-corp and Cross-Origin-Resource-Policy: cross-origin (checked 5 Dec),
-            // so it embeds in every browser; `credentialless` stays for Chrome/Edge as a
-            // second way in should those headers ever regress. The page takes no ?lang=
-            // (English only as of 5 Dec), so none is passed.
-            {...({ credentialless: "" } as Record<string, string>)}
-          />
+          <LiveFrame title={t("dashboardView.heroTitle")} />
           <a className="explorer-live-full" href={`${EXPLORER_SITE}/live`} target="_blank" rel="noreferrer">{t("dashboardView.fullView")}</a>
         </section>
       ) : (
@@ -459,5 +445,47 @@ export function Explorer() {
     <main className="control-page explorer-page">
       {!kind || !id ? <DashboardView /> : kind === "block" ? <BlockView id={id} /> : kind === "tx" ? <TransactionView id={id} /> : kind === "address" ? <AddressView id={decodeURIComponent(id)} /> : <DashboardView />}
     </main>
+  );
+}
+
+/// The network's live view, embedded. Dark until it has loaded (never a white box in a dark
+/// app), and if it has not loaded in 6 seconds, or the device is offline, a plain line and a
+/// link to open it instead (A4 F18).
+function LiveFrame({ title }: { title: string }) {
+  const { t } = useTranslation();
+  const [loaded, setLoaded] = useState(false);
+  const [late, setLate] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
+  useEffect(() => {
+    if (loaded) return;
+    const timer = window.setTimeout(() => setLate(true), 6_000);
+    return () => window.clearTimeout(timer);
+  }, [loaded]);
+  return (
+    <div className={"explorer-live-box" + (loaded ? " loaded" : "")}>
+      {!(late && !loaded) && (
+        <iframe
+          className="explorer-live-frame"
+          src={`${EXPLORER_SITE}/live?embed=1`}
+          title={title}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          sandbox="allow-scripts allow-same-origin"
+          onLoad={() => setLoaded(true)}
+          // The wallet page can be cross-origin isolated (its browser engine needs
+          // threads). explorer.zkas.info/live answers with Cross-Origin-Embedder-Policy:
+          // require-corp and Cross-Origin-Resource-Policy: cross-origin (checked 5 Dec),
+          // so it embeds in every browser; `credentialless` stays for Chrome/Edge as a
+          // second way in should those headers ever regress. The page takes no ?lang=
+          // (English only as of 5 Dec), so none is passed.
+          {...({ credentialless: "" } as Record<string, string>)}
+        />
+      )}
+      {late && !loaded && (
+        <div className="explorer-live-down" role="status">
+          <p>{t("liveView.down")}</p>
+          <a href={`${EXPLORER_SITE}/live`} target="_blank" rel="noreferrer">{t("dashboardView.openExplorer")}</a>
+        </div>
+      )}
+    </div>
   );
 }

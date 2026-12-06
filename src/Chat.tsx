@@ -240,10 +240,19 @@ function Body({ text }: { text: string }) {
 export function ChatConsent({ onEnable, onClose }: { onEnable: () => void; onClose: () => void }) {
   const { t } = useTranslation();
   useBackClose(true, onClose);
+  // Escape, Back and the backdrop all mean "Not now" (A4 F17): the question is asked only when
+  // the chat button or the Settings switch is tapped, and is never kept open across a reload.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return createPortal(
     <div className="modalwrap" onClick={onClose}>
-      <div className="card modalcard chat-consent" onClick={(e) => e.stopPropagation()}>
-        <h2 style={{ marginTop: 0 }}>{t("chat.consentTitle")}</h2>
+      <div className="card modalcard chat-consent" role="dialog" aria-modal="true" aria-labelledby="chat-consent-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="chat-consent-title" style={{ marginTop: 0 }}>{t("chat.consentTitle")}</h2>
         <ul className="chat-consent-list">
           <li>{t("chat.consentPublic")}</li>
           <li>{t("chat.consentIp")}</li>

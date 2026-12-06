@@ -52,7 +52,7 @@
     "download": "Download"
   },
   "iosInstallNotice": {
-    "installedCopy": "Have a wallet in Safari? It is not shared with this installed copy. Restore it here from its recovery phrase.",
+    "installedCopy": "This installed copy starts empty. Restore your wallet with its recovery phrase.",
     "beforeInstall": "Installing to your Home Screen starts a separate, empty copy. Back up your recovery phrase first, then restore it in the installed app."
   },
   "walletBar": {
@@ -70,7 +70,7 @@
     "labelWeb": "Web",
     "labelMyWalletd": "My walletd",
     "defaultPairedName": "Paired wallet",
-    "connectionAria": "Connection: {{label}}",
+    "connectionAria": "Where your wallet runs: {{label}}",
     "chainSource": "Network source",
     "walletService": "Wallet service",
     "eyebrow": "Connection",

@@ -119,5 +119,40 @@
     "cost": "Turned off, payments you send from then on can never be listed again after a restore, on any device, and can never be proven. This cannot be undone for those payments.",
     "turnOff": "Turn off",
     "cancel": "Cancel"
+  },
+  "backupFlow": {
+    "backUp": "Back up",
+    "later": "Not now",
+    "gateTitle": "Back up your recovery phrase first",
+    "gateBody": "Write down 12 words before you receive money. Without them nobody can bring this wallet back."
+  },
+  "onboard": {
+    "alsoApps": "Also on Android and desktop",
+    "bringTitle": "Bring your wallet",
+    "bringPhraseHelp": "12 words",
+    "bringFileHelp": "The encrypted file you saved",
+    "bringWatchHelp": "Watch a wallet. It cannot send.",
+    "browserLoading": "Loading the network's current position. This takes a few seconds.",
+    "browserLate": "Could not load the network files. Check your connection.",
+    "tryAgain": "Try again",
+    "whenTitle": "About when did you first use it?",
+    "whenMonth": "This month",
+    "whenYear": "This year",
+    "whenEarly": "2025 or earlier",
+    "whenDate": "Pick a date",
+    "whenUnsure": "Not sure",
+    "whenHint": "An earlier guess is safe. Not sure checks everything and takes longer.",
+    "advancedShort": "Advanced",
+    "phraseInvalid": "These words do not form a valid phrase. Check each word and the order."
+  },
+  "notice": {
+    "updateReady": "Update ready: {{what}}",
+    "updateWallet": "wallet {{version}}",
+    "updateNode": "node {{version}}",
+    "updateMining": "mining software",
+    "update": "Update"
+  },
+  "liveView": {
+    "down": "Live view unavailable"
   }
 }

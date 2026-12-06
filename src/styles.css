@@ -4882,3 +4882,40 @@ button.srow:focus-visible, label.srow:focus-within { outline: 2px solid var(--em
 .desktop-shell .app-nav-group { display: block; margin: 14px 12px 4px; font: 600 11px/14px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 /* The PIN step in the Send sheet. */
 .send-pin .send-pin-sum { margin: 0 0 12px; color: var(--muted); }
+/* ---- B3: first run ---- */
+.onboard-welcome > .btn { width: 100%; margin-top: 10px; }
+.onboard-welcome .runs-on { margin-top: 16px; }
+.welcome-apps { margin: 8px 0 0; text-align: center; font: 400 14px/20px var(--sans); }
+.waiting-tip { align-items: center; text-align: center; }
+.when-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.when-choices .chip { min-height: 44px; }
+.receive-backup-gate h2 { margin-top: 0; }
+.receive-backup-gate .btn { width: 100%; margin-top: 8px; }
+.backup-owed { margin-bottom: 12px; }
+.backup-owed .btn { margin-top: 4px; }
+/* A switch: the one on/off control of Settings (role="switch" on a checkbox). */
+input[type="checkbox"][role="switch"] {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none;
+  width: 44px; height: 26px; margin: 0; border-radius: 13px; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border);
+  transition: background-color var(--t-base, 160ms) var(--e-std, ease);
+}
+input[type="checkbox"][role="switch"]::after {
+  content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--muted); transition: transform var(--t-base, 160ms) var(--e-std, ease), background-color var(--t-base, 160ms) var(--e-std, ease);
+}
+input[type="checkbox"][role="switch"]:checked { background: var(--ember); border-color: var(--ember); }
+input[type="checkbox"][role="switch"]:checked::after { transform: translateX(18px); background: var(--ember-ink); }
+[dir="rtl"] input[type="checkbox"][role="switch"]:checked::after { transform: translateX(-18px); }
+input[type="checkbox"][role="switch"]:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { input[type="checkbox"][role="switch"], input[type="checkbox"][role="switch"]::after { transition: none; } }
+.spage-runs .where-title { display: none; }
+.spage-pin .pin-policy > h3:first-child { display: none; }
+/* The live view: dark until it has loaded; a line and a link when it cannot load (A4 F18). */
+.explorer-live-box { position: relative; background: var(--surface-2); border-radius: inherit; min-height: 260px; }
+.explorer-live-box .explorer-live-frame { background: var(--surface-2); opacity: 0; transition: opacity var(--t-base, 160ms) var(--e-std, ease); }
+.explorer-live-box.loaded .explorer-live-frame { opacity: 1; }
+.explorer-live-down { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 260px; padding: 16px; text-align: center; color: var(--muted); }
+.explorer-live-down p { margin: 0; font: 500 15px/22px var(--sans); color: var(--ink); }
+.explorer-live-down a { display: inline-flex; align-items: center; min-height: 44px; }

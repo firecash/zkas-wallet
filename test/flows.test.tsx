@@ -193,16 +193,19 @@ describe("onboarding", () => {
   it("offers create and restore when there is no wallet", async () => {
     current = base({ has_wallet: false, address: null });
     await mountApp();
-    expect(await screen.findByText(/Create new wallet/)).toBeInTheDocument();
-    expect(screen.getByText(/Import a recovery phrase/)).toBeInTheDocument();
+    expect(await screen.findByText(/Create a wallet/)).toBeInTheDocument();
+    // Restore is one tap away, in the "I already have a wallet" sheet (A2 3.3).
+    await userEvent.click(screen.getByRole("button", { name: /I already have a wallet/ }));
+    expect(await screen.findByText(/^Recovery phrase$/)).toBeInTheDocument();
   });
 
   it("import accepts a pasted seed and keeps it", async () => {
     const user = userEvent.setup();
     current = base({ has_wallet: false, address: null });
     await mountApp();
-    await user.click(await screen.findByText(/Import a recovery phrase/));
-    const box = await screen.findByPlaceholderText(/12-word phrase, or a 64-character code/i);
+    await user.click(await screen.findByRole("button", { name: /I already have a wallet/ }));
+    await user.click(await screen.findByRole("button", { name: /^Recovery phrase/ }));
+    const box = await screen.findByPlaceholderText(/12 words, or an older 64-character code/i);
     const seed = "ab".repeat(32);
     await user.click(box);
     await user.paste(seed);

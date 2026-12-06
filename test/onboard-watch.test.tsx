@@ -98,17 +98,27 @@ beforeEach(() => {
   vi.useRealTimers();
 });
 
+async function openWatch(pick = true) {
+  await userEvent.click(await screen.findByRole("button", { name: /I already have a wallet/i }, { timeout: 8000 }));
+  if (pick) await userEvent.click(await screen.findByRole("button", { name: /View-only key/i }));
+  else await screen.findByRole("button", { name: /View-only key/i });
+}
+
 describe("the welcome screen", () => {
+  // B3 (A2 3.3): the welcome screen is Create or "I already have a wallet", which opens one
+  // sheet with the three ways in: recovery phrase, backup file, view-only key.
   it("offers watching alongside creating and importing", async () => {
     await mountApp();
-    expect(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Create new wallet|Connecting/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Import a recovery phrase/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Create a wallet|Connecting/i }, { timeout: 8000 })).toBeInTheDocument();
+    await openWatch(false);
+    expect(screen.getByRole("button", { name: /View-only key/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Recovery phrase/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Backup file/i })).toBeInTheDocument();
   });
 
   it("takes a view key and starts watching", async () => {
     await mountApp();
-    await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
+    await openWatch();
     await userEvent.type(screen.getByPlaceholderText(/paste the view-only key/i), FVK);
     await userEvent.click(screen.getByRole("button", { name: /Watch this wallet/i }));
     expect(adopt).toHaveBeenCalledWith(FVK, 0);
@@ -116,7 +126,7 @@ describe("the welcome screen", () => {
 
   it("accepts the whole sharing link, with its birthday", async () => {
     await mountApp();
-    await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
+    await openWatch();
     const box = screen.getByPlaceholderText(/paste the view-only key/i);
     await userEvent.click(box);
     await userEvent.paste(`https://wallet.zkas.info/#/watch?key=${FVK}&b=4242`);
@@ -126,7 +136,7 @@ describe("the welcome screen", () => {
 
   it("refuses a seed instead of a view key, and registers nothing", async () => {
     await mountApp();
-    await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
+    await openWatch();
     await userEvent.type(screen.getByPlaceholderText(/paste the view-only key/i), SEED);
     await userEvent.click(screen.getByRole("button", { name: /Watch this wallet/i }));
     expect(await screen.findByText(/not a view-only key/i)).toBeInTheDocument();
@@ -135,7 +145,7 @@ describe("the welcome screen", () => {
 
   it("warns what a view key discloses", async () => {
     await mountApp();
-    await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
-    expect(screen.getByText(/every amount and memo/i)).toBeInTheDocument();
+    await openWatch();
+    expect(screen.getByText(/shows every payment of that wallet/i)).toBeInTheDocument();
   });
 });

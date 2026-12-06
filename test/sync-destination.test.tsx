@@ -121,7 +121,8 @@ describe("before a wallet exists", () => {
 
   it("repeats it where a view key is adopted (that registers a key too)", async () => {
     await mountFresh();
-    await userEvent.click(await screen.findByRole("button", { name: /Watch a wallet/i }, { timeout: 8000 }));
+    await userEvent.click(await screen.findByRole("button", { name: /I already have a wallet/i }, { timeout: 8000 }));
+    await userEvent.click(await screen.findByRole("button", { name: /View-only key/i }));
     expect(await screen.findByText(/^Runs on the ZKas wallet service$/)).toBeInTheDocument();
   });
 });

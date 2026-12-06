@@ -101,7 +101,7 @@ const TABLE: [number, string, string][] = [
   [42, "about", "<AboutCard />"],
   [43, "-", "requestAmount"],
   [44, "-", "send.feeCustomShort"],
-  [45, "-", "onboard.advancedHeight"],
+  [45, "-", "onboard.advancedShort"],
   [46, "-", "vote"],
   [47, "-", 'path: "/node"'],
   [48, "-", "<Prewarm />"],

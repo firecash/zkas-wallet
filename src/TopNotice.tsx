@@ -34,7 +34,7 @@ function remember(id: string, value = String(Date.now())) {
   }
 }
 
-export type AppNotice = { id: string; body: ReactNode; text: string; dismiss: () => void; href?: string; hrefLabel?: string };
+export type AppNotice = { id: string; body: ReactNode; text: string; dismiss: () => void; href?: string; hrefLabel?: string; version?: string };
 
 /** The app notices that apply right now, most important first. */
 export function useAppNotices(hasWallet: boolean, statusKnown: boolean): AppNotice[] {
@@ -74,6 +74,7 @@ export function useAppNotices(hasWallet: boolean, statusKnown: boolean): AppNoti
     })()
       ? {
           id: "desktop-update",
+          version: update.version,
           text: t("desktopUpdateNotice.available", { version: update.version, current: APP_VERSION }),
           href: update.url,
           hrefLabel: t("desktopUpdateNotice.download"),
@@ -91,9 +92,11 @@ export function useAppNotices(hasWallet: boolean, statusKnown: boolean): AppNoti
       ? { id: "language", body: t("languagePicker.autoNotice", { name: languageName(lang) }), text: t("languagePicker.autoNotice", { name: languageName(lang) }), dismiss: done("language", () => void setLanguage(lang)) }
       : null,
     // iPhone: the Home Screen copy has its own storage. Said on both sides of the move.
-    web && statusKnown && isIosBrowser() && iosStandalone() !== hasWallet && !iosLegacy && !dismissedAt("ios-install")
+    // Only the installed copy with no wallet yet (A2 3.5 #4). The tab's side of the move is the
+    // Safari notice above, which already says "add it to your Home Screen".
+    web && statusKnown && isIosBrowser() && iosStandalone() && !hasWallet && !iosLegacy && !dismissedAt("ios-install")
       ? (() => {
-          const text = iosStandalone() ? t("iosInstallNotice.installedCopy") : t("iosInstallNotice.beforeInstall");
+          const text = t("iosInstallNotice.installedCopy");
           return { id: "ios-install", body: text, text, dismiss: done("ios-install") };
         })()
       : null,

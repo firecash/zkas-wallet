@@ -227,7 +227,7 @@
   },
   "autoConsolidationCard": {
     "title": "Automatic consolidation",
-    "intro": "Occasionally merges your oldest coins in the background so a payment always fits. Each merge costs a small fee. Turn it off to merge yourself with <b>Consolidate</b> instead.",
+    "intro": "Combines small coins now and then so a payment always fits. Each time costs a small fee.",
     "turnOff": "Turn automatic consolidation off",
     "turnOn": "Turn automatic consolidation on",
     "offNote": "Off. A large payment may need splitting until you merge with <b>Consolidate</b>."
@@ -321,7 +321,7 @@
     "turnOff": "Turn off app lock",
     "onNotePin": "<b>On.</b> Every wallet's key on this device is encrypted, and the app asks for your PIN to open. It re-locks itself after a few minutes in the background.",
     "onNotePassphrase": "<b>On.</b> Every wallet's key on this device is encrypted, and the app asks for your passphrase to open. It re-locks itself after a few minutes in the background.",
-    "offIntro": "Your wallet keys are stored on this device <b>unencrypted</b>. Turn on a PIN or passphrase and every one of them is encrypted at rest, and the app asks for it on open. Then someone holding this device, or a backup of its data, cannot spend from it.",
+    "offIntro": "Without a lock, anyone holding this device can spend.",
     "setSecret": "Set a PIN or passphrase",
     "nothingToLock": "There is no key on this device to lock yet. A watch-only wallet holds only a view-only key. Create or import a wallet first.",
     "lockAfterLabel": "Lock after (seconds)",
@@ -434,9 +434,9 @@
     "retryHint": "If retrying does not help, the public wallet service above needs nothing running on this computer. You can switch back to running it here later, from Network source."
   },
   "setup": {
-    "title": "Can't reach the wallet service",
+    "title": "Cannot connect",
     "nativeDown": "The wallet service isn't responding. Check your connection and try again shortly. Your funds are safe on the network.",
-    "hostedDown": "The wallet service is not responding right now. There is nothing for you to run or fix; it usually comes back on its own.",
+    "hostedDown": "Your money is safe. The ZKas wallet service is not answering; it usually returns in a few minutes.",
     "privacyNote": "Your spending key is on this device either way. It is never sent to the service. What running your own <code>zkas-walletd</code> changes is <b>privacy</b>: the hosted service can see which wallet is asking about which blocks, and your own daemon sees only what you already know.",
     "nativeTransports": "The installed app accepts HTTPS and plain HTTP LAN addresses.",
     "webTransports": "The web wallet requires an HTTPS wallet-service URL.",
@@ -446,7 +446,7 @@
     "safeOnChain": "Your coins are safe on the network. Only the app's way of reading them is affected.",
     "lastBalance": "Last confirmed balance",
     "retry": "Try again",
-    "advanced": "Connect to a different wallet service",
+    "advanced": "Change where your wallet runs",
     "restartEngine": "Restart the on-device engine",
     "titleTokenRejected": "The wallet service rejected this wallet"
   },
@@ -457,8 +457,8 @@
     "turnOff": "Turn anonymous sends off"
   },
   "backgroundPermission": {
-    "title": "Let the wallet sync in the background?",
-    "body": "This phone is now running the wallet itself. Android puts sleeping apps on its own schedule, so without this the wallet can fall hours behind and the next time you open it you will wait for it to catch up. Allowing it lets the wallet wake about every 15 minutes to stay current. You can change this later in Android settings.",
+    "title": "Stay up to date in the background?",
+    "body": "The wallet checks for payments about every 15 minutes, so it is ready when you open it. Uses a little battery.",
     "enable": "Allow",
     "later": "Not now",
     "never": "Don't ask again",

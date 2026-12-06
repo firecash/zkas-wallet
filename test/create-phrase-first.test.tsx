@@ -94,19 +94,28 @@ async function mountApp() {
   return render(<ToastHost><App /></ToastHost>);
 }
 
-/** Read the words, pass the quiz, and press "Confirm & open wallet". */
-async function passQuiz() {
-  await userEvent.click(screen.getByRole("button", { name: /Tap to reveal/i }));
-  await userEvent.click(screen.getByRole("button", { name: /I've written it down/i }));
-  await screen.findByText(/Check your backup/i);
+/** Read the words, pass the two-word check, and press Done. */
+async function passQuiz(revealFirst = true) {
+  if (revealFirst) await userEvent.click(screen.getByRole("button", { name: /Tap to reveal/i }));
+  await userEvent.click(screen.getByRole("button", { name: /I wrote them down/i }));
+  await screen.findByText(/Check two words/i);
   const labels = Array.from(document.querySelectorAll("label")).filter((l) => /^Word #\d+/.test(l.textContent ?? ""));
+  expect(labels).toHaveLength(2);
   for (const l of labels) {
     const n = Number((l.textContent ?? "").match(/\d+/)![0]);
     const choices = l.nextElementSibling!;
     const btn = Array.from(choices.querySelectorAll("button")).find((b) => b.textContent === WORDS[n - 1])!;
     fireEvent.click(btn);
   }
-  await userEvent.click(screen.getByRole("button", { name: /Confirm & open wallet/i }));
+  await userEvent.click(screen.getByRole("button", { name: /^Done$/i }));
+}
+
+/** A Safari tab on an iPhone (storage may be erased after 7 days unused). */
+function asSafariTab(on: boolean) {
+  Object.defineProperty(navigator, "userAgent", {
+    configurable: true,
+    get: () => (on ? "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" : "Mozilla/5.0 (X11; Linux x86_64) jsdom"),
+  });
 }
 
 beforeEach(() => {
@@ -120,57 +129,94 @@ beforeEach(() => {
   vi.useRealTimers();
 });
 
-describe("create: the phrase first, the registration behind it", () => {
-  it("shows the phrase while the registration is still in flight, and opens once it lands", async () => {
+// B3 (A2 3.3, owner decision): one tap creates and opens the wallet; the backup is a notice that
+// cannot be dismissed and is REQUIRED before Receive first shows the address. A Safari tab on an
+// iPhone keeps the phrase screen first (7-day erase risk).
+describe("create: one tap, the backup owed before the first Receive", () => {
+  it("opens the wallet once the registration lands, with no phrase screen; the backup is pending", async () => {
+    asSafariTab(false);
     await mountApp();
-    const create = await screen.findByRole("button", { name: /Create new wallet/i }, { timeout: 8000 });
+    const create = await screen.findByRole("button", { name: /Create a wallet/i }, { timeout: 8000 });
     await waitFor(() => expect(create).toBeEnabled());
     await userEvent.click(create);
-    // The phrase is up although /watch has not answered.
+    expect(watch).toHaveBeenCalledTimes(1);
+    // Born at the tip a poll read moments ago; the key is on the device before the registration.
+    expect(watch.mock.calls[0][1]).toBe(TIP);
+    expect(Object.keys(localStorage).some((k) => k.startsWith("device_seed_"))).toBe(true);
+    // No phrase screen.
+    expect(screen.queryByRole("button", { name: /Tap to reveal/i })).toBeNull();
+    // Pending from before the registration answers (a page closed meanwhile still owes it).
+    expect(Object.keys(localStorage).filter((k) => k.startsWith("backup_pending"))).toHaveLength(1);
+    resolveWatch!({ address: ADDRESS });
+    // The wallet: a notice that cannot be dismissed.
+    const notice = await screen.findByText("Back up your recovery phrase", undefined, { timeout: 8000 });
+    const box = notice.closest(".home-notice")!;
+    expect(box.querySelector(".topnotice-x")).toBeNull();
+  });
+
+  it("Receive asks for the backup instead of showing the address until it is done", async () => {
+    asSafariTab(false);
+    await mountApp();
+    const create = await screen.findByRole("button", { name: /Create a wallet/i }, { timeout: 8000 });
+    await waitFor(() => expect(create).toBeEnabled());
+    await userEvent.click(create);
+    resolveWatch!({ address: ADDRESS });
+    await userEvent.click(await screen.findByRole("button", { name: "Receive ZKAS" }, { timeout: 8000 }));
+    expect(await screen.findByText("Back up your recovery phrase first")).toBeInTheDocument();
+    expect(document.querySelector(".receive .addr-groups")).toBeNull();
+    // Back up from there: the words at once (opened on purpose), two to check.
+    await userEvent.click(screen.getByRole("button", { name: /^Back up$/ }));
+    await screen.findByText(/I wrote them down/i, undefined, { timeout: 8000 });
+    await passQuiz(false);
+    await waitFor(() => expect(Object.keys(localStorage).filter((k) => k.startsWith("backup_pending"))).toEqual([]));
+    await waitFor(() => expect(document.querySelector(".receive .addr-groups")?.textContent).toBe(ADDRESS), { timeout: 8000 });
+  });
+
+  it("a failed registration rolls everything back and says so on the welcome screen", async () => {
+    asSafariTab(false);
+    await mountApp();
+    const create = await screen.findByRole("button", { name: /Create a wallet/i }, { timeout: 8000 });
+    await waitFor(() => expect(create).toBeEnabled());
+    await userEvent.click(create);
+    rejectWatch!(new Error("service refused"));
+    expect(await screen.findByText(/service refused/i, undefined, { timeout: 8000 })).toBeInTheDocument();
+    expect(Object.keys(localStorage).filter((k) => k.startsWith("device_seed_"))).toEqual([]);
+    expect(localStorage.getItem("device_mnemonic")).toBeNull();
+    expect(Object.keys(localStorage).filter((k) => k.startsWith("backup_pending"))).toEqual([]);
+    expect(screen.getByRole("button", { name: /Create a wallet/i })).toBeInTheDocument();
+  });
+});
+
+describe("create in a Safari tab on an iPhone: the phrase first, the registration behind it", () => {
+  it("shows the phrase while the registration is still in flight, and opens once it lands", async () => {
+    asSafariTab(true);
+    await mountApp();
+    const create = await screen.findByRole("button", { name: /Create a wallet/i }, { timeout: 8000 });
+    await waitFor(() => expect(create).toBeEnabled());
+    await userEvent.click(create);
     expect(await screen.findByRole("button", { name: /Tap to reveal/i })).toBeInTheDocument();
     expect(watch).toHaveBeenCalledTimes(1);
-    expect(resolveWatch).not.toBeNull();
-    // Born at the tip a poll read moments ago.
-    expect(watch.mock.calls[0][1]).toBe(TIP);
-    // The seed is on the device before the registration (the order that keeps a registered
-    // wallet from ever lacking its key).
-    expect(Object.keys(localStorage).some((k) => k.startsWith("device_seed_"))).toBe(true);
-
     await passQuiz();
-    // Still registering: the button says so and the backup screen stays.
     expect(await screen.findByRole("button", { name: /Finishing setting up your wallet/i })).toBeDisabled();
-    expect(screen.getByText(/Check your backup/i)).toBeInTheDocument();
-
     resolveWatch!({ address: ADDRESS });
-    await waitFor(() => expect(screen.queryByText(/Check your backup/i)).not.toBeInTheDocument(), { timeout: 8000 });
-    // A new wallet with nothing in it: ready to receive, not "Finishing up".
+    await waitFor(() => expect(screen.queryByText(/Check two words/i)).not.toBeInTheDocument(), { timeout: 8000 });
     expect(await screen.findByText(/Ready to receive/i, undefined, { timeout: 8000 })).toBeInTheDocument();
+    asSafariTab(false);
   });
 
-  it("opens at once when the registration finished while the phrase was being written down", async () => {
+  it("a failed registration rolls everything back; Start again returns to the welcome screen", async () => {
+    asSafariTab(true);
     await mountApp();
-    const create = await screen.findByRole("button", { name: /Create new wallet/i }, { timeout: 8000 });
-    await waitFor(() => expect(create).toBeEnabled());
-    await userEvent.click(create);
-    await screen.findByRole("button", { name: /Tap to reveal/i });
-    resolveWatch!({ address: ADDRESS });
-    await passQuiz();
-    await waitFor(() => expect(screen.queryByText(/Check your backup/i)).not.toBeInTheDocument(), { timeout: 8000 });
-  });
-
-  it("a failed registration rolls everything back and says so; Start again returns to the welcome screen", async () => {
-    await mountApp();
-    const create = await screen.findByRole("button", { name: /Create new wallet/i }, { timeout: 8000 });
+    const create = await screen.findByRole("button", { name: /Create a wallet/i }, { timeout: 8000 });
     await waitFor(() => expect(create).toBeEnabled());
     await userEvent.click(create);
     await screen.findByRole("button", { name: /Tap to reveal/i });
     rejectWatch!(new Error("service refused"));
     expect(await screen.findByText(/Your wallet could not be set up/i)).toBeInTheDocument();
-    // Rolled back: no key, no phrase, no backup reminder left on the device.
     expect(Object.keys(localStorage).filter((k) => k.startsWith("device_seed_"))).toEqual([]);
-    expect(localStorage.getItem("device_mnemonic")).toBeNull();
     expect(Object.keys(localStorage).filter((k) => k.startsWith("backup_pending"))).toEqual([]);
     await userEvent.click(screen.getByRole("button", { name: /Start again/i }));
-    expect(await screen.findByRole("button", { name: /Create new wallet/i }, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Create a wallet/i }, { timeout: 8000 })).toBeInTheDocument();
+    asSafariTab(false);
   });
 });
