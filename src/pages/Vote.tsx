@@ -603,7 +603,11 @@ function OtherCounters({ poll }: { poll: Poll }) {
     let live = true;
     const ask = () => void checkCount(poll.id).then((c) => live && setCheck(c)).catch(() => undefined);
     ask();
-    const timer = window.setInterval(ask, 300_000);
+    // Not while the app is hidden: each answer lists every ballot, which is data and battery
+    // spent on a screen nobody is looking at. The next tick after it is shown asks again.
+    const timer = window.setInterval(() => {
+      if (!document.hidden) ask();
+    }, 300_000);
     return () => {
       live = false;
       clearInterval(timer);
