@@ -4,6 +4,17 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc34 — 2026-12-07
+
+Engine: zkas-rusty `be9d91b0` (rc33's engine; builds on Windows). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33.
+
+- **Every screen scrolls again.** In rc33 Home, Explore and Services did not scroll on phones (caused by rc33's own page layout change). A sheet now closes with its screen, and View on explorer closes the payment sheet.
+- **ZKas against Zcash is back on phones** under the live view in Explore.
+- **Clear of the status bar.** On Android 15 the wallet sits between the clock line and the navigation bar, so close buttons no longer land on the battery line, and the keyboard no longer covers fields.
+- **Your language from the first screen.** The wallet opens in the phone's language instead of English and then redrawing; more phone language settings are recognised; the fingerprint prompt, backup restore errors and Android notifications follow your language.
+- **Chat on phones.** Room tabs show their names, the message you tap for reply or reaction stays in place instead of showing twice, and in Arabic, Persian and Urdu the reaction bar stays on screen.
+- The bottom bar no longer keeps the last tapped tab lit.
+
 ## 1.0.52-rc33 — 2026-12-07
 
 Engine: zkas-rusty `e52bdbac` (fast restore stays on after a failed check, faster phone sync, a new wallet can spend in seconds, delete route, private logs). Signer: zkas-signer `2f3a582` (refuses an address from another network).

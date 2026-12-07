@@ -8,8 +8,8 @@ Three ready-made pieces do the cryptography. You write HTTP calls.
 
 | Piece | Role | Where |
 |---|---|---|
-| **`zkas-signer`** (WASM, and a native library for Android/iOS) | keys on the device: recovery phrase, address, viewing key, and **verify + sign** a payment | [`zkas-group/zkas-signer`](https://zkas.info/code/signer) · prebuilt WASM in this repo at [`src/signer/`](../src/signer) |
-| **`@zkas/sdk`** (npm) | typed client: status, watch-only registration, balance, history, the deposit journal, request status, and the whole verified send flow with multi-transaction chunking and progress | [`zkas-group/zkas-sdk`](https://zkas.info/code/sdk) |
+| **`zkas-signer`** (WASM, and a native library for Android/iOS) | keys on the device: recovery phrase, address, viewing key, and **verify + sign** a payment | [`zkas-signer`](https://zkas.info/code/signer) · prebuilt WASM in this repo at [`src/signer/`](../src/signer) |
+| **`@zkas/sdk`** (npm) | typed client: status, watch-only registration, balance, history, the deposit journal, request status, and the whole verified send flow with multi-transaction chunking and progress | [`zkas-sdk`](https://zkas.info/code/sdk) |
 | **`zkas-walletd`** | the daemon that scans, proves and broadcasts: hosted by us, self-hosted, or embedded in your app | [`zkas-rusty`](https://zkas.info/code/rusty), [`docs/WALLETD.md`](https://zkas.info/code/rusty/tree/main/docs/WALLETD.md) |
 
 **Trust model in one line.** The daemon holds a **viewing key** (it can watch and build
@@ -334,7 +334,7 @@ acceptance), `pending`, or `returned_or_settled`.
 
 ## Run the daemon on the device
 
-`zkas-walletd-mobile` (in `zkas-group/zkas-signer`, next to `mobile/`) runs the same
+`zkas-walletd-mobile` (in `zkas-signer`, next to `mobile/`) runs the same
 `zkas-walletd` inside your process on a loopback port. Everything after that is the REST
 API above; only `baseUrl` changes.
 
