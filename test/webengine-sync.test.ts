@@ -538,3 +538,19 @@ describe("browser sync loop", () => {
     expect(order.slice(0, 2)).toEqual(["saved", "ingest"]);
   });
 });
+
+describe("where a browser wallet starts (owner ledger: start check < not <=)", () => {
+  it("a wallet born exactly on a segment boundary starts in the segment before it", async () => {
+    let startFrom = "";
+    const t = deps({ birthday: 100, create: (fr: string) => { startFrom = fr; return new FakeEngine(0); } });
+    await runSync(t.d).catch(() => undefined);
+    expect(JSON.parse(startFrom).daa).toBe(0);
+  });
+
+  it("a wallet born inside a segment starts at that segment", async () => {
+    let startFrom = "";
+    const t = deps({ birthday: 150, create: (fr: string) => { startFrom = fr; return new FakeEngine(100); } });
+    await runSync(t.d).catch(() => undefined);
+    expect(JSON.parse(startFrom).daa).toBe(100);
+  });
+});

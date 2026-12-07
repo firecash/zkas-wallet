@@ -527,7 +527,10 @@ async function runSyncInner(d: SyncDeps, ctl: { done: boolean; wake: null | (() 
     }
   }
   if (!eng) {
-    const start = [...segs].reverse().find((s) => s.from.daa <= d.birthday) ?? segs[0];
+    // Strictly below the birthday, as the phone engine's `files_start` does: a boundary's
+    // frontier already holds the block at its own DAA, so a wallet born exactly on a boundary
+    // must start one segment earlier or the notes of that block are never seen.
+    const start = [...segs].reverse().find((s) => s.from.daa < d.birthday) ?? segs[0];
     eng = d.create(JSON.stringify(start.from), BigInt(d.birthday));
   }
   d.onEngine?.(eng);
