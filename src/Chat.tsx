@@ -22,7 +22,7 @@ import {
 } from "react";
 import { screenPortal } from "./lib/screenPortal";
 import { useTranslation } from "react-i18next";
-import i18n from "./i18n";
+import i18n, { formatDate } from "./i18n";
 import { getDeviceSeed } from "./lib/deviceseed";
 import { loadSentDms, recordSentDm } from "./lib/dmlog";
 import { cursor, loadDms, loadRoom, migrateSentDmLog, oldestHeld, roomCount, saveDm, saveNotes, setCursor, type StoredDm } from "./lib/chatstore";
@@ -144,10 +144,8 @@ function dayLabel(unix: number, today: string, yesterday: string): string {
   const y = new Date(now);
   y.setDate(y.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return yesterday;
-  return d.toLocaleDateString(
-    undefined,
-    d.getFullYear() === now.getFullYear() ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" },
-  );
+  // In the app's language, not the device's: a German phone set to English said "7. Dezember".
+  return formatDate(d, d.getFullYear() === now.getFullYear() ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
 }
 
 /** Which way a message reads.
@@ -169,7 +167,7 @@ function dirOf(text: string): "rtl" | "ltr" {
 }
 
 function hhmm(unix: number): string {
-  return new Date(unix * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return formatDate(unix * 1000, { hour: "2-digit", minute: "2-digit" });
 }
 
 /** A per-author name colour, the way group chats everywhere tint names. The hue
@@ -2002,7 +2000,7 @@ export function ChatScreen({
                     <span className="chat-dm-top">
                       <b dir="auto">{who.name || t("chat.anon")}</b>
                       <span className="chat-fp">·{who.fingerprint}</span>
-                      {last && <time>{new Date(last.created_at * 1000).toLocaleDateString()}</time>}
+                      {last && <time>{formatDate(last.created_at * 1000, { dateStyle: "short" })}</time>}
                     </span>
                     <span className="chat-dm-last" dir="auto">{last?.content ?? ""}</span>
                   </span>

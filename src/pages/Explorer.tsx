@@ -6,7 +6,7 @@ import { SkeletonRows } from "../components/Skeleton";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { clearnetAllowed, onionBase } from "../lib/privacy";
 import { useTranslation } from "react-i18next";
-import i18n from "../i18n";
+import i18n, { formatDate } from "../i18n";
 import {
   explorerApi,
   type BlockdagInfo,
@@ -360,7 +360,7 @@ function BlockView({ id }: { id: string }) {
             <div className="metric"><span title={t("blockView.chainBlock")}>{t("blockView.chainBlock")}</span><strong>{block.verboseData.isChainBlock ? t("blockView.yes") : t("blockView.no")}</strong></div>
           </div>
           <section className="control-card">
-            <div className="detail-row"><span className="k">{t("blockView.timestamp")}</span><span className="v">{new Date(block.header.timestamp).toLocaleString()}</span></div>
+            <div className="detail-row"><span className="k">{t("blockView.timestamp")}</span><span className="v">{formatDate(new Date(block.header.timestamp))}</span></div>
             <div className="detail-row"><span className="k">{t("blockView.difficulty")}</span><span className="v mono">{block.verboseData.difficulty.toPrecision(8)}</span></div>
             <div className="detail-row"><span className="k">{t("blockView.selectedParent")}</span><button className="text-button mono v" onClick={() => navigate(`/explore/block/${block.verboseData.selectedParentHash}`)}>{short(block.verboseData.selectedParentHash, 12)}</button></div>
             <div className="detail-row"><span className="k">{t("blockView.nonce")}</span><span className="v mono">{block.header.nonce}</span></div>
@@ -421,7 +421,7 @@ function TransactionView({ id }: { id: string }) {
           {tx.accepting_block_hash && (
             <section className="control-card">
               <div className="detail-row"><span className="k">{t("transactionView.acceptedIn")}</span><button className="text-button mono v" onClick={() => navigate(`/explore/block/${tx.accepting_block_hash}`)}>{short(tx.accepting_block_hash, 12)}</button></div>
-              <div className="detail-row"><span className="k">{t("transactionView.time")}</span><span className="v">{new Date(tx.block_time).toLocaleString()}</span></div>
+              <div className="detail-row"><span className="k">{t("transactionView.time")}</span><span className="v">{formatDate(new Date(tx.block_time))}</span></div>
               <div className="detail-row"><span className="k">{t("transactionView.visibility")}</span><span className="v">{t("transactionView.hidden")}</span></div>
             </section>
           )}

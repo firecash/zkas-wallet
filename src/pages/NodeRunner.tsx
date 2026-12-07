@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { screenPortal } from "../lib/screenPortal";
 import { Archive, Database, Pickaxe, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import i18n from "../i18n";
+import i18n, { formatAmount, formatNumber, formatPercent } from "../i18n";
 import { initDesktop, isDesktop } from "../desktop";
 import { switchRunMode } from "../runmode";
 import { ServiceLogsDialog } from "../components/ServiceLogsDialog";
@@ -25,7 +25,7 @@ function formatBytes(value: number): string {
 }
 
 function formatCount(value: number | null): string {
-  return value == null ? "—" : value.toLocaleString();
+  return value == null ? "—" : formatNumber(value);
 }
 
 function presetLabel(preset: NodePreset | undefined): string {
@@ -245,9 +245,9 @@ export function NodeRunner() {
     // point of view: on a first sync the block count does not move for the whole backfill
     // (bodies wait for it), so a bare percentage reads as a stuck sync.
     const filling = node.history_complete === false;
-    const fillingLabel = node.history_from_daa != null ? t("nodeRunner.fillingFrom", { daa: node.history_from_daa.toLocaleString() }) : t("nodeRunner.filling");
+    const fillingLabel = node.history_from_daa != null ? t("nodeRunner.fillingFrom", { daa: formatNumber(node.history_from_daa) }) : t("nodeRunner.filling");
     if (node.is_synced === true) return filling ? fillingLabel : t("nodeRunner.synced");
-    if (node.sync_progress != null) return filling ? t("nodeRunner.syncingPctFilling", { pct: node.sync_progress.toFixed(1) }) : t("nodeRunner.syncingPct", { pct: node.sync_progress.toFixed(1) });
+    if (node.sync_progress != null) return filling ? t("nodeRunner.syncingPctFilling", { pct: formatAmount(node.sync_progress.toFixed(1)) }) : t("nodeRunner.syncingPct", { pct: formatAmount(node.sync_progress.toFixed(1)) });
     return filling ? fillingLabel : t("nodeRunner.starting");
   }, [node, t]);
   // `false` gates the attach; unknown (older backend / node did not answer) keeps
@@ -390,7 +390,7 @@ export function NodeRunner() {
       <section className="control-card compact-card">
         <div className="card-title-row"><div><h2>{t("nodeRunner.walletConnection")}</h2><p>{t("nodeRunner.walletSeparate")}</p></div><span className={`status-pill ${walletd?.running && walletd.node_connected ? "good" : "off"}`} title={walletConnectionLabel}>{walletConnectionLabel}</span></div>
         <div className="metric-grid three">
-          <Metric label={t("nodeRunner.metricWalletScan")} value={walletd?.scanning_progress == null ? "—" : `${walletd.scanning_progress.toFixed(1)}%`} />
+          <Metric label={t("nodeRunner.metricWalletScan")} value={walletd?.scanning_progress == null ? "—" : formatPercent(walletd.scanning_progress, 1)} />
           <Metric label={t("nodeRunner.metricBalance")} value={walletd?.balance == null ? "—" : t("nodeRunner.balanceZkas", { balance: walletd.balance })} />
           <Metric label={t("nodeRunner.metricRpc")} value={walletd?.node_rpc ?? "—"} />
         </div>
@@ -408,11 +408,11 @@ export function NodeRunner() {
           <p className="inline-warning">
             {node?.is_synced === true
               ? t("nodeRunner.fillingSynced", {
-                from: node?.history_from_daa != null ? t("nodeRunner.currentlyFromDaa", { daa: node.history_from_daa.toLocaleString() }) : "",
+                from: node?.history_from_daa != null ? t("nodeRunner.currentlyFromDaa", { daa: formatNumber(node.history_from_daa) }) : "",
                 source: walletd?.node_source === "custom" ? t("nodeRunner.yourExistingNode") : t("nodeRunner.thePublicNode"),
               })
               : t("nodeRunner.fillingSyncing", {
-                from: node?.history_from_daa != null ? t("nodeRunner.currentlyFromDaa", { daa: node.history_from_daa.toLocaleString() }) : "",
+                from: node?.history_from_daa != null ? t("nodeRunner.currentlyFromDaa", { daa: formatNumber(node.history_from_daa) }) : "",
                 source: walletd?.node_source === "custom" ? t("nodeRunner.yourExistingNode") : t("nodeRunner.thePublicNode"),
               })}
           </p>

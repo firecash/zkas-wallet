@@ -8,6 +8,7 @@ import { looksLikeAddress, looksLikeKaspaAddress } from "../lib/utils";
 // weaker local copy, after looksLikeAddress, parsePaymentUri and shortAddr.
 import { ArrowUpRight, Check, ChevronDown, Copy, Cpu, ExternalLink, Globe2, Network, Square, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatNumber, formatPercent } from "../i18n";
 import { api, loadStatusCache } from "../api";
 import { kaspaNodeProfiles, miningNodeProfiles } from "../connection-profiles";
 import { isDesktop } from "../desktop";
@@ -365,7 +366,7 @@ export function Mining() {
           {busy === "start" && progress && (
             <div className="download-line">
               <span>{progress.component} · {progress.phase}</span>
-              {downloadPercent != null && <><b>{downloadPercent}%</b><i><span style={{ transform: `scaleX(${downloadPercent / 100})` }} /></i></>}
+              {downloadPercent != null && <><b>{formatPercent(downloadPercent, 0)}</b><i><span style={{ transform: `scaleX(${downloadPercent / 100})` }} /></i></>}
             </div>
           )}
         </section>
@@ -483,9 +484,9 @@ export function Mining() {
           <Metric label={t("mining.metricBridge")} value={live ? t("mining.running") : t("mining.stopped")} />
           <Metric label={t("mining.metricZkasNode")} value={nodeLabel} />
           <Metric label={t("mining.metricAsics")} value={String(status?.active_workers ?? 0)} />
-          <Metric label={t("mining.metricAccepted")} value={(status?.shares_accepted ?? 0).toLocaleString()} />
-          <Metric label={t("mining.metricZkasBlocks")} value={(status?.blocks_found ?? 0).toLocaleString()} />
-          {mode === "dual" && <Metric label={t("mining.metricKasBlocks")} value={(status?.kas_blocks_found ?? 0).toLocaleString()} />}
+          <Metric label={t("mining.metricAccepted")} value={formatNumber(status?.shares_accepted ?? 0)} />
+          <Metric label={t("mining.metricZkasBlocks")} value={formatNumber(status?.blocks_found ?? 0)} />
+          {mode === "dual" && <Metric label={t("mining.metricKasBlocks")} value={formatNumber(status?.kas_blocks_found ?? 0)} />}
           <Metric label={t("mining.metricKaspaParent")} value={mode === "solo" ? t("mining.off") : status?.kaspa_rpc_connected ? status.kaspa_synced ? t("mining.nodeSynced") : t("mining.nodeSyncing") : status?.kaspa_node_running ? t("mining.nodeStarting") : t("mining.nodeStopped")} />
         </div>
         {node?.running && node.is_synced === false && <p className="inline-warning">{t("mining.nodeSyncingWarning")}</p>}

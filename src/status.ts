@@ -21,7 +21,7 @@
 //  3. No jargon. The user does not have a "commitment tree", they have coins. Words
 //     like rebuilding, warming, witness, anchor and 0-conf are ours, not theirs.
 
-import i18n from "./i18n";
+import i18n, { formatAmount } from "./i18n";
 
 /** Why a wallet the service could not open yet is still opening (walletd `loading_reason`). */
 export const LOADING_REASONS = ["node_slow", "node_behind", "node_history_short", "node_unverifiable", "checkpoint_io"] as const;
@@ -423,8 +423,8 @@ export function walletStatus(s: StatusInput): WalletStatusView {
       detail:
         counted != null
           ? waited
-            ? i18n.t("status.warmingCountedDetailWaited", { pct: counted.toFixed(1), waited })
-            : i18n.t("status.warmingCountedDetail", { pct: counted.toFixed(1) })
+            ? i18n.t("status.warmingCountedDetailWaited", { pct: formatAmount(counted.toFixed(1)), waited })
+            : i18n.t("status.warmingCountedDetail", { pct: formatAmount(counted.toFixed(1)) })
           : waited
             ? i18n.t("status.warmingDetailWaited", { waited })
             : i18n.t("status.warmingDetail"),
