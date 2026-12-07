@@ -14,6 +14,7 @@
 // and it carries the same wrong-entry wait.
 
 import { useId, useState } from "react";
+import { failureText } from "./lib/failure";
 import { useTranslation } from "react-i18next";
 import { LockThrottled, isLockEnabled, lockKind, unlock } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
@@ -54,7 +55,7 @@ export function TypedLockGate({ intro, onVerified, onCancel, autoFocus, busyRef 
       }
     } catch (e) {
       // LockThrottled: nothing was checked, and the countdown says how long.
-      if (!(e instanceof LockThrottled)) setErr(String((e as Error)?.message ?? e));
+      if (!(e instanceof LockThrottled)) setErr(failureText(e));
     } finally {
       if (busyRef) busyRef.current = false;
       setBusy(false);

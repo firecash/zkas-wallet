@@ -16,6 +16,7 @@
 /// window, oldest to newest, which is what "blocks per second over the last minute" means.
 
 import { elapsedSince } from "./elapsed";
+import i18n, { formatNumber } from "../i18n";
 
 /// One reading. `tip` is the chain's height as the DAEMON sees it, not as the node does — if
 /// the daemon's own view of the tip is stale, that is itself the bug, and recording the
@@ -158,24 +159,23 @@ export function lagOf(behind: number): number {
 /// `1,234` — thousands separated, because these are six- and seven-digit block heights and
 /// an unseparated one cannot be read at a glance.
 export function fmtCount(n: number): string {
-  return Math.round(n).toLocaleString("en-US");
+  return formatNumber(Math.round(n), { maximumFractionDigits: 0 });
 }
 
-/// A duration a person can act on: `45s`, `12m 30s`, `3h 05m`. Returns `—` for null so every
-/// caller does not need its own fallback.
+/// A duration a person can act on: `45 s`, `12 min 30 s`, `3 h 05 min`, in the app's language.
+/// Returns `—` for null so every caller does not need its own fallback.
 export function fmtDuration(secs: number | null): string {
   if (secs === null || !Number.isFinite(secs) || secs < 0) return "—";
   const s = Math.round(secs);
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
-  return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}m`;
+  if (s < 60) return i18n.t("syncUnits.secs", { s: fmtCount(s) });
+  if (s < 3600) return i18n.t("syncUnits.minSecs", { m: fmtCount(Math.floor(s / 60)), s: String(s % 60).padStart(2, "0") });
+  return i18n.t("syncUnits.hourMins", { h: fmtCount(Math.floor(s / 3600)), m: String(Math.floor((s % 3600) / 60)).padStart(2, "0") });
 }
 
-/// Blocks per second at a useful precision: `312 blk/s` reads better than `312.4176`, and
-/// below 10 the fraction is the whole story (`0.4 blk/s` vs `0 blk/s`).
+/// Blocks per second at a useful precision: `312 blocks/s` reads better than `312.4176`, and
+/// below 10 the fraction is the whole story (`0.4 blocks/s` vs `0 blocks/s`).
 export function fmtRate(blocksPerSec: number | null): string {
   if (blocksPerSec === null || !Number.isFinite(blocksPerSec)) return "—";
-  if (blocksPerSec <= 0) return "0 blk/s";
-  if (blocksPerSec < 10) return `${blocksPerSec.toFixed(1)} blk/s`;
-  return `${Math.round(blocksPerSec)} blk/s`;
+  const n = blocksPerSec <= 0 ? formatNumber(0) : blocksPerSec < 10 ? formatNumber(blocksPerSec, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : fmtCount(blocksPerSec);
+  return i18n.t("syncUnits.rate", { n });
 }

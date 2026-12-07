@@ -6,6 +6,7 @@
 // toast — the answer changes what this device holds and what its server scans.
 
 import { useState } from "react";
+import { failureText } from "./lib/failure";
 import { useTranslation } from "react-i18next";
 import { adoptViewKey, clearPendingViewKey, type PendingWatch } from "./lib/watchadopt";
 
@@ -22,7 +23,7 @@ export function ConfirmWatch({ pending, onDone }: { pending: PendingWatch; onDon
       clearPendingViewKey();
       location.reload();
     } catch (e) {
-      setError((e as Error)?.message ?? String(e));
+      setError(failureText(e));
       setBusy(false);
     }
   };

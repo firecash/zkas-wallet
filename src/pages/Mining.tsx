@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { failureText } from "../lib/failure";
 import { looksLikeAddress, looksLikeKaspaAddress } from "../lib/utils";
 /// The same shape WalletTools and Explorer already validate against.
 // No local address regex here. This file had its own — `/^(zkas|firecash):[a-z0-9]{50,100}$/i`
@@ -135,7 +136,7 @@ export function Mining() {
 
   useEffect(() => {
     if (!desktop) return;
-    refreshLocal().catch((e) => setError(e.message));
+    refreshLocal().catch((e) => setError(failureText(e)));
     desktopServices.localNetworkInfo()
       .then((info) => setLanIps(info.lan_ips?.length ? info.lan_ips : info.lan_ip ? [info.lan_ip] : []))
       .catch(() => undefined);
@@ -291,7 +292,7 @@ export function Mining() {
       setStage("");
       await refreshLocal();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(failureText(e));
       setStage("");
     } finally {
       setBusy(null);
@@ -305,7 +306,7 @@ export function Mining() {
       await desktopServices.stopMining();
       await refreshLocal();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(failureText(e));
     } finally {
       setBusy(null);
     }
@@ -498,7 +499,7 @@ export function Mining() {
 
       {mode === "solo" && <section className="control-card compact-card cpu-card">
         <button className="text-button disclosure" onClick={() => setShowCpu((value) => !value)}>{status?.cpu_miner_running ? t("mining.cpuTestMinerRunning") : t("mining.cpuTestMiner")}</button>
-        {showCpu && <div className="advanced-row"><p>{t("mining.cpuNote")}</p><label>{t("mining.threads")} <input className="control-input" type="number" min={1} max={256} value={cpuThreads} onChange={(event) => setCpuThreads(Number(event.target.value))} /></label><button className="btn ghost compact" disabled={busy !== null || !config?.components.zkas_miner || !walletAddress || !!status?.cpu_miner_running} onClick={() => { setBusy("cpu"); desktopServices.startCpuMiner(cpuThreads, walletAddress).then(refreshLocal).catch((e) => setError(e.message)).finally(() => setBusy(null)); }}>{t("mining.start")}</button><button className="btn ghost compact" disabled={!status?.cpu_miner_running} onClick={() => { setBusy("cpu"); desktopServices.stopCpuMiner().then(refreshLocal).finally(() => setBusy(null)); }}>{t("mining.stop")}</button></div>}
+        {showCpu && <div className="advanced-row"><p>{t("mining.cpuNote")}</p><label>{t("mining.threads")} <input className="control-input" type="number" min={1} max={256} value={cpuThreads} onChange={(event) => setCpuThreads(Number(event.target.value))} /></label><button className="btn ghost compact" disabled={busy !== null || !config?.components.zkas_miner || !walletAddress || !!status?.cpu_miner_running} onClick={() => { setBusy("cpu"); desktopServices.startCpuMiner(cpuThreads, walletAddress).then(refreshLocal).catch((e) => setError(failureText(e))).finally(() => setBusy(null)); }}>{t("mining.start")}</button><button className="btn ghost compact" disabled={!status?.cpu_miner_running} onClick={() => { setBusy("cpu"); desktopServices.stopCpuMiner().then(refreshLocal).finally(() => setBusy(null)); }}>{t("mining.stop")}</button></div>}
       </section>}
       {chooser && (
         <div className="modalwrap" onClick={() => busy === null && setChooser(false)}>

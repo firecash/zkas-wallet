@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { failureText } from "../lib/failure";
 import QRCode from "qrcode";
 import { useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -55,7 +56,7 @@ export function SelfHost() {
       setStatus(await desktopServices.selfHostStatus());
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     }
   }, []);
   useEffect(() => {
@@ -71,7 +72,7 @@ export function SelfHost() {
       await desktopServices.install({ zkas: true, bridge: false, kaspa: false });
       await refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy("");
     }
@@ -95,7 +96,7 @@ export function SelfHost() {
       }
       await refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy("");
     }
@@ -107,7 +108,7 @@ export function SelfHost() {
       await desktopServices.setAutostart(enabled);
       await refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy("");
     }
@@ -139,7 +140,7 @@ export function SelfHost() {
       setAccessEditing(false);
       await refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy("");
     }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { failureText } from "./lib/failure";
 import { useTranslation } from "react-i18next";
 import { formatAmount } from "./i18n";
 import { BadgeCheck, ShieldCheck, ShieldX } from "lucide-react";
@@ -47,7 +48,7 @@ export function ProvePayment({ row, onClose }: { row: ChainHistoryRow; onClose: 
       setProof(r.proofs[0] ?? null);
       if (!r.proofs.length) setErr(t("paymentProof.errNone"));
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -91,7 +92,7 @@ export function ProvePayment({ row, onClose }: { row: ChainHistoryRow; onClose: 
               onClick={() => {
                 void exportFile(`zkas-payment-proof-${proof.txid.slice(0, 8)}.json`, "application/json", shareable)
                   .then((o) => setErr(exportMessage(o, "proof.json")))
-                  .catch((e) => setErr((e as Error).message));
+                  .catch((e) => setErr(failureText(e)));
               }}
             >
               {t("paymentProof.saveFile")}
@@ -121,7 +122,7 @@ export function VerifyPayment() {
       const parsed = JSON.parse(text) as Proof;
       setVerdict(await api.verifyProof(parsed));
     } catch (e) {
-      setErr(e instanceof SyntaxError ? t("paymentProof.errNotJson") : (e as Error).message);
+      setErr(e instanceof SyntaxError ? t("paymentProof.errNotJson") : failureText(e));
     } finally {
       setBusy(false);
     }

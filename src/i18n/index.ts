@@ -174,7 +174,12 @@ export function languageName(code: string): string {
 /// Number/date formatting follows the UI language, not the OS locale, so a user who
 /// switched the app to Arabic gets Arabic digits and separators throughout.
 export function formatNumber(n: number, opts?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(currentLanguage(), opts).format(n);
+  // Western digits, as amounts are shown (Arabic, Persian and Urdu included).
+  try {
+    return new Intl.NumberFormat(currentLanguage(), { numberingSystem: "latn", ...opts }).format(n);
+  } catch {
+    return new Intl.NumberFormat("en", opts).format(n);
+  }
 }
 /// An amount for DISPLAY: grouped and separated the way the UI language writes numbers
 /// ("125,000.5" in English, "125.000,5" in German, "125 000,5" in Russian), always with

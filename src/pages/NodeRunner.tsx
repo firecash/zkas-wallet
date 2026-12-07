@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { failureText } from "../lib/failure";
 import { screenPortal } from "../lib/screenPortal";
 import { Archive, Database, Pickaxe, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
@@ -172,7 +173,7 @@ export function NodeRunner() {
       // after the supervisor had gone, with no error anywhere on screen. Numbers
       // nobody can refresh must not look current.
       setStale(true);
-      setError((e as Error)?.message || String(e));
+      setError(failureText(e));
       throw e;
     } finally {
       refreshInFlight.current = false;
@@ -182,7 +183,7 @@ export function NodeRunner() {
   useEffect(() => {
     if (!desktop) return;
     let alive = true;
-    refresh().catch((e) => alive && setError(e.message));
+    refresh().catch((e) => alive && setError(failureText(e)));
     // Polling pauses while the page is hidden (one poll the moment it comes back)
     // and relaxes to 5 s once the window has been out of focus for half a minute.
     let blurredAt: number | null = document.hasFocus() ? null : Date.now();
@@ -284,7 +285,7 @@ export function NodeRunner() {
       // error text — so nothing is hidden; it simply no longer claims the action failed.
       await refresh().catch(() => undefined);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(failureText(e));
     } finally {
       setBusy(null);
     }
@@ -374,7 +375,7 @@ export function NodeRunner() {
           <span><small>{t("nodeRunner.peerAccess")}</small><strong>{config?.settings.node_public_p2p ? t("nodeRunner.publicTcp", { port: MANAGED_ZKAS_P2P_PORT }) : t("nodeRunner.outboundOnly")}</strong></span>
           <span><small>{t("nodeRunner.rpc")}</small><strong>{config?.settings.node_lan_rpc ? t("nodeRunner.trustedLan", { port: MANAGED_ZKAS_RPC_PORT }) : t("nodeRunner.privateRpc", { addr: MANAGED_ZKAS_RPC })}</strong></span>
         </div>
-        {node?.error && node.running && <p className="inline-warning">{t("nodeRunner.rpcNotReady", { error: node.error })}</p>}
+        {node?.error && node.running && <p className="inline-warning">{t("nodeRunner.rpcNotReady", { error: failureText(node.error) })}</p>}
         {!node?.running && node?.last_exit && <p className="inline-warning">{t("nodeRunner.lastRun", { exit: node.last_exit })}</p>}
         <div className="control-actions">
           <button className="btn" disabled={!installed || updateAvailable || busy !== null || !!node?.running} onClick={openStartDialog}>
@@ -418,7 +419,7 @@ export function NodeRunner() {
           </p>
         )}
         {walletd?.running && walletd.node_connected === false && <p className="inline-warning">{t("nodeRunner.walletNotAnswering")}</p>}
-        {walletd?.error && <p className="inline-warning">{t("nodeRunner.walletEngineError", { error: walletd.error })}</p>}
+        {walletd?.error && <p className="inline-warning">{t("nodeRunner.walletEngineError", { error: failureText(walletd.error) })}</p>}
         {config?.settings.node_preset === "mining" && <p className="inline-warning">{t("nodeRunner.miningNeverOffered")}</p>}
       </section>
 

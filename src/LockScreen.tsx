@@ -56,7 +56,7 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       setConfirm("");
       onUnlocked();
     } catch (err) {
-      setError(String(err));
+      setError(failureText(err));
     } finally {
       setBusy(false);
     }
@@ -199,7 +199,7 @@ function RestoreFromBackup({ onDone, onCancel }: { onDone: () => void; onCancel:
       await restoreBackup(path.trim(), filePass, devicePass);
       onDone();
     } catch (err) {
-      setError(String(err));
+      setError(failureText(err));
     } finally {
       setBusy(false);
     }

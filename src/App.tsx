@@ -2,7 +2,7 @@ import { useTranslation, Trans } from "react-i18next";
 import { elapsedSince } from "./lib/elapsed";
 import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARGIN } from "./lib/syncrate";
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
-import i18n, { currentLanguage, formatAmount, formatDate, formatPercent, languageName } from "./i18n";
+import i18n, { currentLanguage, formatAmount, formatDate, formatNumber, formatPercent, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
 import { relativeDay } from "./historyGroups";
@@ -1463,7 +1463,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         // broadcasting a slow multi-part send can miss polls for longer than `flipAt`. The flag
         // is the send's own (lib/sendjob), not engineBusy, which only the phone engine reads here.
         if ((failedPolls.current >= flipAt || tokenRejected) && !sendInProgress()) {
-          setReachError((error as Error)?.message || String(error));
+          setReachError(failureText(error));
           setReachAuth(tokenRejected);
           setReachable(false);
         }
@@ -2560,8 +2560,8 @@ function RecoverHistoryDialog({
         <p className="subtle">
           {from
             ? days
-              ? t("recoverHistoryDialog.scanningFromDays", { from: from.toLocaleString(), count: days })
-              : t("recoverHistoryDialog.scanningFrom", { from: from.toLocaleString() })
+              ? t("recoverHistoryDialog.scanningFromDays", { from: fmtCount(from), count: days })
+              : t("recoverHistoryDialog.scanningFrom", { from: fmtCount(from) })
             : t("recoverHistoryDialog.scanningWhole")}
         </p>
         <div className="row">
@@ -2721,7 +2721,7 @@ function ConsolidateDialog({
       });
       successFeedback();
     } catch (cause) {
-      setError((cause as Error).message || String(cause));
+      setError(failureText(cause));
     } finally {
       setBusy(false);
       setEngineBusy(false);
@@ -3244,9 +3244,9 @@ function BalanceHero({
           ? t("status.serviceDownFull", { where: where || t("connectionButton.walletService") })
           : view.detail;
   const technical = [
-    view.progress ? t("balanceHero.blockOf", { scanned: view.progress.scanned.toLocaleString(), total: view.progress.total.toLocaleString() }) : "",
+    view.progress ? t("balanceHero.blockOf", { scanned: fmtCount(view.progress.scanned), total: fmtCount(view.progress.total) }) : "",
     rebuilding && !resumeFrom ? t("balanceHero.foundSoFar", { amount: noticeAmt(partialFc) }) : "",
-    resumeFrom ? t("balanceHero.resuming", { block: resumeFrom.scanned_blocks.toLocaleString() }) : "",
+    resumeFrom ? t("balanceHero.resuming", { block: fmtCount(resumeFrom.scanned_blocks) }) : "",
     problem ? (status.error ?? "") : "",
     unreachable && downError ? downError : "",
   ].filter(Boolean);
@@ -3329,7 +3329,7 @@ function BalanceHero({
           {status.missing_history && (
             <div className="msg warn small">
               {status.history_from_daa != null ? (
-                <Trans i18nKey="balanceHero.lowerBoundFrom" values={{ block: status.history_from_daa.toLocaleString() }} components={{ b: <b /> }} />
+                <Trans i18nKey="balanceHero.lowerBoundFrom" values={{ block: fmtCount(status.history_from_daa) }} components={{ b: <b /> }} />
               ) : (
                 <Trans i18nKey="balanceHero.lowerBound" components={{ b: <b /> }} />
               )}
@@ -3405,7 +3405,7 @@ function RestartEngineButton() {
               if (url) setBase(url);
               location.reload();
             } catch (cause) {
-              setError((cause as Error).message || String(cause));
+              setError(failureText(cause));
               setBusy(false);
             }
           })()
@@ -4045,7 +4045,7 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
     // A typed height past the chain tip would scan after every block that could hold this
     // wallet's notes and report an empty wallet (the import screen refuses it the same way).
     const ahead = known > 0 ? null : birthdayAheadOfTip(height, cached?.daa_score && cached.daa_score > 0 ? cached.daa_score : null);
-    if (ahead !== null) return setErr(t("onboard.birthdayAhead", { tip: ahead.toLocaleString() }));
+    if (ahead !== null) return setErr(t("onboard.birthdayAhead", { tip: fmtCount(ahead) }));
     setBusy(true);
     try {
       // Never re-register the WRONG wallet over this token: the secret must derive
@@ -4136,7 +4136,7 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
                 await adoptViewKey(k, b);
                 location.reload();
               } catch (e) {
-                setErr((e as Error)?.message ?? String(e));
+                setErr(failureText(e));
               } finally {
                 setBusy(false);
               }
@@ -4491,7 +4491,7 @@ function Onboard({
       const seed = importHex.trim();
       const ahead = birthdayAhead();
       if (ahead !== null) {
-        setError(t("onboard.birthdayAhead", { tip: ahead.toLocaleString() }));
+        setError(t("onboard.birthdayAhead", { tip: fmtCount(ahead) }));
         return;
       }
       const b = birthdayFromInputs();
@@ -4787,7 +4787,7 @@ function Onboard({
       await adoptViewKey(fromLink, b);
       location.reload();
     } catch (e) {
-      setError((e as Error)?.message ?? String(e));
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -4876,7 +4876,7 @@ function Onboard({
               if (r.reload) location.reload();
               else setLeaving(false);
             } catch (e) {
-              setError(String((e as Error)?.message ?? e));
+              setError(failureText(e));
               setLeaving(false);
             }
           }}
@@ -5636,7 +5636,7 @@ export function WatchOnAnotherDevice({ status }: { status: Status }) {
     } catch (e) {
       setError((e as Error)?.message === SEED_REQUIRED
         ? t("watchOnAnotherDevice.noKey")
-        : String((e as Error)?.message ?? e));
+        : failureText(e));
     } finally {
       setBusy(false);
     }
@@ -6256,7 +6256,7 @@ function BackgroundSyncRow() {
           setErr("");
           void (v ? bgSyncEnable() : bgSyncDisable())
             .then(() => setOn(v))
-            .catch((e: unknown) => setErr((e as Error).message))
+            .catch((e: unknown) => setErr(failureText(e)))
             .finally(() => setBusy(false));
         }}
       />
@@ -6704,7 +6704,7 @@ function RescanButton({ label, hint, daaScore }: { label: string; hint: string; 
       setDone(true);
       setTimeout(() => setDone(false), 6000);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -7014,7 +7014,7 @@ function RevealSeedCard({ expectedAddress }: { expectedAddress?: string }) {
         setError(
           (e as Error).message === SEED_REQUIRED
             ? t("revealSeedCard.noKey")
-            : (e as Error).message,
+            : failureText(e),
         );
       }
     } finally {
@@ -8075,7 +8075,7 @@ export function Send({
         // the confirmation visible and let the user choose consolidation or an
         // explicitly non-atomic multi-transaction payment.
         setFragmented(true);
-        setError((jobError = t("send.fragmentedNothingSent", { message: e.message })));
+        setError((jobError = t("send.fragmentedNothingSent", { message: failureText(e) })));
         setConfirming(true);
       } else if (e instanceof PartialSendError && e.parts.length > 0) {
         deliverSent(buildRows(e.parts, to.trim()), { stay: true });
@@ -8631,7 +8631,7 @@ export function Send({
       {sameAsk && (
         <div className="msg warn same-payment" role="alertdialog" aria-labelledby="same-payment-title" ref={sameRef}>
           <b id="same-payment-title">{t("send.samePaymentTitle")}</b>
-          <p>{t("send.samePaymentBody", { amount: formatAmount(amt), to: shortAddr(to.trim()), when: new Date(sameAsk.at).toLocaleString(i18n.language) })}</p>
+          <p>{t("send.samePaymentBody", { amount: formatAmount(amt), to: shortAddr(to.trim()), when: formatDate(sameAsk.at) })}</p>
           <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
             <button
               type="button"
@@ -8702,7 +8702,7 @@ function Sign({ status, embedded }: { status: Status | null; embedded?: boolean 
       const r = await signLocal(seed, net, message);
       setResult({ address: r.address, signature: r.signatureHex });
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -8762,7 +8762,7 @@ function Verify({ embedded }: { embedded?: boolean }) {
       const valid = await verifyLocal(address.trim(), message, signature.trim());
       setResult({ valid, reason: valid ? null : t("verify.reasonMismatch") });
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -9134,7 +9134,7 @@ const History = memo(function History({
       // that is working.
       setChain(await api.history(showAll ? HISTORY_MAX : HISTORY_PAGE, 180_000));
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -9658,51 +9658,54 @@ function networkPrivacyLabel(): string {
 function diagRows(status: Status | null): [string, string][] {
   const r = syncRate();
   const rows: [string, string][] = [];
+  // Labels and values from diagRow.* (keys built here, so i18n-audit does not see them used).
+  const say = (k: string, v?: Record<string, unknown>) => i18n.t(`diagRow.${k}`, v);
+  const yesNo = (v: boolean | undefined) => (v === undefined ? say("notReported") : v ? say("yes") : say("no"));
   const base = getBase();
-  rows.push(["service", base || "(default)"]);
-  rows.push(["service kind", networkPrivacyLabel()]);
+  rows.push([say("service"), base || say("defaultService")]);
+  rows.push([say("serviceKind"), networkPrivacyLabel()]);
   if (status) {
     const tip = Math.max(status.daa_score, status.chain_len);
-    rows.push(["chain tip (daemon)", fmtCount(tip)]);
-    rows.push(["scanned", fmtCount(status.scanned_blocks)]);
+    rows.push([say("chainTip"), fmtCount(tip)]);
+    rows.push([say("scanned"), fmtCount(status.scanned_blocks)]);
     // `behind` counts the ~200 blocks walletd never ingests until they settle (payments in
     // them show as pending at once); `lag` is the catching up actually left to do.
-    rows.push(["behind", `${fmtCount(r.behind)} blocks (${fmtCount(Math.min(r.behind, SETTLE_MARGIN))} held back until settled)`]);
-    rows.push(["lag beyond that", `${fmtCount(r.lag)} blocks`]);
+    rows.push([say("behind"), say("behindValue", { n: fmtCount(r.behind), held: fmtCount(Math.min(r.behind, SETTLE_MARGIN)) })]);
+    rows.push([say("lag"), say("blocks", { n: fmtCount(r.lag) })]);
     // The three numbers the old view was missing entirely, and the reason it was useless
     // against a hosted daemon: whether this is moving, how fast, and when it lands.
-    rows.push(["speed", r.stalled ? "STALLED (no progress)" : fmtRate(r.blocksPerSec)]);
-    rows.push(["eta", r.stalled ? "—" : fmtDuration(r.etaSecs)]);
-    rows.push(["measured over", r.samples < 2 ? "collecting…" : `${fmtDuration(r.windowSecs)} / ${r.samples} polls`]);
-    rows.push(["node reachable (daemon)", status.node_connected === undefined ? "not reported" : String(status.node_connected)]);
-    rows.push(["synced", String(status.synced)]);
-    if (status.spend_ready !== undefined) rows.push(["can send now", String(status.spend_ready)]);
-    if (status.loading) rows.push(["daemon state", "opening this wallet"]);
+    rows.push([say("speed"), r.stalled ? say("stalled") : fmtRate(r.blocksPerSec)]);
+    rows.push([say("eta"), r.stalled ? "—" : fmtDuration(r.etaSecs)]);
+    rows.push([say("measuredOver"), r.samples < 2 ? say("collecting") : say("window", { span: fmtDuration(r.windowSecs), n: fmtCount(r.samples) })]);
+    rows.push([say("nodeReachable"), yesNo(status.node_connected)]);
+    rows.push([say("synced"), yesNo(status.synced)]);
+    if (status.spend_ready !== undefined) rows.push([say("canSend"), yesNo(status.spend_ready)]);
+    if (status.loading) rows.push([say("daemonState"), say("opening")]);
     if (status.warming) {
       const pct = status.warming_pct !== undefined ? ` ${formatPercent(status.warming_pct, 1)}` : "";
-      const eta = status.warming_eta_secs !== undefined ? ` · ${fmtDuration(status.warming_eta_secs)} left` : "";
-      rows.push(["spend index build", `running${pct}${eta}`]);
+      const eta = status.warming_eta_secs !== undefined ? ` · ${say("left", { time: fmtDuration(status.warming_eta_secs) })}` : "";
+      rows.push([say("spendIndex"), `${say("running")}${pct}${eta}`]);
       if (status.warming_done_leaves !== undefined && status.warming_total_leaves !== undefined) {
-        rows.push(["  leaves folded", `${fmtCount(status.warming_done_leaves)} / ${fmtCount(status.warming_total_leaves)}`]);
+        rows.push([`  ${say("leaves")}`, `${fmtCount(status.warming_done_leaves)} / ${fmtCount(status.warming_total_leaves)}`]);
       }
     }
-    if (status.note_count !== undefined) rows.push(["notes", fmtCount(status.note_count)]);
-    if (status.watch_only) rows.push(["watch only", "true"]);
+    if (status.note_count !== undefined) rows.push([say("notes"), fmtCount(status.note_count)]);
+    if (status.watch_only) rows.push([say("watchOnly"), say("yes")]);
     if (status.missing_history) {
-      rows.push(["missing history", `true — daemon serves from DAA ${status.history_from_daa !== undefined ? fmtCount(status.history_from_daa) : "?"}`]);
+      rows.push([say("missingHistory"), say("missingHistoryValue", { daa: status.history_from_daa !== undefined ? fmtCount(status.history_from_daa) : "?" })]);
     }
-    rows.push(["network", status.network]);
+    rows.push([say("network"), status.network]);
     const cf = status.chain_files;
     if (cf) {
-      rows.push(["chain files", cf.disabled ? `OFF — a check failed, reading from the node (${cf.source})` : cf.source]);
-      rows.push(["  served from files", `${fmtCount(cf.pages_served)} pages · ${fmtCount(cf.segments_loaded)} segments · ${cf.downloaded_mb} MB downloaded`]);
-      if (cf.refetched_segments > 0) rows.push(["  re-downloaded", `${fmtCount(cf.refetched_segments)} segments fetched more than once`]);
+      rows.push([say("chainFiles"), cf.disabled ? say("chainFilesOff", { source: cf.source }) : cf.source]);
+      rows.push([`  ${say("servedFromFiles")}`, say("servedValue", { pages: fmtCount(cf.pages_served), segments: fmtCount(cf.segments_loaded), mb: formatNumber(cf.downloaded_mb) })]);
+      if (cf.refetched_segments > 0) rows.push([`  ${say("refetched")}`, say("refetchedValue", { n: fmtCount(cf.refetched_segments) })]);
     }
-    if (status.error) rows.push(["daemon error", status.error]);
+    if (status.error) rows.push([say("daemonError"), failureText(status.error)]);
   } else {
-    rows.push(["status", "no answer from the service yet"]);
+    rows.push([say("status"), say("noAnswer")]);
   }
-  rows.push(["app", `${APP_VERSION} · ${isNative() ? "native" : isDesktop() ? "desktop" : "web"}`]);
+  rows.push([say("app"), `${APP_VERSION} · ${isNative() ? say("kindNative") : isDesktop() ? say("kindDesktop") : say("kindWeb")}`]);
   return rows;
 }
 
@@ -9748,7 +9751,7 @@ function DebugLogsCard({ status, flat = false }: { status: Status | null; flat?:
   // bridge and scrubs wallet tokens either way. The view must not read logs by any other
   // route — see `log-token-redaction.test.ts`.
   const show = async () => { setText(await engineLogs()); setShown(true); };
-  const copyAll = () => void copyText(`${report()}\n\n${text || "(engine log not shown / not applicable)"}`);
+  const copyAll = () => void copyText(`${report()}\n\n${text || t("diagRow.noEngineLog")}`);
 
   const body = (
     <>
@@ -9869,7 +9872,7 @@ function PrivateSendsCard({ on }: { on: boolean }) {
       setValue(r.privateSends);
       setAsk(false);
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -9999,7 +10002,7 @@ function BackgroundSyncCard() {
         setOn(true);
       }
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -10208,7 +10211,7 @@ export function AppLockSetting() {
       setMode("idle");
       setSecret("");
     } catch (e) {
-      if (!(e instanceof LockThrottled)) setErr((e as Error).message);
+      if (!(e instanceof LockThrottled)) setErr(failureText(e));
     } finally {
       setBusy(false);
       setTries((n) => n + 1);
@@ -10773,7 +10776,7 @@ export function DeviceSeedBackup() {
       setPass("");
       setConfirmPass("");
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -11016,7 +11019,7 @@ function BackupWallet() {
       setPass("");
       setConfirm("");
     } catch (e) {
-      setErr(String(e));
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -11069,7 +11072,7 @@ function NodeSourceSetting() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   useEffect(() => {
-    initDesktop().then(setCfg).catch((e) => setErr(String(e)));
+    initDesktop().then(setCfg).catch((e) => setErr(failureText(e)));
   }, []);
   if (!cfg) return null;
   const switchToPublic = async () => {
@@ -11079,7 +11082,7 @@ function NodeSourceSetting() {
       await switchRunMode({ where: "device" }, { timeoutMessage: t("whereRuns.timedOut") });
       location.reload();
     } catch (e) {
-      setErr(String(e));
+      setErr(failureText(e));
       setBusy(false);
     }
   };
@@ -11107,6 +11110,7 @@ export function DesktopEngineDown({ requestError }: { requestError?: string | nu
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(requestError ?? null);
+  const [errDetail, setErrDetail] = useState<string | null>(null);
   const [engineAlive, setEngineAlive] = useState<boolean | null>(null);
   const [starting, setStarting] = useState(false);
   const [waited, setWaited] = useState(0);
@@ -11130,7 +11134,10 @@ export function DesktopEngineDown({ requestError }: { requestError?: string | nu
         setStarting(status.starting);
         // While it is starting there is nothing wrong to report, and showing the
         // last transport error next to "Starting" reads as a failure.
-        setErr(status.starting ? null : status.error ?? requestError ?? null);
+        setErr(status.starting ? null : status.error ? failureText(status.error) : requestError ?? null);
+        // The engine's own words stay under the sentence: on this screen they are the clue
+        // (which port, which file) someone helping will ask for.
+        setErrDetail(!status.starting && status.error && failureText(status.error) !== status.error ? status.error : null);
       } catch {
         /* keep waiting */
       }
@@ -11182,7 +11189,7 @@ export function DesktopEngineDown({ requestError }: { requestError?: string | nu
               await switchRunMode({ where: "service", tor: false }, { timeoutMessage: t("whereRuns.timedOut") });
               location.reload();
             } catch (e) {
-              setErr(String((e as Error)?.message ?? e));
+              setErr(failureText(e));
               setBusy(false);
             }
           }}
@@ -11199,7 +11206,12 @@ export function DesktopEngineDown({ requestError }: { requestError?: string | nu
           {t("desktopEngineDown.viewLogs")}
         </button>
       </div>
-      {err && <div className="msg warn">{err}</div>}
+      {err && (
+        <div className="msg warn">
+          {err}
+          {errDetail && <div className="mono small muted" style={{ marginTop: 4, wordBreak: "break-all" }}>{errDetail}</div>}
+        </div>
+      )}
       <p className="muted small">
         {t("desktopEngineDown.retryHint")}
       </p>
@@ -11281,7 +11293,7 @@ function Setup({ error: requestError, tokenRejected }: { error?: string | null; 
               if (url) setBase(url);
               location.reload();
             } catch (cause) {
-              setError((cause as Error).message || String(cause));
+              setError(failureText(cause));
               setBusy(false);
             }
           })()}

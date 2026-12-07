@@ -9,6 +9,7 @@
 // is the platform's recommendation; Continue applies it.
 
 import { useEffect, useState, type ReactNode } from "react";
+import { failureText } from "./lib/failure";
 import { formatDate } from "./i18n";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronRight, Copy, Trash2 } from "lucide-react";
@@ -129,7 +130,7 @@ export function WhereItRuns({
         setNeedTor(true);
         return;
       }
-      setErr(firstRun ? (e as Error).message : t("whereRuns.couldNotStart", { previous: nowLabel }) + " " + ((e as Error).message || ""));
+      setErr(firstRun ? failureText(e) : t("whereRuns.couldNotStart", { previous: nowLabel }) + " " + failureText(e));
     }
   };
 

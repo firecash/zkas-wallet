@@ -1,4 +1,5 @@
 import i18n from "../i18n";
+import { event as diagEvent } from "../diag/log";
 
 /// The text to show for a thrown value, whatever shape it arrived in.
 ///
@@ -9,11 +10,38 @@ import i18n from "../i18n";
 /// screens that App itself renders (LockScreen) can use it without an import
 /// cycle.
 export function failureText(e: unknown): string {
-  if (typeof e === "string" && e.trim()) return serverText(e) ?? e;
+  if (typeof e === "string" && e.trim()) return said(e);
   const msg = (e as { message?: unknown } | null)?.message;
-  if (typeof msg === "string" && msg.trim()) return serverText(msg) ?? msg;
-  const str = String(e ?? "");
-  return str && str !== "[object Object]" ? str : i18n.t("send.unknownFailure");
+  if (typeof msg === "string" && msg.trim()) return said(msg);
+  const str = String(e ?? "").replace(/^Error: /, "");
+  return str && str !== "[object Object]" ? said(str) : i18n.t("send.unknownFailure");
+}
+
+/// Words a sentence in English has and the other 24 languages' messages do not: an unrecognised
+/// message that has them is the service's or the desktop shell's own English.
+const ENGLISH = /\b(the|failed|cannot|can't|could not|couldn't|unable|invalid|not found|timed out|refused|denied|must be|is not|does not|did not|was not)\b/i;
+
+/// The headline for a raw message: said in the person's language when it is recognised. An
+/// unrecognised English message in another language gets a translated headline with the raw
+/// words after it as the detail. Whatever is replaced is kept in the diagnostics log.
+function said(raw: string): string {
+  const known = serverText(raw);
+  const lang = i18n.language || "en";
+  if (known !== null) {
+    if (known !== raw) keep(raw);
+    return known;
+  }
+  if (lang === "en" || lang.startsWith("en-") || !ENGLISH.test(raw)) return raw;
+  keep(raw);
+  return i18n.t("failure.withDetail", { detail: raw.length > 160 ? raw.slice(0, 157) + "…" : raw });
+}
+
+function keep(raw: string) {
+  try {
+    diagEvent("ui", "failure-shown", { msg: raw.slice(0, 300) }, { lvl: "warn" });
+  } catch {
+    /* the log is best effort */
+  }
 }
 
 /// The wallet service answers in English; the messages people actually meet are said here in
@@ -63,6 +91,8 @@ export function serverText(raw: string): string | null {
   if (m.includes("does not contain a valid seed")) return i18n.t("serverError.backupNoSeed");
   if (m.includes("cannot build a private vote")) return i18n.t("serverError.browserNoWorker");
   for (const [said, text] of VOTE_ERRORS) if (m.includes(said)) return text();
+  const desk = desktopText(raw, m);
+  if (desk !== null) return desk;
   if (/^vote service answered \d+$/.test(m)) return i18n.t("voteError.serviceDown");
   return null;
 }
@@ -102,3 +132,66 @@ const VOTE_ERRORS: [string, () => string][] = [
   ["asked for a larger fee than this wallet signs for a vote", () => i18n.t("voteError.feeTooHigh")],
   ["seed_required", () => i18n.t("voteError.noKey")],
 ];
+
+/// What the desktop shell (src-tauri/src/lib.rs) answers, in English, said in the person's
+/// language at this boundary. Matched on lower-case text; the first match wins. "…; restored the
+/// previous …" keeps its first half's meaning and says that the old setting is back.
+const DESKTOP_ERRORS: [RegExp, string][] = [
+  [/could not build a tor client/, "torClient"],
+  [/cannot reach the tor wallet service/, "torUnreachable"],
+  [/plain http:\/\/ wallet service is only allowed|must be an https:\/\/ address or a \.onion/, "serviceAddress"],
+  [/cannot reach the wallet service at/, "serviceUnreachable"],
+  [/cannot reach embedded wallet engine|cannot read embedded wallet response|wallet engine readiness check failed/, "engineNoAnswer"],
+  [/wallet engine is not running|wallet engine has no listening port|wallet engine stopped during startup|cannot start the wallet engine|embedded walletd stopped|cannot bind |cannot read the wallet engine's address/, "engineDown"],
+  [/no wallet on this device yet/, "noWallet"],
+  [/^wrong passphrase$/, "wrongPassphrase"],
+  [/passphrase must be at least 8 characters/, "passphraseShort"],
+  [/refusing to open a path outside your home folder/, "outsideHome"],
+  [/backup file is too large/, "backupTooLarge"],
+  [/select a \.json zkas wallet backup/, "pickJson"],
+  [/cannot write backup|cannot create backup folder|cannot create a unique backup filename/, "backupWrite"],
+  [/cannot create wallet folder/, "walletFolder"],
+  [/^cannot (open|read) /, "fileRead"],
+  [/node address must be host:port/, "nodeAddress"],
+  [/is still syncing\. the wallet remains on its previous source/, "nodeSyncing"],
+  [/could not move the wallet to the public node/, "movePublicFailed"],
+  [/bridge installed on this computer .* stopped accepting/, "bridgeTooOld"],
+  [/dual mining is not available on/, "bridgeMissing"],
+  [/before the 15 october 2026 network upgrade|predates the 15 october 2026 network upgrade/, "nodeTooOld"],
+  [/has fetched shielded history to genesis but has not finished verifying/, "historyNotVerified"],
+  [/serves shielded history from daa|holds shielded history only from daa/, "historyShort"],
+  [/another node is already using/, "nodeBusy"],
+  [/node binary not found/, "nodeMissing"],
+  [/node did not finish syncing in time/, "nodeNotSynced"],
+  [/cannot connect to node rpc|node rpc at .* (timed out|did not answer|did not become ready)|node rpc status timed out|getblockdaginfo failed|getsyncstatus failed|cannot read the zkas node's chain state|node never became ready/, "nodeUnreachable"],
+  [/the managed zkas mining node is not running/, "miningNodeDown"],
+  [/chain files address must start with/, "chainFilesAddress"],
+  [/internet wallet access requires an https url/, "needHttps"],
+  [/choose a stratum port from 1024 to 65535|wallet service port must be from 1024 to 65535/, "portRange"],
+  [/port \d+ is already in use/, "portBusy"],
+  [/stop mining before updating the stratum bridge/, "stopMiningFirst"],
+  [/switch the wallet to public node before/, "publicFirst"],
+  [/starting share difficulty must be between/, "difficultyRange"],
+  [/cpu miner threads must be between/, "threadsRange"],
+  [/payout address must start with|payout address: /, "payoutAddress"],
+  [/no saved payout address/, "noPayout"],
+  [/stop the managed node before changing its network access/, "stopNodeFirst"],
+  [/could not update start-on-boot/, "startOnBoot"],
+  [/cannot reach explorer|explorer returned (an error|invalid json)/, "explorerDown"],
+  [/price feed/, "priceDown"],
+  [/^(mode must be remote|invalid zkas node preset|node preset must be|wallet api (method|path) is not allowed|invalid wallet token|invalid explorer path|explorer path is not allowed|wallet access must be|zkas mining node mode must be|kaspa node mode must be|invalid [a-z ]+$|[a-z ]+ must be host:port$)/, "refused"],
+];
+
+function desktopText(raw: string, m: string): string | null {
+  const restored = /^(.*); restored the (previous|local) [a-z ]+$/s.exec(raw);
+  if (restored) {
+    const first = serverText(restored[1]) ?? restored[1];
+    return `${first} ${i18n.t("desktopError.restored")}`;
+  }
+  for (const [re, key] of DESKTOP_ERRORS) {
+    if (!re.test(m)) continue;
+    // The screens' own names for the choices a message points to.
+    return i18n.t(`desktopError.${key}`, { existing: i18n.t("mining.existingNode"), mine: i18n.t("mainNav.mine"), public: i18n.t("nodeRunner.sourcePublic") });
+  }
+  return null;
+}

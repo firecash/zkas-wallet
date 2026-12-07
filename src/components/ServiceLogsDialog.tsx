@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { failureText } from "../lib/failure";
 import { screenPortal } from "../lib/screenPortal";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -63,7 +64,7 @@ export function ServiceLogsDialog({ open, onClose, service, title }: Props) {
         setLastUpdated(Date.now());
         setPollError(null);
       } catch (error) {
-        if (alive) setPollError(error instanceof Error ? error.message : String(error));
+        if (alive) setPollError(failureText(error));
       } finally {
         polling = false;
       }
@@ -86,7 +87,7 @@ export function ServiceLogsDialog({ open, onClose, service, title }: Props) {
       if (alive) unlisten = stop;
       else stop();
     })().catch((error) => {
-      if (alive) setPollError(error instanceof Error ? error.message : String(error));
+      if (alive) setPollError(failureText(error));
     });
 
     return () => {

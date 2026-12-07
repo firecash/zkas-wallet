@@ -8,6 +8,7 @@
 // changing the text and `NOTICE_SINCE`; nothing else.
 
 import { useState } from "react";
+import { failureText } from "./lib/failure";
 import { useTranslation } from "react-i18next";
 import { embeddedAvailable, embeddedFastSync } from "./embedded";
 import { isNewerVersion } from "./desktop";
@@ -80,7 +81,7 @@ export function WhatsNew({ onClose, onDisableFastSync }: { onClose: () => void; 
     // Seen only once it worked: a failed engine restart keeps the card, with the error.
     void Promise.resolve(onDisableFastSync()).then(
       () => { setBusy(false); done(); },
-      (e: unknown) => { setBusy(false); setErr((e as Error)?.message || t("whatsNew.switchFailed")); },
+      (e: unknown) => { setBusy(false); setErr(e ? failureText(e) : t("whatsNew.switchFailed")); },
     );
   };
   const item = (title: string, desc: string) => (
