@@ -2516,7 +2516,8 @@
     "continue": "Lanjutkan",
     "cancel": "Batal",
     "backupIntro": "File cadangan berisi seluruh dompet Anda. Ketik dulu PIN atau kata sandi kunci aplikasi.",
-    "viewKeyIntro": "Kunci lihat menampilkan setiap pembayaran yang dibuat atau diterima dompet ini. Ketik dulu PIN atau kata sandi kunci aplikasi Anda."
+    "viewKeyIntro": "Kunci lihat menampilkan setiap pembayaran yang dibuat atau diterima dompet ini. Ketik dulu PIN atau kata sandi kunci aplikasi Anda.",
+    "phraseIntro": "Frasa pemulihan adalah kunci dompet ini. Ketik PIN atau frasa sandi kunci aplikasi terlebih dahulu."
   },
   "servicesSite": {
     "card": {

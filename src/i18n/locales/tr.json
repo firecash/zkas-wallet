@@ -2527,7 +2527,8 @@
     "continue": "Devam",
     "cancel": "İptal",
     "backupIntro": "Yedek dosyası tüm cüzdanınızı içerir. Önce uygulama kilidi PIN'inizi veya parolanızı girin.",
-    "viewKeyIntro": "Görüntüleme anahtarı bu cüzdanın gönderdiği veya aldığı her ödemeyi gösterir. Önce uygulama kilidi PIN'inizi veya parolanızı girin."
+    "viewKeyIntro": "Görüntüleme anahtarı bu cüzdanın gönderdiği veya aldığı her ödemeyi gösterir. Önce uygulama kilidi PIN'inizi veya parolanızı girin.",
+    "phraseIntro": "Kurtarma ifadeniz bu cüzdanın anahtarıdır. Önce uygulama kilidinin PIN'ini veya parolasını yazın."
   },
   "servicesSite": {
     "card": {

@@ -2527,7 +2527,8 @@
     "continue": "Weiter",
     "cancel": "Abbrechen",
     "backupIntro": "Eine Backup-Datei enthält deine ganze Wallet. Gib zuerst die PIN oder das Passwort deiner App-Sperre ein.",
-    "viewKeyIntro": "Der Ansichtsschlüssel zeigt jede Zahlung, die dieses Wallet sendet oder empfängt. Gib zuerst die PIN oder Passphrase deiner App-Sperre ein."
+    "viewKeyIntro": "Der Ansichtsschlüssel zeigt jede Zahlung, die dieses Wallet sendet oder empfängt. Gib zuerst die PIN oder Passphrase deiner App-Sperre ein.",
+    "phraseIntro": "Deine Wiederherstellungsphrase ist der Schlüssel zu dieser Wallet. Gib zuerst die PIN oder Passphrase der App-Sperre ein."
   },
   "servicesSite": {
     "card": {

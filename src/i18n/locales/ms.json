@@ -2516,7 +2516,8 @@
     "continue": "Teruskan",
     "cancel": "Batal",
     "backupIntro": "Fail sandaran mengandungi seluruh dompet anda. Taip PIN atau kata laluan kunci aplikasi dahulu.",
-    "viewKeyIntro": "Kunci lihat menunjukkan setiap pembayaran yang dibuat atau diterima dompet ini. Taip PIN atau kata laluan kunci aplikasi anda dahulu."
+    "viewKeyIntro": "Kunci lihat menunjukkan setiap pembayaran yang dibuat atau diterima dompet ini. Taip PIN atau kata laluan kunci aplikasi anda dahulu.",
+    "phraseIntro": "Frasa pemulihan ialah kunci dompet ini. Taip PIN atau frasa laluan kunci aplikasi dahulu."
   },
   "servicesSite": {
     "card": {

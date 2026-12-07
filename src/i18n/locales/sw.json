@@ -2527,7 +2527,8 @@
     "continue": "Endelea",
     "cancel": "Ghairi",
     "backupIntro": "Faili ya nakala rudufu ina pochi yako yote. Kwanza andika PIN au nenosiri la kufuli ya programu.",
-    "viewKeyIntro": "Ufunguo wa kutazama tu unaonyesha kila malipo ambayo pochi hii inatuma au kupokea. Kwanza andika PIN au nenosiri la kufuli ya programu."
+    "viewKeyIntro": "Ufunguo wa kutazama tu unaonyesha kila malipo ambayo pochi hii inatuma au kupokea. Kwanza andika PIN au nenosiri la kufuli ya programu.",
+    "phraseIntro": "Kirai chako cha urejeshaji ndicho ufunguo wa pochi hii. Andika kwanza PIN au nenosiri la kufuli ya programu."
   },
   "servicesSite": {
     "card": {

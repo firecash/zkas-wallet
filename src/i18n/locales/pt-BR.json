@@ -2553,7 +2553,8 @@
     "continue": "Continuar",
     "cancel": "Cancelar",
     "backupIntro": "Um arquivo de backup contém a sua carteira inteira. Digite primeiro o PIN ou a senha do bloqueio do app.",
-    "viewKeyIntro": "A chave de visualização mostra cada pagamento que esta carteira faz ou recebe. Digite primeiro o PIN ou a senha do bloqueio do app."
+    "viewKeyIntro": "A chave de visualização mostra cada pagamento que esta carteira faz ou recebe. Digite primeiro o PIN ou a senha do bloqueio do app.",
+    "phraseIntro": "Sua frase de recuperação é a chave desta carteira. Digite primeiro o PIN ou a senha do bloqueio do app."
   },
   "servicesSite": {
     "card": {

@@ -2553,7 +2553,8 @@
     "continue": "Continuer",
     "cancel": "Annuler",
     "backupIntro": "Un fichier de sauvegarde contient tout votre portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app.",
-    "viewKeyIntro": "La clé de lecture seule montre chaque paiement envoyé ou reçu par ce portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app."
+    "viewKeyIntro": "La clé de lecture seule montre chaque paiement envoyé ou reçu par ce portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app.",
+    "phraseIntro": "Votre phrase de récupération est la clé de ce portefeuille. Saisissez d’abord le PIN ou la phrase secrète du verrouillage de l’app."
   },
   "servicesSite": {
     "card": {

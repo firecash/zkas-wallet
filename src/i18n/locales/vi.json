@@ -2516,7 +2516,8 @@
     "continue": "Tiếp tục",
     "cancel": "Hủy",
     "backupIntro": "Tệp sao lưu chứa toàn bộ ví của bạn. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước.",
-    "viewKeyIntro": "Khóa chỉ xem cho thấy mọi khoản thanh toán ví này gửi hoặc nhận. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước."
+    "viewKeyIntro": "Khóa chỉ xem cho thấy mọi khoản thanh toán ví này gửi hoặc nhận. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước.",
+    "phraseIntro": "Cụm từ khôi phục là chìa khóa của ví này. Hãy nhập PIN hoặc cụm mật khẩu khóa ứng dụng trước."
   },
   "servicesSite": {
     "card": {

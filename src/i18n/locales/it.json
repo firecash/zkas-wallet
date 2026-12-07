@@ -2553,7 +2553,8 @@
     "continue": "Continua",
     "cancel": "Annulla",
     "backupIntro": "Un file di backup contiene tutto il tuo wallet. Prima digita il PIN o la password del blocco app.",
-    "viewKeyIntro": "La chiave di sola lettura mostra ogni pagamento che questo portafoglio invia o riceve. Prima digita il PIN o la password del blocco app."
+    "viewKeyIntro": "La chiave di sola lettura mostra ogni pagamento che questo portafoglio invia o riceve. Prima digita il PIN o la password del blocco app.",
+    "phraseIntro": "La frase di recupero è la chiave di questo wallet. Digita prima il PIN o la passphrase del blocco app."
   },
   "servicesSite": {
     "card": {

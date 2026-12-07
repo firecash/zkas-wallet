@@ -2579,7 +2579,8 @@
     "continue": "Dalej",
     "cancel": "Anuluj",
     "backupIntro": "Plik kopii zawiera cały portfel. Najpierw wpisz PIN lub hasło blokady aplikacji.",
-    "viewKeyIntro": "Klucz podglądu pokazuje każdą płatność wysłaną lub odebraną przez ten portfel. Najpierw wpisz PIN lub hasło blokady aplikacji."
+    "viewKeyIntro": "Klucz podglądu pokazuje każdą płatność wysłaną lub odebraną przez ten portfel. Najpierw wpisz PIN lub hasło blokady aplikacji.",
+    "phraseIntro": "Fraza odzyskiwania to klucz do tego portfela. Najpierw wpisz PIN lub hasło blokady aplikacji."
   },
   "servicesSite": {
     "card": {

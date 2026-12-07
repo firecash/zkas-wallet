@@ -2553,7 +2553,8 @@
     "continue": "Continuar",
     "cancel": "Cancelar",
     "backupIntro": "Un archivo de copia contiene toda tu billetera. Primero escribe el PIN o la contraseña del bloqueo de la app.",
-    "viewKeyIntro": "La clave de solo lectura muestra cada pago que esta billetera envía o recibe. Primero escribe el PIN o la contraseña del bloqueo de la app."
+    "viewKeyIntro": "La clave de solo lectura muestra cada pago que esta billetera envía o recibe. Primero escribe el PIN o la contraseña del bloqueo de la app.",
+    "phraseIntro": "Tu frase de recuperación es la llave de esta billetera. Escribe primero el PIN o la frase de contraseña del bloqueo de la app."
   },
   "servicesSite": {
     "card": {

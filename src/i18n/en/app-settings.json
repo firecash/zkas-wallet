@@ -261,7 +261,8 @@
     "continue": "Continue",
     "cancel": "Cancel",
     "backupIntro": "A backup file holds your whole wallet. Type your app lock PIN or passphrase first.",
-    "viewKeyIntro": "The view-only key shows every payment this wallet makes or receives. Type your app lock PIN or passphrase first."
+    "viewKeyIntro": "The view-only key shows every payment this wallet makes or receives. Type your app lock PIN or passphrase first.",
+    "phraseIntro": "Your recovery phrase is the key to this wallet. Type your app lock PIN or passphrase first."
   },
   "pinPolicy": {
     "title": "PIN for payments",

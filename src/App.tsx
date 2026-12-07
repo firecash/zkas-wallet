@@ -761,14 +761,24 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   /// "Back up your recovery phrase", opened from the home notice, Receive or Settings: the phrase
   /// (behind the PIN when the policy asks for it) and the two-word check.
   const [backupFlow, setBackupFlow] = useState<{ seed: string; address: string } | null>(null);
+  /// With an app lock set, the words are shown only after the typed PIN (rc34 audit P1-2): a
+  /// fingerprint opens the app, it does not show the keys ("fingerprint opens, PIN pays").
+  const [backupGate, setBackupGate] = useState<string | null>(null);
+  const openBackup = useCallback((address: string) => {
+    void guardedRun("backup", async () => {
+      const seed = await walletBackupSecret(address);
+      setBackupFlow({ seed, address });
+    }).catch(() => undefined);
+  }, []);
   useEffect(() => {
     const open = () => {
       const address = backupPending(readLocal("wallet_token") || "default") ?? loadStatusCache()?.address ?? undefined;
       if (!address) return;
-      void guardedRun("backup", async () => {
-        const seed = await walletBackupSecret(address);
-        setBackupFlow({ seed, address });
-      }).catch(() => undefined);
+      if (typedGateRequired()) {
+        setBackupGate(address);
+        return;
+      }
+      openBackup(address);
     };
     window.addEventListener("zkas:backup-now", open);
     return () => window.removeEventListener("zkas:backup-now", open);
@@ -1820,6 +1830,20 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       )}
       {/* The backup, opened on purpose (the home notice, Receive, Settings): the words at once,
           two to check, "Not now" leaves it pending. */}
+      {backupGate && !backupFlow && !freshSeed && (
+        <Sheet size="full" onClose={() => setBackupGate(null)} label={t("seedBackup.title")} workspace={false} className="backup-sheet">
+          <TypedLockGate
+            intro={t("typedLockGate.phraseIntro")}
+            autoFocus
+            onVerified={() => {
+              const address = backupGate;
+              setBackupGate(null);
+              openBackup(address);
+            }}
+            onCancel={() => setBackupGate(null)}
+          />
+        </Sheet>
+      )}
       {backupFlow && !freshSeed && (
         <Sheet size="full" onClose={() => setBackupFlow(null)} label={t("seedBackup.title")} workspace={false} className="backup-sheet">
           <SeedBackup

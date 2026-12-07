@@ -2527,7 +2527,8 @@
     "continue": "Doorgaan",
     "cancel": "Annuleren",
     "backupIntro": "Een back-upbestand bevat je hele wallet. Typ eerst de pincode of het wachtwoord van je app-vergrendeling.",
-    "viewKeyIntro": "De kijksleutel toont elke betaling die deze wallet doet of ontvangt. Typ eerst de pincode of het wachtwoord van je appvergrendeling."
+    "viewKeyIntro": "De kijksleutel toont elke betaling die deze wallet doet of ontvangt. Typ eerst de pincode of het wachtwoord van je appvergrendeling.",
+    "phraseIntro": "Je herstelzin is de sleutel van deze wallet. Typ eerst de pincode of wachtzin van de app-vergrendeling."
   },
   "servicesSite": {
     "card": {
