@@ -26,3 +26,6 @@ function mergedEnglish(): Record<string, unknown> {
   return out;
 }
 export const EN = mergedEnglish();
+// Kept for a re-evaluated i18n module in the same page (the test runner's resetModules): it
+// takes English from here at once instead of fetching this chunk again.
+(globalThis as { __zkasEnglish?: Record<string, unknown> }).__zkasEnglish = EN;

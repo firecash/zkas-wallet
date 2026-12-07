@@ -49,7 +49,8 @@ export const LANGUAGES: { code: string; name: string; flag: string; rtl?: boolea
 const LANG_KEY = "lang";
 
 /// The merged English catalogue, once `englishReady` has settled (english.ts, its own chunk).
-export let EN: Record<string, unknown> = {};
+const preloaded = (globalThis as { __zkasEnglish?: Record<string, unknown> }).__zkasEnglish;
+export let EN: Record<string, unknown> = preloaded ?? {};
 
 // Generated translations, loaded on demand.
 const locales = import.meta.glob("./locales/*.json", { import: "default" }) as Record<string, () => Promise<Record<string, unknown>>>;
@@ -263,7 +264,7 @@ export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = 
 }
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: {} } },
+  resources: { en: { translation: EN } },
   lng: "en",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
@@ -282,7 +283,7 @@ applyDirection(initial);
 /// render, so the first screen is never drawn in English and redrawn in the user's language.
 /// Settles once English (the source and the fallback of every language) is loaded. main.tsx
 /// waits for it, uncapped, before anything is drawn; it is one small local chunk.
-export const englishReady: Promise<void> = import("./english").then(
+export const englishReady: Promise<void> = preloaded ? Promise.resolve() : import("./english").then(
   (m) => {
     EN = m.EN;
     i18n.addResourceBundle("en", "translation", m.EN, true, true);
