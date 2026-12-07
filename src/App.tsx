@@ -2391,7 +2391,7 @@ function FiatFigure({ zkas, price, today }: { zkas: number; price: ZkasPrice | n
   const [open, setOpen] = useState(false);
   const v = fiatValue(zkas, price);
   if (!v) return null;
-  const shown = today ? t("displayCurrency.todayValue", { value: withApprox(v.text) }) : withApprox(v.text);
+  const shown = today && !v.tiny ? t("displayCurrency.todayValue", { value: withApprox(v.text) }) : withApprox(v.text);
   if (!v.approx) return <>{shown}</>;
   return (
     <button type="button" className="linkbtn fiat-approx" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

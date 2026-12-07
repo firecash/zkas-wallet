@@ -301,13 +301,16 @@ export function useZkasPrice(): ZkasPrice | null {
 /// fx table has no rate for (never a silent USD figure instead), fx older than 14 days.
 /// `approx`: the fx rate is stale or older than 3 days; the text then starts with "~" and
 /// `rateAsOf` says from when.
+/** The "less than …" figures fiatValue has written, which take no "≈" (see withApprox). */
+const tinyTexts = new Set<string>();
+
 export function fiatValue(
   zkas: number,
   price: ZkasPrice | null,
   now = Date.now(),
   currency: string | null = displayCurrency(),
   lang: string = currentLanguage(),
-): { text: string; approx: boolean; rateAsOf: number } | null {
+): { text: string; approx: boolean; rateAsOf: number; tiny?: boolean } | null {
   if (currency === null || !priceUsable(price, now) || !Number.isFinite(zkas)) return null;
   const usd = zkas * price.usdPerZkas;
   let value: number;
@@ -332,8 +335,19 @@ export function fiatValue(
     }
   }
   if (!Number.isFinite(value) || value < 0) return null;
-  const text = formatMoney(value, currency, lang, (amount) => i18n.t("displayCurrency.lessThan", { amount }));
-  return { text: approx ? `~${text}` : text, approx, rateAsOf };
+  let tiny = false;
+  const text = formatMoney(value, currency, lang, (amount) => {
+    tiny = true;
+    return i18n.t("displayCurrency.lessThan", { amount });
+  });
+  // "less than $0.01" is already a bound: no "≈" or "~" in front of it, and no "today" after it
+  // ("≈ less than $0.01 today" stacked three qualifiers on one figure).
+  if (tiny) {
+    if (tinyTexts.size > 32) tinyTexts.clear();
+    tinyTexts.add(text);
+    return { text, approx: false, rateAsOf, tiny };
+  }
+  return { text: approx ? `~${text}` : text, approx, rateAsOf, tiny };
 }
 
 /// The display-currency string for a ZKAS amount, or null (see `fiatValue`). Starts with "~"
@@ -346,5 +360,6 @@ export function fmtFiat(zkas: number, price: ZkasPrice | null, now = Date.now())
 
 /// "≈ €1.20" for an exact rate, "~€1.20" for an approximate one: never both marks.
 export function withApprox(text: string): string {
+  if (tinyTexts.has(text)) return text;
   return text.startsWith("~") ? text : `≈ ${text}`;
 }
