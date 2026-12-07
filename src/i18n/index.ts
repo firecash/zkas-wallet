@@ -242,6 +242,18 @@ function amountFormat(): { whole: Intl.NumberFormat; decimal: string } {
   return amountFmtCache;
 }
 
+/// A percentage written the way the UI language writes one: "12.5%" in English, "12,5 %" in
+/// German and French, "%12,5" in Turkish. `pct` is already in percent (12.5, not 0.125); `digits`
+/// places are always shown. Western digits, as for amounts.
+export function formatPercent(pct: number, digits = 1): string {
+  if (!Number.isFinite(pct)) return "";
+  try {
+    return new Intl.NumberFormat(currentLanguage(), { style: "percent", numberingSystem: "latn", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(pct / 100);
+  } catch {
+    return `${pct.toFixed(digits)}%`;
+  }
+}
+
 /// A figure placed inside a translated sentence, isolated from the words around it: the plain-
 /// text form of `<bdi>` (U+2068 FIRST STRONG ISOLATE … U+2069). In Arabic, Persian and Urdu a
 /// Western-digit number next to Latin text ("ZKAS") is otherwise reordered by the bidi algorithm

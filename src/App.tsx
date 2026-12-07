@@ -2,7 +2,7 @@ import { useTranslation, Trans } from "react-i18next";
 import { elapsedSince } from "./lib/elapsed";
 import { recordSyncSample, syncRate, fmtCount, fmtDuration, fmtRate, SETTLE_MARGIN } from "./lib/syncrate";
 import { markInteractive, observePollFailure, observeStatus, useScreenLog } from "./diag";
-import i18n, { currentLanguage, formatAmount, formatDate, languageName } from "./i18n";
+import i18n, { currentLanguage, formatAmount, formatDate, formatPercent, languageName } from "./i18n";
 import { LanguagePicker, LanguageButton } from "./LanguagePicker";
 import { TopNotice, useAppNotices } from "./TopNotice";
 import { relativeDay } from "./historyGroups";
@@ -3133,7 +3133,7 @@ function BalanceHero({
   const rawPct = warmPct ?? (view.pctFine ? parseFloat(view.pctFine) : tailPct);
   if (rawPct != null && Number.isFinite(rawPct)) pctSeen.current.max = Math.max(pctSeen.current.max, Math.min(rawPct, 99.9));
   const pctNow = rawPct == null ? null : pctSeen.current.max;
-  const pctStr = pctNow == null ? null : pctNow < 10 ? `${formatAmount((Math.floor(pctNow * 10) / 10).toFixed(1))}%` : `${Math.min(99, Math.floor(pctNow))}%`;
+  const pctStr = pctNow == null ? null : pctNow < 10 ? formatPercent(Math.floor(pctNow * 10) / 10, 1) : formatPercent(Math.min(99, Math.floor(pctNow)), 0);
 
   // What the figure is. A number the wallet cannot vouch for right now is drawn muted and
   // says how old it is; a scan's running count says "so far". Never a stale number in full ink.
@@ -4914,7 +4914,7 @@ function SendScene({ stage, estimateMs, progress, reassure = true }: { stage?: S
   // reports a real percentage and ETA. Show them: a number that moves is the
   // difference between "working" and "hung", and this step can run for a long time
   // on a laptop. The daemon keeps building even if this screen is closed.
-  const warmPct = s === "warming" && typeof progress?.warmingPct === "number" ? `${progress.warmingPct.toFixed(1)}%` : null;
+  const warmPct = s === "warming" && typeof progress?.warmingPct === "number" ? formatPercent(progress.warmingPct, 1) : null;
   const warmEta =
     s === "warming" && typeof progress?.warmingEtaSecs === "number" && progress.warmingEtaSecs > 0
       ? t("sendScene.warmEta", { n: Math.max(1, Math.round(progress.warmingEtaSecs / 60)) })
@@ -9532,7 +9532,7 @@ function diagRows(status: Status | null): [string, string][] {
     if (status.spend_ready !== undefined) rows.push(["can send now", String(status.spend_ready)]);
     if (status.loading) rows.push(["daemon state", "opening this wallet"]);
     if (status.warming) {
-      const pct = status.warming_pct !== undefined ? ` ${status.warming_pct.toFixed(1)}%` : "";
+      const pct = status.warming_pct !== undefined ? ` ${formatPercent(status.warming_pct, 1)}` : "";
       const eta = status.warming_eta_secs !== undefined ? ` · ${fmtDuration(status.warming_eta_secs)} left` : "";
       rows.push(["spend index build", `running${pct}${eta}`]);
       if (status.warming_done_leaves !== undefined && status.warming_total_leaves !== undefined) {
