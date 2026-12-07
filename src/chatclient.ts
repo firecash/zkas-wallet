@@ -30,6 +30,7 @@ export {
 } from "./lib/chatprefs";
 import { GLOBAL_ROOM, relayUrl, mutedKeys } from "./lib/chatprefs";
 import { socketAllowed } from "./lib/privacy";
+import { KIND_DELETION } from "./lib/chatreactions";
 import { safeText } from "./lib/safetext";
 import { looksLikeAddress } from "./lib/utils";
 
@@ -348,7 +349,9 @@ export class ChatClient {
       this.send(["REQ", "room", { kinds: [KIND_NOTE], "#t": [room], since, limit: 200 }]);
       // Reactions are small and arrive against notes cached from any time, so
       // they keep the week-wide window rather than the note cursor.
-      this.send(["REQ", "reactions", { kinds: [KIND_REACTION], "#t": [room], since: week, limit: 500 }]);
+      // Kind 5 rides along: a reaction taken back is a NIP-09 deletion tagged with the room
+      // (lib/chatreactions.ts), and it must arrive with the reactions it cancels.
+      this.send(["REQ", "reactions", { kinds: [KIND_REACTION, KIND_DELETION], "#t": [room], since: week, limit: 500 }]);
     });
   }
 
