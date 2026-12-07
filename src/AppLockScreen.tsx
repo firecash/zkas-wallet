@@ -14,6 +14,7 @@ import { useSecureScreen } from "./screenprivacy";
 import { disableBiometricUnlock, dropLegacyBiometric, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured, unlockWithBiometric } from "./biometric";
 import { listWallets } from "./wallets";
 import { wipeWalletState } from "./walletstate";
+import { eraseWalletFiles } from "./erasedevice";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { motionAllowed } from "./lib/motion";
 import { errorFeedback } from "./haptics";
@@ -299,7 +300,7 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             <button type="button" className="pin-key" data-key="0" disabled={padOff} onClick={() => press("0")}>
               0
             </button>
-            <button type="submit" className={"pin-key icon ok" + (secret.length >= 6 ? " ready" : "")} data-key="ok" disabled={padOff || secret.length < 4} aria-label={t("appLockScreen.unlock")}>
+            <button type="submit" className={"pin-key icon ok" + (secret.length >= 6 ? " ready" : "")} data-key="ok" disabled={padOff || secret.length < 6} aria-label={t("appLockScreen.unlock")}>
               <Check size={26} aria-hidden="true" />
             </button>
           </div>
@@ -328,6 +329,9 @@ export function AppLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
                   type="button"
                   className="btn small"
                   onClick={async () => {
+                    // The engines' wallet files, the chat data and the browser engine's scan,
+                    // first, while the tokens that name them are still on record.
+                    await eraseWalletFiles();
                     for (const w of listWallets()) wipeWalletState(w.token);
                     wipeWalletState(null);
                     removeLocal("app_lock_v2");

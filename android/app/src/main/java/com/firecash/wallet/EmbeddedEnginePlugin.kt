@@ -96,6 +96,27 @@ class EmbeddedEnginePlugin : Plugin() {
         }.start()
     }
 
+    /**
+     * "Erase this device": stop the engine, then delete every wallet file it keeps (viewing
+     * keys, scan checkpoints, history). Resolves with how many files were removed.
+     */
+    @PluginMethod
+    fun wipe(call: PluginCall) {
+        Thread {
+            EngineControl.stopEngine(context)
+            val dir = File(context.filesDir, "wallets")
+            var n = 0
+            dir.walkBottomUp().forEach { f ->
+                if (f != dir) {
+                    val isFile = f.isFile
+                    if (f.delete() && isFile) n++
+                }
+            }
+            DiagStore.emit("engine", "native_wipe", "info", mapOf("files" to n))
+            call.resolve(JSObject().put("files", n))
+        }.start()
+    }
+
     /** Hold (or release) the foreground service that keeps the engine alive in the
      * background. The app calls this from its status poll: on while the wallet is
      * still syncing, off once it is synced — so a synced wallet costs no battery. */

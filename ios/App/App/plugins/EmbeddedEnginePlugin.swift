@@ -36,6 +36,7 @@ public class EmbeddedEnginePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "wipe", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "logs", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setDebugLogs", returnType: CAPPluginReturnPromise),
@@ -163,6 +164,20 @@ public class EmbeddedEnginePlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.global(qos: .userInitiated).async {
             ZkasEngine.stop()
             call.resolve()
+        }
+    }
+
+    /// "Erase this device": stop the engine, then delete every wallet file it keeps.
+    @objc func wipe(_ call: CAPPluginCall) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            ZkasEngine.stop()
+            var n = 0
+            if let dir = try? self.walletDir(), let items = try? FileManager.default.contentsOfDirectory(atPath: dir) {
+                for item in items {
+                    if (try? FileManager.default.removeItem(atPath: (dir as NSString).appendingPathComponent(item))) != nil { n += 1 }
+                }
+            }
+            call.resolve(["files": n])
         }
     }
 

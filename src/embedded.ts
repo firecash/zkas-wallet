@@ -21,6 +21,7 @@ import i18n from "./i18n";
 interface EmbeddedEnginePlugin {
   start(opts: { nodeAddr?: string; secret?: string; socks?: string; fastSync?: boolean; chainFilesUrl?: string }): Promise<{ port: number }>;
   stop(): Promise<void>;
+  wipe(): Promise<{ files: number }>;
   status(): Promise<{ port: number; running: boolean }>;
   logs(): Promise<{ text: string }>;
   lastExit(): Promise<{
@@ -525,6 +526,16 @@ export async function stopEmbedded(): Promise<void> {
   // A start that is still in flight belongs to the engine we just stopped; leaving
   // it set let the next ensureEmbedded await a cancelled start and adopt a dead
   // port. The node-change path already did this; the public stop did not.
+  startPromise = null;
+  startingWith = null;
+  startedWith = null;
+}
+
+/// "Erase this device": stop the phone engine and delete every wallet file it keeps (viewing
+/// keys, scan checkpoints, history). A no-op where there is no phone engine.
+export async function wipeEmbedded(): Promise<void> {
+  if (!embeddedAvailable()) return;
+  await Native.wipe();
   startPromise = null;
   startingWith = null;
   startedWith = null;

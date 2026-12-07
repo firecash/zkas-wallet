@@ -9988,7 +9988,7 @@ function BiometricToggle() {
 }
 
 
-function AppLockSetting() {
+export function AppLockSetting() {
   const { t } = useTranslation();
   const [enabled, setEnabled] = useState(isLockEnabled());
   const [kind, setKind] = useState<"pin" | "passphrase">("pin");
@@ -10021,7 +10021,9 @@ function AppLockSetting() {
 
   const enable = async () => {
     setErr("");
-    if (secret.length < minLen) return setErr(kind === "pin" ? t("appLockSetting.minDigits", { n: minLen }) : t("appLockSetting.minChars", { n: minLen }));
+    // Digits only for a PIN: one with a letter in it cannot be typed on the lock screen's pad,
+    // which leaves only "Erase this device".
+    if (secret.length < minLen || (kind === "pin" && !/^[0-9]+$/.test(secret))) return setErr(kind === "pin" ? t("appLockSetting.minDigits", { n: minLen }) : t("appLockSetting.minChars", { n: minLen }));
     if (secret !== confirmSecret) return setErr(t("appLockSetting.mismatch"));
     setBusy(true);
     try {
