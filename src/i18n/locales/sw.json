@@ -2753,7 +2753,9 @@
     "updateWallet": "pochi {{version}}",
     "updateNode": "nodi {{version}}",
     "updateMining": "programu ya uchimbaji",
-    "update": "Sasisha"
+    "update": "Sasisha",
+    "fastSyncFailed": "Usawazishaji wa haraka umezimwa kwa sasa: faili za mnyororo zilishindwa ukaguzi, kwa hivyo kufuatilia kunasoma nodi kitalu kwa kitalu na ni polepole zaidi. Faili zitajaribiwa tena baadaye.",
+    "fastSyncOff": "Usawazishaji wa haraka umezimwa katika Mipangilio, kwa hivyo kufuatilia kunasoma nodi kitalu kwa kitalu na ni polepole zaidi."
   },
   "whereRuns": {
     "title": "Pochi yako inaendeshwa wapi",

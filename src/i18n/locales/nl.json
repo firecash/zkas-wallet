@@ -2753,7 +2753,9 @@
     "updateWallet": "wallet {{version}}",
     "updateNode": "node {{version}}",
     "updateMining": "mining-software",
-    "update": "Bijwerken"
+    "update": "Bijwerken",
+    "fastSyncFailed": "Snel synchroniseren staat voorlopig uit: de chainbestanden kwamen niet door een controle, dus het inhalen leest de node blok voor blok en is trager. De bestanden worden later opnieuw geprobeerd.",
+    "fastSyncOff": "Snel synchroniseren staat uit in Instellingen, dus het inhalen leest de node blok voor blok en is trager."
   },
   "whereRuns": {
     "title": "Waar uw wallet draait",

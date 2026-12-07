@@ -2742,7 +2742,9 @@
     "updateWallet": "钱包 {{version}}",
     "updateNode": "节点 {{version}}",
     "updateMining": "挖矿软件",
-    "update": "更新"
+    "update": "更新",
+    "fastSyncFailed": "快速同步暂时关闭：链文件未通过检查，因此正逐块从节点读取，速度较慢。稍后会再次尝试这些文件。",
+    "fastSyncOff": "设置中已关闭快速同步，因此正逐块从节点读取，速度较慢。"
   },
   "whereRuns": {
     "title": "你的钱包在哪里运行",

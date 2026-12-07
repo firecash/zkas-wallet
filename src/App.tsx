@@ -124,7 +124,7 @@ import { takePaymentLink } from "./paymentlinks";
 import { HOSTED_WALLETD_URL } from "./lib/relay";
 import { LOG_PARTS, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
 import { walletScreenShown } from "./lifecycle";
-import { embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
+import { embeddedFastSync, embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
 import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
 import { rotatePublicNode } from "./embedded";
 import { FastSyncSettings, fastSyncSummary } from "./FastSyncSettings";
@@ -5464,6 +5464,13 @@ function HomeNotice({ status, viewOnly, down, sendJob, onOpenSend }: { status: S
     });
   // While it catches up: what this way of running the wallet asks of its owner. The wallet
   // service asks nothing (it keeps going by itself), so it adds no line.
+  // Fast sync off while catching up (a restore): say so, or a slow restore looks random (owner
+  // ledger, restore audit). Off by a failed check of the chain files (the engine retries them
+  // later), or off in Settings on this phone.
+  if (!synced && !down) {
+    if (status.chain_files?.disabled) items.push({ id: "fast-off", tone: "info", text: t("notice.fastSyncFailed"), action: () => window.dispatchEvent(new Event("zkas-open-status")) });
+    else if (embeddedChosen() && !embeddedFastSync()) items.push({ id: "fast-off", tone: "info", text: t("notice.fastSyncOff") });
+  }
   if (!synced && !down) {
     if (browserModeChosen()) items.push({ id: "keep-tab", tone: "info", text: t("notice.keepTab") });
     else if (embeddedChosen()) items.push({ id: "keep-app", tone: "info", text: bgSyncEnabled() ? t("notice.otherApps") : t("notice.keepApp") });

@@ -2742,7 +2742,9 @@
     "updateWallet": "dompet {{version}}",
     "updateNode": "nod {{version}}",
     "updateMining": "perisian perlombongan",
-    "update": "Kemas kini"
+    "update": "Kemas kini",
+    "fastSyncFailed": "Segerak pantas dimatikan buat masa ini: fail rantai gagal semakan, jadi kemas kini membaca nod blok demi blok dan lebih perlahan. Fail akan dicuba semula kemudian.",
+    "fastSyncOff": "Segerak pantas dimatikan dalam Tetapan, jadi kemas kini membaca nod blok demi blok dan lebih perlahan."
   },
   "whereRuns": {
     "title": "Di mana dompet anda berjalan",

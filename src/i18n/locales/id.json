@@ -2742,7 +2742,9 @@
     "updateWallet": "dompet {{version}}",
     "updateNode": "node {{version}}",
     "updateMining": "perangkat lunak penambangan",
-    "update": "Perbarui"
+    "update": "Perbarui",
+    "fastSyncFailed": "Sinkron cepat mati untuk sementara: berkas rantai gagal dalam pemeriksaan, jadi pengejaran membaca node blok demi blok dan lebih lambat. Berkas akan dicoba lagi nanti.",
+    "fastSyncOff": "Sinkron cepat dimatikan di Pengaturan, jadi pengejaran membaca node blok demi blok dan lebih lambat."
   },
   "whereRuns": {
     "title": "Tempat dompet Anda berjalan",

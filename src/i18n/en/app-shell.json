@@ -127,6 +127,8 @@
     "incomplete": "Some older payments may be missing.",
     "keepTab": "Keep this tab open while it catches up.",
     "keepApp": "Keep ZKas open while it catches up.",
-    "otherApps": "Catching up. You can use other apps."
+    "otherApps": "Catching up. You can use other apps.",
+    "fastSyncFailed": "Fast sync is off for now: the chain files failed a check, so catching up reads the node block by block and is slower. It tries the files again later.",
+    "fastSyncOff": "Fast sync is off in Settings, so catching up reads the node block by block and is slower."
   }
 }

@@ -2753,7 +2753,9 @@
     "updateWallet": "cüzdan {{version}}",
     "updateNode": "düğüm {{version}}",
     "updateMining": "madencilik yazılımı",
-    "update": "Güncelle"
+    "update": "Güncelle",
+    "fastSyncFailed": "Hızlı eşitleme şimdilik kapalı: zincir dosyaları bir denetimi geçemedi, bu yüzden yetişme düğümü blok blok okuyor ve daha yavaş. Dosyalar daha sonra yeniden denenecek.",
+    "fastSyncOff": "Hızlı eşitleme Ayarlar'da kapalı, bu yüzden yetişme düğümü blok blok okuyor ve daha yavaş."
   },
   "whereRuns": {
     "title": "Cüzdanınız nerede çalışıyor",

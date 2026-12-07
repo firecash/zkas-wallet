@@ -2742,7 +2742,9 @@
     "updateWallet": "ví {{version}}",
     "updateNode": "nút {{version}}",
     "updateMining": "phần mềm đào",
-    "update": "Cập nhật"
+    "update": "Cập nhật",
+    "fastSyncFailed": "Đồng bộ nhanh đang tạm tắt: các tệp chuỗi không qua được một bước kiểm tra, nên việc bắt kịp đọc từ nút từng khối và chậm hơn. Sẽ thử lại các tệp sau.",
+    "fastSyncOff": "Đồng bộ nhanh đang tắt trong Cài đặt, nên việc bắt kịp đọc từ nút từng khối và chậm hơn."
   },
   "whereRuns": {
     "title": "Ví của bạn chạy ở đâu",

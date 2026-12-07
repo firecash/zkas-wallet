@@ -2779,7 +2779,9 @@
     "updateWallet": "portefeuille {{version}}",
     "updateNode": "nœud {{version}}",
     "updateMining": "logiciel de minage",
-    "update": "Mettre à jour"
+    "update": "Mettre à jour",
+    "fastSyncFailed": "La synchro rapide est coupée pour l’instant : les fichiers de chaîne ont échoué à une vérification, le rattrapage lit donc le nœud bloc par bloc et est plus lent. Les fichiers seront réessayés plus tard.",
+    "fastSyncOff": "La synchro rapide est coupée dans les réglages : le rattrapage lit donc le nœud bloc par bloc et est plus lent."
   },
   "whereRuns": {
     "title": "Où fonctionne votre portefeuille",

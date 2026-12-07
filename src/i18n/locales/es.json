@@ -2779,7 +2779,9 @@
     "updateWallet": "cartera {{version}}",
     "updateNode": "nodo {{version}}",
     "updateMining": "software de minería",
-    "update": "Actualizar"
+    "update": "Actualizar",
+    "fastSyncFailed": "La sincronización rápida está desactivada por ahora: los archivos de la cadena no pasaron una comprobación, así que la puesta al día lee el nodo bloque a bloque y es más lenta. Se volverán a intentar más tarde.",
+    "fastSyncOff": "La sincronización rápida está desactivada en Ajustes, así que la puesta al día lee el nodo bloque a bloque y es más lenta."
   },
   "whereRuns": {
     "title": "Dónde funciona tu cartera",

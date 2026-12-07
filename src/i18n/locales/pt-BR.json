@@ -2779,7 +2779,9 @@
     "updateWallet": "carteira {{version}}",
     "updateNode": "nó {{version}}",
     "updateMining": "software de mineração",
-    "update": "Atualizar"
+    "update": "Atualizar",
+    "fastSyncFailed": "A sincronização rápida está desligada por enquanto: os arquivos da cadeia falharam em uma verificação, então a atualização lê o nó bloco a bloco e é mais lenta. Os arquivos serão tentados de novo depois.",
+    "fastSyncOff": "A sincronização rápida está desligada nos Ajustes, então a atualização lê o nó bloco a bloco e é mais lenta."
   },
   "whereRuns": {
     "title": "Onde sua carteira funciona",

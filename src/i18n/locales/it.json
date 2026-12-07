@@ -2779,7 +2779,9 @@
     "updateWallet": "portafoglio {{version}}",
     "updateNode": "nodo {{version}}",
     "updateMining": "software di mining",
-    "update": "Aggiorna"
+    "update": "Aggiorna",
+    "fastSyncFailed": "La sincronizzazione rapida è spenta per ora: i file della catena non hanno superato un controllo, quindi il recupero legge il nodo blocco per blocco ed è più lento. I file verranno riprovati più tardi.",
+    "fastSyncOff": "La sincronizzazione rapida è spenta nelle Impostazioni, quindi il recupero legge il nodo blocco per blocco ed è più lento."
   },
   "whereRuns": {
     "title": "Dove funziona il tuo portafoglio",

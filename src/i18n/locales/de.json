@@ -2753,7 +2753,9 @@
     "updateWallet": "Wallet {{version}}",
     "updateNode": "Node {{version}}",
     "updateMining": "Mining-Software",
-    "update": "Aktualisieren"
+    "update": "Aktualisieren",
+    "fastSyncFailed": "Schnelle Synchronisierung ist vorerst aus: Die Chain-Dateien haben eine Prüfung nicht bestanden, daher liest das Aufholen den Node Block für Block und ist langsamer. Die Dateien werden später erneut versucht.",
+    "fastSyncOff": "Schnelle Synchronisierung ist in den Einstellungen aus, daher liest das Aufholen den Node Block für Block und ist langsamer."
   },
   "whereRuns": {
     "title": "Wo dein Wallet läuft",

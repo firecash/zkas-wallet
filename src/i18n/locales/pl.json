@@ -2805,7 +2805,9 @@
     "updateWallet": "portfel {{version}}",
     "updateNode": "węzeł {{version}}",
     "updateMining": "oprogramowanie do kopania",
-    "update": "Aktualizuj"
+    "update": "Aktualizuj",
+    "fastSyncFailed": "Szybka synchronizacja jest na razie wyłączona: pliki łańcucha nie przeszły sprawdzenia, więc nadrabianie czyta węzeł blok po bloku i jest wolniejsze. Pliki zostaną spróbowane ponownie później.",
+    "fastSyncOff": "Szybka synchronizacja jest wyłączona w Ustawieniach, więc nadrabianie czyta węzeł blok po bloku i jest wolniejsze."
   },
   "whereRuns": {
     "title": "Gdzie działa portfel",
