@@ -1293,6 +1293,8 @@ fn allowed_wallet_api_path(path: &str) -> bool {
             | "/api/wallet/history"
             | "/api/wallet/settings"
             | "/api/wallet/rescan"
+            // "Remove wallet" deletes the wallet on a remote wallet service too.
+            | "/api/wallet/delete"
             | "/api/verify"
             // Every path api.ts actually calls has to be here, or the desktop
             // build — which proxies all wallet calls through this command —

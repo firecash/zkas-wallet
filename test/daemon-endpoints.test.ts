@@ -37,6 +37,8 @@ const LIVE = [
   "/api/wallet/watch",
   "/api/wallet/history",
   "/api/wallet/proof",
+  // Live on the hosted daemon since eb91ab98 (integ e0bf6616); "Remove wallet" calls it.
+  "/api/wallet/delete",
 ];
 
 /**

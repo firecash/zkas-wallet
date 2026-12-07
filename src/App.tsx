@@ -83,8 +83,6 @@ import { listWallets as listAllWallets } from "./wallets";
 import { AccentPicker, ThemePicker } from "./components/ThemePicker";
 import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
-import { ensureChatEngine } from "./chatclient";
-import { forgetDmsFor } from "./lib/chatstore";
 import { NothingToLock, hasSealedMnemonic, hasSealedSeed, sessionView, viewOnlySession } from "./applock";
 import { PinCancelled, pinPolicyOn, pinWillBeAsked, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
 import { loadSendDraft, saveSendDraft, clearSendDraft } from "./lib/senddraft";
@@ -124,7 +122,6 @@ import { takePaymentLink } from "./paymentlinks";
 import { HOSTED_WALLETD_URL } from "./lib/relay";
 import { LOG_PARTS, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
 import { walletScreenShown } from "./lifecycle";
-import { useElapsedWhile } from "./hooks";
 import { embeddedFastSync, embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
 import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
 import { rotatePublicNode } from "./embedded";
@@ -214,6 +211,12 @@ export async function copyText(text: string) {
 /// through, which parses as NaN and left the user staring at a disabled button
 /// with no explanation.
 
+
+// "12.34500000" or "12.345" -> 12.345 (number); NaN if not a clean amount.
+function parseAmount(s: string): number {
+  if (!/^\d*\.?\d*$/.test(s.trim()) || s.trim() === "" || s.trim() === ".") return NaN;
+  return parseFloat(s);
+}
 
 const EXPLORER = "https://explorer.zkas.info";
 type Tab = "receive" | "send" | "history" | "signatures" | "tools" | "settings";
@@ -2905,6 +2908,26 @@ function fmtEta(secs: number): string {
   const h = Math.floor(m / 60);
   const rem = m % 60;
   return rem ? i18n.t("fmtEta.hoursMinutes", { h, m: rem }) : i18n.t("fmtEta.hours", { h });
+}
+
+/// Seconds elapsed since `on` became true; null while it is false. For states the
+/// daemon reports no progress for, where the only honest figure is how long it has been.
+function useElapsedWhile(on: boolean): number | null {
+  const [secs, setSecs] = useState<number | null>(null);
+  const since = useRef<number | null>(null);
+  useEffect(() => {
+    if (!on) {
+      since.current = null;
+      setSecs(null);
+      return;
+    }
+    if (since.current == null) since.current = Date.now();
+    const tick = () => setSecs(Math.floor((Date.now() - (since.current ?? Date.now())) / 1000));
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [on]);
+  return secs;
 }
 
 /// How long the status poll must keep failing before the balance is marked as not updating.
@@ -7286,7 +7309,10 @@ export const STILL_GOING_RECHECK_MS = 5_000;
 /// would take it off twice until it ages out.
 const STILL_GOING_RECORD_MS = 2 * 60_000;
 
-export function SendStillGoing({ marker, error, onDone, onHistory, onRecord }: { marker: SendMarker; error?: string; onDone: (sent: boolean) => void; onHistory: () => void; onRecord?: (rows: Omit<LocalTx, "pending">[]) => void }) {
+type StillGoingProps = { marker: SendMarker; error?: string; onDone: (sent: boolean) => void; onHistory: () => void; onRecord?: (rows: SentRow[]) => void };
+type SentRow = Omit<LocalTx, "pending">;
+
+export function SendStillGoing({ marker, error, onDone, onHistory, onRecord }: StillGoingProps) {
   const { t } = useTranslation();
   const hide = useHideBalances();
   type View = "checking" | "in_progress" | "sent" | "none" | "unknown";
@@ -7815,7 +7841,8 @@ export function Send({
   const approving = useRef(false);
   const [approvingNow, setApprovingNow] = useState(false);
   const approve = async (allowMultipleTransactions = false, spendReserved = false) => {
-    if (sendInFlight.current || approving.current || busy) return;
+    if (sendInFlight.current) return;
+    if (approving.current || busy) return;
     if (!reviewLease.current) {
       const amountSompi = BigInt(Math.round(amt * 1e8));
       if (pinWillBeAsked("send", amountSompi)) {
@@ -9067,6 +9094,16 @@ const History = memo(function History({
   useEffect(() => {
     let live = true;
     fullLoaded.current = false;
+    const took = (h: ChainHistory, held: ChainHistory | null) => {
+      if (!held) {
+        if (showAll) fullLoaded.current = true;
+        setChain(h);
+        return;
+      }
+      const merged = mergeHistoryHead(held, h);
+      if (merged) setChain(merged);
+      else fullLoaded.current = false; // the next pull loads the whole list again
+    };
     const pull = () => {
       // Nobody is reading a hidden tab; the daemon serialises the whole page under
       // the wallet lock for each of these, so don't ask for it until it is visible.
@@ -9079,21 +9116,11 @@ const History = memo(function History({
       // daemon serialises the whole page under the wallet lock.
       if (pulling.current) return;
       pulling.current = true;
-      // Show all: the whole list once, then only the newest page, stitched on.
+      // Show all: the whole list once, then only the newest page, stitched on (took).
       const held = showAll && fullLoaded.current ? chainRef.current : null;
       void api
         .history(held ? HISTORY_PAGE : showAll ? HISTORY_MAX : HISTORY_PAGE)
-        .then((h) => {
-          if (!live) return;
-          if (!held) {
-            if (showAll) fullLoaded.current = true;
-            setChain(h);
-            return;
-          }
-          const merged = mergeHistoryHead(held, h);
-          if (merged) setChain(merged);
-          else fullLoaded.current = false; // the next pull loads the whole list again
-        })
+        .then((h) => live && took(h, held))
         .catch(() => {})
         .finally(() => {
           pulling.current = false;
@@ -10429,6 +10456,8 @@ export function SwitchWallet() {
       // name the rows to delete.
       try {
         if (seed) {
+          // Loaded here, not with the wallet screen: chat's client is its own chunk.
+          const [{ ensureChatEngine }, { forgetDmsFor }] = await Promise.all([import("./chatclient"), import("./lib/chatstore")]);
           const engine = await ensureChatEngine();
           const id = await engine.chatIdentity(seed, 0);
           await forgetDmsFor(id.pubkey_hex);

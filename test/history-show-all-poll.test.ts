@@ -46,5 +46,6 @@ describe("Show all keeps up with the newest page", () => {
     const src = readFileSync("src/App.tsx", "utf8");
     expect(src).toContain(".history(held ? HISTORY_PAGE : showAll ? HISTORY_MAX : HISTORY_PAGE)");
     expect(src).toContain("mergeHistoryHead(held, h)");
+    expect(src).toContain(".then((h) => live && took(h, held))");
   });
 });
