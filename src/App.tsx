@@ -8850,6 +8850,23 @@ const NO_ROWS: ChainHistoryRow[] = [];
 /// Is a freshly polled history the same list as the one on screen? The 15 s poll
 /// answers with a new object every time; adopting it unchanged re-sorted and
 /// re-rendered the whole list for nothing.
+/// "Show all" keeps up by asking for the newest page only (rc34 audit P1-12: it re-downloaded up
+/// to 5,000 rows every 15 s, each under the daemon's wallet lock). The newest rows replace their
+/// copies at the top; the rest of the list stays. Null when the page cannot be stitched on (more
+/// new rows than the page holds, rows gone after a rescan, or a count that does not add up): the
+/// caller then loads the whole list again.
+export function mergeHistoryHead(prev: ChainHistory, head: ChainHistory, max = HISTORY_MAX): ChainHistory | null {
+  const added = head.total - prev.total;
+  if (added < 0 || added > head.rows.length) return null;
+  const key = (r: ChainHistoryRow) => `${r.kind}:${r.txid}:${r.amountSompi}:${r.daaScore}`;
+  const inHead = new Set(head.rows.map(key));
+  // The page must overlap what is already held, or rows between the two would be missing.
+  if (head.rows.length > 0 && prev.rows.length > 0 && !prev.rows.some((r) => inHead.has(key(r))) && head.total > head.rows.length) return null;
+  const rows = [...head.rows, ...prev.rows.filter((r) => !inHead.has(key(r)))].slice(0, max);
+  if (rows.length !== Math.min(head.total, max)) return null;
+  return { ...head, rows };
+}
+
 function sameHistory(a: ChainHistory, b: ChainHistory): boolean {
   if (a.total !== b.total || a.rows.length !== b.rows.length) return false;
   const ap = a.pendingOutgoing ?? [];
@@ -9014,8 +9031,13 @@ const History = memo(function History({
   /// One /history request at a time. A plain object here would be recreated on every
   /// render and guard nothing — which is the shape of bug this whole audit kept finding.
   const pulling = useRef(false);
+  /// "Show all" has its whole list (see the poll below).
+  const fullLoaded = useRef(false);
+  const chainRef = useRef(chain);
+  chainRef.current = chain;
   useEffect(() => {
     let live = true;
+    fullLoaded.current = false;
     const pull = () => {
       // Nobody is reading a hidden tab; the daemon serialises the whole page under
       // the wallet lock for each of these, so don't ask for it until it is visible.
@@ -9028,9 +9050,21 @@ const History = memo(function History({
       // daemon serialises the whole page under the wallet lock.
       if (pulling.current) return;
       pulling.current = true;
+      // Show all: the whole list once, then only the newest page, stitched on.
+      const held = showAll && fullLoaded.current ? chainRef.current : null;
       void api
-        .history(showAll ? HISTORY_MAX : HISTORY_PAGE)
-        .then((h) => live && setChain(h))
+        .history(held ? HISTORY_PAGE : showAll ? HISTORY_MAX : HISTORY_PAGE)
+        .then((h) => {
+          if (!live) return;
+          if (!held) {
+            if (showAll) fullLoaded.current = true;
+            setChain(h);
+            return;
+          }
+          const merged = mergeHistoryHead(held, h);
+          if (merged) setChain(merged);
+          else fullLoaded.current = false; // the next pull loads the whole list again
+        })
         .catch(() => {})
         .finally(() => {
           pulling.current = false;
