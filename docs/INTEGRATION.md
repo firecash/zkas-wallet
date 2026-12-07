@@ -19,6 +19,45 @@ the device and nobody holds even the viewing key.
 
 ---
 
+## What changed in rc34 for integrators
+
+rc34 is the wallet release 1.0.52-rc34, not yet released. Its engine is `zkas-rusty` branch
+`rc34-fixes` (see [Versions, pins and bug reports](#versions-pins-and-bug-reports)); the hosted
+daemon still runs e52bdbac until rc34 ships. Nothing was removed from the API; one shape in this
+guide was wrong and is corrected.
+
+- **Arriving money while a wallet is behind.** `pending_in_sompi` in `/api/status` now also
+  counts payments in the newest blocks above where a wallet that is still catching up has
+  scanned (up to about an hour of chain), so a payment shows seconds to minutes after it is
+  mined instead of when the scan reaches it. It is never in `balance_sompi` and never
+  spendable. Same in the browser engine. See [Balance](#balance-what-each-figure-means).
+- **Correction:** `GET /api/wallet/balance` returns the total only (`balance_sompi`). The split
+  into spendable, maturing and arriving is in `/api/status`, and always was.
+- **Chain tail pieces.** Besides the 12-hour segments, the publisher can sign 15-minute pieces of
+  the newer chain (`tail-v1.json`), so a restore reads the last hours from the CDN instead of the
+  node. `/api/status` `chain_files` gains `tail_pieces_loaded` and `tail_pages`. Not published on
+  the public mirrors yet (7 Dec: `tail-v1.json` answers 404); without it the node serves those
+  hours, as before.
+- **Light sync no longer names the wallet's blocks to the node.** A device engine reading the
+  public chain files takes the ~100-block windows that may concern its wallet from the full
+  signed file on the CDN, not from the node. See [what each party learns](#what-each-party-learns-during-sync).
+- **Slow links.** A single-wallet engine sizes node pages to the link (1,000 down to 125 blocks),
+  lets a page arrive for up to 150 s, and keeps `node_connected` true while pages arrive. See
+  [Slow networks](#slow-networks-and-the-notices-to-show).
+- **Scan receipts.** An import is adopted if the wallet scanned on meanwhile, as long as the
+  receipt still reaches further. Export and import answer **409** while a payment from the wallet
+  is still settling (new); retry once it is confirmed.
+- **Operator routes** (`/api/admin/*`) are gone from embedded engines (404); the daemon keeps
+  them for loopback callers, and `--no-operator-routes` turns them off. rc34 adds no transport
+  token to an embedded engine's loopback API.
+- **Reference wallet:** *Remove wallet* calls `POST /api/wallet/delete` on the wallet service;
+  moving a wallet (including out of browser mode) carries its scan receipt; the release APK ships
+  `arm64-v8a` and `armeabi-v7a` only.
+- **`@zkas/sdk` 0.4.0** (not on npm yet): `deleteWallet()`, `exportScanReceipt()` /
+  `importScanReceipt()`, `balanceView()`, and the status fields above.
+
+---
+
 ## Where the daemon runs: the four modes
 
 The REST API and the send flow are identical in all four; what differs is who can watch.
@@ -56,6 +95,53 @@ The daemon's default (`PUBLIC_CHAIN_FILES`) is the two public addresses in that 
 A wallet far below the oldest published segment is not sent to the files for nothing; it
 reads from the node until the files reach it.
 
+**The tail (rc34 engines).** A segment is published about two hours after its window ends, so
+the newest 2 to 14 hours were always read from the node. The exporter can also publish that range
+as 15-minute pieces (900 DAA, about 100-250 KB each), listed with their SHA-256s in `tail-v1.json`
+under the same publisher signature, re-checked every 2 minutes. An engine uses only pieces that
+chain frontier to frontier from the newest signed segment, and holds their pages to the same
+checks as a segment's. The public mirrors do not publish a tail yet; an engine then reads those
+hours from the node.
+
+`/api/status` reports the files under `chain_files` (absent when the daemon reads none):
+
+| Field | Meaning |
+|---|---|
+| `source` | the file addresses in the order tried |
+| `disabled` | a file failed a check; the node serves every page for this process |
+| `pages_served`, `segments_loaded`, `downloaded_mb`, `refetched_segments` | counters since start |
+| `tail_pieces_loaded`, `tail_pages` | rc34: tail pieces loaded and the pages they served (also in `pages_served`) |
+
+**Light files.** A device engine (phone, desktop, a one-wallet self-host) reads the light form
+of each segment where published (about 40% of the bytes: commitments and keys in full,
+nullifiers and ciphertexts cut short). A window of about 100 blocks that may pay or spend its
+wallet is then read whole. Since rc34 it is read from the full segment or piece on the CDN, never
+from the node. After 4 such segments in one session the engine stops reading light files and
+downloads the full segments directly.
+
+#### What each party learns during sync
+
+For an on-device engine with chain files on (the default) and no Tor, rc34:
+
+- **The CDN** (Cloudflare R2, or `zkas.info`) sees the device's IP address and which files it
+  downloads. Every segment's light file is fetched; the full file only for segments and tail
+  pieces that may concern the wallet, until the 4th, after which all later segments are fetched
+  in full. So the CDN can tell which 12-hour segments (or 15-minute pieces) may hold activity of
+  the wallet, blurred by the light filter's false matches.
+- **The node** sees the device's IP address, the scan's start point and position, ordinary page
+  requests for the blocks the files do not cover (the newest hours), tree checks at the scan
+  position, mempool reads while the wallet is at the tip, and the transactions the wallet
+  broadcasts. It no longer sees requests for the specific block windows that hold the wallet's
+  payments (engines with light files before rc34, rc31 to rc33, asked the node for exactly those
+  windows). If a full file
+  cannot be read 3 times in a row, the files rest for 2 minutes and the node serves whole pages.
+- **Neither** receives the viewing key or the spending key.
+- **Through Tor** (a SOCKS proxy on the engine), chain files are off, so the CDN sees nothing,
+  and the node, through Tor, sees whole pages from the wallet's start point to the tip.
+
+A hosted or exchange daemon reads full files and its own node; the question does not arise there
+in this form, because that daemon already holds the viewing key.
+
 Memory and disk of a daemon serving many wallets (hosted or exchange) were measured on
 7 November 2026: about 1.2 GB RSS with the shared tree at the tip and a few MB per
 resident wallet; checkpoints of a few MB per wallet. `GET /api/admin/memory` on the
@@ -89,7 +175,7 @@ listed call. Device-only features need no daemon at all.
 | Address + QR | the account's address; a wallet has unlimited diversified ones | `address_from_seed` / `GET /api/wallet/address?index=N` |
 | Request an amount | a payment link `zkas:<address>?amount=<ZKAS decimal>&memo=<text>&label=<text>` as QR and copyable text; `memo` and `label` are sanitised before display | emit the same link |
 | Scan a link / QR | `parsePaymentUri` (`src/lib/utils.ts`): bare address or address`?amount&memo&label`; a `web+zkas:` prefix is unwrapped (registered protocol handler on the web); Android handles `zkas:`, `firecash:` and `zkas-wallet:` intents | parse the same grammar |
-| Incoming payment notice | balance polling on `/api/status`; Android: a WorkManager wake every ~15 min calls `/api/status` and posts a notification when the balance grew (`src/bgsync.ts`, `SyncWorker.java`) | poll `/api/status` or page `/api/wallet/deposits` |
+| Incoming payment notice | `/api/status` polling: the app pings when `pending_in_sompi` rises on a synced wallet and its own send does not explain it, and toasts once the balance is final; Android: a WorkManager wake every ~15 min calls `/api/status` and posts a notification when the balance grew (`src/bgsync.ts`, `SyncWorker.java`) | poll `/api/status` or page `/api/wallet/deposits` |
 | Home-screen widget (Android) | shows the last balance the app saw; reads nothing itself | device only |
 | Memo on received payments | 512-byte UTF-8 Orchard memo field, decrypted by the scan | `history` rows / journal `memo` |
 
@@ -105,6 +191,7 @@ listed call. Device-only features need no daemon at all.
 | Consolidate | merge many small notes into few, so later sends fit one transaction | `/api/wallet/consolidate` |
 | Private sends (opt-in setting) | the send carries no sender-recoverable ciphertext: nobody with the viewing key, including a hosted daemon, can ever read where it went; it does not survive a restore and cannot be proven | `POST /api/wallet/settings { private_sends: true }` |
 | Spendability gate | Send enabled on `spend_ready`, catching-up shown from `blocks_behind` | `/api/status` |
+| Remove wallet | refused until the recovery phrase was backed up; with an app lock, the typed PIN; then `POST /api/wallet/delete` with the viewing key on the wallet service (a failure does not stop the local removal and is reported) | `/api/wallet/delete`, SDK `deleteWallet` |
 
 ### History, proofs and records
 
@@ -123,7 +210,7 @@ listed call. Device-only features need no daemon at all.
 |---|---|---|
 | Hosted / self-hosted / on device / browser | see the four modes above; the app switches between them in Settings | `baseUrl` |
 | Pairing with your own daemon | one string carries address, access token and wallet token: `zkas+http://192.168.1.20:8501#token=<access>&wallet=<wallet>&net=mainnet` (secrets in the fragment; `zkas+https` for TLS). The desktop app and `zkas-walletd --serve-public` print it as a QR (`src/pairing.ts`) | emit or parse the same string |
-| Carry a scan between services | `POST /api/wallet/scan-receipt` export → `{ receipt, bytes, notes, scannedDaa, anchorLeaves, lowBlock }`, then import on the new daemon → `{ adopted, notes, scannedDaa }`. Holds the wallet's notes and witnesses only, no nullifiers or keys; every note is checked against the named anchor (`src/scanreceipt.ts`) | same |
+| Carry a scan between services | `GET /api/wallet/scan-receipt` exports `{ receipt, bytes, notes, scannedDaa, anchorLeaves, lowBlock, genesis }`; `POST /api/wallet/scan-receipt { receipt }` on the new daemon (same viewing key, registered first) adopts it → `{ adopted, notes, balanceSompi, scannedDaa, anchorLeaves }`. Holds the wallet's notes and witnesses only, no nullifiers or keys; the importer checks the receipt's tree against the node's at the block it resumes from. 409 while a payment is settling (retry), or when the target already scanned further (final). The reference wallet carries it on every move, including out of browser mode (`src/scanreceipt.ts`) | same; `exportScanReceipt` / `importScanReceipt` in the SDK |
 | Fast sync | chain files (above); Android *Fast sync* setting with a custom address | `--chain-files` / engine setting |
 | Tor | the hosted daemon's onion; Android via Orbot's SOCKS (`socks` argument to the engine) | same |
 | Warm-up | after opening, the daemon pre-builds witness caches so the first send is fast; `warming` in status | `POST /api/wallet/warm` |
@@ -186,7 +273,7 @@ npm install @zkas/sdk
 ```
 
 ```ts
-import { ZKasClient, wasmPaymentSigner, DEFAULT_MAX_FEE_SOMPI, SubmitOutcomeUnknownError } from "@zkas/sdk";
+import { ZKasClient, wasmPaymentSigner, balanceView, DEFAULT_MAX_FEE_SOMPI, SubmitOutcomeUnknownError } from "@zkas/sdk";
 import { generateMnemonicWallet, accountSeedHex, fvkHex, verifyAndSignPayment } from "./signer";
 
 // 1. Keys on the device. The phrase is the secret; store it like any private key.
@@ -199,7 +286,7 @@ await client.watch(await fvkHex(seedHex), /* birthday: DAA score at creation */ 
 
 // 3. State. Amounts are decimal strings: BigInt them. 1 ZKAS = 100_000_000 sompi.
 const status = await client.status();           // gate Send on status.spend_ready
-const balance = BigInt((await client.balance()).balance_sompi);
+const { spendable, arriving, shown } = balanceView(status);   // bigints; see "Balance" below
 
 // 4. Send: prepare → verify on device → sign → submit, chunked over several
 //    transactions when the wallet is fragmented. requestId makes a retry safe.
@@ -264,7 +351,18 @@ export class Zkas {
     await this.call("POST", "/api/wallet/watch", { fvk_hex: await fvkHex(seedHex), birthday: birthdayDaa });
   }
 
-  balance() { return this.call<{ balance_sompi: string; spendable_sompi: string }>("GET", "/api/wallet/balance"); }
+  // The total, and the spendable / maturing / arriving split, are all in /api/status.
+  // (/api/wallet/balance carries the total only.)
+  status() {
+    return this.call<{ balance_sompi: string; spendable_sompi: string; maturing_sompi: string;
+      pending_in_sompi: string; pending_out_sompi: string; pending_change_sompi: string;
+      spend_ready: boolean; blocks_behind: number; error: string | null }>("GET", "/api/status");
+  }
+
+  // Remove the wallet from the daemon; the viewing key proves ownership.
+  async delete(seedHex: string) {
+    return this.call<{ deleted: true; files: number }>("POST", "/api/wallet/delete", { fvk_hex: await fvkHex(seedHex) });
+  }
 
   // prepare → verify on device → sign → submit. One transaction; see the note below for more.
   async send(seedHex: string, to: string, amountSompi: bigint, maxFeeSompi: bigint, requestId: string) {
@@ -361,7 +459,7 @@ val client = ZKasClient(baseUrl = "http://127.0.0.1:$port", network = "mainnet")
 
 | Platform | How the engine ships |
 |---|---|
-| Android | `scripts/build-engine.sh` builds `arm64-v8a`, `armeabi-v7a`, `x86_64` into `jniLibs` and generates the Kotlin bindings. Nothing is published; you build it into your app, against the `zkas-rusty` commit in `ENGINE_PIN` |
+| Android | `scripts/build-engine.sh` builds `arm64-v8a`, `armeabi-v7a` and `x86_64` into `jniLibs` and generates the Kotlin bindings. Nothing is published; you build it into your app, against the `zkas-rusty` commit in `ENGINE_PIN`. Since rc34 our release APK keeps `arm64-v8a` and `armeabi-v7a` only (`abiFilters` in `android/app/build.gradle`); `x86_64` (31 MB, emulators) stays in debug builds. Ship x86_64 yourself only if you target x86 Android devices or emulators |
 | Desktop | the Tauri shell embeds the same `zkas_walletd` lib crate |
 | iOS | `ZkasEngine.xcframework` (device arm64, simulator arm64 + x86_64) plus the generated Swift, published at `https://zkas.info/downloads/ios/engine/<version>/` with a `MANIFEST` of revisions and SHA-256s; `scripts/fetch-ios-engine.sh` installs it into `ios/ZkasEngine`, which `ios/App`'s Podfile links. Built on Linux without Xcode (`walletd-mobile/README.md`). Loopback only, no TLS self-hosting |
 
@@ -398,6 +496,75 @@ if (s.missing_history) showBalanceIsALowerBound();
 If you ask anyway, `/api/wallet/prepare` refuses with **409** and a message naming the gap,
 before spending seconds on a proof that cannot land. Show that message; the state clears
 when the scan catches up.
+
+---
+
+## Balance: what each figure means
+
+All amounts are in `/api/status`, as decimal strings of sompi (each with a `_fc` twin in ZKAS,
+for display only). `/api/wallet/balance` carries `balance_sompi` alone. In the SDK,
+`balanceView(status)` returns them as bigints.
+
+| Field | Meaning | Spendable | In `balance_sompi` |
+|---|---|---|---|
+| `balance_sompi` (total) | every note the wallet holds, from blocks its scan has settled (200 blue units, about 3 minutes, below the tip). Equals spendable + maturing | partly | yes |
+| `spendable_sompi` | notes deep enough to be spent now (the anchor depth, 600 blocks plus a margin, about 10 minutes at 1 block per second) | yes | yes |
+| `maturing_sompi` | settled, not yet deep enough to spend | no, within about 10 minutes | yes |
+| `pending_in_sompi` (arriving) | paid to this wallet in blocks not yet settled, in the mempool, and, while the wallet is behind, in the newest blocks above its scan position (rc34, up to 3,600 DAA, about an hour). Each block counts once and drops out when the scan reaches it | no | no |
+| `pending_out_sompi` | value leaving this wallet in transactions not yet settled (from this device or another holding the same key) | n/a | n/a |
+| `pending_change_sompi` | change owed back by this wallet's own payment in flight: the whole input note left the total at submit | no | no |
+
+What to show, as the reference wallet does:
+
+- **Headline:** `balance + pending_in + pending_change`. Do not subtract `pending_out`; your own
+  sends are already out of the total.
+- **Spendable:** `spendable_sompi`. The most a payment can use now; Send needs `spend_ready`
+  as well.
+- **Arriving:** when `pending_in_sompi > 0`, a line such as "12.5 ZKAS arriving". When the wallet
+  is behind (`synced` false), say it becomes spendable once the wallet has caught up; otherwise
+  in about 15 minutes (3 to settle, about 10 to mature).
+- **Maturing:** the rest of what is not spendable, as "spendable in about 10 minutes".
+- **Never** let a payment draw on arriving, maturing or change, and never credit a customer from
+  `pending_in`: credit from the deposit journal (applied transactions only).
+- `missing_history: true` means the total is a lower bound; say so.
+- When `loading` is true the figures are the wallet's last known state while the daemon opens it;
+  `synced` and `spend_ready` are false until it has.
+
+---
+
+## Slow networks and the notices to show
+
+A device engine on a slow link (a phone on a weak mobile connection: about 60 KB/s from a node
+measured on 7 Dec, against about 4 MB/s from the CDN) behaves as follows since rc34:
+
+- **Page pacing.** Node pages start at 1,000 blocks; a page that takes longer than 10 s halves
+  the size (down to 125), and one under 2.5 s doubles it back. The sync loop waits 30 s for a
+  page, but the fetch keeps running up to 150 s and the next pass takes it from the cache, so a
+  slow page is never asked for twice. A hosted daemon beside its node keeps full pages.
+- **Connection state.** The node is probed every 10 s. `node_connected` is true while the probe
+  answered within 30 s or a page arrived within 30 s; the engine reconnects after 3 failed probes
+  (10 while pages are still arriving).
+- **Arriving money on a slow link.** The look above the scan position refreshes every 15 s on a
+  fast link and every 60 s on a slow one. On a slow link it reads the published tail pieces
+  only; without a tail, only the newest 2 minutes, and only while the catch-up still needs 2
+  minutes or more. So on a slow link a payment can take minutes to show as arriving; it is in
+  the total once the scan reaches it either way.
+- **Notes in `error`.** walletd writes two kinds of text into `status.error`. Text ending in
+  `; retrying`, `; waiting`, `; rescanning`, `; resuming ...` or `; rebuilding ...`, text starting
+  `get_shielded_blocks failed`, and a short progress note ending in `...` describe a step it is
+  already taking (the common one is `node is slow to answer; retrying`). Anything else is a fault.
+
+Thresholds the reference wallet uses (rc34, `src/status.ts` and `src/App.tsx`); mirror them, or
+users read a working wallet as broken:
+
+| Situation | Show |
+|---|---|
+| a fault in `error` | at once |
+| a retrying note in `error` | only after `scanned_blocks` has not moved for 3 minutes; for `node is slow…`, "The node is slow. Your coins are safe." |
+| `/api/status` polls failing | "not updating" only after 15 s of failures (an engine restart or resume refuses for a few seconds) |
+| `node_connected` false | "cannot reach the network" only after 20 s (a phone engine takes about 5 s to connect, longer on a slow link) |
+| phone engine without a node | move to a backup node after 60 s, not sooner |
+| status poll | once a second while the wallet is on screen |
 
 ---
 
@@ -512,10 +679,10 @@ Full field documentation: `zkas-rusty/docs/WALLETD.md`.
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/health` | liveness, no token; process counters |
-| `GET` | `/api/status` | the one call to poll: `spend_ready`, `blocks_behind`, `warming`, `missing_history`, `synced` |
+| `GET` | `/api/status` | the one call to poll: `spend_ready`, `blocks_behind`, `synced`, `warming`, `missing_history`, `loading`, `error`, `node_connected`; the amounts `balance_sompi`, `spendable_sompi`, `maturing_sompi`, `pending_in_sompi`, `pending_out_sompi`, `pending_change_sompi`; `chain_files` (see [chain files](#chain-files-the-sync-source-every-mode-can-use)) |
 | `POST` | `/api/wallet/watch` | `{ fvk_hex, birthday }`: register a viewing key; re-registering never moves the birthday later |
 | `GET` | `/api/wallet/address?index=N` | the N-th diversified address (`index_exact`) |
-| `GET` | `/api/wallet/balance` | total / spendable / maturing / pending as decimal strings |
+| `GET` | `/api/wallet/balance` | `balance_sompi` (the total only), `synced`, `missing_history`, `note_count`; `?notes=1` adds every note. The split is in `/api/status` |
 | `GET` | `/api/wallet/history?limit=&offset=` | newest first; received rows carry `credits[]` with `index`, `amountSompiExact`, `memo` |
 | `GET` | `/api/wallet/deposits?after=&limit=` | the deposit journal, oldest first by sequence number |
 | `GET` | `/api/wallet/requests/{id}` | what became of a payment sent with that request id |
@@ -523,6 +690,9 @@ Full field documentation: `zkas-rusty/docs/WALLETD.md`.
 | `GET` | `/api/wallet/proof?txid=` · `POST /api/proof/verify` | payment proof of a send, and its verification (no token) |
 | `POST` | `/api/wallet/sign` · `/api/verify` | message sign and verify |
 | `POST` | `/api/wallet/delete` | `{ fvk_hex, seed_backed_up? }`: remove the wallet and everything derived from it (see below) |
+| `GET` · `POST` | `/api/wallet/scan-receipt` | export the scan as a receipt · adopt one (`{ receipt }`) on another daemon |
+| `POST` | `/api/wallet/settings` · `/api/wallet/rescan` · `/api/wallet/warm` | `{ private_sends }` · rescan from a DAA score (refused when the node cannot serve genesis, unless `force`) · pre-build witnesses |
+| `GET`/`POST` | `/api/admin/*` | operator only: daemon's own host (loopback); 404 on an embedded engine since rc34 |
 | `POST` | `/api/wallet/create` · `import` · `send` · `send_many` · `consolidate` · `GET /reveal` | **custodial only**: the daemon holds the seed; off with `--no-custodial`. Not for a non-custodial integration |
 
 ---
@@ -557,9 +727,15 @@ the server's copy of the seed.
 | 400 | malformed key or token |
 | 401 | no `X-Wallet-Token` header |
 | 403 | the viewing key is not this wallet's, or a seed wallet behind a short token |
-| 404 | no wallet under this token |
-| 409 | a payment from this wallet is being prepared (retry), or a seed wallet without `seed_backed_up` |
+| 404 | no wallet under this token (already deleted counts as done) |
+| 409 | a payment from this wallet is being prepared (retry), a seed wallet without `seed_backed_up`, or the stored key cannot be read here (nothing was deleted) |
 | 429 | rate limit (the registration zone) |
+| 500 | the delete stopped part way; the key file is kept, so send the same request again |
+
+The reference wallet (rc34) calls this on *Remove wallet* for a wallet on the wallet service,
+with the wallet's viewing key; a failure does not stop the removal on the device and is reported
+to the user afterwards. Do the same for every daemon your app registered the wallet with
+(SDK: `deleteWallet(fvkHex)`).
 
 A delete leaves three things. The record of a payment broadcast in the last 24 h stays, under a
 hash of the key and request id, so a retried request cannot pay twice; it expires by itself.
@@ -612,6 +788,17 @@ under 1 MB. A payment proof itself was not measured here; earlier measurements p
 - **Signer:** pin a full commit of `zkas-signer`. Releases of this wallet declare theirs in
   `SIGNER_PIN`, and the engine in `ENGINE_PIN`; the build refuses any other checkout of either.
   The current pins are in those two files on `main`.
+- **Engine commits behind this guide** (`zkas-rusty`):
+
+  | Build | Engine | Signer |
+  |---|---|---|
+  | rc33, and the hosted daemon until rc34 ships | `e52bdbac` (Windows desktop: `be9d91b0`, the same engine with a build fix) | `2f3a582c` |
+  | rc34 phone and desktop engine (unreleased) | branch `rc34-fixes`, head `4305aebd` on 7 Dec; the final commit will be in `ENGINE_PIN` | `2f3a582c` |
+  | rc34 browser engine (unreleased) | branch `web-arriving`, `1f8f970e`; the built WASM is in `src/webengine/pkg` | `2f3a582c` |
+
+  On 7 Dec `ENGINE_PIN` on `main` still names `d71b93af`, which has arriving money and slow-link
+  pacing but not the tail pieces, the light windows read from the CDN, the receipt rules for a
+  settling payment or the operator-route change; those need `rc34-fixes` (`346429a4` or later).
 - **`@zkas/sdk`** follows SemVer. Before 1.0, a minor version (0.x → 0.y) may break the API
   and a patch version does not; the changelog says what broke.
 - **Bug reports:** we take reports from any build, ours or yours. Say which commits it was built
