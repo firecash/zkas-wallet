@@ -49,7 +49,7 @@ import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./h
 import { foldVoteRows, shortFee, voteOf } from "./voteActivity";
 import { VoteDetail, voteRowText, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
-import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
+import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, searchNeedle, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
 import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendJob, type SendMarker } from "./lib/sendjob";
 import { readLocal, writeLocal } from "./lib/safestore";
 import { safariMayEraseStorage } from "./lib/iosweb";
@@ -6776,7 +6776,7 @@ function RequestAmount({ address, addressCode }: { address: string; addressCode:
           className="send-amount"
           value={typed}
           onChange={(e) => setTyped(typedAmount(e.target.value))}
-          placeholder="0.00"
+          placeholder={decimalMarkFor(currentLanguage()) === "," ? "0,00" : "0.00"}
           inputMode="decimal"
           autoComplete="off"
           aria-invalid={read.kind === "invalid" ? true : undefined}
@@ -8447,7 +8447,7 @@ function Send({
           className="send-amount"
           value={amount}
           onChange={(e) => setAmount(typedAmount(e.target.value))}
-          placeholder="0.00"
+          placeholder={decimalMarkFor(currentLanguage()) === "," ? "0,00" : "0.00"}
           inputMode="decimal"
           enterKeyHint="next"
           autoComplete="off"
@@ -9048,7 +9048,7 @@ const History = memo(function History({
   // was for, and roughly how much — not the txid they never read.
   // Deferred: the field answers each key at once and the list follows when the main thread is
   // free (a key cost 300 ms at 500 rows on a mid phone while the filter ran inside it).
-  const needle = useDeferredValue(q).trim().toLowerCase();
+  const needle = searchNeedle(useDeferredValue(q), currentLanguage());
   // The filter sheet closes in the tap's frame; the list follows it as a deferred render (filter
   // Sent at 5,000 rows held the tap 120+ ms at 4x).
   const listFilter = useDeferredValue(kindFilter);

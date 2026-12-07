@@ -185,6 +185,18 @@ export function decimalMarkFor(lang?: string): "." | "," | undefined {
 
 const GROUP_SPACES = /[ \u00a0\u202f\u2009'\u2019]/;
 
+/// History search text, lowercased and trimmed; a figure typed the way the UI language writes
+/// numbers ("1,5" in German, "1.000" for a thousand there, "1,000" in English) becomes the form
+/// the rows are searched by ("1.5", "1000"). Search for "1,5" in a comma language found nothing.
+export function searchNeedle(text: string, lang?: string): string {
+  const t = text.trim().toLowerCase();
+  if (!/\d/.test(t) || !/^[0-9.,\s\u00a0\u202f'\u2019]+$/.test(t)) return t;
+  const mark = decimalMarkFor(lang) ?? ".";
+  const group = mark === "," ? /[.\s\u00a0\u202f'\u2019]/g : /[,\s\u00a0\u202f'\u2019]/g;
+  const plain = t.replace(group, "");
+  return mark === "," ? plain.replace(/,/g, ".") : plain;
+}
+
 /// Read an amount from the WHOLE text of a money field, strictly.
 ///
 /// - One decimal separator. With both "." and "," present, the LAST mark is the decimal and the
