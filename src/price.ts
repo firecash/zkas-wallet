@@ -347,7 +347,7 @@ export function fiatValue(
     tinyTexts.add(text);
     return { text, approx: false, rateAsOf, tiny };
   }
-  return { text: approx ? `~${text}` : text, approx, rateAsOf, tiny };
+  return { text: approx ? `~${text}` : text, approx, rateAsOf };
 }
 
 /// The display-currency string for a ZKAS amount, or null (see `fiatValue`). Starts with "~"

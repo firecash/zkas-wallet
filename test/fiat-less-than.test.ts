@@ -15,7 +15,7 @@ describe("a figure under one cent", () => {
   });
   it("an ordinary figure keeps its ≈", () => {
     const v = fiatValue(5000, price, Date.now(), "USD", "en");
-    expect(v?.tiny).toBe(false);
+    expect(v?.tiny).toBeUndefined();
     expect(withApprox(v!.text)).toMatch(/^≈ /);
   });
 });
