@@ -491,6 +491,7 @@ function LiveFrame({ title }: { title: string }) {
   // visible; scrolled away or hidden it is unmounted and costs nothing. A placeholder of the same
   // size and colour holds its place, so nothing moves.
   const box = useRef<HTMLDivElement | null>(null);
+  const frame = useRef<HTMLIFrameElement | null>(null);
   const [settled, setSettled] = useState(false);
   const [onScreen, setOnScreen] = useState(() => typeof IntersectionObserver === "undefined");
   const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
@@ -515,6 +516,14 @@ function LiveFrame({ title }: { title: string }) {
       if (idle) w.cancelIdleCallback?.(idle);
       document.removeEventListener("visibilitychange", onVis);
       io?.disconnect();
+      // Explore is kept mounted, hidden, while another tab is shown (keptScreens.tsx), and this
+      // cleanup is what runs when it is hidden. A hidden frame would go on drawing on the
+      // wallet's main thread, so it is emptied here, in the same commit, and the render that
+      // removes it follows. Shown again, the frame waits for idle as on a first visit.
+      const f = frame.current;
+      if (f) f.src = "about:blank";
+      setSettled(false);
+      setLoaded(false);
     };
   }, []);
   const mounted = settled && onScreen && visible;
@@ -531,13 +540,14 @@ function LiveFrame({ title }: { title: string }) {
     <div ref={box} className={"explorer-live-box" + (loaded ? " loaded" : "")}>
       {!(late && !loaded) && (mounted ? (
         <iframe
+          ref={frame}
           className="explorer-live-frame"
           src={`${EXPLORER_SITE}/live?embed=1`}
           title={title}
           loading="lazy"
           referrerPolicy="no-referrer"
           sandbox="allow-scripts allow-same-origin"
-          onLoad={() => setLoaded(true)}
+          onLoad={(e) => { if (e.currentTarget.src !== "about:blank") setLoaded(true); }}
           // The wallet page can be cross-origin isolated (its browser engine needs
           // threads). explorer.zkas.info/live answers with Cross-Origin-Embedder-Policy:
           // require-corp and Cross-Origin-Resource-Policy: cross-origin (checked 5 Dec),

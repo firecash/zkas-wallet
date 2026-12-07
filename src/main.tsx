@@ -78,7 +78,8 @@ import { templatePath } from "./diag/redact";
 import { installMirror, mirrorAvailable, mirrorBackfill, mirrorRestore, redactKeyName } from "./securestore";
 import { Component, Fragment, lazy, StrictMode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { KeptScreens } from "./keptScreens";
 import { routeMotion, routeRendered, withRouteTransition } from "./lib/viewtransition";
 import { useTranslation } from "react-i18next";
 import { Blocks, HardDrive, LayoutGrid, Pickaxe, Server, Settings, WalletCards } from "lucide-react";
@@ -360,7 +361,7 @@ function AppShell() {
           </div>
         </div>
       </nav>
-      <div className="app-shell-content"><Outlet /></div>
+      <div className="app-shell-content"><KeptScreens /></div>
     </div>
   );
 }
