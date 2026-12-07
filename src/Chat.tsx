@@ -28,6 +28,7 @@ import { loadSentDms, recordSentDm } from "./lib/dmlog";
 import { cursor, loadDms, loadRoom, migrateSentDmLog, oldestHeld, roomCount, saveDm, saveNotes, setCursor, type StoredDm } from "./lib/chatstore";
 import { activeToken } from "./wallets";
 import { useBackClose } from "./lib/backclose";
+import { tapFeedback } from "./haptics";
 import { useToast } from "./toast";
 import { MessageMenu, MutedSheet, ProfileSheet, RoomsSheet, QUICK_REACTION, type Anchor } from "./ChatSheets";
 import { KIND_DELETION, addReaction, applyDeletion, deletionTags, mineOn, newReactionStore, planReact, retract } from "./lib/chatreactions";
@@ -1376,8 +1377,11 @@ export function ChatScreen({
     // Set scrollTop so the movement stays INSIDE the list. `scrollIntoView`
     // walks up every scrollable ancestor, which on a phone drags the page and
     // fights the keyboard.
-    if (atBottom && growFrom.current === null) pin();
-  }, [rows, atBottom, room, view, dms, replyTo, pin]);
+    // Not while the message menu is open: it lifts a copy of the message over the spot it was
+    // touched, and a message arriving scrolled the list underneath, so the copy hung over a
+    // different message. The list catches up when the menu closes (`menu` is a dependency).
+    if (atBottom && growFrom.current === null && !menu) pin();
+  }, [rows, atBottom, room, view, dms, replyTo, pin, menu]);
 
   useEffect(() => {
     const newest = messages[messages.length - 1];
@@ -1688,6 +1692,9 @@ export function ChatScreen({
         row.classList.add("just-reacted");
         window.setTimeout(() => row.classList.remove("just-reacted"), 700);
       }
+      // The light tick Telegram gives a double-tap like (and its undo), on phones with
+      // Vibration on; nothing on the web or desktop.
+      tapFeedback();
       void react(m, QUICK_REACTION);
     },
     [react],

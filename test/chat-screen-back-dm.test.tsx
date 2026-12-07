@@ -19,6 +19,8 @@ vi.mock("../src/chat-engine/index.js", () => ({
   signEvent: async (_k: string, kind: number, tags: string, content: string) =>
     JSON.stringify({ id: `ev-${content}`, pubkey: "aa".repeat(32), created_at: Math.floor(Date.now() / 1000), kind, tags: JSON.parse(tags), content, sig: "s" }),
 }));
+const tapFeedback = vi.fn();
+vi.mock("../src/haptics", async (orig) => ({ ...(await orig<object>()), tapFeedback: () => tapFeedback() }));
 vi.mock("../src/lib/deviceseed", async (orig) => ({ ...(await orig<object>()), getDeviceSeed: () => "seed words" }));
 
 class FakeSocket {
@@ -162,5 +164,32 @@ describe("chat: a private message the relay refuses", () => {
       await new Promise((r) => setTimeout(r, 10));
     });
     expect(screen.queryByText("Try sending again")).toBeNull();
+  });
+});
+
+describe("chat: double tap to like", () => {
+  it("gives the light haptic tick as it likes", async () => {
+    tapFeedback.mockClear();
+    await mount();
+    const sock = FakeSocket.all.at(-1)!;
+    const ev = { id: "n1", pubkey: PEER, created_at: Math.floor(Date.now() / 1000), kind: 1, tags: [["t", "zkas-global"]], content: "gm", sig: "s" };
+    await act(async () => {
+      sock.frame(["EVENT", "room", ev]);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const bubble = screen.getByText("gm").closest(".chat-bubble") as HTMLElement;
+    const tap = () => {
+      fireEvent.pointerDown(bubble, { pointerType: "touch", clientX: 50, clientY: 50, button: 0 });
+      fireEvent.pointerUp(bubble, { pointerType: "touch", clientX: 50, clientY: 50 });
+      fireEvent.click(bubble, { clientX: 50, clientY: 50 });
+    };
+    await act(async () => {
+      tap();
+      tap();
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(tapFeedback).toHaveBeenCalledTimes(1);
+    // A like, not the menu.
+    expect(document.querySelector(".chat-menu-scrim")).toBeNull();
   });
 });
