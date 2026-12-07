@@ -37,6 +37,7 @@ const PER_WALLET_PREFIXES = [
   // permanent — so leaving it behind on removal is the worst omission here.
   "watch_fvk_",
   "local_receipts_", // what this device has announced as arriving
+  "pay_moments_", // which payments have had their sound and animation (txids, balance figures)
   "last_final_balance_", // arrival baseline; revives a removed wallet's figure
   "maintenance_last_run_", // unattended-consolidation clock
   // The user's own note about what each payment WAS. This was a GLOBAL key, so it was not

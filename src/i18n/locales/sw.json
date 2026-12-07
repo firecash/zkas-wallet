@@ -2466,7 +2466,11 @@
   },
   "soundSetting": {
     "title": "Madoido ya sauti",
-    "detail": "Sauti fupi malipo yanapotumwa au kupokelewa."
+    "detail": "Sauti fupi malipo yanapotumwa au kupokelewa.",
+    "silentNote": "Kimya simu ikiwa kwenye hali ya kimya au Usinisumbue.",
+    "listen": "Sikiliza:",
+    "sent": "Imetumwa",
+    "received": "Imepokelewa"
   },
   "notificationSetting": {
     "title": "Arifa za malipo",

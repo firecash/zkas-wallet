@@ -1,6 +1,9 @@
-// What an arriving payment looks like: one ring on the balance, and a chip that rises from it
-// with the amount ("Payment received" when amounts are sealed). The count-up carries the
-// number. A sent payment has no overlay here: the send screen shows its own result.
+// What a payment looks like.
+// Arriving: one ring on the balance, the figure lifting once with the second strike of the
+// sound, and a chip that rises from it with the amount ("Received" when amounts are sealed).
+// The count-up carries the number.
+// Sent: the Send sheet's check mark sends out one ripple as the sound lands on its chord
+// (styles.css, .result-mark.ok), and the balance settles with a quieter ring.
 // Purely decoration: the toast and the history row carry the information, so the layer is
 // aria-hidden and never takes a tap.
 //
@@ -43,15 +46,14 @@ export function setAnimationsOn(on: boolean): void {
 /// Show the effect for a payment. Safe to call from anywhere; a no-op when switched off.
 export function showFx(kind: FxKind, amount?: string): void {
   if (!animationsOn() || typeof window === "undefined") return;
-  // The ring shows on arrival in every mode, reduced motion included: there it is a still
-  // colour flash, not movement.
-  if (kind === "received") {
-    for (const el of Array.from(document.querySelectorAll(".card.balance"))) {
-      el.classList.remove("fx-in");
-      void (el as HTMLElement).offsetWidth;
-      el.classList.add("fx-in");
-      window.setTimeout(() => el.classList.remove("fx-in"), 700);
-    }
+  // The ring shows in every mode, reduced motion included: there it is a still colour flash, not
+  // movement.
+  const cls = kind === "received" ? "fx-in" : "fx-out";
+  for (const el of Array.from(document.querySelectorAll(".card.balance"))) {
+    el.classList.remove("fx-in", "fx-out");
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add(cls);
+    window.setTimeout(() => el.classList.remove(cls), 900);
   }
   if (!motionAllowed()) return;
   window.dispatchEvent(new CustomEvent<FxDetail>(EVENT, { detail: { kind, amount } }));

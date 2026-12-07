@@ -2466,7 +2466,11 @@
   },
   "soundSetting": {
     "title": "Geluidseffecten",
-    "detail": "Een kort geluid wanneer een betaling wordt verzonden of ontvangen."
+    "detail": "Een kort geluid wanneer een betaling wordt verzonden of ontvangen.",
+    "silentNote": "Stil zolang je telefoon op stil of Niet storen staat.",
+    "listen": "Beluisteren:",
+    "sent": "Verzonden",
+    "received": "Ontvangen"
   },
   "notificationSetting": {
     "title": "Betalingsmeldingen",

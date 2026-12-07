@@ -239,7 +239,11 @@
   },
   "soundSetting": {
     "title": "Sound effects",
-    "detail": "A short sound when a payment is sent or received."
+    "detail": "A short sound when a payment is sent or received.",
+    "silentNote": "Quiet while your phone is on silent or Do Not Disturb.",
+    "listen": "Listen:",
+    "sent": "Sent",
+    "received": "Received"
   },
   "notificationSetting": {
     "title": "Payment alerts",

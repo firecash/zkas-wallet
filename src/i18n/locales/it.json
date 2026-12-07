@@ -2490,7 +2490,11 @@
   },
   "soundSetting": {
     "title": "Effetti sonori",
-    "detail": "Un breve suono quando un pagamento viene inviato o ricevuto."
+    "detail": "Un breve suono quando un pagamento viene inviato o ricevuto.",
+    "silentNote": "In silenzio quando il telefono è silenzioso o in Non disturbare.",
+    "listen": "Ascolta:",
+    "sent": "Inviato",
+    "received": "Ricevuto"
   },
   "notificationSetting": {
     "title": "Avvisi di pagamento",

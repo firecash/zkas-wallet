@@ -2466,7 +2466,11 @@
   },
   "soundSetting": {
     "title": "Soundeffekte",
-    "detail": "Ein kurzer Ton, wenn eine Zahlung gesendet oder empfangen wird."
+    "detail": "Ein kurzer Ton, wenn eine Zahlung gesendet oder empfangen wird.",
+    "silentNote": "Stumm, solange dein Telefon lautlos ist oder „Bitte nicht stören“ an ist.",
+    "listen": "Anhören:",
+    "sent": "Gesendet",
+    "received": "Erhalten"
   },
   "notificationSetting": {
     "title": "Zahlungsbenachrichtigungen",

@@ -2457,7 +2457,11 @@
   },
   "soundSetting": {
     "title": "Kesan bunyi",
-    "detail": "Bunyi pendek apabila bayaran dihantar atau diterima."
+    "detail": "Bunyi pendek apabila bayaran dihantar atau diterima.",
+    "silentNote": "Senyap semasa telefon dalam mod senyap atau Jangan Ganggu.",
+    "listen": "Dengar:",
+    "sent": "Dihantar",
+    "received": "Diterima"
   },
   "notificationSetting": {
     "title": "Makluman pembayaran",

@@ -26,6 +26,8 @@ public class MainActivity extends BridgeActivity {
     // Fingerprint unlock whose stored secret needs a real fingerprint to decrypt (the
     // Keystore enforces it); replaces capacitor-native-biometric's store, see biometric.ts.
     registerPlugin(BiometricKeyPlugin.class);
+    // The payment sounds, on the notification stream and quiet in silent mode (see src/sounds.ts).
+    registerPlugin(PaySoundPlugin.class);
     super.onCreate(savedInstanceState);
     // The app switcher card of every other screen shows the balance and history. On
     // Android 13+ hide that thumbnail without blocking screenshots; older versions only

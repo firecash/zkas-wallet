@@ -2457,7 +2457,11 @@
   },
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",
-    "detail": "Một âm thanh ngắn khi gửi hoặc nhận thanh toán."
+    "detail": "Một âm thanh ngắn khi gửi hoặc nhận thanh toán.",
+    "silentNote": "Im lặng khi điện thoại ở chế độ im lặng hoặc Không làm phiền.",
+    "listen": "Nghe thử:",
+    "sent": "Đã gửi",
+    "received": "Đã nhận"
   },
   "notificationSetting": {
     "title": "Thông báo thanh toán",

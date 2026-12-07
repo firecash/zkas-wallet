@@ -2457,7 +2457,11 @@
   },
   "soundSetting": {
     "title": "効果音",
-    "detail": "支払いの送信時や受信時に短い音を鳴らします。"
+    "detail": "支払いの送信時や受信時に短い音を鳴らします。",
+    "silentNote": "スマホがマナーモードやおやすみモードのときは鳴りません。",
+    "listen": "試聴:",
+    "sent": "送信",
+    "received": "受け取り"
   },
   "notificationSetting": {
     "title": "支払い通知",

@@ -2457,7 +2457,11 @@
   },
   "soundSetting": {
     "title": "Efek suara",
-    "detail": "Suara singkat saat pembayaran dikirim atau diterima."
+    "detail": "Suara singkat saat pembayaran dikirim atau diterima.",
+    "silentNote": "Senyap saat ponsel dalam mode senyap atau Jangan Ganggu.",
+    "listen": "Dengarkan:",
+    "sent": "Terkirim",
+    "received": "Diterima"
   },
   "notificationSetting": {
     "title": "Peringatan pembayaran",

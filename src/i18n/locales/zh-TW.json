@@ -2457,7 +2457,11 @@
   },
   "soundSetting": {
     "title": "音效",
-    "detail": "傳送或收到付款時播放一段簡短的提示音。"
+    "detail": "傳送或收到付款時播放一段簡短的提示音。",
+    "silentNote": "手機處於靜音或勿擾模式時不會響。",
+    "listen": "試聽：",
+    "sent": "已發送",
+    "received": "已收到"
   },
   "notificationSetting": {
     "title": "收款通知",

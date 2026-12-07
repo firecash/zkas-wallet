@@ -3356,6 +3356,28 @@ input#tx-label { min-height: 44px; }
   .card.balance.fx-in::after { animation: none; opacity: 0.7; }
 }
 body.reduced-effects .card.balance.fx-in::after { animation: none; opacity: 0.7; }
+/* The figure lifts once, on the second strike of the received sound (85 ms in). */
+.card.balance.fx-in .amt { animation: fx-lift 520ms var(--e-out) 85ms both; }
+@keyframes fx-lift {
+  0% { transform: none; }
+  35% { transform: translateY(-3px) scale(1.025); }
+  100% { transform: none; }
+}
+/* A payment sent: the balance settles with a quieter ring, in ink rather than mint. */
+.card.balance.fx-out::after {
+  content: "";
+  position: absolute; inset: 0;
+  border: 1px solid var(--border-2);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: fx-ring 520ms var(--e-out) 160ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.balance.fx-in .amt { animation: none; }
+  .card.balance.fx-out::after { animation: none; opacity: 0.6; }
+}
+body.reduced-effects .card.balance.fx-in .amt { animation: none; }
+body.reduced-effects .card.balance.fx-out::after { animation: none; opacity: 0.6; }
 
 /* ---- Voting: the wallet home's "a poll is open" line, and the Vote page's folded sections ---- */
 .card.poll-home {
@@ -4101,6 +4123,11 @@ html { overscroll-behavior-y: contain; }
 @keyframes result-stamp { from { transform: scale(0.5) rotate(22deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .result-ring, .result-glyph { animation: none; } }
 body.reduced-effects .result-ring, body.reduced-effects .result-glyph { animation: none; }
+/* Sent: one ripple leaves the check as the sound lands on its chord (160 ms in). */
+.result-mark.ok::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mint); opacity: 0; pointer-events: none; animation: result-ripple 640ms var(--e-out) 160ms both; }
+@keyframes result-ripple { from { transform: scale(1); opacity: 0.55; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .result-mark.ok::after { animation: none; } }
+body.reduced-effects .result-mark.ok::after { animation: none; }
 
 /* The three stages as a line: current in ink, done in mint, next muted. No pills. */
 .send-view .sendscene-steps { gap: 0 10px; align-items: center; }

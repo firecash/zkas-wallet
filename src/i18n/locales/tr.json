@@ -2466,7 +2466,11 @@
   },
   "soundSetting": {
     "title": "Ses efektleri",
-    "detail": "Bir ödeme gönderildiğinde veya alındığında kısa bir ses."
+    "detail": "Bir ödeme gönderildiğinde veya alındığında kısa bir ses.",
+    "silentNote": "Telefon sessizdeyken veya Rahatsız Etmeyin açıkken çalmaz.",
+    "listen": "Dinle:",
+    "sent": "Gönderildi",
+    "received": "Alındı"
   },
   "notificationSetting": {
     "title": "Ödeme bildirimleri",

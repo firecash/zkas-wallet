@@ -252,7 +252,9 @@ public class SyncWorker extends Worker {
         if (last != null && baselineToken.equals(token)) {
             try {
                 BigInteger previous = new BigInteger(last);
-                if (!quiet && total.compareTo(previous) > 0) notifyPayment(formatZkas(total.subtract(previous)));
+                // Not while the app is open: it announces the payment itself (sound and animation,
+                // src/paymoment.ts), and a notification on top would be the same payment twice.
+                if (!quiet && total.compareTo(previous) > 0 && !appInForeground()) notifyPayment(formatZkas(total.subtract(previous)));
             } catch (NumberFormatException ignored) {
             }
         }

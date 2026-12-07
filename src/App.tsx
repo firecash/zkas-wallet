@@ -14,7 +14,9 @@ import { screenPortal } from "./lib/screenPortal";
 import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
-import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
+import { unlockAudio } from "./sounds";
+import { announceArriving, announceSent, announceSettled } from "./paymoment";
+import { SoundSetting } from "./SoundSetting";
 import { animationsOn, FxLayer, setAnimationsOn, showFx } from "./fx";
 import { AddressText } from "./components/AddressText";
 import { ResultMark, SendWait } from "./components/SendParts";
@@ -838,11 +840,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   /// True until the first final reading of this session, so an arrival found by
   /// comparing against the STORED baseline can be told apart from one watched live.
   const firstFinalRead = useRef(true);
-  // The instant "money arriving" ping: the 0-conf incoming figure last seen, per wallet, and
-  // when a ping was last played, so the same payment turning final ~10 min later does not ping
-  // a second time.
+  // The instant "money arriving" ping: the 0-conf incoming figure last seen, per wallet. That the
+  // same payment turning final ~10 min later does not ping again is paymoment.ts's job.
   const lastPendingIn = useRef<{ token: string; value: number } | null>(null);
-  const pingedAt = useRef(0);
   const toast = useToast();
   // "Remove wallet" could not delete the wallet on its service: said once, after its reload.
   useEffect(() => {
@@ -1275,10 +1275,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         lastPendingIn.current = { token: tok, value: pin };
         const change = parseFloat(s.pending_change_fc || "0");
         if (prev !== null && Number.isFinite(pin) && pin > prev + 1e-9 && !(change > 0) && !ownActivityExplainsRise(loadTxs())) {
-          pingedAt.current = Date.now();
-          successFeedback();
-          playSound("received");
-          showFx("received", formatAmount((pin - prev)));
+          announceArriving(tok, s.balance_fc ?? "", s.pending_in_fc ?? "", pin - prev, formatAmount(pin - prev));
         }
       } else if (!s.has_wallet) {
         lastPendingIn.current = null;
@@ -1325,12 +1322,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           }
           toast.show("good", hideAmt ? i18n.t("app.receivedToastHidden") : i18n.t("app.receivedToast", { amount }));
           // Already pinged when it was seen arriving: the toast is enough now.
-          if (Date.now() - pingedAt.current > 30 * 60_000) {
-            successFeedback();
-            playSound("received");
-            showFx("received", amount);
-          }
-          pingedAt.current = 0;
+          announceSettled(getToken() ?? "", gained, amount);
         }
         lastFinalBalance.current = now;
         saveBaseline(now);
@@ -1558,8 +1550,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // tab scrolls to, and the parts are recorded newest-first above it.
       setJustSent(sent[0]?.txid ?? null);
       if (opts?.stay) return;
-      successFeedback();
-      playSound("sent");
+      // Sound, haptic and the check's ripple, once per payment (keyed by its txids).
+      announceSent(getToken() ?? "", sent.map((x) => x.txid));
       refresh();
       // The Send sheet is up and shows Done itself; closing it lands on the row.
       if (opts?.shown) return;
@@ -6335,31 +6327,6 @@ function AnimationSetting() {
         }}
       />
       <span><b>{t("animSetting.title")}</b><br /><span className="muted small">{t("animSetting.detail")}</span></span>
-    </label>
-  );
-}
-
-/// The send and receive sounds (see `sounds.ts`): on unless turned off here. Turning them on
-/// plays the sent sound once, so the user hears what they chose.
-function SoundSetting() {
-  const { t } = useTranslation();
-  const [on, setOn] = useState(soundsOn());
-  return (
-    <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer", marginTop: 14 }}>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={on}
-        style={{ marginTop: 3 }}
-        onChange={(e) => {
-          setSoundsOn(e.target.checked);
-          setOn(e.target.checked);
-          // The background worker's payment notifications follow the same switch.
-          void bgSyncReconfigure();
-          if (e.target.checked) playSound("received");
-        }}
-      />
-      <span><b>{t("soundSetting.title")}</b><br /><span className="muted small">{t("soundSetting.detail")}</span></span>
     </label>
   );
 }

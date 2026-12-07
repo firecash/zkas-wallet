@@ -2457,7 +2457,11 @@
   },
   "soundSetting": {
     "title": "효과음",
-    "detail": "결제를 보내거나 받을 때 짧은 소리가 납니다."
+    "detail": "결제를 보내거나 받을 때 짧은 소리가 납니다.",
+    "silentNote": "휴대폰이 무음이거나 방해 금지 모드일 때는 울리지 않습니다.",
+    "listen": "들어보기:",
+    "sent": "보냄",
+    "received": "받음"
   },
   "notificationSetting": {
     "title": "결제 알림",

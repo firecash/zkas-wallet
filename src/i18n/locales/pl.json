@@ -2514,7 +2514,11 @@
   },
   "soundSetting": {
     "title": "Efekty dźwiękowe",
-    "detail": "Krótki dźwięk przy wysłaniu lub otrzymaniu płatności."
+    "detail": "Krótki dźwięk przy wysłaniu lub otrzymaniu płatności.",
+    "silentNote": "Wyciszone, gdy telefon jest w trybie cichym lub Nie przeszkadzać.",
+    "listen": "Posłuchaj:",
+    "sent": "Wysłane",
+    "received": "Otrzymane"
   },
   "notificationSetting": {
     "title": "Powiadomienia o płatnościach",
