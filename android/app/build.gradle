@@ -39,6 +39,8 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Phones only: the x86_64 engine (31 MB) is for the emulator and stays in debug builds.
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
             if (signingProps.containsKey("FC_KEYSTORE")) {
                 signingConfig signingConfigs.release
             }

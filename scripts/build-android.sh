@@ -45,6 +45,10 @@ elif [ "$engine_rc" != "0" ]; then
 fi
 
 npx cap sync android
+# "Run in this browser" never runs inside the phone app (the phone engine does, and the app
+# offers no browser mode where the phone engine exists), so the browser engine's two WASM builds
+# (14 MB) are not packaged.
+rm -f android/app/src/main/assets/public/assets/zkas_web_engine_bg-*.wasm
 
 cd android
 if [ "$MODE" = "release" ]; then
