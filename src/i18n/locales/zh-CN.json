@@ -2223,7 +2223,12 @@
     "browserStorage": "此浏览器未保存该设置。",
     "browserClearnet": "在此浏览器中运行需要明网访问，而 Tor 模式下已关闭。",
     "anchorStale": "钱包的网络视图已过时，网络因此拒绝了这笔付款。没有发送任何内容。请等待同步完成后再试。",
-    "feeNotSettled": "支付发布费需要一枚已确认的币，币到账约 10 分钟后确认。"
+    "feeNotSettled": "支付发布费需要一枚已确认的币，币到账约 10 分钟后确认。",
+    "backupNotBackup": "该文件不是 ZKas 钱包备份。",
+    "backupNewer": "此备份由更新版本的钱包生成。请先更新应用。",
+    "backupPassphrase": "此备份文件的密码短语错误。",
+    "backupNoSeed": "备份已打开，但其中没有有效的钱包密钥。",
+    "browserNoWorker": "此设备无法生成私密投票：其浏览器没有 WebAssembly worker。"
   },
   "tray": {
     "open": "打开 ZKas Wallet",

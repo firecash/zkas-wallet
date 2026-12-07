@@ -178,7 +178,12 @@
     "browserStorage": "This browser would not store the setting.",
     "browserClearnet": "Run in this browser needs clearnet access, which is off in Tor mode.",
     "anchorStale": "The wallet's view of the network was out of date, so the network refused this payment. Nothing was sent. Let it finish syncing, then try again.",
-    "feeNotSettled": "Paying the posting fee needs a coin of yours that has settled, which happens about 10 minutes after it arrives."
+    "feeNotSettled": "Paying the posting fee needs a coin of yours that has settled, which happens about 10 minutes after it arrives.",
+    "backupNotBackup": "That file is not a ZKas wallet backup.",
+    "backupNewer": "This backup was written by a newer wallet. Update the app first.",
+    "backupPassphrase": "Wrong passphrase for this backup file.",
+    "backupNoSeed": "The backup opened but holds no valid wallet key.",
+    "browserNoWorker": "This device cannot build a private vote: its browser has no WebAssembly worker."
   },
   "tray": {
     "open": "Open ZKas Wallet",

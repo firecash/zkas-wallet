@@ -2224,7 +2224,12 @@
     "browserStorage": "Bu tarayıcı ayarı kaydetmedi.",
     "browserClearnet": "Bu tarayıcıda çalıştırmak için clearnet erişimi gerekir; Tor modunda kapalıdır.",
     "anchorStale": "Cüzdanın ağ görünümü eskiydi, bu yüzden ağ bu ödemeyi reddetti. Hiçbir şey gönderilmedi. Eşitlemenin bitmesini bekleyip yeniden deneyin.",
-    "feeNotSettled": "Gönderme ücretini ödemek için oturmuş bir coin gerekir; bu, gelişinden yaklaşık 10 dakika sonra olur."
+    "feeNotSettled": "Gönderme ücretini ödemek için oturmuş bir coin gerekir; bu, gelişinden yaklaşık 10 dakika sonra olur.",
+    "backupNotBackup": "Bu dosya bir ZKas cüzdan yedeği değil.",
+    "backupNewer": "Bu yedek daha yeni bir cüzdan sürümüyle oluşturuldu. Önce uygulamayı güncelleyin.",
+    "backupPassphrase": "Bu yedek dosyası için parola ifadesi yanlış.",
+    "backupNoSeed": "Yedek açıldı ama geçerli bir cüzdan anahtarı içermiyor.",
+    "browserNoWorker": "Bu cihaz gizli oy oluşturamıyor: tarayıcısında WebAssembly worker yok."
   },
   "tray": {
     "open": "ZKas Wallet'ı aç",

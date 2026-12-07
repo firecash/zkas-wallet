@@ -4522,7 +4522,7 @@ function Onboard({
       onImported();
       if (missed.length) setError(t("onboard.accountsNotRestored", { accounts: missed.join(", ") }));
     } catch (e) {
-      setError((e as Error).message);
+      setError(failureText(e)); // backup errors are English in backup.ts; failure.ts says them in the user's language
     } finally {
       setBusy(false);
     }
@@ -10713,7 +10713,7 @@ function RestoreSeedBackup({ onBack }: { onBack: () => void }) {
       setOk(true);
       if (missed.length) setErr(t("onboard.accountsNotRestored", { accounts: missed.join(", ") }));
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }

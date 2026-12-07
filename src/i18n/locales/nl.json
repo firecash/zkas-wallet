@@ -2224,7 +2224,12 @@
     "browserStorage": "Deze browser heeft de instelling niet opgeslagen.",
     "browserClearnet": "Uitvoeren in deze browser heeft clearnet nodig, en dat staat uit in Tor-modus.",
     "anchorStale": "De weergave van het netwerk in de wallet was verouderd, dus het netwerk weigerde deze betaling. Er is niets verzonden. Laat de synchronisatie afronden en probeer het opnieuw.",
-    "feeNotSettled": "Voor de plaatsingskosten is een bevestigde munt van jou nodig; dat is zo'n 10 minuten na aankomst."
+    "feeNotSettled": "Voor de plaatsingskosten is een bevestigde munt van jou nodig; dat is zo'n 10 minuten na aankomst.",
+    "backupNotBackup": "Dat bestand is geen back-up van een ZKas-wallet.",
+    "backupNewer": "Deze back-up is gemaakt door een nieuwere wallet. Werk eerst de app bij.",
+    "backupPassphrase": "Verkeerde wachtzin voor dit back-upbestand.",
+    "backupNoSeed": "De back-up is geopend, maar bevat geen geldige walletsleutel.",
+    "browserNoWorker": "Dit apparaat kan geen privéstem maken: de browser heeft geen WebAssembly-worker."
   },
   "tray": {
     "open": "ZKas Wallet openen",

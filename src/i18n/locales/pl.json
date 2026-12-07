@@ -2256,7 +2256,12 @@
     "browserStorage": "Ta przeglądarka nie zapisała ustawienia.",
     "browserClearnet": "Uruchamianie w przeglądarce wymaga dostępu do clearnetu, który jest wyłączony w trybie Tor.",
     "anchorStale": "Widok sieci w portfelu był nieaktualny, więc sieć odrzuciła tę płatność. Nic nie wysłano. Poczekaj na koniec synchronizacji i spróbuj ponownie.",
-    "feeNotSettled": "Opłata za publikację wymaga Twojej monety, która już się ustaliła (około 10 minut po jej otrzymaniu)."
+    "feeNotSettled": "Opłata za publikację wymaga Twojej monety, która już się ustaliła (około 10 minut po jej otrzymaniu).",
+    "backupNotBackup": "Ten plik nie jest kopią zapasową portfela ZKas.",
+    "backupNewer": "Ta kopia pochodzi z nowszej wersji portfela. Najpierw zaktualizuj aplikację.",
+    "backupPassphrase": "Błędne hasło do tego pliku kopii zapasowej.",
+    "backupNoSeed": "Kopia się otworzyła, ale nie zawiera prawidłowego klucza portfela.",
+    "browserNoWorker": "To urządzenie nie może przygotować tajnego głosu: jego przeglądarka nie ma workera WebAssembly."
   },
   "tray": {
     "open": "Otwórz ZKas Wallet",

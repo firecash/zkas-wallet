@@ -2224,7 +2224,12 @@
     "browserStorage": "Dieser Browser hat die Einstellung nicht gespeichert.",
     "browserClearnet": "„In diesem Browser ausführen“ braucht Clearnet-Zugang, der im Tor-Modus aus ist.",
     "anchorStale": "Die Netzwerkansicht des Wallets war veraltet, daher hat das Netzwerk diese Zahlung abgelehnt. Es wurde nichts gesendet. Lass die Synchronisierung fertig werden und versuche es dann erneut.",
-    "feeNotSettled": "Die Gebühr zum Posten braucht eine bestätigte Münze von dir; das ist etwa 10 Minuten nach ihrem Eingang der Fall."
+    "feeNotSettled": "Die Gebühr zum Posten braucht eine bestätigte Münze von dir; das ist etwa 10 Minuten nach ihrem Eingang der Fall.",
+    "backupNotBackup": "Diese Datei ist kein ZKas-Wallet-Backup.",
+    "backupNewer": "Dieses Backup stammt von einer neueren Wallet-Version. Aktualisiere zuerst die App.",
+    "backupPassphrase": "Falsche Passphrase für diese Backup-Datei.",
+    "backupNoSeed": "Das Backup ließ sich öffnen, enthält aber keinen gültigen Wallet-Schlüssel.",
+    "browserNoWorker": "Dieses Gerät kann keine private Stimme erstellen: Sein Browser hat keinen WebAssembly-Worker."
   },
   "tray": {
     "open": "ZKas Wallet öffnen",

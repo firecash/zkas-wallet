@@ -2223,7 +2223,12 @@
     "browserStorage": "Pelayar ini tidak menyimpan tetapan.",
     "browserClearnet": "Jalankan dalam pelayar ini memerlukan akses clearnet, yang dimatikan dalam mod Tor.",
     "anchorStale": "Paparan rangkaian dompet sudah lapuk, jadi rangkaian menolak pembayaran ini. Tiada apa yang dihantar. Biarkan penyegerakan selesai, kemudian cuba lagi.",
-    "feeNotSettled": "Membayar yuran penghantaran perlukan syiling anda yang sudah mantap, kira-kira 10 minit selepas ia tiba."
+    "feeNotSettled": "Membayar yuran penghantaran perlukan syiling anda yang sudah mantap, kira-kira 10 minit selepas ia tiba.",
+    "backupNotBackup": "Fail itu bukan sandaran dompet ZKas.",
+    "backupNewer": "Sandaran ini dibuat oleh versi dompet yang lebih baharu. Kemas kini aplikasi dahulu.",
+    "backupPassphrase": "Frasa laluan salah untuk fail sandaran ini.",
+    "backupNoSeed": "Sandaran dibuka tetapi tiada kunci dompet yang sah.",
+    "browserNoWorker": "Peranti ini tidak dapat membina undian peribadi: pelayarnya tiada WebAssembly worker."
   },
   "tray": {
     "open": "Buka ZKas Wallet",

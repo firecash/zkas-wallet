@@ -2240,7 +2240,12 @@
     "browserStorage": "Este navegador não salvou a configuração.",
     "browserClearnet": "Executar neste navegador precisa de acesso à clearnet, que fica desligado no modo Tor.",
     "anchorStale": "A visão da rede da carteira estava desatualizada, então a rede recusou este pagamento. Nada foi enviado. Deixe a sincronização terminar e tente de novo.",
-    "feeNotSettled": "Pagar a taxa de publicação exige uma moeda sua já assentada, cerca de 10 minutos depois de chegar."
+    "feeNotSettled": "Pagar a taxa de publicação exige uma moeda sua já assentada, cerca de 10 minutos depois de chegar.",
+    "backupNotBackup": "Esse arquivo não é um backup de carteira ZKas.",
+    "backupNewer": "Este backup foi criado por uma versão mais nova da carteira. Atualize o app primeiro.",
+    "backupPassphrase": "Frase-senha incorreta para este arquivo de backup.",
+    "backupNoSeed": "O backup abriu, mas não contém uma chave de carteira válida.",
+    "browserNoWorker": "Este dispositivo não consegue montar um voto privado: o navegador não tem WebAssembly worker."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",

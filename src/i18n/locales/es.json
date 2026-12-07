@@ -2240,7 +2240,12 @@
     "browserStorage": "Este navegador no guardó el ajuste.",
     "browserClearnet": "Ejecutar en este navegador necesita acceso a clearnet, que está desactivado en modo Tor.",
     "anchorStale": "La vista de la red de la billetera estaba desactualizada, así que la red rechazó este pago. No se envió nada. Deja que termine de sincronizar y vuelve a intentarlo.",
-    "feeNotSettled": "Pagar la comisión de publicación necesita una moneda tuya ya asentada, lo que ocurre unos 10 minutos después de recibirla."
+    "feeNotSettled": "Pagar la comisión de publicación necesita una moneda tuya ya asentada, lo que ocurre unos 10 minutos después de recibirla.",
+    "backupNotBackup": "Ese archivo no es una copia de seguridad de una billetera ZKas.",
+    "backupNewer": "Esta copia la creó una versión más nueva de la billetera. Actualiza la app primero.",
+    "backupPassphrase": "La frase de contraseña de esta copia no es correcta.",
+    "backupNoSeed": "La copia se abrió, pero no contiene una clave de billetera válida.",
+    "browserNoWorker": "Este dispositivo no puede crear un voto privado: su navegador no tiene WebAssembly worker."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",

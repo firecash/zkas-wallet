@@ -2240,7 +2240,12 @@
     "browserStorage": "Questo browser non ha salvato l'impostazione.",
     "browserClearnet": "Esegui in questo browser richiede l'accesso clearnet, disattivato in modalità Tor.",
     "anchorStale": "La vista della rete del portafoglio era superata, quindi la rete ha rifiutato questo pagamento. Non è stato inviato nulla. Attendi la fine della sincronizzazione e riprova.",
-    "feeNotSettled": "Pagare la commissione di pubblicazione richiede una tua moneta già consolidata, circa 10 minuti dopo il suo arrivo."
+    "feeNotSettled": "Pagare la commissione di pubblicazione richiede una tua moneta già consolidata, circa 10 minuti dopo il suo arrivo.",
+    "backupNotBackup": "Questo file non è un backup di un wallet ZKas.",
+    "backupNewer": "Questo backup è stato creato da una versione più recente del wallet. Aggiorna prima l’app.",
+    "backupPassphrase": "Passphrase errata per questo file di backup.",
+    "backupNoSeed": "Il backup si è aperto ma non contiene una chiave di wallet valida.",
+    "browserNoWorker": "Questo dispositivo non può preparare un voto privato: il browser non ha un worker WebAssembly."
   },
   "tray": {
     "open": "Apri ZKas Wallet",

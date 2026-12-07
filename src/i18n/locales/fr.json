@@ -2240,7 +2240,12 @@
     "browserStorage": "Ce navigateur n'a pas enregistré le réglage.",
     "browserClearnet": "Exécuter dans ce navigateur nécessite un accès clearnet, désactivé en mode Tor.",
     "anchorStale": "La vue du réseau du portefeuille était dépassée, le réseau a donc refusé ce paiement. Rien n'a été envoyé. Laissez la synchronisation se terminer, puis réessayez.",
-    "feeNotSettled": "Payer les frais de publication demande une pièce à vous déjà confirmée, environ 10 minutes après son arrivée."
+    "feeNotSettled": "Payer les frais de publication demande une pièce à vous déjà confirmée, environ 10 minutes après son arrivée.",
+    "backupNotBackup": "Ce fichier n’est pas une sauvegarde de portefeuille ZKas.",
+    "backupNewer": "Cette sauvegarde vient d’une version plus récente du portefeuille. Mettez d’abord l’app à jour.",
+    "backupPassphrase": "Phrase secrète incorrecte pour ce fichier de sauvegarde.",
+    "backupNoSeed": "La sauvegarde s’est ouverte, mais elle ne contient aucune clé de portefeuille valide.",
+    "browserNoWorker": "Cet appareil ne peut pas préparer un vote privé : son navigateur n’a pas de worker WebAssembly."
   },
   "tray": {
     "open": "Ouvrir ZKas Wallet",

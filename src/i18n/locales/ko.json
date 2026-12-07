@@ -2223,7 +2223,12 @@
     "browserStorage": "이 브라우저가 설정을 저장하지 않았습니다.",
     "browserClearnet": "이 브라우저에서 실행하려면 클리어넷 접속이 필요한데, Tor 모드에서는 꺼져 있습니다.",
     "anchorStale": "지갑의 네트워크 정보가 오래되어 네트워크가 이 결제를 거부했습니다. 아무것도 전송되지 않았습니다. 동기화가 끝난 뒤 다시 시도하세요.",
-    "feeNotSettled": "게시 수수료를 내려면 확정된 코인이 필요하며, 코인은 도착 후 약 10분 뒤 확정됩니다."
+    "feeNotSettled": "게시 수수료를 내려면 확정된 코인이 필요하며, 코인은 도착 후 약 10분 뒤 확정됩니다.",
+    "backupNotBackup": "이 파일은 ZKas 지갑 백업이 아닙니다.",
+    "backupNewer": "이 백업은 더 새로운 버전의 지갑에서 만들어졌습니다. 먼저 앱을 업데이트하세요.",
+    "backupPassphrase": "이 백업 파일의 암호 문구가 틀렸습니다.",
+    "backupNoSeed": "백업은 열렸지만 유효한 지갑 키가 없습니다.",
+    "browserNoWorker": "이 기기에서는 비공개 투표를 만들 수 없습니다. 브라우저에 WebAssembly worker가 없습니다."
   },
   "tray": {
     "open": "ZKas Wallet 열기",

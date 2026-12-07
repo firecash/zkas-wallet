@@ -2224,7 +2224,12 @@
     "browserStorage": "Kivinjari hiki hakikuhifadhi mpangilio.",
     "browserClearnet": "Kuendesha katika kivinjari hiki kunahitaji ufikiaji wa clearnet, ambao umezimwa katika hali ya Tor.",
     "anchorStale": "Mwonekano wa pochi wa mtandao ulikuwa umepitwa na wakati, kwa hivyo mtandao ulikataa malipo haya. Hakuna kilichotumwa. Acha imalize kusawazisha, kisha ujaribu tena.",
-    "feeNotSettled": "Kulipa ada ya kuchapisha kunahitaji sarafu yako iliyotulia, takriban dakika 10 baada ya kufika."
+    "feeNotSettled": "Kulipa ada ya kuchapisha kunahitaji sarafu yako iliyotulia, takriban dakika 10 baada ya kufika.",
+    "backupNotBackup": "Faili hiyo si nakala rudufu ya pochi ya ZKas.",
+    "backupNewer": "Nakala hii iliundwa na toleo jipya zaidi la pochi. Sasisha programu kwanza.",
+    "backupPassphrase": "Kaulisiri si sahihi kwa faili hii ya nakala rudufu.",
+    "backupNoSeed": "Nakala imefunguka lakini haina ufunguo halali wa pochi.",
+    "browserNoWorker": "Kifaa hiki hakiwezi kuunda kura ya faragha: kivinjari chake hakina WebAssembly worker."
   },
   "tray": {
     "open": "Fungua ZKas Wallet",

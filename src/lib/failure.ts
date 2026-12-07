@@ -52,6 +52,12 @@ export function serverText(raw: string): string | null {
   if (m.includes("there is no wallet in this browser")) return i18n.t("serverError.browserNoWallet");
   if (m.includes("refused to store the setting")) return i18n.t("serverError.browserStorage");
   if (m.includes("needs clearnet access")) return i18n.t("serverError.browserClearnet");
+  // A wallet backup file being restored (backup.ts).
+  if (m.includes("not a zkas wallet backup")) return i18n.t("serverError.backupNotBackup");
+  if (m.includes("written by a newer wallet")) return i18n.t("serverError.backupNewer");
+  if (m.includes("wrong passphrase for this backup")) return i18n.t("serverError.backupPassphrase");
+  if (m.includes("does not contain a valid seed")) return i18n.t("serverError.backupNoSeed");
+  if (m.includes("cannot build a private vote")) return i18n.t("serverError.browserNoWorker");
   for (const [said, text] of VOTE_ERRORS) if (m.includes(said)) return text();
   if (/^vote service answered \d+$/.test(m)) return i18n.t("voteError.serviceDown");
   return null;

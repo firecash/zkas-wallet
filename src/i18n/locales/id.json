@@ -2223,7 +2223,12 @@
     "browserStorage": "Browser ini tidak menyimpan pengaturan.",
     "browserClearnet": "Jalankan di browser ini memerlukan akses clearnet, yang mati dalam mode Tor.",
     "anchorStale": "Tampilan jaringan di dompet sudah usang, jadi jaringan menolak pembayaran ini. Tidak ada yang terkirim. Tunggu sinkron selesai, lalu coba lagi.",
-    "feeNotSettled": "Membayar biaya posting perlu koin Anda yang sudah mapan, sekitar 10 menit setelah koin tiba."
+    "feeNotSettled": "Membayar biaya posting perlu koin Anda yang sudah mapan, sekitar 10 menit setelah koin tiba.",
+    "backupNotBackup": "Berkas itu bukan cadangan dompet ZKas.",
+    "backupNewer": "Cadangan ini dibuat oleh versi dompet yang lebih baru. Perbarui aplikasi dulu.",
+    "backupPassphrase": "Frasa sandi untuk berkas cadangan ini salah.",
+    "backupNoSeed": "Cadangan terbuka, tetapi tidak berisi kunci dompet yang valid.",
+    "browserNoWorker": "Perangkat ini tidak bisa membuat suara privat: browsernya tidak punya WebAssembly worker."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
