@@ -2232,7 +2232,9 @@ select { appearance: none; cursor: pointer; }
   cursor: pointer;
 }
 .app-page-links > button svg { flex: 0 0 auto; margin-inline-end: 7px; }
-.app-page-links > button:hover { color: var(--ink); background: var(--surface-2); }
+/* Only where hovering exists: a phone keeps :hover on the last tab tapped, which read as a
+   second selected tab after moving on (Services lit while on Settings). */
+@media (hover: hover) { .app-page-links > button:hover { color: var(--ink); background: var(--surface-2); } }
 .app-page-links > button.active { color: var(--ember-ink); background: var(--ember); }
 .app-shell-content { min-width: 0; }
 .route-loading {
