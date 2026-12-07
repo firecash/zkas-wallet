@@ -346,7 +346,9 @@
     "removeThis": "Rimuovi questo portafoglio",
     "removeTitle": "Rimuovere {{label}}?",
     "removeBody": "La chiave e i dati di questo portafoglio vengono cancellati dal dispositivo. Gli altri portafogli non sono interessati. Le monete restano sulla rete ma non sono raggiungibili da qui senza un backup o la frase di recupero.",
-    "removeConfirm": "Rimuovi portafoglio"
+    "removeConfirm": "Rimuovi portafoglio",
+    "removeBackupFirst": "La frase di recupero di questo wallet non è mai stata salvata. Rimuoverlo ora farebbe perdere per sempre il wallet e le sue monete, quindi salvala prima.",
+    "serviceDeleteFailed": "Rimosso da questo dispositivo. Il servizio wallet non ha potuto eliminare la sua copia della chiave di visualizzazione e della cronologia: {{reason}}"
   },
   "renameWallet": {
     "title": "Rinomina portafoglio",
@@ -2554,7 +2556,8 @@
     "cancel": "Annulla",
     "backupIntro": "Un file di backup contiene tutto il tuo wallet. Prima digita il PIN o la password del blocco app.",
     "viewKeyIntro": "La chiave di sola lettura mostra ogni pagamento che questo portafoglio invia o riceve. Prima digita il PIN o la password del blocco app.",
-    "phraseIntro": "La frase di recupero è la chiave di questo wallet. Digita prima il PIN o la passphrase del blocco app."
+    "phraseIntro": "La frase di recupero è la chiave di questo wallet. Digita prima il PIN o la passphrase del blocco app.",
+    "removeIntro": "Rimuovere un wallet cancella la sua chiave da questo dispositivo. Digita prima il PIN o la passphrase del blocco app."
   },
   "servicesSite": {
     "card": {

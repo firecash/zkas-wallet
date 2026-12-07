@@ -299,7 +299,9 @@
     "removeThis": "Ondoa pochi hii",
     "removeTitle": "Ondoa {{label}}?",
     "removeBody": "Ufunguo na data za pochi hii zitafutwa kwenye kifaa hiki. Pochi zako nyingine haziathiriwi. Sarafu zinabaki kwenye mtandao lakini hazifikiki kutoka hapa bila nakala rudufu au maneno ya kurejesha.",
-    "removeConfirm": "Ondoa pochi"
+    "removeConfirm": "Ondoa pochi",
+    "removeBackupFirst": "Kirai cha urejeshaji cha pochi hii hakijawahi kuhifadhiwa. Kuiondoa sasa kungepoteza pochi na sarafu zake milele, kwa hivyo kihifadhi kwanza.",
+    "serviceDeleteFailed": "Imeondolewa kwenye kifaa hiki. Huduma ya pochi haikuweza kufuta nakala yake ya ufunguo wa kutazama na historia: {{reason}}"
   },
   "networkPrivacyLabel": {
     "phone": "Kwenye simu hii",
@@ -2528,7 +2530,8 @@
     "cancel": "Ghairi",
     "backupIntro": "Faili ya nakala rudufu ina pochi yako yote. Kwanza andika PIN au nenosiri la kufuli ya programu.",
     "viewKeyIntro": "Ufunguo wa kutazama tu unaonyesha kila malipo ambayo pochi hii inatuma au kupokea. Kwanza andika PIN au nenosiri la kufuli ya programu.",
-    "phraseIntro": "Kirai chako cha urejeshaji ndicho ufunguo wa pochi hii. Andika kwanza PIN au nenosiri la kufuli ya programu."
+    "phraseIntro": "Kirai chako cha urejeshaji ndicho ufunguo wa pochi hii. Andika kwanza PIN au nenosiri la kufuli ya programu.",
+    "removeIntro": "Kuondoa pochi kunafuta ufunguo wake kwenye kifaa hiki. Andika kwanza PIN au nenosiri la kufuli ya programu."
   },
   "servicesSite": {
     "card": {

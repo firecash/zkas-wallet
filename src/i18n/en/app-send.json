@@ -344,7 +344,9 @@
     "removeThis": "Remove this wallet",
     "removeTitle": "Remove {{label}}?",
     "removeBody": "This wallet's key and data are erased from this device. Your other wallets are not affected. The coins stay on the network but are unreachable from here without a backup or recovery phrase.",
-    "removeConfirm": "Remove wallet"
+    "removeConfirm": "Remove wallet",
+    "removeBackupFirst": "This wallet's recovery phrase was never backed up. Removing it now would lose the wallet and its coins for good, so back it up first.",
+    "serviceDeleteFailed": "Removed from this device. The wallet service could not delete its copy of the viewing key and history: {{reason}}"
   },
   "renameWallet": {
     "title": "Rename wallet",

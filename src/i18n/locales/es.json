@@ -301,7 +301,9 @@
     "removeThis": "Eliminar esta billetera",
     "removeTitle": "¿Eliminar {{label}}?",
     "removeBody": "La clave y datos de esta billetera se borran del dispositivo. Tus otras billeteras no se ven afectadas. Las monedas siguen en la red, pero inaccesibles desde aquí sin un respaldo o frase de recuperación.",
-    "removeConfirm": "Eliminar billetera"
+    "removeConfirm": "Eliminar billetera",
+    "removeBackupFirst": "La frase de recuperación de esta billetera nunca se respaldó. Eliminarla ahora perdería la billetera y sus monedas para siempre, así que respáldala primero.",
+    "serviceDeleteFailed": "Eliminada de este dispositivo. El servicio de billetera no pudo borrar su copia de la clave de visualización y el historial: {{reason}}"
   },
   "renameWallet": {
     "title": "Renombrar billetera",
@@ -2554,7 +2556,8 @@
     "cancel": "Cancelar",
     "backupIntro": "Un archivo de copia contiene toda tu billetera. Primero escribe el PIN o la contraseña del bloqueo de la app.",
     "viewKeyIntro": "La clave de solo lectura muestra cada pago que esta billetera envía o recibe. Primero escribe el PIN o la contraseña del bloqueo de la app.",
-    "phraseIntro": "Tu frase de recuperación es la llave de esta billetera. Escribe primero el PIN o la frase de contraseña del bloqueo de la app."
+    "phraseIntro": "Tu frase de recuperación es la llave de esta billetera. Escribe primero el PIN o la frase de contraseña del bloqueo de la app.",
+    "removeIntro": "Eliminar una billetera borra su llave de este dispositivo. Escribe primero el PIN o la frase de contraseña del bloqueo de la app."
   },
   "servicesSite": {
     "card": {

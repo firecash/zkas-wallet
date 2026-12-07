@@ -298,7 +298,9 @@
     "removeThis": "移除此钱包",
     "removeTitle": "移除 {{label}}？",
     "removeBody": "该钱包的密钥和数据将从本设备擦除。其他钱包不受影响。币仍在网络上，但若无备份或助记词，将无法从此处访问。",
-    "removeConfirm": "移除钱包"
+    "removeConfirm": "移除钱包",
+    "removeBackupFirst": "此钱包的恢复短语从未备份。现在移除会永久丢失钱包及其中的币，请先备份。",
+    "serviceDeleteFailed": "已从此设备移除。钱包服务未能删除其保存的查看密钥和历史记录：{{reason}}"
   },
   "networkPrivacyLabel": {
     "phone": "本机",
@@ -2517,7 +2519,8 @@
     "cancel": "取消",
     "backupIntro": "备份文件包含你的整个钱包。请先输入应用锁的 PIN 码或密码。",
     "viewKeyIntro": "仅查看密钥会显示此钱包发送或收到的每一笔付款。请先输入应用锁的 PIN 码或密码。",
-    "phraseIntro": "恢复短语是此钱包的钥匙。请先输入应用锁的 PIN 或密码短语。"
+    "phraseIntro": "恢复短语是此钱包的钥匙。请先输入应用锁的 PIN 或密码短语。",
+    "removeIntro": "移除钱包会从此设备抹去其密钥。请先输入应用锁的 PIN 或密码短语。"
   },
   "servicesSite": {
     "card": {

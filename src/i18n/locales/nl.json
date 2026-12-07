@@ -344,7 +344,9 @@
     "removeThis": "Deze wallet verwijderen",
     "removeTitle": "{{label}} verwijderen?",
     "removeBody": "De sleutel en gegevens van deze wallet worden van dit apparaat gewist. Je andere wallets blijven ongemoeid. De munten blijven op het netwerk, maar zijn vanaf hier niet bereikbaar zonder back-up of herstelzin.",
-    "removeConfirm": "Wallet verwijderen"
+    "removeConfirm": "Wallet verwijderen",
+    "removeBackupFirst": "De herstelzin van deze wallet is nooit geback-upt. Als je hem nu verwijdert, ben je de wallet en de munten voorgoed kwijt. Maak dus eerst een back-up.",
+    "serviceDeleteFailed": "Van dit apparaat verwijderd. De walletdienst kon zijn kopie van de weergavesleutel en de geschiedenis niet wissen: {{reason}}"
   },
   "restoreSeedBackup": {
     "readFailed": "Kon bestand niet lezen.",
@@ -2528,7 +2530,8 @@
     "cancel": "Annuleren",
     "backupIntro": "Een back-upbestand bevat je hele wallet. Typ eerst de pincode of het wachtwoord van je app-vergrendeling.",
     "viewKeyIntro": "De kijksleutel toont elke betaling die deze wallet doet of ontvangt. Typ eerst de pincode of het wachtwoord van je appvergrendeling.",
-    "phraseIntro": "Je herstelzin is de sleutel van deze wallet. Typ eerst de pincode of wachtzin van de app-vergrendeling."
+    "phraseIntro": "Je herstelzin is de sleutel van deze wallet. Typ eerst de pincode of wachtzin van de app-vergrendeling.",
+    "removeIntro": "Een wallet verwijderen wist de sleutel van dit apparaat. Typ eerst de pincode of wachtzin van de app-vergrendeling."
   },
   "servicesSite": {
     "card": {

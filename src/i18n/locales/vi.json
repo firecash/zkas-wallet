@@ -343,7 +343,9 @@
     "removeThis": "Xóa ví này",
     "removeTitle": "Xóa {{label}}?",
     "removeBody": "Khóa và dữ liệu của ví này bị xóa khỏi thiết bị. Các ví khác không bị ảnh hưởng. Đồng vẫn ở trên mạng nhưng không thể truy cập từ đây nếu không có bản sao lưu hoặc cụm từ khôi phục.",
-    "removeConfirm": "Xóa ví"
+    "removeConfirm": "Xóa ví",
+    "removeBackupFirst": "Cụm từ khôi phục của ví này chưa bao giờ được sao lưu. Xóa ví bây giờ sẽ mất ví và số coin vĩnh viễn, vì vậy hãy sao lưu trước.",
+    "serviceDeleteFailed": "Đã xóa khỏi thiết bị này. Dịch vụ ví không thể xóa bản sao khóa xem và lịch sử của nó: {{reason}}"
   },
   "restoreSeedBackup": {
     "readFailed": "Không đọc được tệp.",
@@ -2517,7 +2519,8 @@
     "cancel": "Hủy",
     "backupIntro": "Tệp sao lưu chứa toàn bộ ví của bạn. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước.",
     "viewKeyIntro": "Khóa chỉ xem cho thấy mọi khoản thanh toán ví này gửi hoặc nhận. Hãy nhập mã PIN hoặc mật khẩu khóa ứng dụng trước.",
-    "phraseIntro": "Cụm từ khôi phục là chìa khóa của ví này. Hãy nhập PIN hoặc cụm mật khẩu khóa ứng dụng trước."
+    "phraseIntro": "Cụm từ khôi phục là chìa khóa của ví này. Hãy nhập PIN hoặc cụm mật khẩu khóa ứng dụng trước.",
+    "removeIntro": "Xóa ví sẽ xóa khóa của ví khỏi thiết bị này. Hãy nhập PIN hoặc cụm mật khẩu khóa ứng dụng trước."
   },
   "servicesSite": {
     "card": {

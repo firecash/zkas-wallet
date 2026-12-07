@@ -304,7 +304,9 @@
     "removeBody": "Kunci dan data dompet ini dipadam daripada peranti ini. Dompet anda yang lain tidak terjejas. Syiling kekal dalam rangkaian tetapi tidak boleh dicapai dari sini tanpa sandaran atau frasa pemulihan.",
     "removeConfirm": "Buang dompet",
     "title": "Dompet",
-    "intro": "Peranti ini boleh menyimpan beberapa dompet serentak. Bertukar mengekalkan setiap satu: kunci, sejarah dan kenalan kekal di tempatnya."
+    "intro": "Peranti ini boleh menyimpan beberapa dompet serentak. Bertukar mengekalkan setiap satu: kunci, sejarah dan kenalan kekal di tempatnya.",
+    "removeBackupFirst": "Frasa pemulihan dompet ini tidak pernah disandarkan. Membuangnya sekarang akan menghilangkan dompet dan syilingnya selama-lamanya, jadi sandarkan dahulu.",
+    "serviceDeleteFailed": "Dibuang daripada peranti ini. Perkhidmatan dompet tidak dapat memadam salinan kunci paparan dan sejarahnya: {{reason}}"
   },
   "renameWallet": {
     "title": "Namakan dompet",
@@ -2517,7 +2519,8 @@
     "cancel": "Batal",
     "backupIntro": "Fail sandaran mengandungi seluruh dompet anda. Taip PIN atau kata laluan kunci aplikasi dahulu.",
     "viewKeyIntro": "Kunci lihat menunjukkan setiap pembayaran yang dibuat atau diterima dompet ini. Taip PIN atau kata laluan kunci aplikasi anda dahulu.",
-    "phraseIntro": "Frasa pemulihan ialah kunci dompet ini. Taip PIN atau frasa laluan kunci aplikasi dahulu."
+    "phraseIntro": "Frasa pemulihan ialah kunci dompet ini. Taip PIN atau frasa laluan kunci aplikasi dahulu.",
+    "removeIntro": "Membuang dompet memadam kuncinya daripada peranti ini. Taip PIN atau frasa laluan kunci aplikasi dahulu."
   },
   "servicesSite": {
     "card": {

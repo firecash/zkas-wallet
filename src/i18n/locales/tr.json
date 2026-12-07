@@ -368,7 +368,9 @@
     "removeBody": "Bu cüzdanın anahtarı ve verileri bu cihazdan silinir. Diğer cüzdanlarınız etkilenmez. Coin'ler ağda kalır ancak bir yedek veya kurtarma ifadesi olmadan buradan erişilemez.",
     "removeConfirm": "Cüzdanı kaldır",
     "title": "Cüzdanlar",
-    "intro": "Bu cihaz aynı anda birden çok cüzdan tutabilir. Geçiş yapmak hepsini korur: anahtarları, geçmişleri ve kişileri olduğu yerde kalır."
+    "intro": "Bu cihaz aynı anda birden çok cüzdan tutabilir. Geçiş yapmak hepsini korur: anahtarları, geçmişleri ve kişileri olduğu yerde kalır.",
+    "removeBackupFirst": "Bu cüzdanın kurtarma ifadesi hiç yedeklenmedi. Şimdi kaldırmak cüzdanı ve coinlerini sonsuza dek kaybettirir; önce yedekleyin.",
+    "serviceDeleteFailed": "Bu cihazdan kaldırıldı. Cüzdan hizmeti görüntüleme anahtarı ve geçmiş kopyasını silemedi: {{reason}}"
   },
   "renameWallet": {
     "title": "Cüzdanı yeniden adlandır",
@@ -2528,7 +2530,8 @@
     "cancel": "İptal",
     "backupIntro": "Yedek dosyası tüm cüzdanınızı içerir. Önce uygulama kilidi PIN'inizi veya parolanızı girin.",
     "viewKeyIntro": "Görüntüleme anahtarı bu cüzdanın gönderdiği veya aldığı her ödemeyi gösterir. Önce uygulama kilidi PIN'inizi veya parolanızı girin.",
-    "phraseIntro": "Kurtarma ifadeniz bu cüzdanın anahtarıdır. Önce uygulama kilidinin PIN'ini veya parolasını yazın."
+    "phraseIntro": "Kurtarma ifadeniz bu cüzdanın anahtarıdır. Önce uygulama kilidinin PIN'ini veya parolasını yazın.",
+    "removeIntro": "Bir cüzdanı kaldırmak anahtarını bu cihazdan siler. Önce uygulama kilidinin PIN'ini veya parolasını yazın."
   },
   "servicesSite": {
     "card": {

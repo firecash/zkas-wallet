@@ -51,7 +51,7 @@ import { VoteDetail, voteRowText, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
 import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, searchNeedle, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
 import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendJob, type SendMarker } from "./lib/sendjob";
-import { readLocal, writeLocal } from "./lib/safestore";
+import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { safariMayEraseStorage } from "./lib/iosweb";
 import { WALLET_DOWNLOAD } from "./lib/sitelinks";
 import { takeReveal, useDecrypt } from "./lib/reveal";
@@ -846,6 +846,13 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   const lastPendingIn = useRef<{ token: string; value: number } | null>(null);
   const pingedAt = useRef(0);
   const toast = useToast();
+  // "Remove wallet" could not delete the wallet on its service: said once, after its reload.
+  useEffect(() => {
+    const reason = readLocal(REMOVE_NOTICE_KEY);
+    if (!reason) return;
+    removeLocal(REMOVE_NOTICE_KEY);
+    toast.show("bad", t("switchWallet.serviceDeleteFailed", { reason }));
+  }, [toast, t]);
   const refreshInFlight = useRef(false);
   const confirmationNextAt = useRef(new Map<string, number>());
   const confirmationInFlight = useRef(new Set<string>());
@@ -10251,10 +10258,17 @@ function LockAfterSetting() {
 /// DIFFERENT wallet has no way out — their old one is simply loaded again every
 /// start. Guarded hard: without a backup or seed phrase, the funds in the
 /// forgotten wallet are unreachable from this machine.
-function SwitchWallet() {
+/// Set when "Remove wallet" could not delete the wallet on its service; said once after the reload.
+const REMOVE_NOTICE_KEY = "zkas_remove_service_failed";
+
+export function SwitchWallet() {
   const { t } = useTranslation();
   const [, bump] = useState(0);
   const [askRemove, setAskRemove] = useState<WalletRef | null>(null);
+  /// The wallet to remove once the typed PIN has been given (an app lock is on).
+  const [removeGate, setRemoveGate] = useState<WalletRef | null>(null);
+  /// "Remove" was refused: this wallet's phrase was never backed up.
+  const [removeNeedsBackup, setRemoveNeedsBackup] = useState(false);
   const [renaming, setRenaming] = useState<WalletRef | null>(null);
   const [err, setErr] = useState("");
   /// Which add is in flight, so a second tap is refused. Each one mints a
@@ -10265,6 +10279,64 @@ function SwitchWallet() {
     window.addEventListener("wallets-changed", h);
     return () => window.removeEventListener("wallets-changed", h);
   }, []);
+
+  const removeWallet = async (w: WalletRef) => {
+    try {
+      const rest = listWallets().filter((x) => x.token !== w.token);
+      // The key this wallet is held by, read while it is still here (after the typed PIN when a
+      // lock is on): the seed, or a view-only wallet's viewing key.
+      const seed = w.token === activeToken() ? getDeviceSeed() : readLocal(`device_seed_${w.token}`) ?? "";
+      const viewKey = w.token === activeToken() ? watchKey() : "";
+      // The wallet service keeps this wallet's viewing key, scan and history under its token
+      // until told to delete them (owner ledger: the app never called the delete route, so
+      // "Remove wallet" left them on the server). Hosted or an own server only: the phone and
+      // desktop engines' files are this device's, and the browser engine talks to no service.
+      // A failure does not stop the removal here; it is said after the reload.
+      if (!browserModeChosen() && !embeddedChosen() && !(isDesktop() && localEngine())) {
+        try {
+          const fvk = seed ? await fvkHex(seed) : viewKey;
+          if (fvk) await api.deleteWallet(fvk, w.token);
+        } catch (e) {
+          writeLocal(REMOVE_NOTICE_KEY, failureText(e));
+        }
+      }
+      // Desktop owns its daemon, so delete the wallet file there too.
+      if (isDesktop()) await forgetWallet(w.token);
+      // The private messages this wallet's chat identity holds, BEFORE the seed goes: the
+      // identity is derived from it, so once wipeWalletState removes the seed there is no way to
+      // name the rows to delete.
+      try {
+        if (seed) {
+          const engine = await ensureChatEngine();
+          const id = await engine.chatIdentity(seed, 0);
+          await forgetDmsFor(id.pubkey_hex);
+        }
+      } catch {
+        /* no seed, no engine, or a watch-only wallet: nothing keyed to drop */
+      }
+      wipeWalletState(w.token);
+      forgetWalletLock(w.token);
+      // Its balance baseline and arrival records go too: a new wallet under a
+      // recycled token must not inherit another wallet's income.
+      forgetReceipts(w.token);
+      unregisterWallet(w.token);
+      // The master phrase IS the key of every account derived from it. It must survive while
+      // sibling accounts remain; once the last phrase-derived wallet is removed it goes too
+      // (plaintext, fallback flag, and sealed). removeLocal: a blocked store must not stop this
+      // halfway.
+      if (!listAllWallets().some((x) => accountOf(x.token) !== null)) {
+        removeLocal("device_mnemonic");
+        removeLocal("mnemonic_unsealed");
+        forgetMnemonicLock();
+      }
+      // Fall back to another wallet if one exists, rather than dumping the
+      // user into onboarding when they still have wallets left.
+      if (rest.length > 0) switchWallet(rest[0].token);
+      location.reload();
+    } catch (e) {
+      setErr(failureText(e));
+    }
+  };
 
   const active = activeToken();
   const wallets = listWallets();
@@ -10347,12 +10419,38 @@ function SwitchWallet() {
           <button
             className="btn ghost"
             style={{ color: "var(--bad)" }}
-            onClick={() => setAskRemove(wallets.find((w) => w.token === active) ?? null)}
+            onClick={() => {
+              setErr("");
+              // A phrase never written down is the only copy of the wallet: removing it loses
+              // the coins for good, so the backup comes first (rc34 audit P1-1).
+              if (active && backupPending(active)) {
+                setRemoveNeedsBackup(true);
+                return;
+              }
+              setAskRemove(wallets.find((w) => w.token === active) ?? null);
+            }}
           >
             {t("switchWallet.removeThis")}
           </button>
         )}
       </div>
+      {removeNeedsBackup && (
+        <div className="msg warn" role="alert">
+          {t("switchWallet.removeBackupFirst")}
+          <div className="row" style={{ marginTop: 8, gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn small"
+              onClick={() => {
+                setRemoveNeedsBackup(false);
+                window.dispatchEvent(new Event("zkas:backup-now"));
+              }}
+            >
+              {t("backupFlow.backUp")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {renaming && (
         <RenameWallet
@@ -10370,57 +10468,29 @@ function SwitchWallet() {
           body={t("switchWallet.removeBody")}
           confirmLabel={t("switchWallet.removeConfirm")}
           danger
-          onConfirm={async () => {
+          onConfirm={() => {
             const w = askRemove;
             setAskRemove(null);
-            try {
-              const rest = listWallets().filter((x) => x.token !== w.token);
-              // Desktop owns its daemon, so delete the wallet file there too.
-              // Hosted: dropping the token is what makes this device forget it —
-              // we must not delete server state on a shared daemon.
-              if (isDesktop()) await forgetWallet(w.token);
-              // The private messages this wallet's chat identity holds, BEFORE
-              // the seed goes — the identity is derived from it, so once
-              // wipeWalletState removes the seed there is no way to name the
-              // rows to delete. Chat history in IndexedDB was the one store
-              // removal did not reach: the localStorage log was swept and the
-              // conversations themselves stayed on the device.
-              try {
-                const seed = localStorage.getItem(`device_seed_${w.token}`);
-                if (seed) {
-                  const engine = await ensureChatEngine();
-                  const id = await engine.chatIdentity(seed, 0);
-                  await forgetDmsFor(id.pubkey_hex);
-                }
-              } catch {
-                /* no seed, no engine, or a watch-only wallet: nothing keyed to drop */
-              }
-              wipeWalletState(w.token);
-              forgetWalletLock(w.token);
-              // Its balance baseline and arrival records go too: a new wallet under a
-              // recycled token must not inherit another wallet's income.
-              forgetReceipts(w.token);
-              unregisterWallet(w.token);
-              // The master phrase IS the key of every account derived from it. It
-              // must survive while sibling accounts remain — but once the last
-              // phrase-derived wallet is removed, keeping it means "Remove wallet"
-              // left the recovery phrase on the device while telling the user the
-              // key was erased. Erase it (plaintext, fallback flag, and sealed).
-              if (!listAllWallets().some((x) => accountOf(x.token) !== null)) {
-                localStorage.removeItem("device_mnemonic");
-                localStorage.removeItem("mnemonic_unsealed");
-                forgetMnemonicLock();
-              }
-              // Fall back to another wallet if one exists, rather than dumping the
-              // user into onboarding when they still have wallets left.
-              if (rest.length > 0) switchWallet(rest[0].token);
-              location.reload();
-            } catch (e) {
-              setErr((e as Error).message);
-            }
+            // With an app lock on, removing the key takes the typed PIN, like showing it.
+            if (isLockEnabled()) setRemoveGate(w);
+            else void removeWallet(w);
           }}
           onCancel={() => setAskRemove(null)}
         />
+      )}
+      {removeGate && (
+        <Sheet onClose={() => setRemoveGate(null)} label={t("switchWallet.removeTitle", { label: removeGate.label })}>
+          <TypedLockGate
+            intro={t("typedLockGate.removeIntro")}
+            autoFocus
+            onVerified={() => {
+              const w = removeGate;
+              setRemoveGate(null);
+              void removeWallet(w);
+            }}
+            onCancel={() => setRemoveGate(null)}
+          />
+        </Sheet>
       )}
     </div>
   );

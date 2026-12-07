@@ -346,7 +346,9 @@
     "removeThis": "Remover esta carteira",
     "removeTitle": "Remover {{label}}?",
     "removeBody": "A chave e os dados desta carteira são apagados deste dispositivo. Suas outras carteiras não são afetadas. As moedas continuam na rede, mas ficam inacessíveis daqui sem backup ou frase de recuperação.",
-    "removeConfirm": "Remover carteira"
+    "removeConfirm": "Remover carteira",
+    "removeBackupFirst": "A frase de recuperação desta carteira nunca foi salva. Removê-la agora perderia a carteira e suas moedas para sempre, então faça o backup primeiro.",
+    "serviceDeleteFailed": "Removida deste dispositivo. O serviço de carteira não conseguiu apagar sua cópia da chave de visualização e do histórico: {{reason}}"
   },
   "renameWallet": {
     "title": "Renomear carteira",
@@ -2554,7 +2556,8 @@
     "cancel": "Cancelar",
     "backupIntro": "Um arquivo de backup contém a sua carteira inteira. Digite primeiro o PIN ou a senha do bloqueio do app.",
     "viewKeyIntro": "A chave de visualização mostra cada pagamento que esta carteira faz ou recebe. Digite primeiro o PIN ou a senha do bloqueio do app.",
-    "phraseIntro": "Sua frase de recuperação é a chave desta carteira. Digite primeiro o PIN ou a senha do bloqueio do app."
+    "phraseIntro": "Sua frase de recuperação é a chave desta carteira. Digite primeiro o PIN ou a senha do bloqueio do app.",
+    "removeIntro": "Remover uma carteira apaga a chave dela deste dispositivo. Digite primeiro o PIN ou a senha do bloqueio do app."
   },
   "servicesSite": {
     "card": {

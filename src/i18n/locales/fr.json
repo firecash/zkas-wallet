@@ -409,7 +409,9 @@
     "removeThis": "Supprimer ce portefeuille",
     "removeTitle": "Supprimer {{label}} ?",
     "removeBody": "La clé et les données de ce portefeuille sont effacées de cet appareil. Vos autres portefeuilles ne sont pas affectés. Les pièces restent sur le réseau mais sont inaccessibles d'ici sans sauvegarde ou phrase de récupération.",
-    "removeConfirm": "Retirer le portefeuille"
+    "removeConfirm": "Retirer le portefeuille",
+    "removeBackupFirst": "La phrase de récupération de ce portefeuille n’a jamais été sauvegardée. Le retirer maintenant ferait perdre le portefeuille et ses pièces pour de bon : sauvegardez-la d’abord.",
+    "serviceDeleteFailed": "Retiré de cet appareil. Le service de portefeuille n’a pas pu supprimer sa copie de la clé de lecture et de l’historique : {{reason}}"
   },
   "renameWallet": {
     "title": "Renommer le portefeuille",
@@ -2554,7 +2556,8 @@
     "cancel": "Annuler",
     "backupIntro": "Un fichier de sauvegarde contient tout votre portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app.",
     "viewKeyIntro": "La clé de lecture seule montre chaque paiement envoyé ou reçu par ce portefeuille. Saisissez d'abord le code PIN ou le mot de passe du verrouillage de l'app.",
-    "phraseIntro": "Votre phrase de récupération est la clé de ce portefeuille. Saisissez d’abord le PIN ou la phrase secrète du verrouillage de l’app."
+    "phraseIntro": "Votre phrase de récupération est la clé de ce portefeuille. Saisissez d’abord le PIN ou la phrase secrète du verrouillage de l’app.",
+    "removeIntro": "Retirer un portefeuille efface sa clé de cet appareil. Saisissez d’abord le PIN ou la phrase secrète du verrouillage de l’app."
   },
   "servicesSite": {
     "card": {

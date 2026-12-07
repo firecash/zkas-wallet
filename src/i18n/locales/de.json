@@ -344,7 +344,9 @@
     "removeThis": "Dieses Wallet entfernen",
     "removeTitle": "{{label}} entfernen?",
     "removeBody": "Schlüssel und Daten dieses Wallets werden von diesem Gerät gelöscht. Deine anderen Wallets sind nicht betroffen. Die Münzen bleiben im Netzwerk, sind von hier aber ohne Backup oder Wiederherstellungsphrase nicht erreichbar.",
-    "removeConfirm": "Wallet entfernen"
+    "removeConfirm": "Wallet entfernen",
+    "removeBackupFirst": "Die Wiederherstellungsphrase dieser Wallet wurde nie gesichert. Wenn du sie jetzt entfernst, sind die Wallet und ihre Münzen für immer verloren. Sichere sie also zuerst.",
+    "serviceDeleteFailed": "Von diesem Gerät entfernt. Der Wallet-Dienst konnte seine Kopie des Ansichtsschlüssels und des Verlaufs nicht löschen: {{reason}}"
   },
   "renameWallet": {
     "title": "Wallet umbenennen",
@@ -2528,7 +2530,8 @@
     "cancel": "Abbrechen",
     "backupIntro": "Eine Backup-Datei enthält deine ganze Wallet. Gib zuerst die PIN oder das Passwort deiner App-Sperre ein.",
     "viewKeyIntro": "Der Ansichtsschlüssel zeigt jede Zahlung, die dieses Wallet sendet oder empfängt. Gib zuerst die PIN oder Passphrase deiner App-Sperre ein.",
-    "phraseIntro": "Deine Wiederherstellungsphrase ist der Schlüssel zu dieser Wallet. Gib zuerst die PIN oder Passphrase der App-Sperre ein."
+    "phraseIntro": "Deine Wiederherstellungsphrase ist der Schlüssel zu dieser Wallet. Gib zuerst die PIN oder Passphrase der App-Sperre ein.",
+    "removeIntro": "Beim Entfernen einer Wallet wird ihr Schlüssel von diesem Gerät gelöscht. Gib zuerst die PIN oder Passphrase der App-Sperre ein."
   },
   "servicesSite": {
     "card": {

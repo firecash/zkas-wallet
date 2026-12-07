@@ -343,7 +343,9 @@
     "removeThis": "Hapus dompet ini",
     "removeTitle": "Hapus {{label}}?",
     "removeBody": "Kunci dan data dompet ini dihapus dari perangkat ini. Dompet Anda yang lain tidak terpengaruh. Koin tetap ada di jaringan tetapi tidak bisa dijangkau dari sini tanpa cadangan atau frasa pemulihan.",
-    "removeConfirm": "Hapus dompet"
+    "removeConfirm": "Hapus dompet",
+    "removeBackupFirst": "Frasa pemulihan dompet ini belum pernah dicadangkan. Menghapusnya sekarang akan menghilangkan dompet dan koinnya selamanya, jadi cadangkan dulu.",
+    "serviceDeleteFailed": "Dihapus dari perangkat ini. Layanan dompet tidak dapat menghapus salinan kunci tampilan dan riwayatnya: {{reason}}"
   },
   "renameWallet": {
     "title": "Ganti nama dompet",
@@ -2517,7 +2519,8 @@
     "cancel": "Batal",
     "backupIntro": "File cadangan berisi seluruh dompet Anda. Ketik dulu PIN atau kata sandi kunci aplikasi.",
     "viewKeyIntro": "Kunci lihat menampilkan setiap pembayaran yang dibuat atau diterima dompet ini. Ketik dulu PIN atau kata sandi kunci aplikasi Anda.",
-    "phraseIntro": "Frasa pemulihan adalah kunci dompet ini. Ketik PIN atau frasa sandi kunci aplikasi terlebih dahulu."
+    "phraseIntro": "Frasa pemulihan adalah kunci dompet ini. Ketik PIN atau frasa sandi kunci aplikasi terlebih dahulu.",
+    "removeIntro": "Menghapus dompet menghapus kuncinya dari perangkat ini. Ketik PIN atau frasa sandi kunci aplikasi terlebih dahulu."
   },
   "servicesSite": {
     "card": {

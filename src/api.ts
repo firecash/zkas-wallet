@@ -1263,6 +1263,17 @@ export const api = {
   // a new account can be created without switching to it first. The timeout is
   // long because a watch on a busy daemon genuinely can take minutes; callers
   // that are blocking a button on it should pass something shorter.
+  /// Delete a wallet and everything derived from it on the wallet service (hosted or an own
+  /// server): the viewing key, scan checkpoint and history. The token plus the viewing key is the
+  /// proof. 404 means the service holds nothing under this token, which is the same outcome.
+  deleteWallet: async (fvk_hex: string, asToken?: string): Promise<void> => {
+    try {
+      await req<{ deleted: boolean }>("POST", "/api/wallet/delete", { fvk_hex }, 30_000, asToken);
+    } catch (e) {
+      if ((e as { httpStatus?: number })?.httpStatus === 404) return;
+      throw e;
+    }
+  },
   watch: (fvk_hex: string, birthday?: number, asToken?: string, timeoutMs = 180_000) =>
     req<{ address: string }>("POST", "/api/wallet/watch", { fvk_hex, birthday: birthday ?? 0 }, timeoutMs, asToken),
   // `memo` rides inside the recipient's encrypted note — readable by them, and by

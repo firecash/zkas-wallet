@@ -348,7 +348,9 @@
     "removeThis": "Usuń ten portfel",
     "removeTitle": "Usunąć {{label}}?",
     "removeBody": "Klucz i dane tego portfela zostaną usunięte z tego urządzenia. Inne portfele nie są naruszone. Monety pozostają w sieci, ale bez kopii zapasowej lub frazy odzyskiwania są stąd nieosiągalne.",
-    "removeConfirm": "Usuń portfel"
+    "removeConfirm": "Usuń portfel",
+    "removeBackupFirst": "Fraza odzyskiwania tego portfela nigdy nie została zapisana. Usunięcie go teraz oznacza utratę portfela i jego monet na zawsze, więc najpierw zrób kopię.",
+    "serviceDeleteFailed": "Usunięto z tego urządzenia. Usługa portfela nie mogła usunąć swojej kopii klucza podglądu i historii: {{reason}}"
   },
   "desktopEngineDown": {
     "notStartedBody": "Portfel działający na tym komputerze nie odpowiada. Twoje monety są bezpieczne w sieci. Problem dotyczy tylko sposobu, w jaki aplikacja je odczytuje.",
@@ -2580,7 +2582,8 @@
     "cancel": "Anuluj",
     "backupIntro": "Plik kopii zawiera cały portfel. Najpierw wpisz PIN lub hasło blokady aplikacji.",
     "viewKeyIntro": "Klucz podglądu pokazuje każdą płatność wysłaną lub odebraną przez ten portfel. Najpierw wpisz PIN lub hasło blokady aplikacji.",
-    "phraseIntro": "Fraza odzyskiwania to klucz do tego portfela. Najpierw wpisz PIN lub hasło blokady aplikacji."
+    "phraseIntro": "Fraza odzyskiwania to klucz do tego portfela. Najpierw wpisz PIN lub hasło blokady aplikacji.",
+    "removeIntro": "Usunięcie portfela kasuje jego klucz z tego urządzenia. Najpierw wpisz PIN lub hasło blokady aplikacji."
   },
   "servicesSite": {
     "card": {
