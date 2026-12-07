@@ -2645,6 +2645,12 @@ select { appearance: none; cursor: pointer; }
 .vote-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-control); cursor: pointer; overflow-wrap: anywhere; }
 .vote-choice.active { border-color: var(--ember); }
 .vote-choice input { flex: none; }
+/* An open public poll: each answer button carries its share of the count (the totals above then
+   leave the answers out instead of listing them twice). */
+.vote-choice-body { flex: 1; min-width: 0; display: block; }
+.vote-choice .vote-bar { display: block; }
+.vote-choice .vote-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--ember); opacity: 0.55; }
+.vote-choice.active .vote-bar > span { opacity: 1; }
 .vote-confirm { display: grid; gap: 8px; }
 .batch-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 10px 0; color: var(--muted); font-size: 13px; }
 .batch-summary > * { min-width: 0; overflow-wrap: anywhere; }

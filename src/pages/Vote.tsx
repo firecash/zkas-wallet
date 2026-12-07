@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { formatAmount, formatDate, isolate } from "../i18n";
+import { formatAmount, formatDate, formatPercent, isolate } from "../i18n";
 import type { TFunction } from "i18next";
 import { choicesVoted } from "../voteActivity";
 import { api, type Status } from "../api";
@@ -621,7 +621,20 @@ function OtherCounters({ poll }: { poll: Poll }) {
   );
 }
 
-function Totals({ poll }: { poll: Poll }) {
+/** Each answer's share of the count, as the totals and the answer buttons both show it. */
+function choiceFigures(poll: Poll, t: (k: string, o?: Record<string, unknown>) => string): { line: string; percent: number }[] {
+  const totals = poll.totals_sompi.map((v) => BigInt(v));
+  const sum = totals.reduce((a, b) => a + b, 0n);
+  return poll.info.choices.map((_, i) => {
+    const percent = sum > 0n ? Number(((totals[i] ?? 0n) * 1000n) / sum) / 10 : 0;
+    return { line: t("vote.choiceLine", { amount: zkas(totals[i] ?? 0n), percent: isolate(formatPercent(percent, 1)) }), percent };
+  });
+}
+
+/** `inVote`: the answers are listed, with these figures, as the buttons to vote with just
+ *  below; the totals then keep only what is said about the count as a whole, so an open public
+ *  poll does not list every answer twice (a 12-answer card was 2,123 px tall at 390 px). */
+export function Totals({ poll, inVote = false }: { poll: Poll; inVote?: boolean }) {
   const { t } = useTranslation();
   const totals = poll.totals_sompi.map((v) => BigInt(v));
   const sum = totals.reduce((a, b) => a + b, 0n);
@@ -639,7 +652,7 @@ function Totals({ poll }: { poll: Poll }) {
     const supply = BigInt(poll.supply_sompi ?? "0");
     if (supply > 0n) {
       const share = Number(((sum + sealedSompi) * 1_000_000n) / supply) / 10_000;
-      turnout = sum + sealedSompi > 0n && share < 0.01 ? t("vote.turnoutTiny", { percent: isolate(formatAmount("0.01")) }) : t("vote.turnout", { percent: isolate(formatAmount(share.toFixed(2))) });
+      turnout = sum + sealedSompi > 0n && share < 0.01 ? t("vote.turnoutTiny", { percent: isolate(formatPercent(0.01, 2)) }) : t("vote.turnout", { percent: isolate(formatPercent(share, 2)) });
     }
   } catch {
     turnout = null;
@@ -680,18 +693,19 @@ function Totals({ poll }: { poll: Poll }) {
   // has no result.
   const noQuorum = quorum > 0n && sum < quorum;
   const lead = sum > 0n && !tied ? totals.indexOf(top) : -1;
+  const figures = choiceFigures(poll, t);
   return (
     <div className="vote-totals">
       {done && noQuorum && <p className="vote-result">{t("vote.noResultQuorum")}</p>}
       {done && !noQuorum && tied && <p className="vote-result">{t("vote.tie")}</p>}
-      {poll.info.choices.map((choice, i) => {
-        const percent = sum > 0n ? Number((totals[i] * 1000n) / sum) / 10 : 0;
+      {!inVote && poll.info.choices.map((choice, i) => {
+        const percent = figures[i].percent;
         const leading = i === lead;
         return (
           <div className={"vote-total" + (leading && !(done && noQuorum) ? " lead" : "")} key={i}>
             <div className="vote-total-head">
               <strong dir="auto">{choice}{leading && done && !noQuorum && <span className="vote-won">{t("vote.won")}</span>}</strong>
-              <span>{t("vote.choiceLine", { amount: zkas(totals[i]), percent: isolate(formatAmount(percent.toFixed(1))) })}</span>
+              <span>{figures[i].line}</span>
             </div>
             <div className="vote-bar"><div style={{ width: `${percent}%` }} /></div>
           </div>
@@ -705,7 +719,7 @@ function Totals({ poll }: { poll: Poll }) {
   );
 }
 
-function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null; onVoted: () => void }) {
+function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; status: Status | null; onVoted: () => void; onShowsChoices?: (shows: boolean) => void }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
   const browser = browserModeChosen();
@@ -745,6 +759,15 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
   const [oddToo, setOddToo] = useState(false);
   const busy = stage !== null;
   const synced = !!status?.synced && !!address;
+  // Whether this card lists the answers to vote with, figures included (a public poll): the
+  // totals above then leave them out instead of listing every answer twice.
+  const showsChoices = synced && !!mine && !poll.info.sealed && (mine.freeBallots > 0 || mine.unsettled.some((b) => BigInt(b.weight_sompi) > 0n));
+  const showsRef = useRef(onShowsChoices);
+  showsRef.current = onShowsChoices;
+  useEffect(() => {
+    showsRef.current?.(showsChoices);
+  }, [showsChoices]);
+  useEffect(() => () => showsRef.current?.(false), []);
 
   const load = useCallback(async () => {
     if (!synced) return;
@@ -880,6 +903,7 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
     .map((name, i) => ({ name, weight: mine.unsettled.filter((b) => b.choice === i).reduce((s, b) => s + BigInt(b.weight_sompi), 0n) }))
     .filter((u) => u.weight > 0n);
   const canVote = mine.freeBallots > 0 || unsettled.length > 0;
+  const figures = showsChoices ? choiceFigures(poll, t) : null;
   // A ballot this wallet posts itself pays its fee from a settled coin. Without one, say so before
   // the vote is chosen and proven, not after (it failed only at the posting step).
   const spendable = parseFloat(status?.spendable_fc ?? status?.balance_fc ?? "0");
@@ -933,7 +957,14 @@ function YourVote({ poll, status, onVoted }: { poll: Poll; status: Status | null
             {poll.info.choices.map((name, i) => (
               <label key={i} className={choice === i ? "vote-choice active" : "vote-choice"}>
                 <input type="radio" name={`vote-${poll.id}`} checked={choice === i} disabled={busy} onChange={() => { setChoice(i); setPlan(null); }} />
-                <span dir="auto">{name}</span>
+                {showsChoices && figures ? (
+                  <span className="vote-choice-body">
+                    <span className="vote-total-head"><strong dir="auto">{name}</strong><span>{figures[i].line}</span></span>
+                    <span className="vote-bar" aria-hidden="true"><span style={{ width: `${figures[i].percent}%` }} /></span>
+                  </span>
+                ) : (
+                  <span dir="auto">{name}</span>
+                )}
               </label>
             ))}
           </div>
@@ -1102,6 +1133,8 @@ export function Vote() {
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     setFocus(null);
   }, [focus, polls]);
+  // Polls whose card lists the answers as the buttons to vote with (see Totals' `inVote`).
+  const [inVote, setInVote] = useState<Record<string, boolean>>({});
   // Which vote service this device asks. Anyone can run one.
   const [serviceUrl, setServiceUrl] = useState(chosenVoteService());
   const [serviceError, setServiceError] = useState("");
@@ -1135,6 +1168,7 @@ export function Vote() {
   const focusOpen = focus ?? "";
   const card = (poll: Poll) => {
     const mine = choicesVoted(address, poll.id, poll.info.choices);
+    const shows = (on: boolean) => setInVote((prev) => (!!prev[poll.id] === on ? prev : { ...prev, [poll.id]: on }));
     return (
         <section className="control-card vote-poll" key={poll.id} id={`poll-${poll.id}`}>
           <div className="card-title-row">
@@ -1160,9 +1194,9 @@ export function Vote() {
           {!finished(poll) && <SetupNotes poll={poll} />}
           <Proposal poll={poll} />
           <UnpublishedText poll={poll} status={status} onDone={() => void refresh()} />
-          <Totals poll={poll} />
+          <Totals poll={poll} inVote={!!inVote[poll.id] && poll.open && poll.ready && !isWatchOnly()} />
           <OtherCounters poll={poll} />
-          {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} />}
+          {poll.open && poll.ready && !isWatchOnly() && <YourVote poll={poll} status={status} onVoted={() => void refresh()} onShowsChoices={shows} />}
           {poll.open && poll.ready && isWatchOnly() && <p className="subtle vote-mine">{t("vote.watchOnly")}</p>}
           {poll.info.sealed && !poll.open && !isWatchOnly() && poll.tip_daa <= (poll.info.reveal_until ?? 0) && <RevealBox poll={poll} status={status} />}
           {!poll.info.roll && <div className="vote-confirm"><ShareLink id={poll.id} /></div>}
