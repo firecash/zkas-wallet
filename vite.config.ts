@@ -1,11 +1,27 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { versionDefines } from "./buildinfo";
 
 // Stamp the app version into the copied service worker so every release gets a
 // fresh cache name (see public/sw.js). publicDir files are copied verbatim, so
 // the placeholder is replaced here after the bundle is written.
+/// The code chunks the service worker fetches at install, so a screen first opened offline still
+/// loads (public/sw.js PRECACHE): every .js/.css under dist/assets except the translations (one is
+/// used, and it is cached on use) and payloads over 400 KB (engine and signer WASM, base64 or not).
+const LOCALE_CHUNK = /^(ar|bn|de|es|fa|fr|hi|id|it|ja|ko|ms|nl|pl|pt-BR|ru|sw|th|tr|uk|ur|vi|zh-CN|zh-TW)-[\w-]+\.js$/;
+function precacheList(): string[] {
+  const dir = new URL("./dist/assets/", import.meta.url);
+  try {
+    return readdirSync(dir)
+      .filter((n) => /\.(js|css)$/.test(n) && !LOCALE_CHUNK.test(n) && statSync(new URL(n, dir)).size <= 400_000)
+      .sort()
+      .map((n) => `/assets/${n}`);
+  } catch {
+    return [];
+  }
+}
+
 function stampServiceWorker() {
   const version = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version as string;
   return {
@@ -14,7 +30,7 @@ function stampServiceWorker() {
       const swPath = new URL("./dist/sw.js", import.meta.url);
       try {
         const src = readFileSync(swPath, "utf8");
-        writeFileSync(swPath, src.replace(/__SW_BUILD_VERSION__/g, version));
+        writeFileSync(swPath, src.replace(/__SW_BUILD_VERSION__/g, version).replace("[] /*__SW_PRECACHE__*/", JSON.stringify(precacheList())));
       } catch {
         /* no sw.js in this build target — nothing to stamp */
       }

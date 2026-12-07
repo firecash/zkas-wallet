@@ -15,6 +15,12 @@ const CACHE = "zkas-wallet-shell-__SW_BUILD_VERSION__";
 // entry is for the React BootLoader, so a reopened wallet with no network still
 // shows the brand instead of a broken image.
 const SHELL = ["/", "/boot-probe.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-512-maskable.png", "/apple-touch-icon.png", "/zkas-mark.png"];
+// The app's own code chunks (routes, the wallet screen, English), stamped in at build time by
+// vite.config.ts. A screen opened for the first time while offline used to fail with "Importing
+// a module script failed": only chunks already opened online were in the cache. Fetched in the
+// background at install; one that fails is fetched on use as before. Translations and the big
+// engine/signer payloads are left out (they are cached when used).
+const PRECACHE = [] /*__SW_PRECACHE__*/;
 
 // Cross-origin isolation for the wallet running in this browser. The engine's multi-threaded
 // build (every core for the proof: measured 2.2 s vs 7-8.5 s single-threaded) needs
@@ -106,7 +112,12 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(SHELL).then(() => Promise.allSettled(PRECACHE.map((u) => cache.add(u)))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (event) => {

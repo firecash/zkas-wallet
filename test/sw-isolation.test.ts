@@ -176,3 +176,32 @@ describe("service worker offline cache (rc34 audit P1-19, P2-42)", () => {
     expect(await page.clone().text()).toBe("<html>good");
   });
 });
+
+describe("service worker precache (rc34: a screen first opened offline failed to import its chunk)", () => {
+  it("fetches the stamped route chunks at install, and a failing one does not stop the install", async () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const put = new Map<string, string>();
+    const cache = {
+      addAll: async () => undefined,
+      add: async (u: string) => {
+        if (u.includes("missing")) throw new TypeError("404");
+        put.set(u, "ok");
+      },
+    };
+    const caches = { open: async () => cache, keys: async () => [], delete: async () => true, match: async () => undefined };
+    const self = { addEventListener: (t: string, f: (e: unknown) => void) => (handlers[t] = f), location: { origin: "https://w.test" }, skipWaiting: () => undefined, clients: { claim: () => undefined } };
+    const src = readFileSync("public/sw.js", "utf8");
+    expect(src).toContain("[] /*__SW_PRECACHE__*/");
+    vm.runInNewContext(src.replace("[] /*__SW_PRECACHE__*/", JSON.stringify(["/assets/Explorer-a.js", "/assets/missing-b.js", "/assets/Vote-c.js"])), { self, caches, fetch, Response, Headers, URL, Promise });
+    let done: Promise<unknown> | undefined;
+    handlers.install({ waitUntil: (p: Promise<unknown>) => (done = p) });
+    await done;
+    expect([...put.keys()].sort()).toEqual(["/assets/Explorer-a.js", "/assets/Vote-c.js"]);
+  });
+
+  it("the build stamps the list: route chunks in, translations and big payloads out", () => {
+    const cfg = readFileSync("vite.config.ts", "utf8");
+    expect(cfg).toContain('.replace("[] /*__SW_PRECACHE__*/", JSON.stringify(precacheList()))');
+    expect(cfg).toMatch(/LOCALE_CHUNK\.test\(n\)/);
+  });
+});
