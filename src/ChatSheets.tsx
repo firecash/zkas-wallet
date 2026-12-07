@@ -220,10 +220,24 @@ function safeInsets(): { top: number; bottom: number } {
   return out;
 }
 
+/** Where a touch on the open message menu landed: on a control in it, or anywhere else. Only the
+ *  reaction bar and the command card count as the menu. The lifted message, the empty space
+ *  around and beside them inside the stack's box, the dimmed conversation, the header and the
+ *  composer under the scrim are all "outside", and a touch there closes the menu. */
+export function menuTouchInside(target: EventTarget | null): boolean {
+  return !!(target as Element | null)?.closest?.(".chat-reactions, .chat-menu-card");
+}
+
+/** How long the dimmed layer outlives a touch that closed the menu when no click follows it (a
+ *  drag, a scroll). A tap is followed by a click, and the layer goes the moment that click lands
+ *  on it, so the tap never reaches whatever is underneath. */
+const CLOSE_FALLBACK_MS = 400;
+
 export function MessageMenu({
   message,
   anchor,
   preview,
+  chosen = [],
   onClose,
   onReply,
   onReact,
@@ -239,6 +253,8 @@ export function MessageMenu({
   anchor: Anchor;
   /** The message, rendered exactly as the list renders it. */
   preview: ReactNode;
+  /** The reactions I already have on it, marked in the bar (picking one again takes it back). */
+  chosen?: string[];
   onClose: () => void;
   onReply: () => void;
   onReact: (emoji: string) => void;
@@ -258,6 +274,22 @@ export function MessageMenu({
   const lift = useRef<HTMLDivElement | null>(null);
   const [at, setAt] = useState<{ top: number; left?: number; right?: number } | null>(null);
   const [alignEnd, setAlignEnd] = useState(anchor.mine);
+  // Closing, Telegram's way: the FIRST touch anywhere outside the menu closes it — not a tap
+  // that has to land after an arming delay, and not only on the dimmed area above the stack.
+  // The dimmed layer then fades but stays in place until that touch's click has landed on it,
+  // so the tap that closes the menu never also presses the composer, a header button or a
+  // message underneath.
+  const [closing, setClosing] = useState(false);
+  const gone = useRef(false);
+  const fallback = useRef<number | undefined>(undefined);
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const finish = () => {
+    if (gone.current) return;
+    gone.current = true;
+    clearTimeout(fallback.current);
+    onClose();
+  };
+  useEffect(() => () => clearTimeout(fallback.current), []);
 
   // Place the stack so the lifted copy lands exactly on the original, then clamp
   // it into the viewport. In a layout effect, so it is never painted in the
@@ -289,32 +321,68 @@ export function MessageMenu({
   const side = anchor.mine ? "mine" : "theirs";
   return screenPortal(
     <div
-      className="chat-menu-scrim"
+      className={closing ? "chat-menu-scrim closing" : "chat-menu-scrim"}
       role="dialog"
       aria-modal="true"
       aria-label={p.name || t("chat.anon")}
-      onClickCapture={(e) => {
-        if (armed) return;
+      onPointerDown={(e) => {
+        if (closing) { e.preventDefault(); return; }
+        if (menuTouchInside(e.target)) return;
+        // No focus move, no text selection, no compatibility mouse events from this touch.
         e.preventDefault();
-        e.stopPropagation();
+        down.current = { x: e.clientX, y: e.clientY };
+        setClosing(true);
+        fallback.current = window.setTimeout(finish, CLOSE_FALLBACK_MS + 600);
       }}
-      onClick={onClose}
+      onPointerUp={(e) => {
+        if (!closing || !down.current) return;
+        const moved = Math.abs(e.clientX - down.current.x) > 12 || Math.abs(e.clientY - down.current.y) > 12;
+        clearTimeout(fallback.current);
+        // A drag (someone scrolling) is followed by no click: go now. A tap: wait for its click.
+        fallback.current = window.setTimeout(finish, moved ? 0 : CLOSE_FALLBACK_MS);
+      }}
+      onPointerCancel={() => { if (closing) finish(); }}
+      onClickCapture={(e) => {
+        if (closing) {
+          // The click of the touch that closed the menu: it ends here.
+          e.preventDefault();
+          e.stopPropagation();
+          finish();
+          return;
+        }
+        if (!menuTouchInside(e.target)) {
+          // A click with no touch before it (keyboard, assistive technology): outside closes.
+          e.preventDefault();
+          e.stopPropagation();
+          finish();
+          return;
+        }
+        // The release of the press that opened the menu must not run a row under the finger.
+        if (!armed) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
       onContextMenu={(e) => {
         e.preventDefault();
-        onClose();
+        // Android fires the long-press context menu (~500 ms) AFTER the hold has already opened
+        // this menu (HOLD_MS in Chat.tsx), on whatever is now under the finger: this layer. That
+        // closed the menu the moment it opened, so a long press showed nothing. Only a press
+        // that began on this layer (a right-click, a new hold) closes it.
+        if (down.current) finish();
       }}
     >
       <div
         ref={stack}
         className={`chat-menu-stack ${side} ${alignEnd ? "al-end" : "al-start"}`}
         style={at ? { ...at, maxWidth: `calc(100% - ${(at.left ?? at.right ?? 0) + 8}px)` } : { top: -9999, visibility: "hidden" }}
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="chat-reactions" role="group" aria-label={t("chat.actions.react")}>
           {REACTIONS.map((r, i) => (
             <button
               key={r}
-              className="chat-reaction-pick"
+              className={chosen.includes(r) ? "chat-reaction-pick chosen" : "chat-reaction-pick"}
+              aria-pressed={chosen.includes(r)}
               style={{ animationDelay: `${i * 22}ms` }}
               onClick={() => onReact(r)}
               aria-label={r === "+" ? "👍" : r}
@@ -328,9 +396,8 @@ export function MessageMenu({
             so what you are acting on is unmistakably what you touched. */}
         {/* Tapping the lifted message dismisses, as every messenger does: it is the
             thing directly under the finger that just opened this, so it is the most
-            likely place to tap to get out. The stack swallows clicks so the card and
-            the reaction bar keep working, which left this one spot inert. */}
-        <div ref={lift} className="chat-menu-lift" aria-hidden="true" onClick={onClose}>
+            likely place to tap to get out. It is "outside" (menuTouchInside). */}
+        <div ref={lift} className="chat-menu-lift" aria-hidden="true">
           {preview}
         </div>
 
