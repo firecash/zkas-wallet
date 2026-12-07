@@ -49,6 +49,8 @@ interface Stashed {
   /// The chain block the scan stopped at (newer services name it): what lets an engine that
   /// reads the chain through the gateway check the receipt, as the browser engine does.
   lowBlock?: string;
+  /// Imports refused so far for a reason that can pass (see `importMayRetry`).
+  tries?: number;
 }
 
 function read(): Stashed | null {
@@ -72,6 +74,7 @@ function read(): Stashed | null {
       at,
       from: typeof v.from === "string" ? v.from : "",
       ...(typeof v.lowBlock === "string" ? { lowBlock: v.lowBlock } : {}),
+      ...(typeof v.tries === "number" ? { tries: v.tries } : {}),
     };
   } catch {
     return null;
@@ -138,23 +141,66 @@ export function forgetScanReceipt(address: string): void {
   }
 }
 
+/// Retries of one stashed receipt before it is given up (each at least RETRY_GAP_MS apart).
+const MAX_TRIES = 12;
+const RETRY_GAP_MS = 10_000;
+let inFlight: Promise<boolean> | null = null;
+let lastTry = 0;
+
+/// Whether a refused import can succeed if asked again: the wallet moved while walletd checked the
+/// receipt ("advanced while the receipt was being checked; retry"), the node could not place it yet
+/// (502), the wallet is still loading (walletd's own 404), or there was no answer at all.
+///
+/// The stash used to be dropped on ANY failure. A wallet registered from genesis is scanning at
+/// full speed from published chain files the moment it is registered, so the first answer was
+/// often that race, and the only copy of a finished scan went with it: the phone then read the
+/// whole chain again (518 MB of chain files on 7 Dec) and the last day of it from a slow node.
+export function importMayRetry(e: unknown): boolean {
+  const x = (e ?? {}) as { httpStatus?: number; timedOut?: boolean; unreachable?: boolean; walletdError?: boolean; message?: string };
+  if (x.timedOut || x.unreachable) return true;
+  if (x.httpStatus === 502 || x.httpStatus === 503 || x.httpStatus === 504) return true;
+  if (x.httpStatus === 404) return !!x.walletdError;
+  if (x.httpStatus === 409) return /advanced while/i.test(x.message ?? "");
+  return false;
+}
+
 export async function adoptScanReceipt(address?: string | null): Promise<boolean> {
   // The wallet running in this browser takes its receipt when its engine starts
   // (`receiptForEngine`), not through a wallet service.
   if (browserModeChosen()) return false;
+  // One import at a time: the status poll asks every second while the wallet is not synced, and an
+  // import takes seconds (two node calls and a tree check).
+  if (inFlight) return inFlight;
   const stash = read();
   if (!stash || !address || stash.address !== address) return false;
   // Never hand it back to the daemon it came from (see `Stashed.from`).
   if (stash.from && stash.from === getBase()) return false;
-  try {
-    const r = await api.scanReceiptImport(stash.receipt);
-    clear();
-    return Boolean(r?.adopted);
-  } catch {
-    // A daemon that does not know the endpoint, or refuses this receipt, scans instead.
-    clear();
-    return false;
-  }
+  if (lastTry > 0 && elapsedSince(lastTry) < RETRY_GAP_MS) return false;
+  lastTry = Date.now();
+  inFlight = (async () => {
+    try {
+      const r = await api.scanReceiptImport(stash.receipt);
+      clear();
+      return Boolean(r?.adopted);
+    } catch (e) {
+      // Kept for another try when the refusal is one that passes; dropped when it is final (a
+      // receipt for another wallet or chain, a wallet already further along, an older daemon).
+      const tries = (stash.tries ?? 0) + 1;
+      if (importMayRetry(e) && tries < MAX_TRIES) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ ...stash, tries }));
+        } catch {
+          /* no room: the next try reads what is there */
+        }
+      } else {
+        clear();
+      }
+      return false;
+    } finally {
+      inFlight = null;
+    }
+  })();
+  return inFlight;
 }
 
 /** The receipt waiting for `address`, in the form the in-browser engine adopts (it needs the
