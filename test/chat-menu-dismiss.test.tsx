@@ -149,3 +149,21 @@ describe("chat message menu: long press", () => {
     expect(h.onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("chat message menu: the press that opened it", () => {
+  it("its click, landing on the dimmed layer after the hold opened the menu, neither closes nor runs a row", () => {
+    vi.useFakeTimers();
+    const { h, scrim } = setup();
+    // released at ~450 ms: the menu is open, Android has not called it a long press yet, so the
+    // platform sends a click to whatever is under the finger now
+    act(() => { vi.advanceTimersByTime(500); });
+    fireEvent.click(scrim, { detail: 1 });
+    expect(h.onClose).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelector(".chat-menu-row") as HTMLElement, { detail: 1 });
+    expect(h.onReply).not.toHaveBeenCalled();
+    // a real tap afterwards still works
+    fireEvent.pointerDown(scrim, { pointerType: "touch", clientX: 3, clientY: 3 });
+    fireEvent.click(scrim, { detail: 1 });
+    expect(h.onClose).toHaveBeenCalledTimes(1);
+  });
+});

@@ -283,6 +283,11 @@ export function MessageMenu({
   const gone = useRef(false);
   const fallback = useRef<number | undefined>(undefined);
   const down = useRef<{ x: number; y: number } | null>(null);
+  /** A press has started on this layer since it opened. A pointer click without one is the tail
+   *  of the press that OPENED the menu: a hold released after the 420 ms that opens the menu but
+   *  before Android's own long-press time is still a tap to the platform, and its click lands on
+   *  whatever is under the finger by then, which is this layer. */
+  const pressedHere = useRef(false);
   const finish = () => {
     if (gone.current) return;
     gone.current = true;
@@ -326,6 +331,7 @@ export function MessageMenu({
       aria-modal="true"
       aria-label={p.name || t("chat.anon")}
       onPointerDown={(e) => {
+        pressedHere.current = true;
         if (closing) { e.preventDefault(); return; }
         if (menuTouchInside(e.target)) return;
         // No focus move, no text selection, no compatibility mouse events from this touch.
@@ -343,6 +349,13 @@ export function MessageMenu({
       }}
       onPointerCancel={() => { if (closing) finish(); }}
       onClickCapture={(e) => {
+        // The click of the press that opened the menu (see pressedHere): not a command, not a
+        // dismissal. `detail` is 0 for a click from the keyboard, which is let through.
+        if (!pressedHere.current && e.detail > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         if (closing) {
           // The click of the touch that closed the menu: it ends here.
           e.preventDefault();
