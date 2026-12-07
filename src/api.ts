@@ -17,7 +17,7 @@ import { WALLET_SERVICE_PORT } from "./ports";
 import { desktopRemoteBase } from "./desktop";
 import i18n from "./i18n";
 import { publicEndpoint, privacyMode, isOnionHost} from "./lib/privacy";
-import { browserModeChosen, browserServiceStatus, browserHistory, browserRescan, browserWatch, setBrowserPrivateSends, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
+import { browserModeChosen, browserServiceStatus, browserHistory, browserRescan, browserScanReceipt, browserWatch, setBrowserPrivateSends, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
 import { clearTombstone } from "./wallets";
 // The diagnostic log's network observer. net.ts imports nothing from the app, so no cycle.
 import { claimSignal, recordRequest } from "./diag/net";
@@ -801,6 +801,9 @@ async function reqInner<T>(method: string, path: string, body: unknown, timeoutM
     if (path === "/api/wallet/rescan" && method === "POST") {
       return (await browserRescan(Number((body as { birthday?: number } | null)?.birthday) || undefined)) as unknown as T;
     }
+    // The scan, for a wallet moving out of this browser (scanreceipt.ts `captureScanReceipt`):
+    // answered by the engine here, so it never leaves the page except to the place it moves to.
+    if (path === "/api/wallet/scan-receipt" && method === "GET") return (await browserScanReceipt()) as unknown as T;
     const h = /^\/api\/wallet\/history(?:\?(.*))?$/.exec(path);
     if (h) {
       const q = new URLSearchParams(h[1] ?? "");

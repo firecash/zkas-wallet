@@ -36,6 +36,14 @@ describe("browser mode", () => {
     expect(walletServiceCalls(spy)).toEqual([]);
   });
 
+  it("answers the scan receipt from the engine here, never from a wallet service", async () => {
+    setBrowserModeChosen(true);
+    const spy = tipFetch();
+    // No engine running: refused on the page (the move then goes on without a receipt).
+    await expect(api.scanReceiptExport()).rejects.toThrow(/not running/);
+    expect(walletServiceCalls(spy)).toEqual([]);
+  });
+
   it("registers a wallet on the page: an address, a birthday, and no request", async () => {
     setBrowserModeChosen(true);
     const spy = tipFetch();

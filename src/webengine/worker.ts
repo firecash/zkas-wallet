@@ -43,6 +43,7 @@ let stopped = false;
 let ready: Promise<{ m: M; threads: number }> | null = null;
 interface LiveEngine {
   history?(limit: number, offset: number): string;
+  export_receipt?(): string;
   prepare_send?(skHex: string, to: string, amount: bigint, memo: string): string;
   prepare_payment?(skHex: string, payeesJson: string, optsJson: string): string;
   mark_sent?(positionsJson: string, txidHex: string, outflow: bigint): void;
@@ -432,7 +433,9 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
 
 const post = (status: BrowserSyncStatus) => (self as unknown as Worker).postMessage({ type: "status", status });
 
-self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessage | { type: "stop" } | { type: "save"; reason?: string } | { type: "history"; id: number; limit: number; offset: number }>) => {
+self.onmessage = async (
+  ev: MessageEvent<StartMessage | SendMessage | VoteMessage | { type: "stop" } | { type: "save"; reason?: string } | { type: "history"; id: number; limit: number; offset: number } | { type: "receipt_export"; id: number }>,
+) => {
   const msg = ev.data;
   if (msg.type === "stop") {
     stopped = true;
@@ -464,6 +467,18 @@ self.onmessage = async (ev: MessageEvent<StartMessage | SendMessage | VoteMessag
       /* the empty answer stands */
     }
     (self as unknown as Worker).postMessage({ type: "history", id: msg.id, json });
+    return;
+  }
+  // The wallet is moving out of this browser: its scan, so the place it moves to resumes from
+  // here instead of scanning from the birthday (walletd's receipt format; nothing secret in it).
+  if (msg.type === "receipt_export") {
+    let answer: { json?: string; error?: string };
+    try {
+      answer = live?.export_receipt ? { json: live.export_receipt() } : { error: "this engine cannot export its scan" };
+    } catch (e) {
+      answer = { error: String((e as Error)?.message ?? e) };
+    }
+    (self as unknown as Worker).postMessage({ type: "receipt_export", id: msg.id, ...answer });
     return;
   }
   if (msg.type !== "start") return;

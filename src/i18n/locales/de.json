@@ -2815,6 +2815,7 @@
   "moving": {
     "title": "Dein Wallet zieht um",
     "saving": "Deinen Stand sichern",
+    "savingNone": "Dein Stand ließ sich nicht mitnehmen. Das Wallet liest das Netzwerk neu.",
     "starting": "Startet: {{place}}",
     "pickingUp": "Weitermachen, wo du warst",
     "stepDone": "Fertig",

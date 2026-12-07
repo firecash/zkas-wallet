@@ -2815,6 +2815,7 @@
   "moving": {
     "title": "Cüzdanınız taşınıyor",
     "saving": "Kaldığınız yer kaydediliyor",
+    "savingNone": "Kaldığınız yer taşınamadı. Cüzdan ağı yeniden okuyor.",
     "starting": "Başlatılıyor: {{place}}",
     "pickingUp": "Kaldığınız yerden devam ediliyor",
     "stepDone": "Tamam",

@@ -2841,6 +2841,7 @@
   "moving": {
     "title": "Movendo sua carteira",
     "saving": "Salvando seu ponto",
+    "savingNone": "Não foi possível levar seu progresso. A carteira lê a rede de novo.",
     "starting": "Iniciando: {{place}}",
     "pickingUp": "Retomando de onde parou",
     "stepDone": "Feito",

@@ -2867,6 +2867,7 @@
   "moving": {
     "title": "Przenoszenie portfela",
     "saving": "Zapisywanie Twojej pozycji",
+    "savingNone": "Nie udało się przenieść Twojego miejsca. Portfel ponownie odczyta sieć.",
     "starting": "Uruchamianie: {{place}}",
     "pickingUp": "Wznawianie od miejsca, w którym skończyłeś",
     "stepDone": "Gotowe",

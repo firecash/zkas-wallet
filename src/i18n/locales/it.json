@@ -2841,6 +2841,7 @@
   "moving": {
     "title": "Spostamento del portafoglio",
     "saving": "Salvo il punto in cui eri",
+    "savingNone": "Non è stato possibile portare il punto raggiunto. Il portafoglio rilegge la rete.",
     "starting": "Avvio: {{place}}",
     "pickingUp": "Riprendo da dove eri rimasto",
     "stepDone": "Fatto",

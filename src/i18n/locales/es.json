@@ -2841,6 +2841,7 @@
   "moving": {
     "title": "Moviendo tu cartera",
     "saving": "Guardando tu punto",
+    "savingNone": "No se pudo llevar tu punto de avance. La billetera vuelve a leer la red.",
     "starting": "Iniciando: {{place}}",
     "pickingUp": "Continuando donde lo dejaste",
     "stepDone": "Hecho",

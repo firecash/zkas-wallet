@@ -2804,6 +2804,7 @@
   "moving": {
     "title": "Đang chuyển ví của bạn",
     "saving": "Đang lưu vị trí của bạn",
+    "savingNone": "Không thể mang theo vị trí của bạn. Ví sẽ đọc lại mạng.",
     "starting": "Đang khởi động: {{place}}",
     "pickingUp": "Tiếp tục từ chỗ bạn dừng",
     "stepDone": "Xong",

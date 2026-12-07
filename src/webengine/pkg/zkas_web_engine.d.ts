@@ -347,9 +347,17 @@ export class Engine {
    */
   details_wanted(): string;
   /**
+   * This wallet's scan receipt (see [`Engine::scan_receipt`]), JSON as walletd answers it.
+   */
+  export_receipt(): string;
+  /**
    * See [`Engine::segment`].
    */
   ingest_segment(bytes: Uint8Array, index: bigint, from_block_hex: string, to_boundary_json: string): string;
+  /**
+   * A gateway page read for the look at the tip (see [`Engine::look_page`]).
+   */
+  lookahead_page(bytes: Uint8Array, after_hex: string, tip_daa: bigint): string;
   /**
    * Build, prove and sign one ballot for `choice` (an index into the poll's choices) with the
    * notes at `positions_json` (one group from [`Engine::vote_weight`]; positions never change,
@@ -366,6 +374,7 @@ export class Engine {
    * A poll that takes ballots anchored after its snapshot is voted here at the snapshot.
    */
   prepare_ballot(sk_hex: string, poll_hex: string, choice: number, positions_json: string): string;
+  lookahead_clear(): void;
   /**
    * Build the ordinary payment that posts `ballot_hex` to the poll's ballot box, paid from
    * one settled coin of this wallet (the fee only; the rest returns as change). Returns the
@@ -395,6 +404,10 @@ export class Engine {
    * [`Engine::slice_roots_from`].
    */
   set_slice_roots(manifest_json: string, newest_to_json: string): number;
+  /**
+   * Where the next look resumes (see [`Engine::look_resume`]).
+   */
+  lookahead_resume(): string | undefined;
   /**
    * [`Engine::ingest_page`] up to and including block `stop_hex` (the whole page when absent).
    */
@@ -585,6 +598,7 @@ export interface InitOutput {
   readonly engine_build_spend_index_step: (a: number, b: number) => number;
   readonly engine_checkpoint: (a: number, b: number) => void;
   readonly engine_details_wanted: (a: number, b: number) => void;
+  readonly engine_export_receipt: (a: number, b: number) => void;
   readonly engine_history: (a: number, b: number, c: number, d: number) => void;
   readonly engine_ingest_light_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
   readonly engine_ingest_page: (a: number, b: number, c: number, d: number) => void;
@@ -593,6 +607,9 @@ export interface InitOutput {
   readonly engine_ingest_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
   readonly engine_known_bytes: (a: number, b: number) => void;
   readonly engine_load_known: (a: number, b: number, c: number) => void;
+  readonly engine_lookahead_clear: (a: number) => void;
+  readonly engine_lookahead_page: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
+  readonly engine_lookahead_resume: (a: number, b: number) => void;
   readonly engine_low: (a: number, b: number) => void;
   readonly engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
   readonly engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;

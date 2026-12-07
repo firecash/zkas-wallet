@@ -2804,6 +2804,7 @@
   "moving": {
     "title": "Memindahkan dompet anda",
     "saving": "Menyimpan kedudukan anda",
+    "savingNone": "Kedudukan anda tidak dapat dibawa. Dompet membaca rangkaian semula.",
     "starting": "Memulakan: {{place}}",
     "pickingUp": "Menyambung dari tempat anda berhenti",
     "stepDone": "Selesai",

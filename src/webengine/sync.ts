@@ -32,6 +32,14 @@ export interface EngineLike {
   /** Counts only: tree, base, anchor, leaves the oldest unmatured coin still needs. */
   anchor_debug?(): string;
   set_mempool?(payloadsJson: string): void;
+  /** A gateway page read for the look at the tip while behind (fetched with `after=afterHex`):
+   *  previewed into pending in/out, never ingested. JSON `{reorged, blocks, last, full, ...}`. */
+  lookahead_page?(bytes: Uint8Array, afterHex: string, tipDaa: bigint): string;
+  /** The newest settled block the look holds (where the next look resumes), if any. */
+  lookahead_resume?(): string | undefined;
+  lookahead_clear?(): void;
+  /** This wallet's scan receipt, walletd's `GET /api/wallet/scan-receipt` JSON. */
+  export_receipt?(): string;
   free?(): void;
 }
 
@@ -136,6 +144,8 @@ export interface SyncDeps {
    *  saves only while the engine is at a boundary the loop saves at itself, and answers null
    *  when it is not (no engine yet, or a reorg being undone). */
   onSaveNow?(save: () => Promise<{ ok: boolean; scanned: number } | null>): void;
+  /** Milliseconds between looks at the tip while behind (default `LOOKAHEAD_EVERY_MS`). */
+  lookaheadEveryMs?: number;
 }
 
 /** How far below the tip (DAA) the matured anchor is taken: consensus wants 600 blue score of
@@ -191,7 +201,32 @@ const SPEND_INDEX_STEP_MS = 2_000;
 /** During a gateway catch-up, save at most this often (a reload resumes from here). */
 const GATEWAY_SAVE_MS = 15_000;
 
+/** A wallet that is BEHIND (catching up, or stuck on a slow link) looks at the newest
+ *  `LOOKAHEAD_DAA` of the chain above its cursor (~1 hour) for payments it has not reached yet,
+ *  as the phone engine does (walletd `LOOKAHEAD_DAA`): they show as arriving, never spendable. */
+export const LOOKAHEAD_DAA = 3_600;
+/** How often the look is refreshed. */
+export const LOOKAHEAD_EVERY_MS = 15_000;
+/** Pages one look may read (each up to `PAGE_LIMIT` chain blocks). */
+export const LOOKAHEAD_MAX_PAGES = 4;
+/** A fresh look starts on this DAA grid, so a look that did not finish asks for the same page
+ *  again (a cache hit at the proxy and the CDN) instead of a new one every time. */
+export const LOOKAHEAD_GRID = 900;
+/** Closer to the tip than this (DAA) the wallet reaches the margin itself; no look. */
+export const LOOKAHEAD_MIN_GAP = 1_000;
+
 export async function runSync(d: SyncDeps): Promise<void> {
+  // The look at the tip runs beside the sync and ends with it, however it ends.
+  const ctl = { done: false, wake: null as null | (() => void) };
+  try {
+    await runSyncInner(d, ctl);
+  } finally {
+    ctl.done = true;
+    ctl.wake?.();
+  }
+}
+
+async function runSyncInner(d: SyncDeps, ctl: { done: boolean; wake: null | (() => void) }): Promise<void> {
   const bad = new Set<string>();
   const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   let eng: EngineLike | null = null;
@@ -224,7 +259,9 @@ export async function runSync(d: SyncDeps): Promise<void> {
   };
   let downloading: { done: number; total: number } | null = null;
 
+  let lastPhase: BrowserSyncStatus["phase"] = "starting";
   const report = (phase: BrowserSyncStatus["phase"], error?: string) => {
+    if (phase !== "error") lastPhase = phase;
     let st: Record<string, string | number | boolean> = { balance_sompi: "0", notes: 0 };
     try {
       if (eng) st = JSON.parse(eng.status());
@@ -358,6 +395,70 @@ export async function runSync(d: SyncDeps): Promise<void> {
   // resumed wallet now asks for its next page and the tip at once, uses its cached anchor, skips
   // the manifest when the gap is short, and checks its tree in the background.
   const fetchPage = async (after: string) => new Uint8Array(await (await get(`${d.gateway}/blocks?after=${after}&limit=${PAGE_LIMIT}`)).arrayBuffer());
+  // The look at the tip (see LOOKAHEAD_DAA): while the wallet is behind, every LOOKAHEAD_EVERY_MS
+  // read the newest blocks above its cursor and let the engine preview them. Beside the catch-up,
+  // never instead of it: each page is fetched only after the last, and the next waits as long as
+  // that one took, so the look takes at most about half of a slow link. It resumes from the
+  // newest settled block it holds, so after the first look it reads only what is new. Any
+  // failure only skips this look.
+  let lookFound = false;
+  const lookOnce = async (e: EngineLike) => {
+    await refreshTip();
+    const scanned = Number(e.scanned());
+    if (!(tip - scanned > LOOKAHEAD_MIN_GAP)) {
+      e.lookahead_clear?.();
+      return;
+    }
+    let after = e.lookahead_resume!() ?? null;
+    if (!after) {
+      const from = Math.max(scanned + 1, Math.floor((tip - LOOKAHEAD_DAA) / LOOKAHEAD_GRID) * LOOKAHEAD_GRID);
+      const b = await (await get(`${d.gateway}/tree?below=${from}`)).json();
+      // Not placed, or placed far below the window (a gateway answering with an old point): a
+      // look from there would be a second catch-up.
+      if (typeof b?.block !== "string" || typeof b?.daa !== "number" || b.daa > from || b.daa + LOOKAHEAD_DAA + LOOKAHEAD_GRID < from) return;
+      after = b.block as string;
+    }
+    for (let i = 0; i < LOOKAHEAD_MAX_PAGES && after; i++) {
+      if (ctl.done || d.shouldStop() || eng !== e) return;
+      const t0 = performance.now();
+      const page = await fetchPage(after);
+      const took = performance.now() - t0;
+      if (ctl.done || d.shouldStop() || eng !== e) return;
+      const r = JSON.parse(e.lookahead_page!(page, after, BigInt(tip))) as { reorged?: boolean; full?: boolean; last?: string | null; pending_in_sompi?: string; pending_out_sompi?: string; held?: number };
+      const pending = (r.pending_in_sompi ?? "0") !== "0" || (r.pending_out_sompi ?? "0") !== "0";
+      if (pending !== lookFound) {
+        lookFound = pending;
+        phase("lookahead", { pending, behind: tip - Number(e.scanned()), held: r.held ?? 0 });
+      }
+      report(lastPhase);
+      if (r.reorged || !r.full || !r.last) break;
+      after = r.last;
+      await new Promise<void>((ok) => setTimeout(ok, Math.min(took, 10_000)));
+    }
+  };
+  const lookahead = async () => {
+    const every = d.lookaheadEveryMs ?? LOOKAHEAD_EVERY_MS;
+    while (!ctl.done && !d.shouldStop()) {
+      const e = eng;
+      if (e?.lookahead_page && e.lookahead_resume) {
+        try {
+          await lookOnce(e);
+        } catch {
+          /* the next look */
+        }
+      }
+      if (ctl.done) return;
+      // A real timer, not d.sleep: a test's instant sleep would spin this loop.
+      await new Promise<void>((ok) => {
+        const t = setTimeout(ok, every);
+        ctl.wake = () => {
+          clearTimeout(t);
+          ok();
+        };
+      });
+      ctl.wake = null;
+    }
+  };
   let firstPage: { after: string; page: Promise<Uint8Array> } | null = null;
   if (eng) {
     const low = eng.low();
@@ -430,6 +531,7 @@ export async function runSync(d: SyncDeps): Promise<void> {
     eng = d.create(JSON.stringify(start.from), BigInt(d.birthday));
   }
   d.onEngine?.(eng);
+  if (eng.lookahead_page && eng.lookahead_resume) void lookahead();
 
   // Slice roots: with them a wallet's coins are witnessed from their slices, the leaves behind
   // each segment end are dropped, and a segment that holds nothing for the wallet is skipped by

@@ -1393,6 +1393,34 @@ export class Engine {
         }
     }
     /**
+     * This wallet's scan receipt (see [`Engine::scan_receipt`]), JSON as walletd answers it.
+     * @returns {string}
+     */
+    export_receipt() {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.engine_export_receipt(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr1 = r0;
+            var len1 = r1;
+            if (r3) {
+                ptr1 = 0; len1 = 0;
+                throw takeObject(r2);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
      * See [`Engine::segment`].
      * @param {Uint8Array} bytes
      * @param {bigint} index
@@ -1428,6 +1456,41 @@ export class Engine {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
+        }
+    }
+    /**
+     * A gateway page read for the look at the tip (see [`Engine::look_page`]).
+     * @param {Uint8Array} bytes
+     * @param {string} after_hex
+     * @param {bigint} tip_daa
+     * @returns {string}
+     */
+    lookahead_page(bytes, after_hex, tip_daa) {
+        let deferred4_0;
+        let deferred4_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_export_2);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(after_hex, wasm.__wbindgen_export_2, wasm.__wbindgen_export_3);
+            const len1 = WASM_VECTOR_LEN;
+            wasm.engine_lookahead_page(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1, tip_daa);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr3 = r0;
+            var len3 = r1;
+            if (r3) {
+                ptr3 = 0; len3 = 0;
+                throw takeObject(r2);
+            }
+            deferred4_0 = ptr3;
+            deferred4_1 = len3;
+            return getStringFromWasm0(ptr3, len3);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export_1(deferred4_0, deferred4_1, 1);
         }
     }
     /**
@@ -1479,6 +1542,9 @@ export class Engine {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export_1(deferred5_0, deferred5_1, 1);
         }
+    }
+    lookahead_clear() {
+        wasm.engine_lookahead_clear(this.__wbg_ptr);
     }
     /**
      * Build the ordinary payment that posts `ballot_hex` to the poll's ballot box, paid from
@@ -1610,6 +1676,26 @@ export class Engine {
                 throw takeObject(r1);
             }
             return r0 >>> 0;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
+     * Where the next look resumes (see [`Engine::look_resume`]).
+     * @returns {string | undefined}
+     */
+    lookahead_resume() {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.engine_lookahead_resume(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            let v1;
+            if (r0 !== 0) {
+                v1 = getStringFromWasm0(r0, r1).slice();
+                wasm.__wbindgen_export_1(r0, r1 * 1, 1);
+            }
+            return v1;
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }

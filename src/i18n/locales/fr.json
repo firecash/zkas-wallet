@@ -2841,6 +2841,7 @@
   "moving": {
     "title": "Déplacement de votre portefeuille",
     "saving": "Enregistrer votre position",
+    "savingNone": "Votre progression n'a pas pu être transférée. Le portefeuille relit le réseau.",
     "starting": "Démarrage : {{place}}",
     "pickingUp": "Reprise là où vous en étiez",
     "stepDone": "Fait",

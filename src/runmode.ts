@@ -190,8 +190,8 @@ export async function switchRunMode(target: RunTarget, opts: { timeoutMessage: s
   const wasBrowser = browserModeChosen();
   const address = loadStatusCache()?.address ?? null;
   // 1. The scan. Best effort: an older service has no receipt to give, and the browser engine
-  //    cannot export one yet (its wasm engine adopts receipts but has no export); the target
-  //    then checks the network from the wallet's known start date, never from genesis.
+  //    refuses when its coins' witnesses are too far behind to climb; the target then checks the
+  //    network from the wallet's known start date, never from genesis.
   const carried = opts.firstRun ? false : await captureScanReceipt(address).catch(() => false);
   markMoving({ to: target.where, tor: target.where === "service" ? target.tor : !!(target.where === "device" && target.tor), carried, address, at: Date.now() });
   const desktop = isDesktop();

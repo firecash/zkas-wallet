@@ -22,6 +22,8 @@ import { browserModeChosen } from "./webengine";
 import { elapsedSince } from "./lib/elapsed";
 
 const KEY = "zkas_scan_receipt_v1";
+/** `Stashed.from` for a receipt the engine in this browser wrote. */
+export const BROWSER_FROM = "browser";
 
 /** Receipts above this are not worth stashing: a wallet that fragmented is past the
  * point where a browser storage slot is the right carrier, and a quota error mid-switch
@@ -102,7 +104,11 @@ export async function captureScanReceipt(address?: string | null): Promise<boole
   try {
     const r = await api.scanReceiptExport();
     if (!r?.receipt || r.receipt.length > MAX_STASH_BYTES) return false;
-    const stash: Stashed = { address, receipt: r.receipt, scannedDaa: r.scannedDaa, at: Date.now(), from: getBase(), ...(typeof r.lowBlock === "string" ? { lowBlock: r.lowBlock } : {}) };
+    // A receipt from the engine in this browser is from no wallet service: marked as such, or the
+    // move to the ZKas service (the default base, which browser mode leaves in place) would read
+    // it as that service's own receipt and never hand it over.
+    const from = browserModeChosen() ? BROWSER_FROM : getBase();
+    const stash: Stashed = { address, receipt: r.receipt, scannedDaa: r.scannedDaa, at: Date.now(), from, ...(typeof r.lowBlock === "string" ? { lowBlock: r.lowBlock } : {}) };
     localStorage.setItem(KEY, JSON.stringify(stash));
     return true;
   } catch {

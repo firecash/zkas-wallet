@@ -2815,6 +2815,7 @@
   "moving": {
     "title": "Uw wallet verhuist",
     "saving": "Uw plek bewaren",
+    "savingNone": "Je voortgang kon niet mee. De wallet leest het netwerk opnieuw.",
     "starting": "Starten: {{place}}",
     "pickingUp": "Verder waar u was",
     "stepDone": "Klaar",

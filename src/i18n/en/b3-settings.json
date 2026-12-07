@@ -68,6 +68,7 @@
   "moving": {
     "title": "Moving your wallet",
     "saving": "Saving your place",
+    "savingNone": "Your place could not be carried. The wallet reads the network again.",
     "starting": "Starting: {{place}}",
     "pickingUp": "Picking up where you left off",
     "stepDone": "Done",

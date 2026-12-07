@@ -2815,6 +2815,7 @@
   "moving": {
     "title": "Inahamisha pochi yako",
     "saving": "Inahifadhi mahali ulipofika",
+    "savingNone": "Mahali ulipofikia hapakuweza kuhamishwa. Pochi inasoma mtandao upya.",
     "starting": "Inaanzisha: {{place}}",
     "pickingUp": "Inaendelea ulipoishia",
     "stepDone": "Imekamilika",

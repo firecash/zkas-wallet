@@ -8,6 +8,7 @@ export const engine_apply_detail_chunk: (a: number, b: number, c: number, d: num
 export const engine_build_spend_index_step: (a: number, b: number) => number;
 export const engine_checkpoint: (a: number, b: number) => void;
 export const engine_details_wanted: (a: number, b: number) => void;
+export const engine_export_receipt: (a: number, b: number) => void;
 export const engine_history: (a: number, b: number, c: number, d: number) => void;
 export const engine_ingest_light_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
 export const engine_ingest_page: (a: number, b: number, c: number, d: number) => void;
@@ -16,6 +17,9 @@ export const engine_ingest_probe_segment: (a: number, b: number, c: number, d: n
 export const engine_ingest_segment: (a: number, b: number, c: number, d: number, e: bigint, f: number, g: number, h: number, i: number) => void;
 export const engine_known_bytes: (a: number, b: number) => void;
 export const engine_load_known: (a: number, b: number, c: number) => void;
+export const engine_lookahead_clear: (a: number) => void;
+export const engine_lookahead_page: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
+export const engine_lookahead_resume: (a: number, b: number) => void;
 export const engine_low: (a: number, b: number) => void;
 export const engine_mark_sent: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => void;
 export const engine_new: (a: number, b: number, c: number, d: number, e: number, f: bigint) => void;

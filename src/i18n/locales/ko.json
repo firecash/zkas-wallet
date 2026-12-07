@@ -2804,6 +2804,7 @@
   "moving": {
     "title": "지갑을 옮기는 중",
     "saving": "현재 위치 저장",
+    "savingNone": "현재 위치를 가져오지 못했습니다. 지갑이 네트워크를 다시 읽습니다.",
     "starting": "시작 중: {{place}}",
     "pickingUp": "멈춘 곳부터 이어서",
     "stepDone": "완료",

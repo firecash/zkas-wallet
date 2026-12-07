@@ -414,7 +414,10 @@ export function MovingSheet({ hasWallet, synced, scanned, tip, fromDate }: { has
     <Sheet onClose={endMoving} label={t("moving.title")} workspace={false}>
       <h2 className="sheet-title">{t("moving.title")}</h2>
       <ol className="moving-steps">
-        {step(1, t("moving.saving"), true, false)}
+        {/* A wallet that was somewhere but whose scan could not be carried says so: step 3 then
+            reads the network again from its start date, and "Saving your place" ticked would be
+            the one line on this sheet that is not true. */}
+        {step(1, m.address && !m.carried ? t("moving.savingNone") : t("moving.saving"), true, false)}
         {step(2, t("moving.starting", { place }), started, !started)}
         {step(3, t("moving.pickingUp"), started && synced, started && !synced)}
       </ol>

@@ -6,7 +6,7 @@ more useful than the tidy version.
 
 ## 1.0.52-rc34 — 2026-12-07
 
-Engine: zkas-rusty `d71b93af` (a phone on a slow link no longer gets stuck near the tip; money arriving shows while the wallet catches up; a moved wallet keeps its scan). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33.
+Engine: zkas-rusty `d71b93af` (a phone on a slow link no longer gets stuck near the tip; money arriving shows while the wallet catches up; a moved wallet keeps its scan). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33. Browser engine: zkas-rusty `1f8f970e` (branch web-arriving).
 
 - **Every screen scrolls again.** In rc33 Home, Explore and Services did not scroll on phones (caused by rc33's own page layout change). A sheet now closes with its screen, and View on explorer closes the payment sheet.
 - **ZKas against Zcash is back on phones** under the live view in Explore.
@@ -18,6 +18,7 @@ Engine: zkas-rusty `d71b93af` (a phone on a slow link no longer gets stuck near 
 - **No more stuck sync on slow mobile data.** Pages from the node are sized to the connection and never dropped half-way, so the wallet reaches the newest block instead of retrying forever.
 - **Calmer warnings.** "Not updating" appears only when the wallet has really stopped; a slow node says so plainly.
 - **Moving the wallet is fast.** The scan done in the old place is carried over instead of downloading and scanning everything again (7 s instead of nearly 3 minutes in our test).
+- **In this browser too.** A wallet running in this browser shows money arriving while it is still catching up, as the phone does. Moving a wallet out of the browser now carries its scan as well: in our test the ZKas service was up to date 41 s after the move instead of 11 minutes and 1.2 GB, and the phone engine in 2 s instead of 147 s and 523 MB. When the scan cannot be carried, the move says so instead of ticking "Saving your place".
 - **Chat works like Telegram.** Tap a message for the menu, double tap to like, swipe to reply, tap anywhere outside to close; one reaction per person.
 
 ## 1.0.52-rc33 — 2026-12-07

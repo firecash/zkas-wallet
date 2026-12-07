@@ -128,7 +128,13 @@ export async function startBrowserEngine(
   const fvk = await viewKeyOf(seedHex);
   const id = await walletIdFor(fvk);
   const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-  w.onmessage = (ev: MessageEvent<{ type: string; status: BrowserSyncStatus; ev?: string; fields?: Record<string, unknown>; adopted?: boolean }>) => {
+  w.onmessage = (ev: MessageEvent<{ type: string; status: BrowserSyncStatus; ev?: string; fields?: Record<string, unknown>; adopted?: boolean; id?: number; json?: string; error?: string }>) => {
+    if (ev.data?.type === "receipt_export" && typeof ev.data.id === "number") {
+      const done = receiptWaiters.get(ev.data.id);
+      receiptWaiters.delete(ev.data.id);
+      done?.(ev.data.json ? { json: ev.data.json } : { error: ev.data.error ?? "no answer" });
+      return;
+    }
     if (ev.data?.type === "status") {
       keepAlive(ev.data.status);
       onStatus(ev.data.status);
@@ -155,6 +161,36 @@ export function browserSaveNow(reason: string): boolean {
   } catch {
     return false;
   }
+}
+
+let receiptId = 0;
+const receiptWaiters = new Map<number, (a: { json?: string; error?: string }) => void>();
+/** How long a move waits for the engine to write its receipt (it answers between pages). */
+export const RECEIPT_EXPORT_WAIT_MS = 60_000;
+
+/** This wallet's scan as walletd's `GET /api/wallet/scan-receipt` answers it, so a wallet moving
+ *  out of this browser is carried instead of rescanned from its birthday. Rejects when there is
+ *  no engine, it cannot export (see the engine's `scan_receipt`), or it does not answer in time:
+ *  the move then goes ahead without one, as before. */
+export function browserScanReceipt(): Promise<{ receipt: string; bytes: number; notes: number; scannedDaa: number; anchorLeaves: number; lowBlock?: string }> {
+  const w = worker;
+  if (!w) return Promise.reject(new Error("the wallet in this browser is not running"));
+  const id = ++receiptId;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      if (receiptWaiters.delete(id)) reject(new Error("the wallet in this browser did not answer"));
+    }, RECEIPT_EXPORT_WAIT_MS);
+    receiptWaiters.set(id, (a) => {
+      clearTimeout(timer);
+      if (!a.json) return reject(new Error(a.error ?? "no receipt"));
+      try {
+        resolve(JSON.parse(a.json));
+      } catch (e) {
+        reject(e);
+      }
+    });
+    w.postMessage({ type: "receipt_export", id });
+  });
 }
 
 export function stopBrowserEngine(): void {
@@ -602,6 +638,10 @@ function settleWaiters(): void {
   for (const [id, done] of voteWaiters) {
     voteWaiters.delete(id);
     done({ error: "The wallet in this browser was stopped or switched before the vote was finished." });
+  }
+  for (const [id, done] of receiptWaiters) {
+    receiptWaiters.delete(id);
+    done({ error: "The wallet in this browser was stopped" });
   }
   // "" = no answer: each waiter falls back to its wallet's last list (never stored as one).
   for (const [id, done] of historyWaiters) {

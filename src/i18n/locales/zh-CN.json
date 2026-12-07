@@ -2804,6 +2804,7 @@
   "moving": {
     "title": "正在迁移你的钱包",
     "saving": "保存当前进度",
+    "savingNone": "无法带上你的进度。钱包将重新读取网络。",
     "starting": "正在启动：{{place}}",
     "pickingUp": "从上次的位置继续",
     "stepDone": "完成",
