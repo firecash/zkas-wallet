@@ -82,11 +82,29 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 /** Fire an OS notification if allowed. Silent no-op otherwise. */
 export function notifyOs(title: string, body: string): void {
   try {
-    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      // BASE_URL, not "/…": the app is built with base "./" and the native shells
-      // serve it from capacitor:// / tauri:// roots where an absolute path 404s.
-      new Notification(title, { body, icon: `${import.meta.env.BASE_URL}icon-192.png` });
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    // BASE_URL, not "/…": the app is built with base "./" and the native shells
+    // serve it from capacitor:// / tauri:// roots where an absolute path 404s.
+    const options: NotificationOptions = { body, icon: `${import.meta.env.BASE_URL}icon-192.png` };
+    const direct = () => {
+      try {
+        new Notification(title, options);
+      } catch {
+        /* notifications are a nicety, never a failure path */
+      }
+    };
+    // Through the service worker first. Android Chrome and an iPhone home-screen app have no
+    // page-level Notification constructor ("Illegal constructor"); the throw was swallowed, so
+    // the switch read on and no alert ever arrived there.
+    const sw = typeof navigator !== "undefined" ? navigator.serviceWorker : undefined;
+    if (sw?.getRegistration) {
+      void sw
+        .getRegistration()
+        .then((reg) => (reg ? reg.showNotification(title, options) : direct()))
+        .catch(direct);
+      return;
     }
+    direct();
   } catch {
     /* notifications are a nicety, never a failure path */
   }
