@@ -44,6 +44,14 @@ describe("a carried scan survives a refusal that can pass", () => {
     vi.useRealTimers();
   });
 
+  it("keeps the stash while a payment from the wallet is still settling", async () => {
+    stash();
+    const m = await fresh();
+    importMock.mockRejectedValueOnce(err(409, "a payment from this wallet is still settling; adopt the receipt once it is confirmed"));
+    expect(await m.adoptScanReceipt("zkas:me")).toBe(false);
+    expect(m.haveScanReceipt("zkas:me")).toBe(true);
+  });
+
   it("keeps it on no answer and on a node that cannot place it yet", async () => {
     for (const e of [Object.assign(new Error("t"), { timedOut: true }), err(502, "node unreachable; a receipt cannot be placed without it"), err(404, "no wallet loaded")]) {
       localStorage.clear();

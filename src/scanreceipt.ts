@@ -166,7 +166,9 @@ export function importMayRetry(e: unknown): boolean {
   if (x.timedOut || x.unreachable) return true;
   if (x.httpStatus === 502 || x.httpStatus === 503 || x.httpStatus === 504) return true;
   if (x.httpStatus === 404) return !!x.walletdError;
-  if (x.httpStatus === 409) return /advanced while/i.test(x.message ?? "");
+  // 409s that pass by themselves: the wallet moved while walletd checked the receipt (older
+  // engines), or a payment from this wallet is still settling (rc34 engines wait for it).
+  if (x.httpStatus === 409) return /advanced while|still settling/i.test(x.message ?? "");
   return false;
 }
 
