@@ -4964,6 +4964,12 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
 .explorer-live-box { position: relative; background: var(--surface-2); border-radius: inherit; min-height: 260px; }
 .explorer-live-box .explorer-live-frame { background: var(--surface-2); opacity: 0; transition: opacity var(--t-base, 160ms) var(--e-std, ease); }
 .explorer-live-box.loaded .explorer-live-frame { opacity: 1; }
+/* On a touch screen the framed live view is to look at, not to touch: a swipe that began on it
+   scrolled Explore only some of the time in the Android 15 WebView (the frame fills most of a
+   phone screen). Its tooltips and links are in Full view. Until it has loaded, the same holds
+   for a mouse. */
+.explorer-live-box:not(.loaded) .explorer-live-frame { pointer-events: none; }
+@media (pointer: coarse) { .explorer-live-frame { pointer-events: none; } }
 .explorer-live-down { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 260px; padding: 16px; text-align: center; color: var(--muted); }
 .explorer-live-down p { margin: 0; font: 500 15px/22px var(--sans); color: var(--ink); }
 .explorer-live-down a { display: inline-flex; align-items: center; min-height: 44px; }
