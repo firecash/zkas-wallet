@@ -2102,7 +2102,7 @@ export function ChatScreen({
             {(state === "offline" || state === "error") && (
               <>
                 <span className="chat-blank-sub">{t("chat.disconnectedHint")}</span>
-                <button className="btn ghost small" onClick={() => client.current?.connect()}>{t("chat.tryAgain")}</button>
+                <button className="btn ghost small" onClick={() => client.current?.reconnect()}>{t("chat.tryAgain")}</button>
               </>
             )}
           </div>
