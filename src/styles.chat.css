@@ -755,3 +755,24 @@ button.chat-author-name:focus-visible { outline: 2px solid var(--accent); outlin
 .chat-blank svg { stroke: var(--muted); }
 .chat-blank-sub { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
 .chat-blank .btn { margin-top: 12px; }
+
+/* The name / profile dialog: the form scrolls, Save and Skip stay in view at the bottom of the
+   card. At 360 x 780 the form is taller than the screen and Save sat below the fold. The
+   negative bottom offset pins the bar to the card's edge rather than 20px above it (sticky
+   positions inside the padding). */
+.chat-name-card { max-height: calc(var(--chat-vh, 100dvh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.chat-name-actions {
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
+  margin: 12px -20px -20px;
+  padding: 10px 20px calc(14px);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.chat-name-actions .btn.ghost { margin-top: 6px !important; }
+@media (max-height: 700px) {
+  .chat-name-card .muted.small { margin-block: 4px 6px; }
+}

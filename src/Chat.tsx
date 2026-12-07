@@ -64,6 +64,7 @@ import {
   myBio,
   myZkasAddress,
   nickname,
+  nameSkipped,
   setMyBio,
   setMyZkasAddress,
   setChatEnabled,
@@ -71,6 +72,7 @@ import {
   setMutedKeys,
   setMyChatPubkey,
   setNickname,
+  setNameSkipped,
   GLOBAL_ROOM,
   ROOMS,
   roomForLocale,
@@ -1298,7 +1300,10 @@ export function ChatScreen({
           const r = el.querySelector<HTMLElement>(".chat-unread-rule");
           if (!r) return;
           const top = r.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
-          el.scrollTop = Math.max(0, top - 12);
+          // Clear of the floating date pill, which sticks to the top of the list: landing the
+          // rule 12px from the top put the pill right on top of "New messages".
+          const pill = el.querySelector<HTMLElement>(".chat-day span")?.offsetHeight || 24;
+          el.scrollTop = Math.max(0, top - pill - 14);
         };
         place();
         requestAnimationFrame(() => { place(); requestAnimationFrame(place); });
@@ -1378,7 +1383,7 @@ export function ChatScreen({
     if (!body || sending) return;
     // The first message is the natural moment to ask for a name — not a signup
     // screen before anyone has seen the room.
-    if (!nickname() && !askName && !retryBody) {
+    if (!nickname() && !nameSkipped() && !askName && !retryBody) {
       setAskName(true);
       return;
     }
@@ -2030,7 +2035,7 @@ export function ChatScreen({
 
       {askName && (
         <div className="modalwrap" onClick={() => setAskName(false)}>
-          <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
+          <div className="card modalcard chat-name-card" onClick={(e) => e.stopPropagation()}>
             <h2 style={{ marginTop: 0 }}>{nickname() ? t("chat.profileTitle") : t("chat.nameTitle")}</h2>
             {/* First run is being ASKED for a name before a first message; every
                 later visit is editing. The same sentence cannot do both — it was
@@ -2066,6 +2071,10 @@ export function ChatScreen({
             )}
             <p className="muted small">{t("chat.tipAddrWhy")}</p>
             <div className="msg warn small">{t("chat.namePermanent")}</div>
+            {/* Pinned to the bottom of the card: at 360px the form is taller than the screen and
+                Save sat below the fold, so the first thing a newcomer met was a dialog with no
+                visible way to finish it. */}
+            <div className="chat-name-actions">
             <button className="btn" onClick={() => void saveName()}>
               {nickname() ? t("chat.profileSave") : t("chat.nameSave")}
             </button>
@@ -2075,12 +2084,14 @@ export function ChatScreen({
               onClick={() => {
                 if (nickname()) { setAskName(false); return; }
                 setNickname("");
+                setNameSkipped(true);
                 setAskName(false);
                 void send(draft);
               }}
             >
               {nickname() ? t("chat.cancel") : t("chat.nameSkip")}
             </button>
+            </div>
           </div>
         </div>
       )}
