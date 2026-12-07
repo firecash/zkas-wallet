@@ -257,6 +257,7 @@ export function MessageMenu({
   const stack = useRef<HTMLDivElement | null>(null);
   const lift = useRef<HTMLDivElement | null>(null);
   const [at, setAt] = useState<{ top: number; left?: number; right?: number } | null>(null);
+  const [alignEnd, setAlignEnd] = useState(anchor.mine);
 
   // Place the stack so the lifted copy lands exactly on the original, then clamp
   // it into the viewport. In a layout effect, so it is never painted in the
@@ -275,11 +276,14 @@ export function MessageMenu({
     // belonging to that message rather than to the screen.
     const EDGE = 8;
     const MIN = 236;
-    setAt(
-      anchor.mine
-        ? { top, right: Math.max(EDGE, Math.min(vw - anchor.right, vw - MIN)) }
-        : { top, left: Math.max(EDGE, Math.min(anchor.left, vw - MIN)) },
-    );
+    // By the side of the screen the bubble is on, not by whose it is: in Arabic, Persian and
+    // Urdu "mine" sits on the left, and anchoring it by its right edge pushed the reaction bar
+    // off the left edge of the screen.
+    const onRight = vw - anchor.right < anchor.left;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    setAt(onRight ? { top, right: Math.max(EDGE, Math.min(vw - anchor.right, vw - MIN)) } : { top, left: Math.max(EDGE, Math.min(anchor.left, vw - MIN)) });
+    // The stack's items line up with that edge (flex-end is the left edge in a right-to-left page).
+    setAlignEnd(onRight !== rtl);
   }, [anchor.top, anchor.left, anchor.right, anchor.mine]);
 
   const side = anchor.mine ? "mine" : "theirs";
@@ -302,7 +306,7 @@ export function MessageMenu({
     >
       <div
         ref={stack}
-        className={`chat-menu-stack ${side}`}
+        className={`chat-menu-stack ${side} ${alignEnd ? "al-end" : "al-start"}`}
         style={at ? { ...at, maxWidth: `calc(100% - ${(at.left ?? at.right ?? 0) + 8}px)` } : { top: -9999, visibility: "hidden" }}
         onClick={(e) => e.stopPropagation()}
       >

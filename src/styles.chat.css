@@ -555,6 +555,9 @@
 }
 .chat-menu-stack.theirs { align-items: flex-start; }
 .chat-menu-stack.mine { align-items: flex-end; }
+/* Set from where the bubble sits on screen (ChatSheets MessageMenu), which in RTL is the mirror. */
+.chat-menu-stack.al-start { align-items: flex-start; }
+.chat-menu-stack.al-end { align-items: flex-end; }
 .chat-menu-lift { max-width: min(86%, 520px); animation: chatLift 180ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes chatLift { from { transform: scale(0.96); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 /* The lifted copy keeps the bubble's own shape and a tail, whatever its place
