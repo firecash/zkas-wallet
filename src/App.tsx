@@ -9036,6 +9036,9 @@ const History = memo(function History({
   // Deferred: the field answers each key at once and the list follows when the main thread is
   // free (a key cost 300 ms at 500 rows on a mid phone while the filter ran inside it).
   const needle = useDeferredValue(q).trim().toLowerCase();
+  // The filter sheet closes in the tap's frame; the list follows it as a deferred render (filter
+  // Sent at 5,000 rows held the tap 120+ ms at 4x).
+  const listFilter = useDeferredValue(kindFilter);
   // What each row can be found by, lowercased once per list rather than once per row per key,
   // and only once a search starts.
   const searching = needle !== "";
@@ -9061,11 +9064,11 @@ const History = memo(function History({
     () =>
       allRows.filter((r) => {
         // "Sent" lists payments: a vote is listed under Votes, not as a payment it never was.
-        if (kindFilter === "votes" ? !r.voteAction : kindFilter !== "all" && (r.kind !== kindFilter || !!r.voteAction)) return false;
+        if (listFilter === "votes" ? !r.voteAction : listFilter !== "all" && (r.kind !== listFilter || !!r.voteAction)) return false;
         if (!needle) return true;
         return (searchText?.get(r) ?? "").includes(needle);
       }),
-    [allRows, kindFilter, needle, searchText],
+    [allRows, listFilter, needle, searchText],
   );
   // Device-local sends the chain scan hasn't caught up to yet stay on top as
   // 0-conf rows; once the chain reports the same transaction AS A SEND, the chain
@@ -9087,12 +9090,12 @@ const History = memo(function History({
   // still pending or already confirmed.
   const deviceMatches = useCallback(
     (t: LocalTx) => {
-      if (kindFilter !== "all" && kindFilter !== "sent") return false;
+      if (listFilter !== "all" && listFilter !== "sent") return false;
       if (!needle) return true;
       const who = `${lookups.name(t.to, "")} ${t.to}`.toLowerCase();
       return who.includes(needle) || (t.memo ?? "").toLowerCase().includes(needle) || lookups.label(t.txid).toLowerCase().includes(needle) || t.amountFc.toFixed(8).includes(needle) || t.txid.toLowerCase().includes(needle);
     },
-    [kindFilter, needle, lookups],
+    [listFilter, needle, lookups],
   );
   // These are always SENDS, so they must honour the same filter and search the
   // chain rows do — otherwise a send shows up under "Received".
@@ -9304,8 +9307,8 @@ const History = memo(function History({
         <HistoryList
           rows={merged}
           limit={showAll ? Infinity : HISTORY_PAGE}
-          resetKey={`${kindFilter}|${needle}`}
-          foldVotes={kindFilter !== "votes"}
+          resetKey={`${listFilter}|${needle}`}
+          foldVotes={listFilter !== "votes"}
           price={price}
           justSent={justSent}
           lookups={lookups}
