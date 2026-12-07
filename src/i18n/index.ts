@@ -48,29 +48,8 @@ export const LANGUAGES: { code: string; name: string; flag: string; rtl?: boolea
 
 const LANG_KEY = "lang";
 
-// Merge every English partial into one flat namespace. A duplicate key across two
-// partials is a bug: the second silently wins, so it is reported once in dev.
-const partials = import.meta.glob("./en/*.json", { eager: true, import: "default" }) as Record<string, Record<string, unknown>>;
-function mergedEnglish(): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [file, tree] of Object.entries(partials)) {
-    for (const [top, value] of Object.entries(tree)) {
-      if (top in out && typeof out[top] === "object" && typeof value === "object" && value) {
-        // Two partials contributing to the same top-level area (e.g. two files both
-        // adding under "settings") merge one level deep; deeper collisions are reported.
-        const dst = out[top] as Record<string, unknown>;
-        for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-          if (k in dst && import.meta.env.DEV) console.warn(`i18n: duplicate key ${top}.${k} (also in ${file})`);
-          dst[k] = v;
-        }
-      } else {
-        out[top] = value;
-      }
-    }
-  }
-  return out;
-}
-export const EN = mergedEnglish();
+/// The merged English catalogue, once `englishReady` has settled (english.ts, its own chunk).
+export let EN: Record<string, unknown> = {};
 
 // Generated translations, loaded on demand.
 const locales = import.meta.glob("./locales/*.json", { import: "default" }) as Record<string, () => Promise<Record<string, unknown>>>;
@@ -284,7 +263,7 @@ export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = 
 }
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: EN } },
+  resources: { en: { translation: {} } },
   lng: "en",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
@@ -301,7 +280,16 @@ const initial = detectLanguage();
 applyDirection(initial);
 /// Settles once the boot language is active. main.tsx waits for it (capped) before the first
 /// render, so the first screen is never drawn in English and redrawn in the user's language.
-export const languageReady: Promise<void> = initial !== "en" ? applyLanguage(initial).catch(() => undefined) : Promise.resolve();
+/// Settles once English (the source and the fallback of every language) is loaded. main.tsx
+/// waits for it, uncapped, before anything is drawn; it is one small local chunk.
+export const englishReady: Promise<void> = import("./english").then(
+  (m) => {
+    EN = m.EN;
+    i18n.addResourceBundle("en", "translation", m.EN, true, true);
+  },
+  (e) => console.warn("i18n: could not load English", e),
+);
+export const languageReady: Promise<void> = englishReady.then(() => (initial !== "en" ? applyLanguage(initial).catch(() => undefined) : undefined));
 
 export { i18n };
 export default i18n;

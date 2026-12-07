@@ -9,7 +9,9 @@ import { webcrypto } from "node:crypto";
 // on `"Configure"` then broke the moment an unrelated module stopped importing
 // `api.ts`, rendering every label as a raw key. Which product file imports what
 // is not a property any test should depend on.
-import "../src/i18n";
+import { englishReady } from "../src/i18n";
+// The English catalogue is its own chunk (lazy in the app); every test starts with it loaded.
+await englishReady;
 
 if (!globalThis.crypto?.subtle) {
   Object.defineProperty(globalThis, "crypto", { value: webcrypto, configurable: true });

@@ -92,7 +92,7 @@ import { applyStoredTheme } from "./theme";
 // Importing the instance also initialises i18next with the merged English catalogue and
 // applies the stored/browser language before the first render. The instance itself is
 // for the class-based Boundary and the pre-React boot guard, which cannot use hooks.
-import i18n, { languageReady } from "./i18n";
+import i18n, { englishReady, languageReady } from "./i18n";
 import { initDesktop, isDesktop, syncTrayLabels, vaultStatus } from "./desktop";
 import { FirstRunNode, needsNodeChoice, markNodeChoiceMade } from "./FirstRunNode";
 import { FirstRunConnect } from "./FirstRunConnect";
@@ -468,6 +468,8 @@ function revealApp() {
 }
 
 async function boot() {
+  // Before anything can show text (the lock screen, a boot error): one small local chunk.
+  await englishReady;
   // Not awaited: the native sink needs an IPC round trip, and boot must not wait on the
   // log. Events recorded before it answers are queued and written once it does.
   //
@@ -691,6 +693,8 @@ async function boot() {
   }
 
   // The device language's catalogue is one small local chunk; the splash is still up.
+  // English first, uncapped: it is the text of every screen and every language's fallback.
+  await englishReady;
   await Promise.race([languageReady, new Promise((resolve) => setTimeout(resolve, 1500))]);
   syncTrayLabels();
   // Checkpoint on the way out, the browser engine's save, another tab's wallet switch and the
