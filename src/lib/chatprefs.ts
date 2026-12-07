@@ -21,6 +21,7 @@ const ROOM_KEY = "zkas_chat_room_v1";
 const PUBKEY_KEY = "zkas_chat_pubkey_v1";
 const RECENT_KEY = "zkas_chat_recent_v1";
 const DM_SEEN_KEY = "zkas_chat_dmseen_v1";
+const NAME_SKIP_KEY = "zkas_chat_nameskip_v1";
 
 /** The room everyone lands in.
  *
@@ -109,6 +110,17 @@ export function nickname(): string {
 
 export function setNickname(name: string): void {
   write(NICK_KEY, name.trim().slice(0, 32));
+}
+
+/** "Post as anon" was chosen once. Without it the name prompt came back before EVERY message
+ *  from someone who had skipped it, since an empty name is indistinguishable from never asked.
+ *  The name stays editable from the profile row in the rooms sheet. */
+export function nameSkipped(): boolean {
+  return read(NAME_SKIP_KEY) === "1";
+}
+
+export function setNameSkipped(on: boolean): void {
+  write(NAME_SKIP_KEY, on ? "1" : "");
 }
 
 export function relayUrl(): string {
@@ -283,7 +295,7 @@ export function setMyChatPubkey(k: string): void {
  *  a mute list and read cursors behind after someone opts out is not "off". */
 export function forgetChat(): void {
   try {
-    [CONSENT_KEY, NICK_KEY, MUTE_KEY, ADDR_KEY, ROOM_KEY, PUBKEY_KEY, RECENT_KEY, DM_SEEN_KEY, BIO_KEY].forEach((k) =>
+    [CONSENT_KEY, NICK_KEY, MUTE_KEY, ADDR_KEY, ROOM_KEY, PUBKEY_KEY, RECENT_KEY, DM_SEEN_KEY, BIO_KEY, NAME_SKIP_KEY].forEach((k) =>
       localStorage.removeItem(k),
     );
     // Enumerated with `length`/`key(i)`, not Object.keys.
