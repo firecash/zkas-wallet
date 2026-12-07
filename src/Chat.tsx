@@ -1499,7 +1499,7 @@ export function ChatScreen({
   /** Open the anchored menu on the bubble that was touched. */
   const openMenu = useCallback((m: ChatMessage, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
-    setMenu({ id: m.id, anchor: { top: r.top, bottom: r.bottom, left: r.left, right: r.right, mine: m.mine } });
+    setMenu({ id: m.id, anchor: { top: r.top, bottom: r.bottom, left: r.left, right: r.right, mine: m.mine, first: !!el.querySelector(".chat-author") } });
   }, []);
 
   /** Jump to the message a reply quotes, and flash it.
@@ -1687,14 +1687,14 @@ export function ChatScreen({
 
   /** The copy of a message the menu lifts out of the list. Same component the
    *  list uses, so what you act on is what you touched. */
-  const liftedBubble = (m: ChatMessage): ReactNode => {
+  const liftedBubble = (m: ChatMessage, first: boolean): ReactNode => {
     const parent = m.replyTo ? store.current.notes.get(m.replyTo) : undefined;
     return (
       <Bubble
         m={m}
         mine={m.mine}
         me={me}
-        firstOfTurn
+        firstOfTurn={first}
         parentName={parent ? person(parent.pubkey).name || anon : undefined}
         parentText={parent ? parent.content : undefined}
         reacts={store.current.reactions.get(m.id)}
@@ -1978,7 +1978,7 @@ export function ChatScreen({
         <MessageMenu
           message={openMessage}
           anchor={menu.anchor}
-          preview={liftedBubble(openMessage)}
+          preview={liftedBubble(openMessage, menu?.anchor.first ?? true)}
           onClose={() => setMenu(null)}
           onReply={() => { setReplyTo(openMessage); setMenu(null); composer.current?.focus(); }}
           onReact={(emoji) => {

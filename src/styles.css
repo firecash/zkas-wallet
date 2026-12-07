@@ -978,7 +978,10 @@ select { appearance: none; cursor: pointer; }
 .topnotice-x { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--dim); cursor: pointer; }
 .topnotice-x:hover { color: var(--ink); background: var(--surface-2); }
 /* Chat, once on: a small round button beside the language flag. */
-.chat-chip { position: relative; display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.chat-chip { position: relative; display: grid; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+/* The size belongs to the top bar's button only: the chat screen's room tabs share the class, and
+   a 44 px width cut every tab to "M…", "🌍…" (rc33). */
+.topbar-btn.chat-chip { width: 44px; height: 44px; }
 .chat-chip:hover { border-color: var(--ember-line); }
 .chat-chip-badge { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--ember); color: var(--ember-ink); font: 700 12px/20px var(--sans); text-align: center; }
 /* Wallet name = quiet, compact; wallet service = prominent, takes the rest of the row;
@@ -3045,7 +3048,7 @@ input.mono, .host-token { font-size: 16px; }
 .explorer-live-frame {
   display: block;
   width: 100%;
-  height: clamp(300px, 46vh, 520px);
+  height: clamp(540px, 72vh, 640px);
   border: 0;
   background: #0b0b0f;
 }

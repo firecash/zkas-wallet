@@ -204,6 +204,20 @@ export interface Anchor {
   left: number;
   right: number;
   mine: boolean;
+  /** The row shows its author line (first message of a turn), so the lifted copy does too and
+   *  lands on the original instead of one line lower with the original showing above it. */
+  first: boolean;
+}
+
+/** The status bar and home indicator insets, in px (0 where the platform reports none). */
+function safeInsets(): { top: number; bottom: number } {
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+  document.body.appendChild(d);
+  const cs = getComputedStyle(d);
+  const out = { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+  d.remove();
+  return out;
 }
 
 export function MessageMenu({
@@ -254,7 +268,9 @@ export function MessageMenu({
     const vh = window.visualViewport?.height ?? window.innerHeight;
     const vw = window.innerWidth;
     const h = el.offsetHeight;
-    const top = Math.max(10, Math.min(anchor.top - li.offsetTop, vh - h - 10));
+    // Clear of the status bar at the top and the home indicator at the bottom.
+    const safe = safeInsets();
+    const top = Math.max(10 + safe.top, Math.min(anchor.top - li.offsetTop, vh - h - 10 - safe.bottom));
     // Horizontally it hangs off the side the message is on, so the menu reads as
     // belonging to that message rather than to the screen.
     const EDGE = 8;
