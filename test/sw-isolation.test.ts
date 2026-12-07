@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // public/sw.js serves the app cross-origin isolated (COOP/COEP) only after the page said the
 // wallet runs in this browser, so the engine can load its multi-threaded build without any
 // server header. Run the real worker against fake caches and network.
-function load(fetchImpl?: (url: string) => Promise<Response>) {
+function load(fetchImpl?: (url: string) => Promise<Response>, R: typeof Response = Response) {
   const handlers: Record<string, (e: unknown) => void> = {};
   const stores = new Map<string, Map<string, Response>>();
   const caches = {
@@ -32,7 +32,7 @@ function load(fetchImpl?: (url: string) => Promise<Response>) {
   const self = { addEventListener: (t: string, f: (e: unknown) => void) => (handlers[t] = f), location: { origin: "https://w.test" }, skipWaiting: () => undefined, clients: { claim: () => undefined } };
   const fetch = async (req: { url?: string } | string) =>
     fetchImpl ? fetchImpl(typeof req === "string" ? req : String(req.url)) : new Response("<html>", { headers: { "content-type": "text/html", "content-security-policy": "default-src 'none'" } });
-  vm.runInNewContext(readFileSync("public/sw.js", "utf8"), { self, caches, fetch, Response, Headers, URL, Promise });
+  vm.runInNewContext(readFileSync("public/sw.js", "utf8"), { self, caches, fetch, Response: R, Headers, URL, Promise });
   const nav = async (path = "/") => {
     let out: Promise<Response> | undefined;
     handlers.fetch({ request: { method: "GET", url: `https://w.test${path}`, mode: path === "/" ? "navigate" : "no-cors" }, respondWith: (p: Promise<Response>) => (out = p) });
@@ -135,5 +135,44 @@ describe("service worker cross-origin isolation", () => {
     server = false;
     expect((await w.nav())!.headers.get("cross-origin-embedder-policy")).toBeNull();
     expect((await w.nav("/assets/worker-x.js"))!.headers.get("cross-origin-embedder-policy")).toBeNull();
+  });
+});
+
+describe("service worker offline cache (rc34 audit P1-19, P2-42)", () => {
+  it("caches an asset even when the response is stamped for isolation", async () => {
+    // A browser refuses to clone a response whose body stream another Response has taken
+    // (the stamp's `new Response(response.body)`); Node's does not, so that rule is added here.
+    class BrowserResponse extends Response {
+      clone(): Response {
+        if (this.bodyUsed || this.body?.locked) throw new TypeError("Response body is already used");
+        return super.clone();
+      }
+    }
+    const w = load(async () => new BrowserResponse("console.log(1)", { headers: { "content-type": "text/javascript" } }), BrowserResponse);
+    await w.flag(true);
+    // The shell cache opens from disk, later than the stamp has taken the body.
+    const open = w.caches.open;
+    w.caches.open = async (n: string) => {
+      if (n !== "zkas-wallet-flags") await new Promise((r) => setTimeout(r, 5));
+      return open(n);
+    };
+    const a = (await w.nav("/assets/index-x.js"))!;
+    expect(await a.text()).toBe("console.log(1)");
+    await new Promise((r) => setTimeout(r, 30));
+    const cached = [...w.stores.values()].find((m) => m.has("/assets/index-x.js"));
+    expect(cached).toBeTruthy();
+    expect(await cached!.get("/assets/index-x.js")!.text()).toBe("console.log(1)");
+  });
+
+  it("does not keep a failed page as the offline page", async () => {
+    let status = 200;
+    const w = load(async () => new Response(status === 200 ? "<html>good" : "bad gateway", { status }));
+    await w.nav();
+    await new Promise((r) => setTimeout(r, 10));
+    status = 502;
+    await w.nav();
+    await new Promise((r) => setTimeout(r, 10));
+    const page = [...w.stores.values()].find((m) => m.has("/"))!.get("/")!;
+    expect(await page.clone().text()).toBe("<html>good");
   });
 });

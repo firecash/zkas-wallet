@@ -124,8 +124,11 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode === "navigate") {
     // Network first: the page always comes with the server's current headers when it can.
     event.respondWith(fetch(event.request).then(async (response) => {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put("/", copy));
+      // Only a page that loaded: a 502 during a deploy must not become the offline page.
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put("/", copy));
+      }
       await rememberServerCoi(response);
       return maybeCoi(response);
     }).catch(() => caches.match("/").then(maybeCoi)));
@@ -133,7 +136,13 @@ self.addEventListener("fetch", (event) => {
   }
   if (!url.pathname.startsWith("/assets/") && !SHELL.includes(url.pathname)) return;
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-    if (response.ok) caches.open(CACHE).then((cache) => cache.put(event.request, response.clone()));
+    // Cloned NOW, before the response goes on to maybeCoi: stamping it reads its body, and a
+    // clone taken later in caches.open().then() threw "body already used", so assets were
+    // never cached and the installed app opened to an error offline.
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+    }
     return response;
   })).then(maybeCoi));
 });
