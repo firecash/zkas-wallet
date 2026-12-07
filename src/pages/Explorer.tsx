@@ -500,7 +500,10 @@ export function Explorer() {
 /// app), and if it has not loaded in 6 seconds, or the device is offline, a plain line and a
 /// link to open it instead (A4 F18).
 export function LiveFrame({ title }: { title: string }) {
-  const { t } = useTranslation();
+  const { t, i18n: i18nInstance } = useTranslation();
+  // The live page speaks the app's language (?lang=, the wallet's codes); a change of language
+  // gives the frame a new key, so it loads again in the new one.
+  const lang = i18nInstance.language || "en";
   const [loaded, setLoaded] = useState(false);
   const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
   // The note ("Live view unavailable" and a link) over a frame that has not loaded yet. It never
@@ -573,6 +576,8 @@ export function LiveFrame({ title }: { title: string }) {
     if (!mounted) setLoaded(false);
     else setLate(false);
   }, [mounted]);
+  // A new language is a new frame: it fades in and is timed again like a first load.
+  useEffect(() => setLoaded(false), [lang]);
   useEffect(() => {
     if (loaded || !mounted) return;
     const note = window.setTimeout(() => setLate(true), 6_000);
@@ -587,10 +592,10 @@ export function LiveFrame({ title }: { title: string }) {
     <div ref={box} className={"explorer-live-box" + (loaded ? " loaded" : "")}>
       {mounted ? (
         <iframe
-          key={attempt}
+          key={`${attempt}:${lang}`}
           ref={frame}
           className="explorer-live-frame"
-          src={`${EXPLORER_SITE}/live?embed=pools`}
+          src={`${EXPLORER_SITE}/live?embed=pools&lang=${encodeURIComponent(lang)}`}
           title={title}
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -604,8 +609,7 @@ export function LiveFrame({ title }: { title: string }) {
           // threads). explorer.zkas.info/live answers with Cross-Origin-Embedder-Policy:
           // require-corp and Cross-Origin-Resource-Policy: cross-origin (checked 5 Dec),
           // so it embeds in every browser; `credentialless` stays for Chrome/Edge as a
-          // second way in should those headers ever regress. The page takes no ?lang=
-          // (English only as of 5 Dec), so none is passed.
+          // second way in should those headers ever regress.
           {...({ credentialless: "" } as Record<string, string>)}
         />
       ) : (
