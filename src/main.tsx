@@ -111,7 +111,7 @@ import { internalRouteFromLink, queuePaymentLink } from "./paymentlinks";
 import "./styles.css";
 import "./styles.boot.css";
 import { readLocal } from "./lib/safestore";
-import { reloadWhenSafe, trackTyping } from "./lib/safereload";
+import { installStaleChunkRecovery, reloadWhenSafe, trackTyping } from "./lib/safereload";
 import { sendInProgress } from "./lib/sendjob";
 
 // Every tool page used to ship in the first JavaScript download, including QR,
@@ -763,6 +763,8 @@ async function boot() {
   // native background worker. A browser service worker inside Capacitor can
   // retain an obsolete frontend after an app update, so only enable the PWA
   // cache in an actual web browser.
+  // A chunk of an older deploy that is gone: reload once, whatever the service worker is doing.
+  installStaleChunkRecovery({ reload: () => location.reload(), busy: sendInProgress });
   if (!isDesktop() && !isNative() && "serviceWorker" in navigator && location.protocol === "https:") {
     // Rescue a device pinned to a stale cache. When an UPDATED worker takes
     // control (its cache name now carries the new version, so it purged the old

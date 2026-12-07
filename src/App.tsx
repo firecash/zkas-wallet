@@ -124,6 +124,7 @@ import { takePaymentLink } from "./paymentlinks";
 import { HOSTED_WALLETD_URL } from "./lib/relay";
 import { LOG_PARTS, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
 import { walletScreenShown } from "./lifecycle";
+import { useElapsedWhile } from "./hooks";
 import { embeddedFastSync, embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
 import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
 import { rotatePublicNode } from "./embedded";
@@ -213,12 +214,6 @@ export async function copyText(text: string) {
 /// through, which parses as NaN and left the user staring at a disabled button
 /// with no explanation.
 
-
-// "12.34500000" or "12.345" -> 12.345 (number); NaN if not a clean amount.
-function parseAmount(s: string): number {
-  if (!/^\d*\.?\d*$/.test(s.trim()) || s.trim() === "" || s.trim() === ".") return NaN;
-  return parseFloat(s);
-}
 
 const EXPLORER = "https://explorer.zkas.info";
 type Tab = "receive" | "send" | "history" | "signatures" | "tools" | "settings";
@@ -1234,8 +1229,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         void (async () => {
           try {
             if (readLocal("qr_" + addr)) return;
-            const url = dotQrDataUrl(addr, { size: 440, margin: 2 });
-            writeLocal("qr_" + addr, url);
+            cacheQr(addr, dotQrDataUrl(addr, { size: 440, margin: 2 }));
           } catch {
             /* best-effort: Receive still encodes on demand */
           }
@@ -1575,7 +1569,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // scrolled to the bottom where the Send form's send button sat.
       scrollToPane(true);
     },
-    [refresh],
+    // `t` and `toast` too: without them the "Sent" toast could speak the previous language.
+    [refresh, t, toast],
   );
   // A payment that finishes while the Send screen is gone (the app was locked mid-send) is
   // recorded here when this wallet view comes back, rather than lost with that screen.
@@ -2910,26 +2905,6 @@ function fmtEta(secs: number): string {
   const h = Math.floor(m / 60);
   const rem = m % 60;
   return rem ? i18n.t("fmtEta.hoursMinutes", { h, m: rem }) : i18n.t("fmtEta.hours", { h });
-}
-
-/// Seconds elapsed since `on` became true; null while it is false. For states the
-/// daemon reports no progress for, where the only honest figure is how long it has been.
-function useElapsedWhile(on: boolean): number | null {
-  const [secs, setSecs] = useState<number | null>(null);
-  const since = useRef<number | null>(null);
-  useEffect(() => {
-    if (!on) {
-      since.current = null;
-      setSecs(null);
-      return;
-    }
-    if (since.current == null) since.current = Date.now();
-    const tick = () => setSecs(Math.floor((Date.now() - (since.current ?? Date.now())) / 1000));
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, [on]);
-  return secs;
 }
 
 /// How long the status poll must keep failing before the balance is marked as not updating.
@@ -6776,6 +6751,22 @@ function RescanButton({ label, hint, daaScore }: { label: string; hint: string; 
 /// QR that the payer's Send screen auto-fills (parsePaymentUri consumes it). The
 /// amount and note are a REQUEST — the payer can still change them. Rendered as a
 /// panel inside Receive's segmented toggle (no self-managed open state).
+/// One cached address QR: each was a ~20 KB data URL kept for every address ever shown and
+/// never pruned (rc34 audit P2-33). The others are dropped when one is written.
+export function cacheQr(addr: string, url: string): void {
+  try {
+    const stale: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("qr_") && k !== "qr_" + addr) stale.push(k);
+    }
+    stale.forEach((k) => removeLocal(k));
+    writeLocal("qr_" + addr, url);
+  } catch {
+    /* best-effort cache */
+  }
+}
+
 /// The address QR as a data URL, from the per-address cache or drawn now. Synchronous, so the
 /// Receive sheet has its code in the first frame it paints.
 function addressQr(addr: string): string {
@@ -6784,11 +6775,7 @@ function addressQr(addr: string): string {
   if (cached) return cached;
   try {
     const url = dotQrDataUrl(addr, { size: 440, margin: 2 });
-    try {
-      writeLocal("qr_" + addr, url);
-    } catch {
-      /* best-effort cache */
-    }
+    cacheQr(addr, url);
     return url;
   } catch {
     return "";

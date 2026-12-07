@@ -216,7 +216,16 @@ export async function switchRunMode(target: RunTarget, opts: { timeoutMessage: s
       }
       if (embeddedAvailable()) {
         if (target.backup !== undefined) setEmbeddedBackupNode(target.backup);
-        const url = await bounded(ensureEmbedded(target.node, target.tor, true, target.fast), START_TIMEOUT_MS, opts.timeoutMessage);
+        const wasOnDevice = embeddedChosen();
+        let url: string;
+        try {
+          url = await bounded(ensureEmbedded(target.node, target.tor, true, target.fast), START_TIMEOUT_MS, opts.timeoutMessage);
+        } catch (e) {
+          // The settings are put back, so the engine still starting would run (and drain the
+          // battery) for a wallet that stays where it was (rc34 audit P2-40).
+          if (!wasOnDevice) await stopEmbedded().catch(() => undefined);
+          throw e;
+        }
         setEmbeddedChosen(true);
         markBackgroundPromptPending();
         setBase(url);

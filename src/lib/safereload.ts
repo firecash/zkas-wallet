@@ -88,3 +88,35 @@ export function reloadWhenSafe(deps: SafeReloadDeps, win: Window = window, doc: 
     cleanup();
   };
 }
+
+const STALE_RELOAD_KEY = "zkas_stale_chunk_reload_at";
+
+/**
+ * A page older than a deploy that removed its chunks fails to import the next one it needs. The
+ * recovery above was armed only once a NEW service worker took control, so a tab with no new
+ * worker yet hit the global error screen with a raw "Failed to fetch dynamically imported
+ * module" (rc34 audit P2-41). This listens always, and reloads once (not again within a minute,
+ * so a chunk that is really missing cannot loop the page), never while a payment is going out.
+ */
+export function installStaleChunkRecovery(deps: { reload: () => void; busy: () => boolean; now?: () => number }, win: Window = window): () => void {
+  const onPreloadError = (ev: Event) => {
+    if (deps.busy()) return;
+    const now = (deps.now ?? Date.now)();
+    let last = 0;
+    try {
+      last = Number(win.sessionStorage.getItem(STALE_RELOAD_KEY) ?? 0);
+    } catch {
+      /* no session storage: reload anyway, once per page */
+    }
+    if (now - last < 60_000) return;
+    try {
+      win.sessionStorage.setItem(STALE_RELOAD_KEY, String(now));
+    } catch {
+      /* ignore */
+    }
+    ev.preventDefault();
+    deps.reload();
+  };
+  win.addEventListener("vite:preloadError", onPreloadError);
+  return () => win.removeEventListener("vite:preloadError", onPreloadError);
+}

@@ -99,3 +99,32 @@ describe("safe reload", () => {
     expect(typedContentOnScreen()).toBe(false);
   });
 });
+
+describe("stale chunk recovery (rc34 audit P2-41)", () => {
+  it("reloads once on a failed chunk, without waiting for a new service worker, and not in a loop", async () => {
+    const { installStaleChunkRecovery } = await import("../src/lib/safereload");
+    sessionStorage.clear();
+    let now = 1_000_000;
+    const reload = vi.fn();
+    const off = installStaleChunkRecovery({ reload, busy: () => false, now: () => now });
+    window.dispatchEvent(new Event("vite:preloadError", { cancelable: true }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    now += 5_000;
+    window.dispatchEvent(new Event("vite:preloadError", { cancelable: true }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    now += 120_000;
+    window.dispatchEvent(new Event("vite:preloadError", { cancelable: true }));
+    expect(reload).toHaveBeenCalledTimes(2);
+    off();
+  });
+
+  it("not while a payment is going out", async () => {
+    const { installStaleChunkRecovery } = await import("../src/lib/safereload");
+    sessionStorage.clear();
+    const reload = vi.fn();
+    const off = installStaleChunkRecovery({ reload, busy: () => true });
+    window.dispatchEvent(new Event("vite:preloadError", { cancelable: true }));
+    expect(reload).not.toHaveBeenCalled();
+    off();
+  });
+});

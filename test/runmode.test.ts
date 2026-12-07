@@ -169,6 +169,18 @@ describe("a failed start changes nothing", () => {
     android(false);
   });
 
+  it("a phone engine that fails or times out on the way in is stopped, not left starting (rc34 P2-40)", async () => {
+    android(true);
+    setStart("service", true);
+    failEngine = true;
+    stop.mockClear();
+    const { switchRunMode } = await import("../src/runmode");
+    await expect(switchRunMode({ where: "device" }, { timeoutMessage: "timeout" })).rejects.toThrow("engine did not start");
+    expect(stop).toHaveBeenCalled();
+    failEngine = false;
+    android(false);
+  });
+
   it("Tor that cannot be reached says so (the Tor help), and changes nothing", async () => {
     android(true);
     setStart("service", true);

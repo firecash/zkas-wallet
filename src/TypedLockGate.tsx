@@ -13,7 +13,7 @@
 // The check is `unlock()` itself, so it is the same seal the lock screen opens
 // and it carries the same wrong-entry wait.
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LockThrottled, isLockEnabled, lockKind, unlock } from "./applock";
 import { LockWaitNotice, useLockWait } from "./LockWait";
@@ -28,6 +28,8 @@ export function typedGateRequired(): boolean {
 export function TypedLockGate({ intro, onVerified, onCancel, autoFocus, busyRef }: { intro: string; onVerified: (secret: string) => void; onCancel?: () => void; autoFocus?: boolean; /** True while the typed secret is being checked, for a host that must not close meanwhile. */ busyRef?: { current: boolean } }) {
   const { t } = useTranslation();
   const pin = lockKind() === "pin";
+  // The label names the field for a screen reader (rc34 audit P2-24).
+  const fieldId = useId();
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -63,8 +65,9 @@ export function TypedLockGate({ intro, onVerified, onCancel, autoFocus, busyRef 
   return (
     <div className="stack">
       {intro && <p className="muted small" style={{ marginTop: 0 }}>{intro}</p>}
-      <label>{pin ? t("typedLockGate.enterPin") : t("typedLockGate.enterPassphrase")}</label>
+      <label htmlFor={fieldId}>{pin ? t("typedLockGate.enterPin") : t("typedLockGate.enterPassphrase")}</label>
       <input
+        id={fieldId}
         type="password"
         inputMode={pin ? "numeric" : "text"}
         autoComplete="off"
