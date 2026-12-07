@@ -203,7 +203,8 @@
     "notConfirmedTitle": "Henüz onaylanmadı",
     "checkHistory": "Geçmiş'e bak",
     "notTwice": "İki kez ödenemez.",
-    "waitOffline": "Göndermek için bağlantı gerekir."
+    "waitOffline": "Göndermek için bağlantı gerekir.",
+    "viewOnlyCannot": "Bu yalnızca görüntüleme cüzdanı: bu cihazdan gönderemez."
   },
   "sign": {
     "title": "Mesaj imzala",

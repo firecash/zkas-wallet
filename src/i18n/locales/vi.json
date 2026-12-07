@@ -202,7 +202,8 @@
     "notConfirmedTitle": "Chưa được xác nhận",
     "checkHistory": "Xem Lịch sử",
     "notTwice": "Không thể bị trả hai lần.",
-    "waitOffline": "Cần có kết nối để gửi."
+    "waitOffline": "Cần có kết nối để gửi.",
+    "viewOnlyCannot": "Đây là ví chỉ xem: không thể gửi từ thiết bị này."
   },
   "sign": {
     "title": "Ký tin nhắn",

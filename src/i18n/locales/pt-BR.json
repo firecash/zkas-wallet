@@ -205,7 +205,8 @@
     "notConfirmedTitle": "Ainda não confirmado",
     "checkHistory": "Ver Histórico",
     "notTwice": "Não pode ser pago duas vezes.",
-    "waitOffline": "Enviar precisa de conexão."
+    "waitOffline": "Enviar precisa de conexão.",
+    "viewOnlyCannot": "Esta é uma carteira somente de visualização: ela não pode enviar deste dispositivo."
   },
   "sign": {
     "title": "Assinar mensagem",

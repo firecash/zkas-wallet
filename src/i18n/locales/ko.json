@@ -202,7 +202,8 @@
     "notConfirmedTitle": "아직 확인 안 됨",
     "checkHistory": "거래 내역 확인",
     "notTwice": "두 번 결제되지 않습니다.",
-    "waitOffline": "보내려면 연결이 필요합니다."
+    "waitOffline": "보내려면 연결이 필요합니다.",
+    "viewOnlyCannot": "보기 전용 지갑입니다. 이 기기에서 보낼 수 없습니다."
   },
   "sign": {
     "title": "메시지 서명",

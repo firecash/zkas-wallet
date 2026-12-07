@@ -205,7 +205,8 @@
     "notConfirmedTitle": "Non ancora confermato",
     "checkHistory": "Vedi Cronologia",
     "notTwice": "Non può essere pagato due volte.",
-    "waitOffline": "Per inviare serve una connessione."
+    "waitOffline": "Per inviare serve una connessione.",
+    "viewOnlyCannot": "Questo è un wallet di sola visualizzazione: non può inviare da questo dispositivo."
   },
   "sign": {
     "title": "Firma messaggio",

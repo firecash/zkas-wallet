@@ -203,7 +203,8 @@
     "notConfirmedTitle": "Bado haijathibitishwa",
     "checkHistory": "Angalia Historia",
     "notTwice": "Hayawezi kulipwa mara mbili.",
-    "waitOffline": "Kutuma kunahitaji muunganisho."
+    "waitOffline": "Kutuma kunahitaji muunganisho.",
+    "viewOnlyCannot": "Hii ni pochi ya kutazama tu: haiwezi kutuma kutoka kifaa hiki."
   },
   "sign": {
     "title": "Saini ujumbe",

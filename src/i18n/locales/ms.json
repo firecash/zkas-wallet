@@ -219,7 +219,8 @@
     "notConfirmedTitle": "Belum disahkan",
     "checkHistory": "Semak Sejarah",
     "notTwice": "Ia tidak boleh dibayar dua kali.",
-    "waitOffline": "Menghantar memerlukan sambungan."
+    "waitOffline": "Menghantar memerlukan sambungan.",
+    "viewOnlyCannot": "Ini dompet lihat sahaja: ia tidak boleh menghantar dari peranti ini."
   },
   "sign": {
     "title": "Tandatangan mesej",

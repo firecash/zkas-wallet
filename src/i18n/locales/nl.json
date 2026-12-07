@@ -203,7 +203,8 @@
     "notConfirmedTitle": "Nog niet bevestigd",
     "checkHistory": "Bekijk Geschiedenis",
     "notTwice": "Er kan niet twee keer worden betaald.",
-    "waitOffline": "Verzenden vereist een verbinding."
+    "waitOffline": "Verzenden vereist een verbinding.",
+    "viewOnlyCannot": "Dit is een alleen-lezen-wallet: hij kan vanaf dit apparaat niet verzenden."
   },
   "sign": {
     "title": "Bericht ondertekenen",

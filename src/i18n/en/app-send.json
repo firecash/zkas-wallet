@@ -126,7 +126,8 @@
     "notConfirmedTitle": "Not confirmed yet",
     "checkHistory": "Check History",
     "notTwice": "It cannot be paid twice.",
-    "waitOffline": "Sending needs a connection."
+    "waitOffline": "Sending needs a connection.",
+    "viewOnlyCannot": "This is a view-only wallet: it cannot send from this device."
   },
   "sign": {
     "title": "Sign message",

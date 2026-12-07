@@ -203,7 +203,8 @@
     "notConfirmedTitle": "Noch nicht bestätigt",
     "checkHistory": "Verlauf prüfen",
     "notTwice": "Sie kann nicht doppelt bezahlt werden.",
-    "waitOffline": "Zum Senden brauchst du eine Verbindung."
+    "waitOffline": "Zum Senden brauchst du eine Verbindung.",
+    "viewOnlyCannot": "Dies ist eine Nur-Ansicht-Wallet: Sie kann von diesem Gerät nicht senden."
   },
   "sign": {
     "title": "Nachricht signieren",

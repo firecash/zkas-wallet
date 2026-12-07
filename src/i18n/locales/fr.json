@@ -205,7 +205,8 @@
     "notConfirmedTitle": "Pas encore confirmé",
     "checkHistory": "Voir l'Historique",
     "notTwice": "Il ne peut pas être payé deux fois.",
-    "waitOffline": "L'envoi nécessite une connexion."
+    "waitOffline": "L'envoi nécessite une connexion.",
+    "viewOnlyCannot": "Ce portefeuille est en lecture seule : il ne peut pas envoyer depuis cet appareil."
   },
   "sign": {
     "title": "Signer un message",

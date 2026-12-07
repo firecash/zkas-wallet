@@ -202,7 +202,8 @@
     "notConfirmedTitle": "Belum terkonfirmasi",
     "checkHistory": "Cek Riwayat",
     "notTwice": "Tidak bisa terbayar dua kali.",
-    "waitOffline": "Mengirim butuh koneksi."
+    "waitOffline": "Mengirim butuh koneksi.",
+    "viewOnlyCannot": "Ini dompet hanya-lihat: tidak dapat mengirim dari perangkat ini."
   },
   "sign": {
     "title": "Tanda tangani pesan",

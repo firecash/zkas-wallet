@@ -205,7 +205,8 @@
     "notConfirmedTitle": "Aún sin confirmar",
     "checkHistory": "Ver Historial",
     "notTwice": "No se puede pagar dos veces.",
-    "waitOffline": "Enviar requiere conexión."
+    "waitOffline": "Enviar requiere conexión.",
+    "viewOnlyCannot": "Esta es una billetera de solo lectura: no puede enviar desde este dispositivo."
   },
   "sign": {
     "title": "Firmar mensaje",

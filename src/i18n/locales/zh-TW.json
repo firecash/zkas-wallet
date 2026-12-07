@@ -126,7 +126,8 @@
     "notConfirmedTitle": "尚未確認",
     "checkHistory": "查看歷史記錄",
     "notTwice": "不會重複付款。",
-    "waitOffline": "發送需要網路連線。"
+    "waitOffline": "發送需要網路連線。",
+    "viewOnlyCannot": "這是僅檢視錢包：無法從此裝置傳送。"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",

@@ -1491,6 +1491,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   const [justSent, setJustSent] = useState<string | null>(null);
   // "Send again" from a transaction carries the recipient across to the form.
   const [sendPrefill, setSendPrefill] = useState<string | null>(null);
+  /// Bumped to start the Send screen over with a new prefill (a payment link, "Send again").
+  const [sendKey, setSendKey] = useState(0);
 
   // Keep the wallet payable. A payment can spend at most ~38 notes, so a wallet
   // that accumulates more cannot pay its own balance in one transaction — and the
@@ -1530,6 +1532,10 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       if (!request) return;
       setJustSent(null);
       setSendPrefill(request);
+      // Send reads its prefill when it mounts: a link tapped while Send is already open was
+      // ignored there and filled in the NEXT time Send opened. A new Send takes it now, unless a
+      // payment is going out (that screen must keep showing it).
+      if (!sendInProgress()) setSendKey((k) => k + 1);
       setTab("send");
       scrollToPane(true);
     };
@@ -1587,11 +1593,18 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
     errorFeedback();
     toast.show("bad", t("send.notSentTitle"), sendJob.error);
   }, [sendJob, toast, t]);
+  useEffect(() => {
+    if (tab !== "send" || !viewOnly) return;
+    setTab("history");
+    setSendPrefill(null);
+    toast.show("info", t("send.viewOnlyCannot"));
+  }, [tab, viewOnly, toast, t]);
   // Stable identity: History is memoised (it re-rendered on every 1 s status
   // tick during a scan), and an inline arrow here would defeat that.
   const onSendAnother = useCallback((prefill?: string) => {
     setJustSent(null);
     setSendPrefill(prefill ?? null);
+    if (prefill && !sendInProgress()) setSendKey((k) => k + 1);
     setTab("send");
   }, []);
 
@@ -1731,7 +1744,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   const up = !!reachable || offlineView;
   const noNetwork = typeof navigator !== "undefined" && navigator.onLine === false;
   const down: "offline" | "service" | null = offlineView ? (noNetwork ? "offline" : "service") : pollStalled && noNetwork ? "offline" : null;
-  const sheetOpen = (tab === "send" || tab === "receive") && up && !freshSeed && !!status?.has_wallet;
+  // A view-only wallet has no Send: a payment link, ?tab=send or "Send again" opened an empty
+  // full-screen sheet (rc34 audit P1-10). It is said instead, below.
+  const sheetOpen = (tab === "receive" || (tab === "send" && !viewOnly)) && up && !freshSeed && !!status?.has_wallet;
 
   return (
     <div className={`wrap wallet-wrap${status?.has_wallet ? " has-wallet" : ""}`}>
@@ -2044,6 +2059,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
               {tab === "receive" && <Receive status={status} />}
               {tab === "send" && !viewOnly && (
                 <Send
+                  key={sendKey}
                   status={status}
                   offline={!!down}
                   onSent={onSent}
@@ -7365,7 +7381,7 @@ function useKeyboardInset() {
   }, []);
 }
 
-function Send({
+export function Send({
   status,
   onSent,
   prefillTo,
@@ -7766,19 +7782,28 @@ function Send({
   // Send on Review: the payment's lease first (grace, the small-payment allowance, or the typed
   // PIN on the PIN step), then the payment. A lease already held (a retry from Review after a
   // refused attempt) is used as it is.
+  // A second tap while the first is still asking for its lease (the small-payment allowance
+  // is checked asynchronously) made a second approval that was never released (rc34 P1-11).
+  const approving = useRef(false);
+  const [approvingNow, setApprovingNow] = useState(false);
   const approve = async (allowMultipleTransactions = false, spendReserved = false) => {
-    if (sendInFlight.current) return;
+    if (sendInFlight.current || approving.current || busy) return;
     if (!reviewLease.current) {
       const amountSompi = BigInt(Math.round(amt * 1e8));
       if (pinWillBeAsked("send", amountSompi)) {
         setPinStep({ allowMultipleTransactions, spendReserved });
         return;
       }
+      approving.current = true;
+      setApprovingNow(true);
       try {
         reviewLease.current = await protect("send", { amountSompi });
       } catch (e) {
         if (!(e instanceof PinCancelled)) setError(failureText(e));
         return;
+      } finally {
+        approving.current = false;
+        setApprovingNow(false);
       }
     }
     void doSend(allowMultipleTransactions, spendReserved);
@@ -8308,6 +8333,7 @@ function Send({
           </>
         )}
         {error && <div className="msg err" role="alert">{error}</div>}
+        {offline && !error && <div className="msg warn small" role="status">{t("send.waitOffline")}</div>}
         {fragmented && (
           <div className="msg warn small">
             <Trans i18nKey="send.chooseSafely" components={{ b: <b /> }} />
@@ -8331,7 +8357,7 @@ function Send({
               {t("send.consolidateFirst")}
             </button>
           )}
-          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" onClick={() => void approve(fragmented, reservedHit)}>
+          <button className={fragmented ? "btn ghost" : reservedHit ? "btn danger" : "btn"} data-haptic="medium" disabled={busy || approvingNow || !!offline} onClick={() => void approve(fragmented, reservedHit)}>
             {fragmented ? t("send.sendInParts") : reservedHit ? t("send.sendDropVotes") : t("send.sendAmount", { amount: amountText })}
           </button>
         </div>

@@ -1930,7 +1930,8 @@
     "notConfirmedTitle": "まだ未確認",
     "checkHistory": "履歴を確認",
     "notTwice": "二重に支払われることはありません。",
-    "waitOffline": "送信には接続が必要です。"
+    "waitOffline": "送信には接続が必要です。",
+    "viewOnlyCannot": "これは閲覧専用ウォレットです。この端末から送金できません。"
   },
   "sign": {
     "title": "メッセージに署名",

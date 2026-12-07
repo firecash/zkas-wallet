@@ -126,7 +126,8 @@
     "notConfirmedTitle": "尚未确认",
     "checkHistory": "查看历史记录",
     "notTwice": "不会重复支付。",
-    "waitOffline": "发送需要网络连接。"
+    "waitOffline": "发送需要网络连接。",
+    "viewOnlyCannot": "这是仅查看钱包：无法从此设备发送。"
   },
   "sign": {
     "title": "签名消息",

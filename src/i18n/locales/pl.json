@@ -126,7 +126,8 @@
     "notConfirmedTitle": "Jeszcze nie potwierdzono",
     "checkHistory": "Sprawdź Historię",
     "notTwice": "Nie można zapłacić dwa razy.",
-    "waitOffline": "Wysyłanie wymaga połączenia."
+    "waitOffline": "Wysyłanie wymaga połączenia.",
+    "viewOnlyCannot": "To portfel tylko do podglądu: nie może wysyłać z tego urządzenia."
   },
   "sign": {
     "title": "Podpisz wiadomość",
