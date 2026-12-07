@@ -3480,6 +3480,21 @@ async function persistDeviceSeed(seed: string, forToken?: string): Promise<boole
   return getDeviceSeed().trim() === seed.trim();
 }
 
+/// Undo `persistDeviceSeed` for a wallet whose registration failed: the plain copy, the
+/// "sealing failed" flag and, with an app lock on, the sealed copy in the lock record. Only the
+/// plain copy was removed, so with a lock on the sealed seed stayed and the slot was stuck
+/// ("this device already holds a key") (rc34 audit P1-3).
+export function rollbackStoredKey(token: string | null): void {
+  const t = token || readLocal("wallet_token") || "default";
+  removeLocal(`device_seed_${t}`);
+  removeLocal(`seed_unsealed_${t}`);
+  try {
+    forgetWalletLock(t);
+  } catch {
+    /* no lock record */
+  }
+}
+
 /// After restoring a PHRASE backup, bring back the accounts it covered (1..highest).
 ///
 /// The backup records how many accounts the device had; each is re-derived and
@@ -4021,6 +4036,10 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
     setErr("");
     const s = seed.trim();
     if (!isSecretShaped(s)) return setErr(t("recoverWallet.errNotSecret"));
+    // A typed height past the chain tip would scan after every block that could hold this
+    // wallet's notes and report an empty wallet (the import screen refuses it the same way).
+    const ahead = known > 0 ? null : birthdayAheadOfTip(height, cached?.daa_score && cached.daa_score > 0 ? cached.daa_score : null);
+    if (ahead !== null) return setErr(t("onboard.birthdayAhead", { tip: ahead.toLocaleString() }));
     setBusy(true);
     try {
       // Never re-register the WRONG wallet over this token: the secret must derive
@@ -4037,6 +4056,9 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
         }
         keyHex = resolved.keyHex;
       }
+      // DERIVE BEFORE STORING: `fvkHex` is what validates a phrase (it throws on a bad
+      // checksum). It ran after the key was stored, so a mistyped word left a stored secret.
+      const fvk = await fvkHex(keyHex);
       // Key first and verified, then register — a wallet registered without its
       // key can receive coins it can never spend.
       if (!(await persistDeviceSeed(keyHex))) {
@@ -4044,7 +4066,15 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
         return;
       }
       const birthday = birthdayToUse();
-      const { address } = await api.watch(await fvkHex(keyHex), birthday);
+      let address: string;
+      try {
+        ({ address } = await api.watch(fvk, birthday));
+      } catch (e) {
+        // Nothing checked this key against the wallet (no address on record): it must not stay
+        // on the device for a wallet the service never registered.
+        if (!resolved) rollbackStoredKey(activeToken());
+        throw e;
+      }
       rememberBirthday(birthday, address);
       const restoredToken = activeToken();
       if (restoredToken) {
@@ -4060,7 +4090,9 @@ export function RecoverWallet({ onRecovered, onStartOver }: { onRecovered: () =>
       }
       onRecovered();
     } catch (e) {
-      setErr((e as Error).message);
+      // The signer throws a BARE STRING for a bad phrase: `.message` was empty and the error box
+      // blank (the same bug fixed for import).
+      setErr(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -4472,9 +4504,9 @@ function Onboard({
       try {
         ({ address } = await api.watch(fvk, b));
       } catch (e) {
-        // Registration failed, so this device must not keep a secret for a wallet
-        // the daemon has never heard of.
+        // Registration failed: no secret (plain or sealed) for a wallet the daemon never heard of.
         try { localStorage.removeItem(`device_seed_${activeToken()}`); } catch { /* ignore */ }
+        rollbackStoredKey(activeToken());
         throw e;
       }
       rememberBirthday(b, address);
@@ -4520,6 +4552,7 @@ function Onboard({
         ({ address } = await api.watch(fvk, birthday));
       } catch (e) {
         try { localStorage.removeItem(`device_seed_${activeToken()}`); } catch { /* ignore */ }
+        rollbackStoredKey(activeToken());
         throw e;
       }
       rememberBirthday(birthday, address);
