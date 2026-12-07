@@ -10,7 +10,7 @@
 // sheet stays mounted for the length of its exit so the motion can finish.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "../lib/screenPortal";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, X } from "lucide-react";
 import { useBackClose } from "../lib/backclose";
@@ -41,7 +41,7 @@ function workspaceHost(): HTMLElement | null {
   // A host that is not laid out (the wallet home is not the screen in view) cannot show a panel,
   // and a panel behind an open dialog's scrim could not be reached.
   if (!host || host.offsetParent === null) return null;
-  if (document.querySelector(".modalwrap")) return null;
+  if (document.querySelector('[data-sp="on"] > .modalwrap')) return null;
   return host;
 }
 
@@ -210,7 +210,7 @@ export function Sheet({
   const content = <div className="action-sheet-body">{open ? children : shown.current}</div>;
 
   if (target.mode === "panel") {
-    return createPortal(
+    return screenPortal(
       <div
         ref={box}
         className={`action-sheet is-panel${closing ? " closing" : ""}${className ? " " + className : ""}`}
@@ -230,7 +230,7 @@ export function Sheet({
       target.el,
     );
   }
-  return createPortal(
+  return screenPortal(
     <div className={`action-sheet-wrap${top ? " top" : ""}${closing ? " closing" : ""}${className ? " " + className : ""}`}>
       <div className="sheet-scrim" onClick={requestClose} aria-hidden="true" />
       <div

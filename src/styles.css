@@ -148,6 +148,11 @@ html, body {
   overflow-x: hidden;
   max-width: 100%;
 }
+/* The body clips rather than hides: `hidden` on one axis turns the other into `auto`, which
+   made <body> a scroll container of its own that never overflows. Touch and wheel scrolling
+   start at the innermost scroller, so with overscroll containment on it (below) no gesture
+   ever reached the page. `clip` cuts the same overflow without making a scroller. */
+body { overflow-x: clip; }
 
 /* Desktop: reserve the scrollbar gutter on both edges so the 640px column is
    optically dead-center regardless of whether the page currently scrolls —
@@ -548,6 +553,9 @@ a { color: var(--ember-text); }
 @keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
 @keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* A sheet or dialog portalled by a screen leaves with that screen (lib/screenPortal.tsx). */
+.screen-portal { display: contents; }
+.screen-portal[data-sp="off"] { display: none; }
 /* The page behind a sheet does not scroll. */
 html.sheet-open, html.sheet-open body { overflow: hidden; }
 /* A grab-handle hint at the very top of the sheet (mobile affordance). */
@@ -4319,8 +4327,9 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 @keyframes push-under { from { transform: none; opacity: 1; } to { transform: translateX(-22%); opacity: 0.6; } }
 @keyframes push-in-rtl { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes push-under-rtl { from { transform: none; opacity: 1; } to { transform: translateX(22%); opacity: 0.6; } }
-/* The browser's own pull-to-reload cannot interrupt a sync. */
-html, body { overscroll-behavior-y: contain; }
+/* The browser's own pull-to-reload cannot interrupt a sync. Only the root element: its value
+   is the viewport's, and on <body> it stopped every touch and wheel scroll of the page (rc33). */
+html { overscroll-behavior-y: contain; }
 
 /* ---- Accent (Settings, Appearance): Mint is the stylesheet's own pair and writes nothing.
    Each alternate names its dark shades and its own darker light-theme shades; every pair
@@ -4974,4 +4983,4 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
 .action-sheet-wrap.backup-sheet > .action-sheet::before { display: none; }
 /* While a secret screen is open the wallet behind it is not drawn at all: nothing of it can show
    through, below the sheet, in a long-page capture, or to a screen reader. */
-body:has(> .action-sheet-wrap.backup-sheet) > #root { display: none; }
+body:has(> .screen-portal[data-sp="on"] > .action-sheet-wrap.backup-sheet) > #root { display: none; }

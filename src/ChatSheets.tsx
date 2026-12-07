@@ -16,7 +16,7 @@
 // free of controls.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "./lib/screenPortal";
 import { useTranslation } from "react-i18next";
 import { useBackClose } from "./lib/backclose";
 import { ROOMS } from "./lib/chatprefs";
@@ -89,7 +89,7 @@ export function Sheet({
 }) {
   useBackClose(true, onClose);
   const armed = useArmed();
-  return createPortal(
+  return screenPortal(
     // The guard is on the WRAPPER, so it covers the backdrop as well as the
     // rows. A sheet opened by a long press received the click from that press's
     // own release: on the backdrop it closed the sheet again the instant the
@@ -267,7 +267,7 @@ export function MessageMenu({
   }, [anchor.top, anchor.left, anchor.right, anchor.mine]);
 
   const side = anchor.mine ? "mine" : "theirs";
-  return createPortal(
+  return screenPortal(
     <div
       className="chat-menu-scrim"
       role="dialog"

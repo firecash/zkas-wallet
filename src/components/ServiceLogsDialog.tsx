@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "../lib/screenPortal";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { desktopServices, type ServiceLog } from "../desktop-services";
@@ -105,7 +105,7 @@ export function ServiceLogsDialog({ open, onClose, service, title }: Props) {
     setLogs([]);
   };
 
-  return createPortal(
+  return screenPortal(
     <div className="service-dialog-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>

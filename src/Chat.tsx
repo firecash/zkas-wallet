@@ -20,7 +20,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "./lib/screenPortal";
 import { useTranslation } from "react-i18next";
 import i18n from "./i18n";
 import { getDeviceSeed } from "./lib/deviceseed";
@@ -249,7 +249,7 @@ export function ChatConsent({ onEnable, onClose }: { onEnable: () => void; onClo
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard chat-consent" role="dialog" aria-modal="true" aria-labelledby="chat-consent-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="chat-consent-title" style={{ marginTop: 0 }}>{t("chat.consentTitle")}</h2>
@@ -1704,7 +1704,7 @@ export function ChatScreen({
     );
   };
 
-  return createPortal(
+  return screenPortal(
     <div className="chat-screen" ref={screenBox} role="dialog" aria-modal="true" aria-label={t("chat.roomAria")}>
       <header className="chat-head">
         {/* Back steps WITHIN chat first — thread → list → room → wallet — so a

@@ -10,7 +10,7 @@ import { HistoryList, type HistoryFormat } from "./HistoryList";
 import { useDeferredValue } from "react";
 import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, useSyncExternalStore, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "./lib/screenPortal";
 import { dotQrDataUrl } from "./lib/dotqr";
 import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
@@ -2261,7 +2261,7 @@ function WalletSwitcher({ onClose }: { onClose: () => void }) {
   // The first status poll registers legacy wallets. If the switcher is opened
   // before that sub-second repair completes, still show the active wallet.
   const wallets = registered.length || !active ? registered : [{ token: active, label: t("walletSwitcher.defaultLabel") }];
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{t("walletSwitcher.title")}</h2>
@@ -2461,7 +2461,7 @@ function ConfirmDialog({
   // ancestor that has a transform (the pane's entrance animation) would be
   // positioned against that ancestor instead of the viewport — the classic
   // "modal opened but you cannot see it" bug. A portal is immune to it.
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onCancel}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{title}</h2>
@@ -2532,7 +2532,7 @@ function RecoverHistoryDialog({
   const from = birthday();
   const days = from && daaScore > from ? Math.round((daaScore - from) / 86400) : null;
 
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onCancel}>
       <div className="card modalcard" onClick={(event) => event.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{t("recoverHistoryDialog.title")}</h2>
@@ -2732,7 +2732,7 @@ function ConsolidateDialog({
     }
   };
 
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={() => !busy && onClose()}>
       <div className="card modalcard consolidate-dialog" onClick={(event) => event.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{result ? t("consolidateDialog.titleDone") : t("consolidateDialog.title")}</h2>
@@ -5209,7 +5209,9 @@ function TxDetail({
                   {t("txDetail.sendAgain")}
                 </button>
               )}
-              <a className="btn ghost small" href={`#/explore/tx/${row.txid}`}>
+              {/* Leaving for Explore closes the receipt: the wallet stays mounted behind Explore,
+                  and coming back to it should not find this sheet still open. */}
+              <a className="btn ghost small" href={`#/explore/tx/${row.txid}`} onClick={onClose}>
                 {t("txDetail.viewOnExplorer")}
               </a>
             </div>
@@ -6425,7 +6427,7 @@ function ContactPicker({ onPick, onClose }: { onPick: (c: Contact) => void; onCl
   const list = sortedContacts().filter(
     (c) => !q.trim() || c.name.toLowerCase().includes(q.toLowerCase()) || c.address.toLowerCase().includes(q.toLowerCase()),
   );
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{t("contactPicker.title")}</h2>
@@ -6468,7 +6470,7 @@ function SaveContactDialog({ address, initialName, onClose }: { address: string;
   const [name, setName] = useState(findContact(address)?.name ?? initialName ?? "");
   const [note, setNote] = useState(findContact(address)?.note ?? "");
   const toast = useToast();
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{t("saveContactDialog.title")}</h2>
@@ -6591,7 +6593,7 @@ function EditContact({ contact, onClose }: { contact: Contact; onClose: () => vo
   const [note, setNote] = useState(contact.note ?? "");
   const [confirmDel, setConfirmDel] = useState(false);
   const isNew = !contact.id;
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{isNew ? t("editContact.newContact") : t("editContact.editContact")}</h2>
@@ -9825,7 +9827,7 @@ function BackgroundPermissionPrompt() {
     await bgSuppressPrompt(true);
     close();
   };
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={close}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{t("backgroundPermission.title")}</h2>
@@ -10412,7 +10414,7 @@ function RenameWallet({ wallet, onClose }: { wallet: WalletRef; onClose: () => v
   const { t } = useTranslation();
   useBackClose(true, onClose);
   const [name, setName] = useState(wallet.label);
-  return createPortal(
+  return screenPortal(
     <div className="modalwrap" onClick={onClose}>
       <div className="card modalcard" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ marginTop: 0 }}>{t("renameWallet.title")}</h2>

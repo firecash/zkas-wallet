@@ -164,7 +164,7 @@ export function VoteDetail({
           <button className="btn small" onClick={() => onOpenPoll(poll && !isRoll ? poll.id : null)}>
             {poll && !isRoll ? t("voteActivity.openPoll") : t("voteActivity.openVote")}
           </button>
-          <a className="btn ghost small" href={`#/explore/tx/${txids[0]}`}>{t("txDetail.viewOnExplorer")}</a>
+          <a className="btn ghost small" href={`#/explore/tx/${txids[0]}`} onClick={onClose}>{t("txDetail.viewOnExplorer")}</a>
         </div>
         <p className="vote-detail-explain" style={{ marginTop: 12 }}>{t("voteActivity.privacy")}</p>
       </Sheet>

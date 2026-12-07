@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "../lib/screenPortal";
 import { Archive, Database, Pickaxe, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -78,7 +78,7 @@ function NodeStartDialog({
   if (!open) return null;
   const miningConflict = preset === "mining" && walletUsesLocal;
 
-  return createPortal(
+  return screenPortal(
     <div className="service-dialog-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !busy) onClose();
     }}>

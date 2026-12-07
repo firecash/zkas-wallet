@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { screenPortal } from "./lib/screenPortal";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, currentLanguage, setLanguage } from "./i18n";
 
@@ -90,7 +90,7 @@ export function LanguageButton({ compact = false }: { compact?: boolean }) {
         {!compact && <span>{current.toUpperCase()}</span>}
       </button>
       {open &&
-        createPortal(
+        screenPortal(
           <div className="modalwrap" onClick={() => setOpen(false)}>
             <div className="card modalcard lang-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("languagePicker.label")}>
               <h2 style={{ marginTop: 0 }}>{t("languagePicker.label")}</h2>
