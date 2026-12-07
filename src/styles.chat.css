@@ -399,8 +399,9 @@
 }
 .chat-msg.flash { animation: chatFlash 1.1s ease-out; border-radius: 12px; }
 
-/* Reactions, attached under the text inside the bubble. One tap on a pill adds
-   yours — the commonest way to react, and it never opens anything. */
+/* Reactions, attached under the text inside the bubble. One tap on a pill makes it
+   yours (replacing the one you had) and a tap on yours takes it back, as in Telegram;
+   it never opens anything. */
 .chat-reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .chat-bubble.has-reacts .chat-reacts { padding-inline-end: var(--time-w); }
 .chat-msg.mine .chat-bubble.has-reacts .chat-reacts { padding-inline-end: var(--time-w-mine); }
@@ -419,7 +420,7 @@
   line-height: 1.3;
   cursor: pointer;
 }
-.chat-react.mine { background: rgb(var(--ember-rgb) / 0.26); cursor: default; }
+.chat-react.mine { background: rgb(var(--ember-rgb) / 0.26); }
 .chat-react:hover:not(.mine) { background: rgb(255 255 255 / 0.16); }
 .chat-react-e { font-size: 13px; }
 .chat-react-n { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -454,6 +455,53 @@
    rings once it has travelled far enough for the release to mean "reply". */
 .chat-msg { position: relative; }
 .chat-msg.swiping .chat-bubble { box-shadow: 0 0 0 1.5px rgb(var(--ember-rgb) / 0.6); }
+/* Horizontal finger movement on a message is the app's (swipe to reply); vertical stays the
+   browser's scroll. Without this a sideways drag could be claimed as a pan and cancelled. */
+.chat-list .chat-msg { touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* On a touch screen a press and hold on a message is the menu, as in Telegram, not the start of
+   a text selection: Android's selection took the touch away (pointercancel) before the hold
+   could open the menu, and left selection handles on the bubble. Copying is in the menu. A mouse
+   still selects text, as on the desktop. */
+@media (pointer: coarse) {
+  .chat-list .chat-bubble { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+/* Telegram's reply arrow, growing at the bubble's trailing edge as the bubble is pulled away. */
+.chat-msg.pulling::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 6px;
+  bottom: 50%;
+  width: 30px; height: 30px;
+  margin-bottom: -15px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8e8ee' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7 4 12l5 5M4 12h8a6 6 0 0 1 6 6v1'/%3E%3C/svg%3E") center / 17px no-repeat;
+  opacity: var(--pull, 0);
+  transform: scale(calc(0.4 + 0.6 * var(--pull, 0)));
+  pointer-events: none;
+}
+[dir="rtl"] .chat-msg.pulling::after { transform: scale(calc(0.4 + 0.6 * var(--pull, 0))) scaleX(-1); }
+.chat-msg.swiping::after { background-color: rgb(var(--ember-rgb) / 0.35); }
+/* A finger on a bubble shades it at once, so the short wait for a possible second tap never
+   reads as the app ignoring the first one. */
+.chat-msg .chat-bubble { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.3, 1), filter 90ms ease-out; }
+.chat-msg.pressed .chat-bubble { filter: brightness(1.22); }
+/* Double tap: the quick reaction bursts out where the finger was, and the pill pops in. */
+.chat-burst {
+  position: absolute;
+  z-index: 3;
+  font-size: 34px;
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: chatBurst 640ms cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+}
+@keyframes chatBurst {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  35% { transform: translate(-50%, -70%) scale(1.35); opacity: 1; }
+  70% { transform: translate(-50%, -80%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -120%) scale(0.7); opacity: 0; }
+}
+.chat-msg.just-reacted .chat-react.mine { animation: chatPop 300ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
 
 /* ------------------------------------------------- jump to the newest message */
 .chat-jump {
@@ -546,6 +594,14 @@
   animation: chatFade 140ms ease-out;
 }
 @keyframes chatFade { from { opacity: 0; } to { opacity: 1; } }
+/* A drag on the dimmed layer is a request to close, never a scroll of something under it. */
+.chat-menu-scrim { touch-action: none; -webkit-tap-highlight-color: transparent; }
+/* Closed by a touch: fades at once, but stays in place (and keeps taking touches) until that
+   touch's click has landed on it (ChatSheets MessageMenu). */
+.chat-menu-scrim.closing { opacity: 0; transition: opacity 120ms ease-out; }
+.chat-menu-scrim.closing * { animation: none; }
+/* The reaction already mine: picking it again takes it back. */
+.chat-reaction-pick.chosen { background: rgb(var(--ember-rgb) / 0.24); box-shadow: inset 0 0 0 1.5px rgb(var(--ember-rgb) / 0.55); }
 .chat-menu-stack {
   position: absolute;
   display: flex;
@@ -559,6 +615,13 @@
 .chat-menu-stack.al-start { align-items: flex-start; }
 .chat-menu-stack.al-end { align-items: flex-end; }
 .chat-menu-lift { max-width: min(86%, 520px); animation: chatLift 180ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+/* A message taller than the room left for it (a long one, or the keyboard is up): the lifted copy
+   is what gives way, clipped at the bottom, never the reaction bar or the commands. Before, all
+   three shrank and overflowed into each other, and a long message's copy lay over the reaction
+   bar, so tapping 🔥 landed on the message and closed the menu instead. */
+.chat-menu-stack > .chat-reactions { flex: none; }
+.chat-menu-stack > .chat-menu-lift { flex: 0 1 auto; min-height: 44px; overflow: hidden; border-radius: var(--bub-radius); }
+.chat-menu-stack > .chat-menu-card { flex: none; max-height: min(330px, 62vh); }
 @keyframes chatLift { from { transform: scale(0.96); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 /* The lifted copy keeps the bubble's own shape and a tail, whatever its place
    in the turn was. */
@@ -579,7 +642,8 @@
   margin: 0;
   padding: 5px 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-2) 96%, transparent);
+  /* Solid: the dimmed conversation showed through it, text running behind the emoji. */
+  background: var(--surface-2);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   max-width: 100%;
   overflow-x: auto;
@@ -715,7 +779,10 @@
 
 /* A user who has asked for less motion gets the layout, not the choreography. */
 @media (prefers-reduced-motion: reduce) {
-  .chat-bubble, .chat-menu-lift, .chat-menu-card, .chat-reaction-pick, .chat-send, .chat-menu-scrim {
+  .chat-burst { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-bubble, .chat-menu-lift, .chat-menu-card, .chat-reaction-pick, .chat-send, .chat-menu-scrim, .chat-react {
     animation: none !important;
     transition: none !important;
   }

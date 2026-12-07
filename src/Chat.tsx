@@ -30,6 +30,7 @@ import { activeToken } from "./wallets";
 import { useBackClose } from "./lib/backclose";
 import { useToast } from "./toast";
 import { MessageMenu, MutedSheet, ProfileSheet, RoomsSheet, QUICK_REACTION, type Anchor } from "./ChatSheets";
+import { KIND_DELETION, addReaction, applyDeletion, deletionTags, mineOn, newReactionStore, planReact, retract } from "./lib/chatreactions";
 import "./styles.chat.css";
 import {
   ChatClient,
@@ -95,8 +96,12 @@ const EARLIER_AT = 260;
 const SLOP_PX = 12;
 /** A press held this long is the menu gesture, before the finger comes up. */
 const HOLD_MS = 420;
-/** How far the bubble must travel to count as swipe-to-reply. */
+/** How far the finger must travel to count as swipe-to-reply. */
 const SWIPE_PX = 52;
+/** How long a tap on a message waits for a second finger-down before it opens the menu.
+ *  Android's own double-tap timeout is 300 ms and Telegram's menu waits about as long; a little
+ *  less here keeps a single tap from feeling slow (the bubble shades at once meanwhile). */
+const DOUBLE_TAP_MS = 250;
 
 /** Connection state → its catalogue key. Written out rather than built with
  *  `"chat.state." + state`, so the i18n audit can see that each key is used and
@@ -473,7 +478,12 @@ export function ChatScreen({
   const store = useRef({
     notes: new Map<string, ChatEvent>(),
     profiles: new Map<string, { name?: string; zkas?: string; about?: string }>(),
-    reactions: new Map<string, Map<string, Set<string>>>(),
+    // Reactions, with the bookkeeping to take one back (lib/chatreactions.ts). `reactions` is
+    // the same map as `rx.byTarget`, under the name the list reads it by.
+    ...(() => {
+      const rx = newReactionStore();
+      return { rx, reactions: rx.byTarget };
+    })(),
   });
   const [rev, setRev] = useState(0);
   const frame = useRef<number | null>(null);
@@ -562,7 +572,7 @@ export function ChatScreen({
   meRef.current = me;
 
   const canPost = useMemo(() => !!getDeviceSeed(), []);
-  const swipe = useRef<{ id: string; x: number; y: number; el: HTMLElement; handled: boolean; hold: number } | null>(null);
+  const swipe = useRef<{ id: string; x: number; y: number; el: HTMLElement; handled: boolean; hold: number; rtl: boolean; dragging: null | "x" | "y" } | null>(null);
 
   const client = useRef<ChatClient | null>(null);
   const bottom = useRef<HTMLDivElement | null>(null);
@@ -686,18 +696,16 @@ export function ChatScreen({
       return;
     }
     if (ev.kind === KIND_REACTION) {
-      const target = ev.tags.find((tg) => tg[0] === "e")?.[1];
-      if (!target) return;
-      const forTarget = s.reactions.get(target);
-      if (forTarget?.get(ev.content)?.has(ev.pubkey)) return;
       // Copy on write, but only for the ONE message reacted to. The map handed
       // to a row is then stable for as long as that row's reactions are, which
       // is what lets the row skip re-rendering (see `MessageRow`) — a store that
       // mutated in place would have been invisible to it.
-      const next = new Map(forTarget ?? []);
-      next.set(ev.content, new Set([...(forTarget?.get(ev.content) ?? []), ev.pubkey]));
-      s.reactions.set(target, next);
-      bump();
+      if (addReaction(s.rx, ev)) bump();
+      return;
+    }
+    if (ev.kind === KIND_DELETION) {
+      // A reaction taken back (NIP-09), applied only for the reaction's own author.
+      if (applyDeletion(s.rx, ev)) bump();
       return;
     }
     if (ev.kind === KIND_MUTE_LIST) {
@@ -1355,22 +1363,38 @@ export function ChatScreen({
     client.current?.publish(signed);
   }
 
-  /** React, and show it at once.
+  /** React, and show it at once — Telegram's rules: one reaction per person,
+   *  picking another replaces it, picking the same one (or a second double tap)
+   *  takes it back.
    *
    *  The reaction used to appear only when the relay echoed it back, so the one
    *  thing the owner asked to be immediate was the one thing that waited on a
-   *  round trip. It is ingested locally first; the echo dedupes by pubkey. */
+   *  round trip. It is ingested locally first; the echo dedupes by pubkey. A
+   *  reaction taken back is removed locally at once and published as a NIP-09
+   *  deletion of the reaction event (lib/chatreactions.ts). Returns whether the
+   *  pick ADDED a reaction, for the double-tap animation. */
   const react = useCallback(
-    async (m: ChatMessage, emoji: string) => {
+    async (m: ChatMessage, emoji: string): Promise<boolean> => {
+      const s = store.current;
+      const self = meRef.current;
+      const plan = planReact(mineOn(s.rx, m.id, self), emoji);
+      const room = roomRef.current;
+      const gone: string[] = [];
+      for (const e of plan.remove) gone.push(...retract(s.rx, m.id, e, self));
+      if (plan.remove.length) bump();
       try {
-        const signed = await signAs(getDeviceSeed(), 0, KIND_REACTION, reactionTags(m, roomRef.current), emoji);
-        ingest(JSON.parse(signed) as ChatEvent);
-        client.current?.publish(signed);
+        if (gone.length) client.current?.publish(await signAs(getDeviceSeed(), 0, KIND_DELETION, deletionTags(gone, room), ""));
+        if (plan.add) {
+          const signed = await signAs(getDeviceSeed(), 0, KIND_REACTION, reactionTags(m, room), plan.add);
+          ingest(JSON.parse(signed) as ChatEvent);
+          client.current?.publish(signed);
+        }
       } catch {
         /* a reaction that cannot be signed is not worth an error banner */
       }
+      return !!plan.add;
     },
-    [ingest],
+    [ingest, bump],
   );
 
   /// `replacing` is the id of a failed message being retried. A retry re-signs
@@ -1535,21 +1559,24 @@ export function ChatScreen({
     [messages, limit],
   );
 
-  /** How a message is operated — Telegram's grammar, as closely as the web
-   *  allows:
+  /** How a message is operated — Telegram for Android's grammar:
    *
-   *    tap / click   → the anchored menu (reactions above, commands below)
-   *    press & hold  → the same menu, on the hold rather than the release
-   *    right-click   → the same menu, so a desktop context menu does not sit on
-   *                    top of the app's own
-   *    swipe right   → reply, with the bubble following the finger
-   *    tap a pill    → add your reaction to one already there, opening nothing
+   *    tap           → the anchored menu (reactions above, commands below),
+   *                    once it is clear no second tap is coming (DOUBLE_TAP_MS)
+   *    double tap    → the quick reaction (👍), and a second double tap takes it
+   *                    back; no menu either time
+   *    press & hold  → the menu, on the hold rather than the release
+   *    right-click   → the menu, so a desktop context menu does not sit on top
+   *                    of the app's own
+   *    swipe left    → reply (right in a right-to-left language), the bubble
+   *                    following the finger and a reply arrow growing behind it
+   *    tap a pill    → that reaction becomes mine; tapping mine takes it back
+   *    tap a quote   → jump to the message it quotes, and flash it
    *
-   *  What a tap must NOT do is run something. The menu opens under the finger,
-   *  so a second tap used to land on a row, and "Mute this person" is one of
-   *  them. That is fixed where it belongs — the menu ignores taps for its first
-   *  350ms, and mute and report take two deliberate taps with the second one
-   *  spelled out — not by making every reader hold their thumb down.
+   *  What a tap must NOT do is run something. The menu opens where the finger
+   *  is; the release of the hold that opened it is ignored by the menu for
+   *  its first 350ms, and mute and report take two deliberate taps with the
+   *  second one spelled out.
    *
    *  ONE set of handlers, on the list, not one per row. The gesture is resolved
    *  back to a message through the `data-mid` on the row, which is also what the
@@ -1565,48 +1592,119 @@ export function ChatScreen({
     [byId],
   );
 
+  /** A single tap waiting to find out whether it is the first half of a double tap. */
+  const pendingTap = useRef<{ id: string; timer: number; second?: boolean } | null>(null);
+  /** The touch-down shade on a bubble lasts until the tap has been decided. */
+  const unpress = useCallback(() => {
+    listRef.current?.querySelectorAll(".chat-msg.pressed").forEach((r) => r.classList.remove("pressed"));
+  }, []);
+  const dropPendingTap = useCallback(() => {
+    if (pendingTap.current) clearTimeout(pendingTap.current.timer);
+    pendingTap.current = null;
+    unpress();
+  }, [unpress]);
+  useEffect(() => dropPendingTap, [dropPendingTap]);
+  useEffect(() => dropPendingTap(), [room, view, dropPendingTap]);
+
   const release = useCallback(() => {
     const st = swipe.current;
     if (!st) return;
     clearTimeout(st.hold);
     st.el.style.transition = "";
     st.el.style.transform = "";
-    st.el.closest(".chat-msg")?.classList.remove("swiping");
+    const row = st.el.closest(".chat-msg") as HTMLElement | null;
+    row?.classList.remove("swiping", "pulling");
+    row?.style.removeProperty("--pull");
   }, []);
+
+  /** Double tap: the quick reaction, with Telegram's little burst where the finger was. */
+  const quickReact = useCallback(
+    (m: ChatMessage, el: HTMLElement, x: number, y: number) => {
+      const adding = !mineOn(store.current.rx, m.id, meRef.current).includes(QUICK_REACTION);
+      // A mouse double click also selects the word under it; the reaction is what was meant.
+      window.getSelection?.()?.removeAllRanges();
+      const row = el.closest(".chat-msg") as HTMLElement | null;
+      if (adding && row) {
+        const b = document.createElement("span");
+        b.className = "chat-burst";
+        b.textContent = "👍";
+        b.setAttribute("aria-hidden", "true");
+        const r = row.getBoundingClientRect();
+        b.style.left = `${x - r.left}px`;
+        b.style.top = `${y - r.top}px`;
+        row.appendChild(b);
+        const done = () => b.remove();
+        b.addEventListener("animationend", done, { once: true });
+        window.setTimeout(done, 1200);
+        row.classList.add("just-reacted");
+        window.setTimeout(() => row.classList.remove("just-reacted"), 700);
+      }
+      void react(m, QUICK_REACTION);
+    },
+    [react],
+  );
 
   const listGestures = {
     onPointerDown: (e: ReactPointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       const h = hit(e);
       if (!h?.el) return;
       const el = h.el;
       const m = h.m;
+      const target = e.target as HTMLElement;
+      const control = !!target.closest("[data-react], [data-quote], [data-profile], [data-quick], .chat-link");
+      // The second finger-down of a double tap: the menu the first tap was waiting to open is
+      // off. Decided here, at touch-down, as Android does — not at the second click, which comes
+      // a whole tap later and made a relaxed double tap open the menu instead.
+      if (!control && pendingTap.current?.id === m.id) {
+        clearTimeout(pendingTap.current.timer);
+        pendingTap.current.second = true;
+      }
+      // Telegram answers the finger at once: the bubble darkens on touch, so the short wait
+      // for a possible second tap never reads as the app ignoring the first.
+      if (!control) el.closest(".chat-msg")?.classList.add("pressed");
       const hold = window.setTimeout(() => {
-        if (swipe.current?.id === m.id) {
+        if (swipe.current?.id === m.id && !swipe.current.dragging) {
           swipe.current.handled = true;
+          dropPendingTap();
           el.style.transform = "";
+          el.closest(".chat-msg")?.classList.remove("pressed");
           openMenu(m, el);
         }
       }, HOLD_MS);
-      swipe.current = { id: m.id, x: e.clientX, y: e.clientY, el, handled: false, hold };
+      const rtl = !!listRef.current && getComputedStyle(listRef.current).direction === "rtl";
+      swipe.current = { id: m.id, x: e.clientX, y: e.clientY, el, handled: false, hold, rtl, dragging: null };
     },
     onPointerMove: (e: ReactPointerEvent) => {
       const st = swipe.current;
       if (!st || st.handled) return;
       const dx = e.clientX - st.x;
       const dy = e.clientY - st.y;
-      if (Math.abs(dx) > SLOP_PX || Math.abs(dy) > SLOP_PX) clearTimeout(st.hold);
+      if (!st.dragging && (Math.abs(dx) > SLOP_PX || Math.abs(dy) > SLOP_PX)) {
+        clearTimeout(st.hold);
+        st.el.closest(".chat-msg")?.classList.remove("pressed");
+        // Toward the reply side and mostly level: a swipe. Anything else: a scroll.
+        const pull = st.rtl ? dx : -dx;
+        st.dragging = e.pointerType !== "mouse" && pull > SLOP_PX && Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+        // A tap that was waiting for a second one is over once the finger starts scrolling.
+        dropPendingTap();
+      }
       // Touch only. With a mouse, dragging across a message is how a person
       // SELECTS its text to copy, and hijacking that to drag the bubble made
       // desktop selection impossible. Desktop replies from the menu.
-      if (e.pointerType === "mouse") return;
-      // Rightward and roughly level: track the finger, with resistance.
-      if (dx > SLOP_PX && Math.abs(dy) < 44) {
-        st.el.style.transition = "none";
-        st.el.style.transform = `translateX(${Math.min(dx * 0.55, 64)}px)`;
-        st.el.closest(".chat-msg")?.classList.toggle("swiping", dx > SWIPE_PX);
-      }
+      if (st.dragging !== "x") return;
+      const pull = Math.max(0, st.rtl ? dx : -dx);
+      const shift = Math.min(pull * 0.55, 72);
+      const row = st.el.closest(".chat-msg") as HTMLElement | null;
+      st.el.style.transition = "none";
+      st.el.style.transform = `translateX(${st.rtl ? shift : -shift}px)`;
+      row?.classList.add("pulling");
+      row?.style.setProperty("--pull", String(Math.min(pull / SWIPE_PX, 1)));
+      row?.classList.toggle("swiping", pull > SWIPE_PX);
     },
     onPointerCancel: () => {
+      swipe.current?.el.closest(".chat-msg")?.classList.remove("pressed");
+      if (pendingTap.current?.second) dropPendingTap();
       release();
       swipe.current = null;
     },
@@ -1617,15 +1715,21 @@ export function ChatScreen({
       if (st.handled) return;
       const dx = e.clientX - st.x;
       const dy = e.clientY - st.y;
-      if (e.pointerType !== "mouse" && dx > SWIPE_PX && Math.abs(dy) < 60) {
+      const pull = st.rtl ? dx : -dx;
+      if (st.dragging === "x" && pull > SWIPE_PX && Math.abs(dy) < 60) {
         st.handled = true; // "this gesture was handled, swallow the click"
+        dropPendingTap();
         const m = byId.get(st.id);
         if (m) setReplyTo(m);
         composer.current?.focus();
         return;
       }
       // A scroll that began on this message is not a tap on it either.
-      if (Math.abs(dx) > SLOP_PX || Math.abs(dy) > SLOP_PX) st.handled = true;
+      if (st.dragging || Math.abs(dx) > SLOP_PX || Math.abs(dy) > SLOP_PX) {
+        st.handled = true;
+        dropPendingTap();
+        st.el.closest(".chat-msg")?.classList.remove("pressed");
+      }
     },
     onClick: (e: ReactMouseEvent) => {
       const handled = swipe.current?.handled;
@@ -1638,17 +1742,19 @@ export function ChatScreen({
       // own controls, not a tap on the message.
       const pill = target.closest("[data-react]");
       if (pill) {
+        dropPendingTap();
         const emoji = pill.getAttribute("data-react");
-        const already = pill.classList.contains("mine");
-        if (emoji && !already) void react(h.m, emoji);
+        if (emoji) void react(h.m, emoji);
         return;
       }
       if (target.closest("[data-quick]")) {
+        dropPendingTap();
         void react(h.m, QUICK_REACTION);
         return;
       }
       const quote = target.closest("[data-quote]");
       if (quote) {
+        dropPendingTap();
         const to = quote.getAttribute("data-quote");
         if (to) goToMessage(to);
         return;
@@ -1657,19 +1763,41 @@ export function ChatScreen({
       // than falling through to the message menu.
       const who = target.closest("[data-profile]");
       if (who) {
+        dropPendingTap();
         const pubkey = who.getAttribute("data-profile");
         if (pubkey) { setMenu(null); setSheet({ kind: "profile", pubkey }); }
         return;
       }
-      if (target.closest(".chat-link")) return;
-      if (h.el) openMenu(h.m, h.el);
+      if (target.closest(".chat-link")) { unpress(); return; }
+      if (!h.el) return;
+      const el = h.el;
+      const m = h.m;
+      // The second tap of a double tap on the same message: the quick reaction, no menu.
+      if (pendingTap.current?.id === m.id && pendingTap.current.second) {
+        dropPendingTap();
+        quickReact(m, el, e.clientX, e.clientY);
+        return;
+      }
+      dropPendingTap();
+      pendingTap.current = {
+        id: m.id,
+        timer: window.setTimeout(() => {
+          pendingTap.current = null;
+          unpress();
+          if (el.isConnected) openMenu(m, el);
+        }, DOUBLE_TAP_MS),
+      };
     },
     onContextMenu: (e: ReactMouseEvent) => {
       const h = hit(e);
       if (!h?.el) return;
       e.preventDefault();
+      // The hold already opened the menu; this is the platform's own long-press event after it.
+      if (swipe.current?.handled) return;
+      dropPendingTap();
       if (swipe.current) clearTimeout(swipe.current.hold);
       swipe.current = null;
+      h.el.closest(".chat-msg")?.classList.remove("pressed");
       openMenu(h.m, h.el);
     },
   };
@@ -1984,6 +2112,7 @@ export function ChatScreen({
           message={openMessage}
           anchor={menu.anchor}
           preview={liftedBubble(openMessage, menu?.anchor.first ?? true)}
+          chosen={mineOn(store.current.rx, openMessage.id, me)}
           onClose={() => setMenu(null)}
           onReply={() => { setReplyTo(openMessage); setMenu(null); composer.current?.focus(); }}
           onReact={(emoji) => {
