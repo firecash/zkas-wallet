@@ -6,7 +6,7 @@ more useful than the tidy version.
 
 ## 1.0.52-rc34 — 2026-12-07
 
-Engine: zkas-rusty `be9d91b0` (rc33's engine; builds on Windows). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33.
+Engine: zkas-rusty `d71b93af` (a phone on a slow link no longer gets stuck near the tip; money arriving shows while the wallet catches up; a moved wallet keeps its scan). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33.
 
 - **Every screen scrolls again.** In rc33 Home, Explore and Services did not scroll on phones (caused by rc33's own page layout change). A sheet now closes with its screen, and View on explorer closes the payment sheet.
 - **ZKas against Zcash is back on phones** under the live view in Explore.
@@ -14,6 +14,11 @@ Engine: zkas-rusty `be9d91b0` (rc33's engine; builds on Windows). Signer: zkas-s
 - **Your language from the first screen.** The wallet opens in the phone's language instead of English and then redrawing; more phone language settings are recognised; the fingerprint prompt, backup restore errors and Android notifications follow your language.
 - **Chat on phones.** Room tabs show their names, the message you tap for reply or reaction stays in place instead of showing twice, and in Arabic, Persian and Urdu the reaction bar stays on screen.
 - The bottom bar no longer keeps the last tapped tab lit.
+- **Money arriving shows at once.** A payment shows as "arriving" on Home and in History while the wallet is still catching up, and becomes spendable when it matures.
+- **No more stuck sync on slow mobile data.** Pages from the node are sized to the connection and never dropped half-way, so the wallet reaches the newest block instead of retrying forever.
+- **Calmer warnings.** "Not updating" appears only when the wallet has really stopped; a slow node says so plainly.
+- **Moving the wallet is fast.** The scan done in the old place is carried over instead of downloading and scanning everything again (7 s instead of nearly 3 minutes in our test).
+- **Chat works like Telegram.** Tap a message for the menu, double tap to like, swipe to reply, tap anywhere outside to close; one reaction per person.
 
 ## 1.0.52-rc33 — 2026-12-07
 
