@@ -843,3 +843,6 @@ button.chat-author-name:focus-visible { outline: 2px solid var(--accent); outlin
 @media (max-height: 700px) {
   .chat-name-card .muted.small { margin-block: 4px 6px; }
 }
+/* A private message the relay refused: the retry under the bubble (a real button, 32 px tall). */
+.chat-dm-retry { background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; text-align: start; font-family: inherit; }
+.chat-dm-retry:disabled { opacity: .6; cursor: default; }

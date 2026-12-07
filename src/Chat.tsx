@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "./i18n";
 import { getDeviceSeed } from "./lib/deviceseed";
 import { loadSentDms, recordSentDm } from "./lib/dmlog";
-import { cursor, loadDms, loadRoom, migrateSentDmLog, oldestHeld, roomCount, saveDm, saveNotes, setCursor } from "./lib/chatstore";
+import { cursor, loadDms, loadRoom, migrateSentDmLog, oldestHeld, roomCount, saveDm, saveNotes, setCursor, type StoredDm } from "./lib/chatstore";
 import { activeToken } from "./wallets";
 import { useBackClose } from "./lib/backclose";
 import { useToast } from "./toast";
@@ -177,7 +177,17 @@ function nameColor(hue: number): string {
   return `hsl(${hue} 70% 70%)`;
 }
 
-function Avatar({ person, big }: { person: Person; big?: boolean }) {
+function Avatar({ person, big, plain }: { person: Person; big?: boolean; plain?: boolean }) {
+  // Inside a row that is itself a button (the conversation list), a button in a button is
+  // invalid and a screen reader reads it twice: the row opens the conversation, so the face
+  // is only a picture there.
+  if (plain) {
+    return (
+      <span className={big ? "chat-avatar big" : "chat-avatar"} aria-hidden="true" style={{ background: `hsl(${person.hue} 58% 42%)` }}>
+        {person.pubkey.slice(0, 2)}
+      </span>
+    );
+  }
   // Generated, never fetched. A remote avatar URL would make every viewer's
   // client call a stranger's server on render — an IP leak and a free tracker.
   //
@@ -575,6 +585,8 @@ export function ChatScreen({
   const swipe = useRef<{ id: string; x: number; y: number; el: HTMLElement; handled: boolean; hold: number; rtl: boolean; dragging: null | "x" | "y" } | null>(null);
 
   const client = useRef<ChatClient | null>(null);
+  /** Private messages published and not yet answered by the relay: wrap id → the row. */
+  const dmAwaiting = useRef(new Map<string, StoredDm>());
   const bottom = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const composer = useRef<HTMLTextAreaElement | null>(null);
@@ -823,6 +835,16 @@ export function ChatScreen({
         n.delete(id);
         return n;
       });
+      // A private message: its wrap id stands for the row on screen.
+      const dm = dmAwaiting.current.get(id);
+      if (dm) {
+        dmAwaiting.current.delete(id);
+        if (!accepted) {
+          setFailed((prev) => new Set(prev).add(dm.id));
+          void saveDm({ ...dm, failed: true });
+        }
+        return;
+      }
       // Refused, or answered by silence: the message did not go.
       if (!accepted) setFailed((prev) => new Set(prev).add(id));
     });
@@ -832,7 +854,18 @@ export function ChatScreen({
     c.setSinceProvider((room) => cursor(`room:${room}`));
     client.current = c;
     c.connect();
-    return () => c.close();
+    // Back online, or the app is shown again after a sleep: connect now instead of waiting out
+    // a backoff of up to 30 s. A socket that is open or opening is left alone.
+    const wake = () => {
+      if (!document.hidden) c.reconnect();
+    };
+    window.addEventListener("online", wake);
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      window.removeEventListener("online", wake);
+      document.removeEventListener("visibilitychange", wake);
+      c.close();
+    };
   }, [ingest]);
 
   /** The newest message seen in the open room, so leaving it can mark it read.
@@ -1007,6 +1040,8 @@ export function ChatScreen({
         const [stored, since] = await Promise.all([loadDms(me), cursor(`dms:${me}`)]);
         if (meRef.current !== me) return;
         if (stored.size) {
+          const notSent = [...stored.values()].flat().filter((r) => r.failed && r.mine).map((r) => r.id);
+          if (notSent.length) setFailed((prev) => new Set([...prev, ...notSent]));
           setDms((prev) => {
             const next = new Map(prev);
             for (const [peer, rows] of stored) {
@@ -1030,13 +1065,24 @@ export function ChatScreen({
 
   /** Send a private message: one wrap to them, one to ourselves, because a wrap
    *  is encrypted to a single recipient and we would otherwise be unable to read
-   *  our own sent messages. */
-  async function sendDm(peer: string, body: string) {
+   *  our own sent messages.
+   *
+   *  `replacing` is the row of a message that did not go, sent again: it keeps its place and
+   *  its id instead of leaving a second copy behind. */
+  async function sendDm(peer: string, body: string, replacing?: string) {
     const engine = await ensureChatEngine();
     const id = await engine.chatIdentity(getDeviceSeed(), 0);
     const theirs = await engine.wrapDm(id.privkey_hex, peer, body);
     if (!client.current?.live) throw new Error("offline");
-    client.current.publish(theirs);
+    // Published WITH its id, so the relay's verdict comes back to this row: published without
+    // one, a message the relay refused (rate limit, proof of work, a full mailbox) or never
+    // answered showed as sent for ever.
+    let wrapId = "";
+    try {
+      wrapId = String((JSON.parse(theirs) as { id?: unknown }).id ?? "");
+    } catch {
+      wrapId = "";
+    }
     // The NIP-17 self-copy is NOT published. `dm_unwrap` returns no recipient
     // and a self-wrap's only `p` tag is our own pubkey, so neither this device
     // nor another one of ours can tell which conversation it belongs to — it
@@ -1045,28 +1091,31 @@ export function ChatScreen({
     // sending it only costs the relay an event. The sent side is recorded below
     // instead, against the peer it actually went to.
     const sent = {
-      id: `sent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: replacing ?? `sent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       peer,
       content: body,
       created_at: Math.floor(Date.now() / 1000),
     };
+    const row = { id: sent.id, me: id.pubkey_hex, peer, sender: id.pubkey_hex, content: body, created_at: sent.created_at, mine: true };
+    if (wrapId) dmAwaiting.current.set(wrapId, row);
+    client.current.publish(theirs, wrapId || undefined);
+    if (replacing) {
+      setFailed((prev) => {
+        if (!prev.has(replacing)) return prev;
+        const n = new Set(prev);
+        n.delete(replacing);
+        return n;
+      });
+    }
     recordSentDm(activeToken() ?? "", sent);
     // Also into the chat store, so a thread loads from ONE place: the
     // localStorage log stays as the path that already-installed wallets
     // restore from, and everything written from here on lives beside the
     // received half.
-    void saveDm({
-      id: sent.id,
-      me: id.pubkey_hex,
-      peer,
-      sender: id.pubkey_hex,
-      content: body,
-      created_at: sent.created_at,
-      mine: true,
-    });
+    void saveDm(row);
     setDms((prev) => {
       const next = new Map(prev);
-      const thread = [...(next.get(peer) ?? [])];
+      const thread = (next.get(peer) ?? []).filter((m) => m.id !== sent.id);
       thread.push({ id: sent.id, sender: id.pubkey_hex, content: body, created_at: sent.created_at, mine: true });
       next.set(peer, thread);
       return next;
@@ -1802,6 +1851,19 @@ export function ChatScreen({
     },
   };
 
+  // Android Back and Escape step back INSIDE chat, as Telegram does, and leave it only from the
+  // room: an open menu or sheet closes first (each claims Back itself, being on top), then the
+  // name dialog, then a reply being written, then a conversation goes back to the list and the
+  // list to the room. Without this, Back walked the router history under chat or minimized the
+  // app, and only the on-screen arrow stepped back.
+  useBackClose(true, () => {
+    if (replyTo) setReplyTo(null);
+    else if (view.k === "dm") setView({ k: "dms" });
+    else if (view.k === "dms") setView({ k: "room" });
+    else onClose();
+  });
+  useBackClose(askName, () => setAskName(false));
+
   const openMessage = menu ? messages.find((m) => m.id === menu.id) : undefined;
   const openPerson = sheet?.kind === "profile" && sheet.pubkey ? person(sheet.pubkey) : undefined;
 
@@ -1928,7 +1990,7 @@ export function ChatScreen({
               const last = thread[thread.length - 1];
               return (
                 <button key={peer} className="chat-dm-row" onClick={() => openDm(peer)}>
-                  <Avatar person={who} />
+                  <Avatar person={who} plain />
                   <span className="chat-dm-body">
                     <span className="chat-dm-top">
                       <b dir="auto">{who.name || t("chat.anon")}</b>
@@ -1969,6 +2031,22 @@ export function ChatScreen({
                     <span className={isMine ? "chat-time-gap mine" : "chat-time-gap"} aria-hidden="true" />
                   </p>
                   <span className="chat-time"><span dir="ltr">{hhmm(dm.created_at)}</span></span>
+                  {isMine && failed.has(dm.id) && (
+                    <button
+                      type="button"
+                      className="chat-failed chat-dm-retry"
+                      disabled={sending}
+                      onClick={() => {
+                        setSending(true);
+                        setError(null);
+                        void sendDm(view.peer, dm.content, dm.id)
+                          .catch(() => setError("send"))
+                          .finally(() => setSending(false));
+                      }}
+                    >
+                      {t("chat.actions.retry")}
+                    </button>
+                  )}
                 </div>
               </div>
             );

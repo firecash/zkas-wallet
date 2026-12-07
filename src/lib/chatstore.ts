@@ -47,6 +47,8 @@ export type StoredDm = {
   content: string;
   created_at: number;
   mine?: boolean;
+  /** Ours, and the relay refused it or never answered: shown as not sent, with a retry. */
+  failed?: boolean;
 };
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
