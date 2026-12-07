@@ -6,7 +6,13 @@
 // component, the day grouping is computed once per list, and "Show all" mounts HISTORY_WINDOW rows
 // and adds the next HISTORY_WINDOW as the end of the list nears the screen. The eye re-renders only the
 // parts of a row that it changes (amount, fiat, who, memo, label), not the rows themselves.
-import { Fragment, memo, startTransition, useEffect, useMemo, useRef, useState } from "react";
+//
+// Those parts read the eye from RowsHidden, a deferred copy of it (useDeferredValue in
+// HistoryList): with Show all on, putting hundreds of them right in the tap's own render cost
+// 121 ms at 4x. The tap now only sets <html data-hide-bal>, which hides every figure still on
+// screen at once (.hb-real in styles.css); the rows then print the mask in a transition, in
+// slices between frames. The mask, not the figure, is what ends up in the DOM.
+import { createContext, Fragment, memo, startTransition, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, Combine, Pickaxe, SquareCheck } from "lucide-react";
@@ -20,6 +26,7 @@ import { groupByDay } from "./historyGroups";
 import type { LocalTx } from "./localtx";
 import { VoteRowContent, type VoteRow } from "./VoteActivityView";
 import { shortFee } from "./voteActivity";
+import { useVoteRecordRev } from "./voteRev";
 import { CONF_RECENT_RETRY_MS } from "./lib/constants";
 
 export type HistoryChainRow = ChainHistoryRow & { voteAction?: VoteAction; votePoll?: string; voteTxids?: string[] };
@@ -60,14 +67,19 @@ interface RowProps {
   fmt: HistoryFormat;
   t: TFunction;
   voteAddress: string | undefined;
+  /** Vote rows only (0 on the others): the revision of the ballot records and poll titles they read. */
+  voteRev: number;
   onOpen: (row: HistoryDetailRow) => void;
 }
 
+/// The eye, as the rows see it (see the top of this file). Outside a HistoryList: masked.
+const RowsHidden = createContext(true);
+
 function AmountCol({ neg, zkas, price, t }: { neg: boolean; zkas: number; price: ZkasPrice | null; t: TFunction }) {
-  const hide = useHideBalances();
+  const hide = useContext(RowsHidden);
   const fiat = hide ? null : fmtFiat(zkas, price);
   return (
-    <span className="txrow-amtcol">
+    <span className={"txrow-amtcol" + (hide ? "" : " hb-real")}>
       <span className={"txrow-amt " + (neg ? "neg" : "pos")}>
         <bdi dir="ltr">
           {hide ? MASK : `${neg ? "−" : "+"} ${formatAmount(zkas)}`}
@@ -81,33 +93,35 @@ function AmountCol({ neg, zkas, price, t }: { neg: boolean; zkas: number; price:
 
 /// With amounts sealed, a row also keeps who and why to itself.
 function SentTitle({ to, lookups, t }: { to: string | null | undefined; lookups: HistoryLookups; t: TFunction }) {
-  const hide = useHideBalances();
-  return <>{hide || !to ? t("txDetail.kindSent") : t("history.sentTo", { name: lookups.name(to, rowAddr(to)) })}</>;
+  const hide = useContext(RowsHidden);
+  return hide || !to ? <>{t("txDetail.kindSent")}</> : <span className="hb-real">{t("history.sentTo", { name: lookups.name(to, rowAddr(to)) })}</span>;
 }
 
 function MetaLine({ state, when, memo, t }: { state: string; when: string; memo?: string | null; t: TFunction }) {
-  const hide = useHideBalances();
+  const hide = useContext(RowsHidden);
   return (
     <span className="tx-meta">
       {state && <span className="tx-state">{state}</span>}
       {state && " · "}
       {when}
-      {memo && !hide ? <> · <span className="memo" dir="auto">{t("history.memoQuoted", { memo })}</span></> : null}
+      {memo && !hide ? <span className="hb-real"> · <span className="memo" dir="auto">{t("history.memoQuoted", { memo })}</span></span> : null}
     </span>
   );
 }
 
 function RowLabel({ label }: { label: string }) {
-  const hide = useHideBalances();
-  return label && !hide ? <span className="txrow-label">{label}</span> : null;
+  const hide = useContext(RowsHidden);
+  return label && !hide ? <span className="txrow-label hb-real">{label}</span> : null;
 }
 
 function VoteBody({ row, address, when }: { row: VoteRow; address: string | undefined; when: string }) {
-  const hide = useHideBalances();
-  return <VoteRowContent row={row} address={address} f={{ time: when, fee: formatAmount(row.feeSompi / 1e8), hidden: hide }} />;
+  const hide = useContext(RowsHidden);
+  const body = <VoteRowContent row={row} address={address} f={{ time: when, fee: formatAmount(row.feeSompi / 1e8), hidden: hide }} />;
+  return hide ? body : <span className="hb-real hb-contents">{body}</span>;
 }
 
-/** One History row. Memoised: it renders again only when its own row, the price, the language or the labels change. */
+/** One History row. Memoised: it renders again only when its own row, the price, the language or the labels change,
+ *  and a vote row also when this device's ballot records or poll titles do (`voteRev`, read by the memo's comparison). */
 export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups, fmt, t, voteAddress, onOpen }: RowProps) {
   if (item.t === "device") {
     const tx = item.tx;
@@ -177,7 +191,6 @@ export const HistoryList = memo(function HistoryList({
   limit,
   resetKey,
   foldVotes,
-  hide,
   price,
   justSent,
   lookups,
@@ -192,7 +205,8 @@ export const HistoryList = memo(function HistoryList({
   resetKey: string;
   /** Fold each day's votes into one row (not while the Votes filter is on). */
   foldVotes: boolean;
-  hide: boolean;
+  /** Not read: the list follows the eye's store itself (hidebal.ts), the one source of truth. */
+  hide?: boolean;
   price: ZkasPrice | null;
   justSent: string | null | undefined;
   lookups: HistoryLookups;
@@ -200,6 +214,8 @@ export const HistoryList = memo(function HistoryList({
   onOpen: (row: HistoryDetailRow) => void;
 }) {
   const { t } = useTranslation();
+  // The tap re-renders this list (one component); the rows' parts follow in a transition.
+  const rowsHide = useDeferredValue(useHideBalances());
   // Days whose folded "Votes" row is open.
   const [openVotes, setOpenVotes] = useState<Set<string>>(() => new Set());
   // Without IntersectionObserver (old WebViews, tests) nothing would ever add a window: show all.
@@ -218,6 +234,7 @@ export const HistoryList = memo(function HistoryList({
     [shown, foldVotes],
   );
   // Read once per list, not once per vote row (each read parses the cached status).
+  const voteRev = useVoteRecordRev();
   const voteAddress = useMemo(() => (shown.some((x) => x.t === "chain" && x.row.voteAction) ? loadStatusCache()?.address ?? undefined : undefined), [shown]);
 
   const more = useRef<HTMLDivElement | null>(null);
@@ -247,11 +264,12 @@ export const HistoryList = memo(function HistoryList({
       fmt={fmt}
       t={t}
       voteAddress={voteAddress}
+      voteRev={item.t === "chain" && item.row.voteAction ? voteRev : 0}
       onOpen={onOpen}
     />
   );
   return (
-    <>
+    <RowsHidden.Provider value={rowsHide}>
       {groups.map((g) => (
         <Fragment key={g.key}>
           <div className="txday" role="heading" aria-level={3}>{fmt.dayLabel(g.dayStart)}</div>
@@ -270,7 +288,7 @@ export const HistoryList = memo(function HistoryList({
                   <span className="tx-ico vote" aria-hidden="true"><SquareCheck size={18} /></span>
                   <span className="tx-body">
                     <span className="tx-title">{t("history.votesCount", { count: it.items.length })}</span>
-                    <span className="tx-meta">{t("history.votesFee", { fee: hide ? MASK : isolate(shortFee(fee)) })}</span>
+                    <span className="tx-meta">{rowsHide ? t("history.votesFee", { fee: MASK }) : <span className="hb-real">{t("history.votesFee", { fee: isolate(shortFee(fee)) })}</span>}</span>
                   </span>
                   <ChevronDown className={"txrow-votes-chev" + (open ? " open" : "")} size={18} aria-hidden="true" />
                 </button>
@@ -282,6 +300,6 @@ export const HistoryList = memo(function HistoryList({
       ))}
       {/* Where the next window is fetched; the negative margin cancels the list gap. */}
       {hasMore && <div ref={more} style={{ height: 1, marginTop: -8 }} aria-hidden="true" />}
-    </>
+    </RowsHidden.Provider>
   );
 });

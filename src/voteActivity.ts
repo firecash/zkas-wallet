@@ -11,6 +11,7 @@ import type { ChainHistoryRow } from "./api";
 import { voteActionOf, type VoteAction } from "./history";
 import { castRecord } from "./vote";
 import { readLocal, writeLocal } from "./lib/safestore";
+import { bumpVoteRecordRev } from "./voteRev";
 import { safeText } from "./lib/safetext";
 import { formatAmount } from "./i18n";
 
@@ -111,6 +112,7 @@ export function rememberTitles(items: { id: string; info: { title: string; choic
   const keys = Object.keys(now);
   const kept = keys.length > MAX_TITLES ? Object.fromEntries(keys.slice(keys.length - MAX_TITLES).map((k) => [k, now[k]])) : now;
   writeLocal(TITLES_KEY, JSON.stringify(kept));
+  bumpVoteRecordRev();
 }
 
 function knownTitles(): Record<string, Named> {

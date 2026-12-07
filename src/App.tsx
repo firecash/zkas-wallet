@@ -9306,7 +9306,6 @@ const History = memo(function History({
           limit={showAll ? Infinity : HISTORY_PAGE}
           resetKey={`${kindFilter}|${needle}`}
           foldVotes={kindFilter !== "votes"}
-          hide={hide}
           price={price}
           justSent={justSent}
           lookups={lookups}

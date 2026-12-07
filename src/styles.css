@@ -2642,6 +2642,9 @@ select { appearance: none; cursor: pointer; }
 .tx-label-editor input { min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 8px 10px; }
 .tx-label-editor small { grid-column: 1 / -1; color: var(--muted); text-align: end; }
 .txrow-label { margin-top: 5px; color: var(--ember-text); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+/* The eye, in the frame of the tap: History figures not yet re-printed as the mask (HistoryList.tsx). */
+:root[data-hide-bal] .hb-real { visibility: hidden; }
+.hb-contents { display: contents; }
 
 /* Self-host -------------------------------------------------------------- */
 /* Host is a status board, not an article: three service cards forced into a 2-column

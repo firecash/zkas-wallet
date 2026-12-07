@@ -20,6 +20,7 @@ import { api } from "./api";
 import i18n from "./i18n";
 import { clearnetAllowed, isOnionHost, onionBase } from "./lib/privacy";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
+import { bumpVoteRecordRev } from "./voteRev";
 import { rememberTitles } from "./voteActivity";
 import { resolveDeviceSeed } from "./lib/deviceseed";
 import { hasReservation, noteTipDaa, releaseReservations, reserveCoins, reservedPositions, unreserveCoins } from "./reserve";
@@ -585,6 +586,7 @@ export function castRecord(address: string, pollId: string): CastBallot[] {
 function saveRecord(address: string, pollId: string, record: CastBallot[]): void {
   if (record.length) writeLocal(recordKey(address, pollId), JSON.stringify(record));
   else removeLocal(recordKey(address, pollId));
+  bumpVoteRecordRev();
 }
 
 const isDone = (b: CastBallot) => !!b.txid || !!b.elsewhere || !!b.unusable;

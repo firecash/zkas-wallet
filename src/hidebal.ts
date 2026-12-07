@@ -12,11 +12,23 @@ let hidden = (() => {
 })();
 const subs = new Set<() => void>();
 
+/// <html data-hide-bal> while the eye is closed: History hides the figures still on screen with
+/// it in the same frame as the tap (.hb-real in styles.css), before its rows print the mask.
+function markRoot(): void {
+  try {
+    document.documentElement.toggleAttribute("data-hide-bal", hidden);
+  } catch {
+    /* no DOM (worker, tests without one) */
+  }
+}
+markRoot();
+
 export function balancesHidden(): boolean {
   return hidden;
 }
 export function setBalancesHidden(v: boolean): void {
   hidden = v;
+  markRoot();
   try {
     if (v) localStorage.setItem(KEY, "1");
     else localStorage.removeItem(KEY);
