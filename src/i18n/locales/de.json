@@ -2073,7 +2073,7 @@
       "note": "Nur ihr beide könnt das lesen. Der Relay sieht einen Einmalschlüssel, nicht wer mit wem spricht.",
       "headerNote": "privat"
     },
-    "intro": "Alle hier können lesen, was du postest, und Beiträge können nicht gelöscht werden. Tippe auf eine Nachricht, um zu reagieren oder zu antworten, oder wische sie zum Antworten.",
+    "intro": "Alle hier können lesen, was du postest, und Beiträge können nicht gelöscht werden. Tippe auf eine Nachricht, um zu reagieren oder zu antworten, tippe doppelt für ein Like oder wische sie zum Antworten.",
     "torBlocked": "Chat ist aus, weil Tor an ist. Der Relay wird direkt erreicht, nicht über Tor, daher würde die Verbindung deine echte IP-Adresse zeigen. Schalte Tor aus oder setze in den Einstellungen einen Relay mit einer .onion-Adresse.",
     "torBlockedShort": "Nicht verbunden bei Tor an.",
     "muted": {

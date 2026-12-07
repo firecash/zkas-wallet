@@ -89,7 +89,7 @@
       "note": "Only the two of you can read this. The relay sees a one-time key, not who is talking to whom.",
       "headerNote": "private"
     },
-    "intro": "Everyone here can read what you post, and posts cannot be deleted. Tap a message to react or reply, or swipe it to reply.",
+    "intro": "Everyone here can read what you post, and posts cannot be deleted. Tap a message to react or reply, double-tap it to like it, or swipe it to reply.",
     "torBlocked": "Chat is off because Tor is on. The relay is reached directly, not through Tor, so connecting would show it your real IP address. Either switch Tor off, or set a relay with an .onion address in Settings.",
     "torBlockedShort": "Not connected while Tor is on.",
     "muted": {

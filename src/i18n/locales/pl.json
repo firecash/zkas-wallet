@@ -2066,7 +2066,7 @@
       "note": "Tylko was dwoje to widzi. Przekaźnik widzi jednorazowy klucz, nie kto z kim rozmawia.",
       "headerNote": "prywatnie"
     },
-    "intro": "Każdy tutaj widzi, co piszesz, a postów nie można usunąć. Stuknij wiadomość, aby zareagować lub odpowiedzieć, albo przesuń, by odpowiedzieć.",
+    "intro": "Każdy tutaj widzi, co piszesz, a postów nie można usunąć. Stuknij wiadomość, aby zareagować lub odpowiedzieć, stuknij dwukrotnie, aby ją polubić, albo przesuń, by odpowiedzieć.",
     "consentTitle": "Włączyć czat?",
     "consentPublic": "Wiadomości w pokoju globalnym są publiczne i trwałe. Nie ma opcji usunięcia.",
     "consentIp": "Serwer przekaźnika widzi Twój adres IP i czas aktywności. Twój portfel – nie.",

@@ -2072,7 +2072,7 @@
       "note": "Hanya anda berdua boleh membaca ini. Geganti melihat kunci sekali guna, bukan siapa bercakap dengan siapa.",
       "headerNote": "peribadi"
     },
-    "intro": "Semua orang di sini boleh membaca apa yang anda siarkan, dan siaran tidak boleh dipadam. Ketik mesej untuk reaksi atau balas, atau leret untuk balas.",
+    "intro": "Semua orang di sini boleh membaca apa yang anda siarkan, dan siaran tidak boleh dipadam. Ketik mesej untuk reaksi atau balas, ketik dua kali untuk menyukainya, atau leret untuk balas.",
     "torBlocked": "Sembang dimatikan kerana Tor hidup. Geganti dicapai terus, bukan melalui Tor, jadi sambungan akan mendedahkan alamat IP sebenar anda. Matikan Tor, atau tetapkan geganti dengan alamat .onion dalam Tetapan.",
     "torBlockedShort": "Tidak bersambung semasa Tor hidup.",
     "muted": {

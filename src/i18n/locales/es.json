@@ -2050,7 +2050,7 @@
       "note": "Solo ustedes dos pueden leer esto. El relay ve una clave de un solo uso, no quién habla con quién.",
       "headerNote": "privado"
     },
-    "intro": "Todos aquí pueden leer lo que publiques y las publicaciones no se pueden eliminar. Toca un mensaje para reaccionar o responder, o deslízalo para responder.",
+    "intro": "Todos aquí pueden leer lo que publiques y las publicaciones no se pueden eliminar. Toca un mensaje para reaccionar o responder, tócalo dos veces para darle me gusta o deslízalo para responder.",
     "consentTitle": "¿Activar el chat?​",
     "consentPublic": "Los mensajes en la sala global son públicos y permanentes. No se pueden eliminar.​",
     "consentIp": "El servidor relay ve tu IP y cuándo estás en línea. Tu billetera no.​",

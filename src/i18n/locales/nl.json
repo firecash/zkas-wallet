@@ -2073,7 +2073,7 @@
       "note": "Alleen jullie twee kunnen dit lezen. De relay ziet een eenmalige sleutel, niet wie met wie praat.",
       "headerNote": "privé"
     },
-    "intro": "Iedereen hier kan lezen wat je plaatst, en berichten kunnen niet worden verwijderd. Tik op een bericht om te reageren of te antwoorden, of veeg het weg om te antwoorden.",
+    "intro": "Iedereen hier kan lezen wat je plaatst, en berichten kunnen niet worden verwijderd. Tik op een bericht om te reageren of te antwoorden, tik twee keer om het te liken, of veeg het opzij om te antwoorden.",
     "torBlocked": "Chat staat uit omdat Tor aan staat. De relay wordt direct bereikt, niet via Tor, dus verbinden zou je echte IP-adres tonen. Zet Tor uit of stel een relay met een .onion-adres in bij Instellingen.",
     "torBlockedShort": "Niet verbonden terwijl Tor aan staat.",
     "muted": {

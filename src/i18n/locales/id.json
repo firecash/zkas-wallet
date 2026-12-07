@@ -2033,7 +2033,7 @@
       "note": "Hanya kalian berdua yang bisa membaca ini. Relai melihat kunci sekali pakai, bukan siapa bicara dengan siapa.",
       "headerNote": "pribadi"
     },
-    "intro": "Semua di sini bisa membaca yang Anda posting, dan postingan tidak bisa dihapus. Ketuk pesan untuk bereaksi atau membalas, atau geser untuk membalas.",
+    "intro": "Semua di sini bisa membaca yang Anda posting, dan postingan tidak bisa dihapus. Ketuk pesan untuk bereaksi atau membalas, ketuk dua kali untuk menyukainya, atau geser untuk membalas.",
     "consentTitle": "Aktifkan obrolan?",
     "consentPublic": "Pesan di ruang global bersifat publik dan permanen. Tidak ada fitur hapus.",
     "consentIp": "Server relay melihat alamat IP Anda dan kapan Anda daring. Dompet Anda tidak.",

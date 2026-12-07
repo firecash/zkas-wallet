@@ -2089,7 +2089,7 @@
       "note": "Só vocês dois podem ler isto. O relé vê uma chave única, não quem está falando com quem.",
       "headerNote": "privado"
     },
-    "intro": "Todos aqui podem ler o que você posta, e posts não podem ser deletados. Toque numa mensagem para reagir ou responder, ou deslize para responder.",
+    "intro": "Todos aqui podem ler o que você posta, e posts não podem ser deletados. Toque numa mensagem para reagir ou responder, toque duas vezes para curtir ou deslize para responder.",
     "torBlocked": "O chat está desligado porque o Tor está ativo. O relay é acessado diretamente, não pelo Tor, então conectar mostraria seu IP real. Desligue o Tor ou configure um relay com endereço .onion em Configurações.",
     "torBlockedShort": "Desconectado com Tor ativo.",
     "muted": {

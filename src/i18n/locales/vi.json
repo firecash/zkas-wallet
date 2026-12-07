@@ -2033,7 +2033,7 @@
       "note": "Chỉ hai bạn đọc được. Relay thấy khóa một lần, không biết ai nói với ai.",
       "headerNote": "riêng"
     },
-    "intro": "Mọi người ở đây đều đọc được bài bạn đăng, và bài không thể xóa. Chạm tin nhắn để phản hồi hoặc trả lời, hoặc vuốt để trả lời.",
+    "intro": "Mọi người ở đây đều đọc được bài bạn đăng, và bài không thể xóa. Chạm tin nhắn để bày tỏ cảm xúc hoặc trả lời, chạm hai lần để thích, hoặc vuốt để trả lời.",
     "consentTitle": "Bật trò chuyện?",
     "consentPublic": "Tin nhắn trong phòng chung là công khai và vĩnh viễn. Không thể xóa.",
     "consentIp": "Máy chủ relay thấy địa chỉ IP và lúc bạn online. Ví của bạn thì không.",

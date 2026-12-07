@@ -2050,7 +2050,7 @@
       "note": "Solo voi due potete leggere. Il relay vede una chiave usa e getta, non chi parla con chi.",
       "headerNote": "privato"
     },
-    "intro": "Tutti qui possono leggere i tuoi post, e i post non si possono cancellare. Tocca un messaggio per reagire o rispondere, o scorri per rispondere.",
+    "intro": "Tutti qui possono leggere i tuoi post, e i post non si possono cancellare. Tocca un messaggio per reagire o rispondere, toccalo due volte per mettere mi piace, o scorri per rispondere.",
     "consentTitle": "Attivare la chat?",
     "consentPublic": "I messaggi nella stanza globale sono pubblici e permanenti. Non si possono cancellare.",
     "consentIp": "Il server relay vede il tuo IP e quando sei online. Il tuo portafoglio no.",
