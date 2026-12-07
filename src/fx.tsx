@@ -72,9 +72,11 @@ export function FxLayer() {
     let timer = 0;
     const on = (e: Event) => {
       const d = (e as CustomEvent<FxDetail>).detail;
-      // Rise from the balance when it is on screen, else from the upper third.
+      // Rise to just under the balance figure when it is on screen (the figure itself stays
+      // readable while it counts up), else from the upper third.
       const card = document.querySelector(".card.balance")?.getBoundingClientRect();
-      const top = card && card.bottom > 0 && card.top < window.innerHeight ? card.top + card.height / 2 : window.innerHeight / 3;
+      const amt = document.querySelector(".card.balance .amt")?.getBoundingClientRect();
+      const top = card && card.bottom > 0 && card.top < window.innerHeight ? (amt ? amt.bottom + 26 : card.top + card.height / 2) : window.innerHeight / 3;
       window.clearTimeout(timer);
       setShown({ ...d, id: Date.now(), top });
       timer = window.setTimeout(() => setShown(null), 1400);
