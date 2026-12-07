@@ -267,6 +267,37 @@ async function serviceJson<T>(path: string, body?: unknown, timeoutMs = 20_000):
   }
 }
 
+/** Bytes from the vote service, read with a time limit like `serviceJson`'s: a service that
+ *  takes the connection and never answers would otherwise leave the vote spinning for ever. The
+ *  body is read inside the limit too, since a stalled body hangs as well as a stalled answer. */
+async function serviceBytes(path: string, timeoutMs = 30_000): Promise<Uint8Array> {
+  const base = voteServiceBase();
+  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(base + path, { signal: ctrl.signal });
+    if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
+    return new Uint8Array(await res.arrayBuffer());
+  } catch (e) {
+    // Out of time: said as the service being down (lib/failure.ts), not as the browser's English
+    // abort text. Only reads come through here, so nothing can have been posted.
+    if (ctrl.signal.aborted) throw new VoteServiceError("vote service answered 0", 0, "timeout");
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
+/** Bytes as lowercase hex. One table lookup per byte into one array joined once: a pool of a
+ *  few MB as one string per byte was a memory spike on a cheap phone. */
+export function hexOf(bytes: Uint8Array): string {
+  const out = new Array<string>(bytes.length);
+  for (let i = 0; i < bytes.length; i++) out[i] = HEX[bytes[i]];
+  return out.join("");
+}
+
 /** One poll as the vote service lists it (`zkas-vote serve`, GET /polls). */
 export interface ListedPoll {
   id: string;
@@ -641,6 +672,10 @@ interface Held {
   weight_sompi: string;
   notes: number;
   groups: Group[];
+  /** Ballots it takes to vote with every coin. A wallet service lists at most 256 groups; this
+   *  is the full count (absent from an older service, and from this browser's engine, which
+   *  lists them all). */
+  ballots?: number;
   spent_since_snapshot?: boolean;
   /** Private polls: weight in odd-sized pool notes that is left out (sompi). */
   odd_left_out?: string;
@@ -648,15 +683,16 @@ interface Held {
   exposes?: boolean;
 }
 
+/** Ballots needed for every free coin: the wallet's own count when it gave one (it lists at most
+ *  256 groups), else the groups it listed. */
+const ballotCount = (h: Held) => Math.max(h.groups.length, Number.isSafeInteger(h.ballots) ? (h.ballots as number) : 0);
+
 /** A private poll's pool records, from the vote service, as hex: what this device replays with
  *  its vote key to find its pool notes (it never asks anyone which note is about to vote). The
  *  engine checks them against the poll's pool root. */
 async function poolRecords(pollId: string): Promise<string> {
-  const base = voteServiceBase();
-  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
-  const res = await fetch(`${base}/polls/${pollId}/pool`);
-  if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
-  return Array.from(new Uint8Array(await res.arrayBuffer()), (b) => b.toString(16).padStart(2, "0")).join("");
+  // A pool can be large (a record per registered note): more time than a JSON answer.
+  return hexOf(await serviceBytes(`/polls/${pollId}/pool`, 120_000));
 }
 
 /** The service's text does not hash to what the poll carries. */
@@ -667,13 +703,9 @@ export class ProposalMismatch extends Error {}
  * was defined with: its hash is computed on this device and compared with the definition's.
  */
 export async function proposalText(poll: PollInfo): Promise<string> {
-  const base = voteServiceBase();
-  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
-  const res = await fetch(`${base}/polls/${poll.id}/text`);
-  if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
-  const bytes = new Uint8Array(await res.arrayBuffer());
+  const bytes = await serviceBytes(`/polls/${poll.id}/text`);
   if (bytes.length > 256 * 1024) throw new ProposalMismatch("too long");
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const hex = hexOf(bytes);
   if ((await pollTextHash(hex)) !== poll.text_hash) throw new ProposalMismatch("hash");
   return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 }
@@ -746,8 +778,10 @@ export async function standing(address: string, poll: PollInfo, pollHex: string,
     coins: h.notes,
     cast: record.filter((b) => (!!b.txid || !!b.elsewhere) && !b.replaced),
     unsettled: record.filter((b) => b.handed && !isDone(b)),
+    // The weight of the LISTED groups: a wallet of more than 256 ballots votes the rest on a
+    // later press, once these are taken. The count is the whole of it.
     freeSompi: h.groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
-    freeBallots: h.groups.length,
+    freeBallots: ballotCount(h),
     spentSinceSnapshot: !!h.spent_since_snapshot,
   };
 }
@@ -793,7 +827,10 @@ export async function planVote(address: string, poll: PollInfo, pollHex: string,
   const fresh = [...h.groups].sort((a, b) => Number(free(b)) - Number(free(a)));
   const all = [...pending, ...fresh];
   const groups = all.slice(0, maxBallots);
-  return { pollId: poll.id, choice, groups, weightSompi: groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n), remaining: all.length - groups.length };
+  // Left for later presses: the wallet's real count, not the at most 256 groups it listed (a
+  // wallet of 1,200 coins was told "248 more parts" after 8 of its 301 went out).
+  const remaining = pending.length + ballotCount(h) - groups.length;
+  return { pollId: poll.id, choice, groups, weightSompi: groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n), remaining: Math.max(0, remaining) };
 }
 
 export type VoteStage = "proving" | "signing" | "posting";
@@ -1384,12 +1421,7 @@ const MAX_TRANSFERS = 4;
 export async function delegate(seed: string, address: string, roll: Roll, to: string): Promise<{ weight: bigint; left: number }> {
   const dest = to.trim().toLowerCase();
   if (!isVoteAddress(dest)) throw new Error(i18n.t("vote.delegateBad"));
-  const base = voteServiceBase();
-  if (base === null) throw new VoteServiceError("vote-service-unavailable-on-tor", 0, "unavailable");
-  const res = await fetch(`${base}/rolls/${roll.id}/pool`);
-  if (!res.ok) throw new VoteServiceError(`vote service answered ${res.status}`, res.status);
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  const recordsHex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const recordsHex = hexOf(await serviceBytes(`/rolls/${roll.id}/pool`, 120_000));
   let weight = 0n;
   let left = 0;
   for (let i = 0; i < MAX_TRANSFERS; i++) {
