@@ -31,6 +31,42 @@ public class MainActivity extends BridgeActivity {
     // Android 13+ hide that thumbnail without blocking screenshots; older versions only
     // get the blank card while a secret screen holds FLAG_SECURE.
     if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
+    keepWebViewClearOfSystemBars();
+  }
+
+  /**
+   * Android 15 draws every targetSdk 35 app edge to edge: the WebView spans the status bar and
+   * the navigation bar, and android:statusBarColor is ignored. The page cannot fix that itself,
+   * because the system WebView does not report the bars through env(safe-area-inset-*) (it
+   * reports display cutouts at most), so sheet close buttons and headers sat on the line of
+   * the clock and the battery, and the keyboard covered the field being typed in (no
+   * adjustResize under edge to edge).
+   *
+   * So the WebView is laid out between the bars, and above the keyboard while it is open, by
+   * margins; the window background (the wallet's dark ground) shows behind the bars. The
+   * insets are consumed here, so a WebView that does report them cannot pad a second time.
+   * Android 14 and below are not edge to edge: the system already keeps the window clear.
+   */
+  private void keepWebViewClearOfSystemBars() {
+    if (android.os.Build.VERSION.SDK_INT < 35 || getBridge() == null) return;
+    final android.view.View web = getBridge().getWebView();
+    if (web == null) return;
+    androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(web, (v, insets) -> {
+      androidx.core.graphics.Insets bars = insets.getInsets(
+          androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+      androidx.core.graphics.Insets ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
+      android.view.ViewGroup.LayoutParams raw = v.getLayoutParams();
+      if (raw instanceof android.view.ViewGroup.MarginLayoutParams) {
+        android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) raw;
+        int bottom = Math.max(bars.bottom, ime.bottom);
+        if (lp.leftMargin != bars.left || lp.topMargin != bars.top || lp.rightMargin != bars.right || lp.bottomMargin != bottom) {
+          lp.setMargins(bars.left, bars.top, bars.right, bottom);
+          v.setLayoutParams(lp);
+        }
+      }
+      return androidx.core.view.WindowInsetsCompat.CONSUMED;
+    });
+    androidx.core.view.ViewCompat.requestApplyInsets(web);
   }
 
   /**

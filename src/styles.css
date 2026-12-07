@@ -4984,7 +4984,8 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
 .action-sheet-wrap.backup-sheet { background: var(--bg); align-items: stretch; }
 .action-sheet-wrap.backup-sheet > .sheet-scrim { background: var(--bg); animation: none; }
 .action-sheet-wrap.backup-sheet > .action-sheet,
-.action-sheet-wrap.backup-sheet > .action-sheet.full { height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+.action-sheet-wrap.backup-sheet > .action-sheet.full { height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none;
+  padding-top: calc(10px + env(safe-area-inset-top)); }
 .action-sheet-wrap.backup-sheet > .action-sheet::before { display: none; }
 /* While a secret screen is open the wallet behind it is not drawn at all: nothing of it can show
    through, below the sheet, in a long-page capture, or to a screen reader. */

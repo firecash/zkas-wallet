@@ -19,9 +19,9 @@
         <item name="android:windowBackground">#060d0b</item>
         <!-- Ignored from targetSdk 35: Android 15 enforces edge-to-edge and the app
              draws behind both bars. Kept for Android 14 and below, where they still
-             apply. What keeps content clear of the bars on 15+ is the web layer's
-             env(safe-area-inset-*) padding, which needs viewport-fit=cover in
-             index.html — both are in place. -->
+             apply. On 15+ MainActivity lays the WebView out between the bars (the
+             system WebView does not report them through env(safe-area-inset-*)), and
+             windowBackground shows behind them. -->
         <item name="android:statusBarColor">#060d0b</item>
         <item name="android:navigationBarColor">#060d0b</item>
         <item name="android:windowLightStatusBar">false</item>
