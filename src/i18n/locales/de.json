@@ -1480,7 +1480,7 @@
     "payments": "Private Zahlungen",
     "rewardNote": "100 % an den Miner",
     "rewardRow": "{{amount}} ZKAS",
-    "rewards": "Blockbelohnungen",
+    "rewards": "Belohnungen",
     "sealed": "Betrag und Beteiligte versiegelt",
     "seconds": "{{n}} s",
     "tileBlockTime": "Blockzeit",

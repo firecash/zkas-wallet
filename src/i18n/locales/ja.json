@@ -1545,7 +1545,7 @@
     "nodes": "ノード",
     "openExplorer": "エクスプローラーを開く",
     "paymentRow": "プライベート支払い",
-    "payments": "プライベート支払い",
+    "payments": "支払い",
     "rewardNote": "100% マイナーへ",
     "rewardRow": "{{amount}} ZKAS",
     "rewards": "ブロック報酬",
