@@ -1790,7 +1790,7 @@
     "noPublic": "Brak publicznego salda lub historii",
     "noPublicNote": "Adresy ZKAS nie mają publicznych stron w eksploratorze. Tylko klucz podglądu posiadacza może znaleźć otrzymane monety, kwoty i historię płatności.",
     "network": "Sieć",
-    "mainnet": "ZKAS mainnet",
+    "mainnet": "Sieć główna ZKAS",
     "privacy": "Prywatność",
     "mandatory": "Wymagane"
   },
@@ -2272,7 +2272,10 @@
     "backupNewer": "Ta kopia pochodzi z nowszej wersji portfela. Najpierw zaktualizuj aplikację.",
     "backupPassphrase": "Błędne hasło do tego pliku kopii zapasowej.",
     "backupNoSeed": "Kopia się otworzyła, ale nie zawiera prawidłowego klucza portfela.",
-    "browserNoWorker": "To urządzenie nie może przygotować tajnego głosu: jego przeglądarka nie ma workera WebAssembly."
+    "browserNoWorker": "To urządzenie nie może przygotować tajnego głosu: jego przeglądarka nie ma workera WebAssembly.",
+    "voteSlow": "Przygotowanie głosu trwało zbyt długo. Spróbuj ponownie za chwilę.",
+    "voteStopped": "Portfel zatrzymano lub przełączono przed zakończeniem głosowania. Spróbuj ponownie.",
+    "browserNotAnswering": "Portfel w tej przeglądarce nie odpowiada. Odśwież stronę."
   },
   "tray": {
     "open": "Otwórz ZKas Wallet",
@@ -2736,6 +2739,9 @@
       "rk-stratum": "Most dla własnych koparek",
       "zkas-pool": "Pula wydobywcza ZKas",
       "zkas-stream": "Kopanie społecznościowe"
+    },
+    "rowName": {
+      "earnings-calculator": "Kalkulator zarobków"
     }
   },
   "topNotice": {
@@ -2967,7 +2973,8 @@
     "registrationWeight": "Kwota rejestracji różni się od wyświetlonej, więc nic nie wysłano. Odśwież stronę.",
     "transferOther": "Przekazanie siły głosu zbudowano dla innej listy wyborców, więc nic nie wysłano. Odśwież stronę.",
     "poolMismatch": "Dane usługi głosowania dla tego prywatnego głosowania nie zgadzają się z głosowaniem, więc nic nie jest wyświetlane i nic nie podpisano. Odśwież stronę lub użyj innej usługi głosowania.",
-    "noKey": "To urządzenie nie ma frazy odzyskiwania tego portfela, więc nie może podpisywać. Przywróć portfel jego frazą, aby to zrobić."
+    "noKey": "To urządzenie nie ma frazy odzyskiwania tego portfela, więc nie może podpisywać. Przywróć portfel jego frazą, aby to zrobić.",
+    "feeTooHigh": "Usługa portfela zażądała wyższej opłaty, niż może kosztować głos. Nic nie zostało podpisane."
   },
   "biometricPrompt": {
     "enableTitle": "Włącz odblokowywanie odciskiem palca",

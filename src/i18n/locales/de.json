@@ -1008,16 +1008,16 @@
     "interrupted": "Live-Ereignisse wurden unterbrochen. Snapshot-Polling wird weiter versuchen: {{error}}"
   },
   "networkGlobe": {
-    "ambientCommitment": "note commitment ⊕ #{{blue}}",
+    "ambientCommitment": "Münz-Commitment ⊕ #{{blue}}",
     "ambientCommitmentBare": "Münz-Commitment ⊕",
     "ambientAnchor": "Sinsemilla · Anker",
     "ambientWork": "kHeavyHash · Live-Arbeit",
-    "ambientRelay": "private transaction relay",
+    "ambientRelay": "private Transaktionsweiterleitung",
     "ambientSealed": "{{txs}} Zahlungen · Beträge versiegelt",
     "ambientSealedBare": "Beträge versiegelt",
     "ambientPeers": "Peers: Weiterleitung",
-    "txInfo_one": "{{count}} orchard action · halo2 proof verified · relayed",
-    "txInfo_other": "{{count}} orchard actions · halo2 proof verified · relayed",
+    "txInfo_one": "{{count}} Orchard-Aktion · halo2-Beweis geprüft · weitergeleitet",
+    "txInfo_other": "{{count}} Orchard-Aktionen · halo2-Beweis geprüft · weitergeleitet",
     "blockTag": "⬢ {{blue}} · {{txs}} Zahlungen",
     "blockInfo": "Akzeptierter Block"
   },
@@ -1723,7 +1723,7 @@
   "mainNav": {
     "wallet": "Wallet",
     "node": "Node",
-    "mine": "Mine",
+    "mine": "Mining",
     "explore": "Explorer",
     "services": "Dienste",
     "host": "Host",
@@ -2240,7 +2240,10 @@
     "backupNewer": "Dieses Backup stammt von einer neueren Wallet-Version. Aktualisiere zuerst die App.",
     "backupPassphrase": "Falsche Passphrase für diese Backup-Datei.",
     "backupNoSeed": "Das Backup ließ sich öffnen, enthält aber keinen gültigen Wallet-Schlüssel.",
-    "browserNoWorker": "Dieses Gerät kann keine private Stimme erstellen: Sein Browser hat keinen WebAssembly-Worker."
+    "browserNoWorker": "Dieses Gerät kann keine private Stimme erstellen: Sein Browser hat keinen WebAssembly-Worker.",
+    "voteSlow": "Die Stimme hat zu lange zur Vorbereitung gebraucht. Versuche es gleich noch einmal.",
+    "voteStopped": "Die Wallet wurde gestoppt oder gewechselt, bevor die Abstimmung fertig war. Versuche es erneut.",
+    "browserNotAnswering": "Die Wallet in diesem Browser antwortet nicht. Lade die Seite neu."
   },
   "tray": {
     "open": "ZKas Wallet öffnen",
@@ -2684,6 +2687,9 @@
       "rk-stratum": "Bridge für eigene Miner",
       "zkas-pool": "Der ZKas-Mining-Pool",
       "zkas-stream": "Community-Mining"
+    },
+    "rowName": {
+      "earnings-calculator": "Ertragsrechner"
     }
   },
   "topNotice": {
@@ -2915,7 +2921,8 @@
     "registrationWeight": "Der Betrag der Eintragung weicht vom angezeigten ab, daher wurde nichts gesendet. Lade die Seite neu.",
     "transferOther": "Die Übertragung des Stimmgewichts wurde für ein anderes Wählerverzeichnis erstellt, daher wurde nichts gesendet. Lade die Seite neu.",
     "poolMismatch": "Die Daten des Abstimmungsdienstes zu dieser privaten Umfrage passen nicht zur Umfrage, daher wird nichts angezeigt und nichts signiert. Lade die Seite neu oder nutze einen anderen Abstimmungsdienst.",
-    "noKey": "Dieses Gerät hat die Wiederherstellungsphrase dieses Wallets nicht und kann daher nicht signieren. Stelle das Wallet mit seiner Phrase wieder her, um das zu tun."
+    "noKey": "Dieses Gerät hat die Wiederherstellungsphrase dieses Wallets nicht und kann daher nicht signieren. Stelle das Wallet mit seiner Phrase wieder her, um das zu tun.",
+    "feeTooHigh": "Der Wallet-Dienst verlangte eine höhere Gebühr, als eine Stimme kosten darf. Es wurde nichts signiert."
   },
   "biometricPrompt": {
     "enableTitle": "Entsperren per Fingerabdruck einschalten",

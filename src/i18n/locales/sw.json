@@ -2240,7 +2240,10 @@
     "backupNewer": "Nakala hii iliundwa na toleo jipya zaidi la pochi. Sasisha programu kwanza.",
     "backupPassphrase": "Kaulisiri si sahihi kwa faili hii ya nakala rudufu.",
     "backupNoSeed": "Nakala imefunguka lakini haina ufunguo halali wa pochi.",
-    "browserNoWorker": "Kifaa hiki hakiwezi kuunda kura ya faragha: kivinjari chake hakina WebAssembly worker."
+    "browserNoWorker": "Kifaa hiki hakiwezi kuunda kura ya faragha: kivinjari chake hakina WebAssembly worker.",
+    "voteSlow": "Kura ilichukua muda mrefu mno kuandaliwa. Jaribu tena baada ya muda mfupi.",
+    "voteStopped": "Pochi ilisimamishwa au kubadilishwa kabla kura haijakamilika. Jaribu tena.",
+    "browserNotAnswering": "Pochi kwenye kivinjari hiki haijibu. Pakia ukurasa upya."
   },
   "tray": {
     "open": "Fungua ZKas Wallet",
@@ -2684,6 +2687,9 @@
       "rk-stratum": "Daraja kwa wachimbaji wako",
       "zkas-pool": "Pool ya uchimbaji ya ZKas",
       "zkas-stream": "Uchimbaji wa jumuiya"
+    },
+    "rowName": {
+      "earnings-calculator": "Kikokotoo cha mapato"
     }
   },
   "topNotice": {
@@ -2915,7 +2921,8 @@
     "registrationWeight": "Kiasi cha usajili kinatofautiana na kilichoonyeshwa, kwa hivyo hakuna kilichotumwa. Pakia ukurasa upya.",
     "transferOther": "Uhamisho wa nguvu ya kura uliundwa kwa orodha nyingine ya wapiga kura, kwa hivyo hakuna kilichotumwa. Pakia ukurasa upya.",
     "poolMismatch": "Rekodi za huduma ya kura kwa kura hii ya maoni ya faragha hazilingani na kura hiyo, kwa hivyo hakuna kinachoonyeshwa na hakuna kilichotiwa saini. Pakia ukurasa upya au tumia huduma nyingine ya kura.",
-    "noKey": "Kifaa hiki hakina maneno ya kurejesha ya pochi hii, kwa hivyo hakiwezi kutia saini. Rejesha pochi kwa maneno yake ili kufanya hivi."
+    "noKey": "Kifaa hiki hakina maneno ya kurejesha ya pochi hii, kwa hivyo hakiwezi kutia saini. Rejesha pochi kwa maneno yake ili kufanya hivi.",
+    "feeTooHigh": "Huduma ya pochi iliomba ada kubwa kuliko kura inavyoruhusiwa. Hakuna kilichotiwa sahihi."
   },
   "biometricPrompt": {
     "enableTitle": "Washa kufungua kwa alama ya kidole",

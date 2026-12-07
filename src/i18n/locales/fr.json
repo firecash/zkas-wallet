@@ -2256,7 +2256,10 @@
     "backupNewer": "Cette sauvegarde vient d’une version plus récente du portefeuille. Mettez d’abord l’app à jour.",
     "backupPassphrase": "Phrase secrète incorrecte pour ce fichier de sauvegarde.",
     "backupNoSeed": "La sauvegarde s’est ouverte, mais elle ne contient aucune clé de portefeuille valide.",
-    "browserNoWorker": "Cet appareil ne peut pas préparer un vote privé : son navigateur n’a pas de worker WebAssembly."
+    "browserNoWorker": "Cet appareil ne peut pas préparer un vote privé : son navigateur n’a pas de worker WebAssembly.",
+    "voteSlow": "Le vote a mis trop de temps à se préparer. Réessayez dans un instant.",
+    "voteStopped": "Le portefeuille a été arrêté ou changé avant la fin du vote. Réessayez.",
+    "browserNotAnswering": "Le portefeuille de ce navigateur ne répond pas. Rechargez la page."
   },
   "tray": {
     "open": "Ouvrir ZKas Wallet",
@@ -2710,6 +2713,9 @@
       "rk-stratum": "Passerelle pour vos propres mineurs",
       "zkas-pool": "Le pool de minage ZKas",
       "zkas-stream": "Minage communautaire"
+    },
+    "rowName": {
+      "earnings-calculator": "Calculateur de gains"
     }
   },
   "topNotice": {
@@ -2941,7 +2947,8 @@
     "registrationWeight": "Le montant de l'inscription diffère de celui affiché, rien n'a donc été envoyé. Rechargez la page.",
     "transferOther": "Le transfert de poids de vote a été construit pour une autre liste électorale, rien n'a donc été envoyé. Rechargez la page.",
     "poolMismatch": "Les données du service de vote pour ce sondage privé ne correspondent pas au sondage, rien n'est donc affiché ni signé. Rechargez la page ou utilisez un autre service de vote.",
-    "noKey": "Cet appareil ne détient pas la phrase de récupération de ce portefeuille, il ne peut donc pas signer. Restaurez le portefeuille avec sa phrase pour faire cela."
+    "noKey": "Cet appareil ne détient pas la phrase de récupération de ce portefeuille, il ne peut donc pas signer. Restaurez le portefeuille avec sa phrase pour faire cela.",
+    "feeTooHigh": "Le service du portefeuille a demandé des frais plus élevés que ce qu'un vote peut coûter. Rien n'a été signé."
   },
   "biometricPrompt": {
     "enableTitle": "Activer le déverrouillage par empreinte",

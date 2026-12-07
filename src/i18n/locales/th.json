@@ -482,7 +482,7 @@
     "wallets_other": "{{count}} กระเป๋า"
   },
   "accessTokenSetting": {
-    "title": "แสดงช่อง access-token",
+    "title": "แสดงช่องโทเค็นการเข้าถึง",
     "detail": "เพิ่มช่องโทเค็นในการตั้งค่าเซิร์ฟเวอร์กระเป๋า จำเป็นเฉพาะเซิร์ฟเวอร์ที่ใช้โทเค็น"
   },
   "watchOnAnotherDevice": {
@@ -669,8 +669,8 @@
     "tabTools": "เครื่องมือกระเป๋า",
     "tabSettings": "การตั้งค่า",
     "confConfirmed": "ยืนยันแล้ว",
-    "confs_one": "{{count}} conf",
-    "confs_other": "{{count}} confs",
+    "confs_one": "{{count}} การยืนยัน",
+    "confs_other": "{{count}} การยืนยัน",
     "confNotSeen": "ไม่พบบนเครือข่าย",
     "confSending": "กำลังส่ง…"
   },
@@ -679,7 +679,7 @@
     "receivedNotifBody": "+{{amount}} ZKAS เข้ากระเป๋าคุณแล้ว",
     "receivedToast": "ได้รับ {{amount}} ZKAS",
     "connectTitle": "กำลังเปิดกระเป๋าส่วนตัว",
-    "connectPillZk": "Zero-knowledge",
+    "connectPillZk": "ไม่เปิดเผยข้อมูล",
     "connectPillSync": "ซิงค์ในไม่กี่วินาที",
     "settingsAria": "การตั้งค่า",
     "backToWallet": "กระเป๋า",
@@ -1268,15 +1268,15 @@
     "interrupted": "การเชื่อมต่อสดถูกขัดจังหวะ จะพยายามดึงข้อมูลสแนปช็อตต่อไป: {{error}}"
   },
   "networkGlobe": {
-    "ambientCommitment": "note commitment ⊕ #{{blue}}",
+    "ambientCommitment": "ข้อผูกมัดเหรียญ ⊕ #{{blue}}",
     "ambientCommitmentBare": "ข้อผูกมัดเหรียญ ⊕",
-    "ambientAnchor": "sinsemilla · anchor",
-    "ambientWork": "kHeavyHash · live work",
-    "ambientRelay": "private transaction relay",
+    "ambientAnchor": "sinsemilla · จุดยึด",
+    "ambientWork": "kHeavyHash · งานสด",
+    "ambientRelay": "การส่งต่อธุรกรรมส่วนตัว",
     "ambientSealed": "{{txs}} รายการ · จำนวนเงินถูกปิดผนึก",
     "ambientSealedBare": "จำนวนถูกปิดผนึก",
-    "ambientPeers": "peers: relaying",
-    "txInfo_one": "{{count}} orchard action · halo2 proof verified · relayed",
+    "ambientPeers": "เพียร์: กำลังส่งต่อ",
+    "txInfo_one": "{{count}} แอ็กชัน Orchard · ตรวจสอบหลักฐาน halo2 แล้ว · ส่งต่อแล้ว",
     "txInfo_other": "{{count}} แอ็กชัน Orchard · ตรวจสอบหลักฐาน halo2 แล้ว · ส่งต่อแล้ว",
     "blockTag": "⬢ {{blue}} · {{txs}} รายการ",
     "blockInfo": "บล็อกที่ยอมรับ"
@@ -1396,7 +1396,7 @@
     "metricAccepted": "แชร์ที่ยอมรับ",
     "metricZkasBlocks": "บล็อก ZKAS",
     "metricKasBlocks": "บล็อก KAS",
-    "metricKaspaParent": "Kaspa parent",
+    "metricKaspaParent": "โหนดแม่ Kaspa",
     "off": "ปิด",
     "nodeSyncingWarning": "โหนด ZKAS กำลังซิงค์ ให้เปิดแอปทิ้งไว้ บริดจ์มีระบบดูแลอยู่ และจะพร้อมขุดเมื่อโหนดซิงค์ทัน",
     "zkasRpcError": "ZKAS RPC: {{error}}",
@@ -1427,7 +1427,7 @@
   "batchSend": {
     "title": "ส่งเป็นชุด",
     "intro": "หนึ่งผู้รับต่อบรรทัด: <code>ที่อยู่, จำนวน, บันทึก (ไม่บังคับ)</code> ใช้จุดสำหรับทศนิยม ในเบราว์เซอร์นี้ทั้งหมดจะส่งพร้อมกันในธุรกรรมให้น้อยที่สุด ในโหมดอื่นแต่ละบรรทัดจ่ายแยกกัน",
-    "placeholder": "zkas:…, 1.25, Invoice 1042\nzkas:…, 0.5",
+    "placeholder": "zkas:…, 1.25, ใบแจ้งหนี้ 1042\nzkas:…, 0.5",
     "recipients": "ผู้รับ {{n}} ราย",
     "totalZkas": "{{amount}} ZKAS",
     "invalidLine": "บรรทัดที่ {{line}} มีที่อยู่หรือจำนวนไม่ถูกต้อง",
@@ -1649,7 +1649,7 @@
     "nodeCustom": "โหนดที่คุณกำหนดค่า",
     "nodePublic": "โหนดสาธารณะ ZKAS",
     "nodeControls": "ควบคุมโหนด",
-    "explorerApi": "Explorer API",
+    "explorerApi": "API ของ Explorer",
     "explorerNote": "REST API เครือข่ายในเครื่องและดัชนีการชำระเงิน",
     "notInstalled": "ไม่ได้ติดตั้ง",
     "dataApiNote": "Data API ไม่ใช่หน้าเว็บ: ตัวที่อยู่เองจะคืนค่า 404 ลอง <code>{{url}}/info/blockdag</code>",
@@ -1680,7 +1680,7 @@
     "connecting": "กำลังเชื่อมต่อกับ Explorer…",
     "lastUpdated": "อัปเดต {{age}}",
     "amountZkas": "{{amount}} ZKAS",
-    "tailNote": "กำหนดการออกเหรียญมี tail emission ถาวร และไม่มีอุปทานสูงสุดคงที่",
+    "tailNote": "กำหนดการออกเหรียญจบด้วยการออกเหรียญส่วนท้ายแบบถาวร และไม่มีอุปทานสูงสุดคงที่",
     "liveUnavailable": "ตัวเลขเครือข่ายไม่อัปเดตในตอนนี้ จึงแสดงชุดล่าสุดที่ได้รับ กระเป๋าและเงินของคุณไม่ได้รับผลกระทบ",
     "notResponding": "ตัวเลขเครือข่ายโหลดไม่ได้ในตอนนี้ กระเป๋าและเงินของคุณไม่ได้รับผลกระทบ",
     "title": "เครือข่าย",
@@ -1750,7 +1750,7 @@
     "noPublic": "ไม่มียอดคงเหลือหรือประวัติสาธารณะ",
     "noPublicNote": "ที่อยู่ ZKAS ไม่มีหน้าตัวสำรวจสาธารณะ มีเพียงคีย์ดูอย่างเดียวของผู้ถือเท่านั้นที่ค้นหาเหรียญที่ได้รับ จำนวนเงิน และประวัติการชำระเงินได้",
     "network": "เครือข่าย",
-    "mainnet": "ZKAS mainnet",
+    "mainnet": "เครือข่ายหลัก ZKAS",
     "privacy": "ความเป็นส่วนตัว",
     "mandatory": "บังคับ"
   },
@@ -1815,7 +1815,7 @@
   "appLockScreen": {
     "pin": "PIN",
     "passphrase": "รหัสผ่าน",
-    "pinLower": "pin",
+    "pinLower": "PIN",
     "passphraseLower": "รหัสผ่าน",
     "wrongSecret": "{{secret}} นี้ไม่สามารถปลดล็อกกระเป๋านี้ได้",
     "offerTitle": "ปลดล็อกเร็วขึ้นในครั้งหน้า?",
@@ -2239,7 +2239,10 @@
     "backupNewer": "ไฟล์สำรองนี้สร้างจากวอลเล็ตเวอร์ชันที่ใหม่กว่า โปรดอัปเดตแอปก่อน",
     "backupPassphrase": "วลีรหัสผ่านของไฟล์สำรองนี้ไม่ถูกต้อง",
     "backupNoSeed": "เปิดไฟล์สำรองได้ แต่ไม่มีกุญแจวอลเล็ตที่ใช้ได้",
-    "browserNoWorker": "อุปกรณ์นี้สร้างการโหวตแบบส่วนตัวไม่ได้ เพราะเบราว์เซอร์ไม่มี WebAssembly worker"
+    "browserNoWorker": "อุปกรณ์นี้สร้างการโหวตแบบส่วนตัวไม่ได้ เพราะเบราว์เซอร์ไม่มี WebAssembly worker",
+    "voteSlow": "การเตรียมโหวตใช้เวลานานเกินไป ลองอีกครั้งในอีกสักครู่",
+    "voteStopped": "กระเป๋าถูกหยุดหรือสลับก่อนโหวตเสร็จ ลองอีกครั้ง",
+    "browserNotAnswering": "กระเป๋าในเบราว์เซอร์นี้ไม่ตอบสนอง โหลดหน้าใหม่"
   },
   "tray": {
     "open": "เปิด ZKas Wallet",
@@ -2619,7 +2622,7 @@
       "zkas-merged-mining": {
         "badge": "ชุมชน",
         "link0": "เปิดเครื่องคำนวณ",
-        "text": "merged mining เพิ่มรายได้ Kaspa ของคุณเท่าไร แฮชเรตและราคา ZKAS ตั้งแต่เปิดตัว และเครื่องคำนวณกำไร",
+        "text": "การขุดร่วม (merged mining) เพิ่มรายได้ Kaspa ของคุณเท่าไร แฮชเรตและราคา ZKAS ตั้งแต่เปิดตัว และเครื่องคำนวณกำไร",
         "title": "ZKAS Merged Mining"
       },
       "zkas-sdk": {
@@ -2673,6 +2676,9 @@
       "rk-stratum": "บริดจ์สำหรับเครื่องขุดของคุณเอง",
       "zkas-pool": "พูลขุดของ ZKas",
       "zkas-stream": "การขุดของชุมชน"
+    },
+    "rowName": {
+      "earnings-calculator": "เครื่องคำนวณรายได้"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "จำนวนของการลงทะเบียนต่างจากที่แสดง จึงไม่ได้ส่งอะไร โหลดหน้านี้ใหม่",
     "transferOther": "การโอนสิทธิ์ลงคะแนนถูกสร้างสำหรับรายชื่อผู้มีสิทธิ์อื่น จึงไม่ได้ส่งอะไร โหลดหน้านี้ใหม่",
     "poolMismatch": "ข้อมูลของบริการลงคะแนนสำหรับโพลส่วนตัวนี้ไม่ตรงกับโพล จึงไม่แสดงอะไรและไม่ได้ลงนามอะไร โหลดหน้านี้ใหม่หรือใช้บริการลงคะแนนอื่น",
-    "noKey": "อุปกรณ์นี้ไม่มีวลีกู้คืนของกระเป๋านี้ จึงลงนามไม่ได้ กู้คืนกระเป๋าด้วยวลีของกระเป๋าเพื่อทำรายการนี้"
+    "noKey": "อุปกรณ์นี้ไม่มีวลีกู้คืนของกระเป๋านี้ จึงลงนามไม่ได้ กู้คืนกระเป๋าด้วยวลีของกระเป๋าเพื่อทำรายการนี้",
+    "feeTooHigh": "บริการกระเป๋าขอค่าธรรมเนียมสูงกว่าที่โหวตอนุญาต ไม่ได้ลงนามสิ่งใด"
   },
   "biometricPrompt": {
     "enableTitle": "เปิดการปลดล็อกด้วยลายนิ้วมือ",

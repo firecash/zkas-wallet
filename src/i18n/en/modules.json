@@ -187,7 +187,10 @@
     "backupNewer": "This backup was written by a newer wallet. Update the app first.",
     "backupPassphrase": "Wrong passphrase for this backup file.",
     "backupNoSeed": "The backup opened but holds no valid wallet key.",
-    "browserNoWorker": "This device cannot build a private vote: its browser has no WebAssembly worker."
+    "browserNoWorker": "This device cannot build a private vote: its browser has no WebAssembly worker.",
+    "voteSlow": "The vote took too long to prepare. Try again in a moment.",
+    "voteStopped": "The wallet was stopped or switched before the vote was finished. Try again.",
+    "browserNotAnswering": "The wallet in this browser is not answering. Reload the page."
   },
   "tray": {
     "open": "Open ZKas Wallet",

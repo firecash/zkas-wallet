@@ -4,6 +4,7 @@ import { knownWalletTokens } from "../walletstate";
 import { Check, Clipboard, Download, Pause, Play, Search, WrapText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ServiceLog } from "../desktop-services";
+import { formatAmount, formatDate } from "../i18n";
 
 type Props = {
   logs: ServiceLog[];
@@ -100,13 +101,13 @@ export function ServiceLogs({ logs, onClear, preferredService }: Props) {
         {visible.length === 0 ? <div className="service-log-empty">{t("serviceLogs.noMatching")}</div> : visible.map((line, index) => {
           const level = severity(line);
           return <div key={`${line.at_unix_ms}-${index}`} className={`service-log-line ${level}`}>
-            <time>{new Date(line.at_unix_ms).toLocaleTimeString()}</time>
+            <time>{formatDate(line.at_unix_ms, { timeStyle: "medium" })}</time>
             <b>{line.service}</b>
             <span>{line.line}</span>
           </div>;
         })}
       </div>
-      <div className="service-console-foot"><span>{t("serviceLogs.lines", { n: visible.length.toLocaleString() })}</span><span>{follow ? t("serviceLogs.followingNewest") : t("serviceLogs.paused")}</span></div>
+      <div className="service-console-foot"><span>{t("serviceLogs.lines", { n: formatAmount(visible.length) })}</span><span>{follow ? t("serviceLogs.followingNewest") : t("serviceLogs.paused")}</span></div>
     </div>
   );
 }

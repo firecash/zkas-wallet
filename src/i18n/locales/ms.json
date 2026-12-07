@@ -1236,7 +1236,7 @@
   "networkGlobe": {
     "ambientCommitment": "komitmen nota ⊕ #{{blue}}",
     "ambientCommitmentBare": "komitmen syiling ⊕",
-    "ambientAnchor": "sinsemilla · anchor",
+    "ambientAnchor": "sinsemilla · sauh",
     "ambientWork": "kHeavyHash · kerja langsung",
     "ambientRelay": "geganti transaksi peribadi",
     "ambientSealed": "{{txs}} pembayaran · jumlah dimeterai",
@@ -2239,7 +2239,10 @@
     "backupNewer": "Sandaran ini dibuat oleh versi dompet yang lebih baharu. Kemas kini aplikasi dahulu.",
     "backupPassphrase": "Frasa laluan salah untuk fail sandaran ini.",
     "backupNoSeed": "Sandaran dibuka tetapi tiada kunci dompet yang sah.",
-    "browserNoWorker": "Peranti ini tidak dapat membina undian peribadi: pelayarnya tiada WebAssembly worker."
+    "browserNoWorker": "Peranti ini tidak dapat membina undian peribadi: pelayarnya tiada WebAssembly worker.",
+    "voteSlow": "Undi mengambil masa terlalu lama untuk disediakan. Cuba lagi sebentar nanti.",
+    "voteStopped": "Dompet dihentikan atau ditukar sebelum undi selesai. Cuba lagi.",
+    "browserNotAnswering": "Dompet dalam pelayar ini tidak memberi respons. Muat semula halaman."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
@@ -2673,6 +2676,9 @@
       "rk-stratum": "Jambatan untuk pelombong anda sendiri",
       "zkas-pool": "Pool perlombongan ZKas",
       "zkas-stream": "Perlombongan komuniti"
+    },
+    "rowName": {
+      "earnings-calculator": "Kalkulator pendapatan"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "Jumlah pendaftaran berbeza daripada yang ditunjukkan, jadi tiada apa-apa dihantar. Muat semula halaman.",
     "transferOther": "Pemindahan kuasa mengundi dibina untuk senarai pengundi lain, jadi tiada apa-apa dihantar. Muat semula halaman.",
     "poolMismatch": "Rekod perkhidmatan undian untuk undian peribadi ini tidak sepadan dengan undian itu, jadi tiada apa-apa ditunjukkan dan tiada apa-apa ditandatangani. Muat semula halaman atau gunakan perkhidmatan undian lain.",
-    "noKey": "Peranti ini tidak menyimpan frasa pemulihan dompet ini, jadi ia tidak boleh menandatangan. Pulihkan dompet dengan frasanya untuk melakukan ini."
+    "noKey": "Peranti ini tidak menyimpan frasa pemulihan dompet ini, jadi ia tidak boleh menandatangan. Pulihkan dompet dengan frasanya untuk melakukan ini.",
+    "feeTooHigh": "Perkhidmatan dompet meminta yuran lebih tinggi daripada had untuk undi. Tiada apa-apa ditandatangani."
   },
   "biometricPrompt": {
     "enableTitle": "Hidupkan buka kunci cap jari",

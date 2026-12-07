@@ -1775,7 +1775,7 @@
     "noPublic": "Sin saldo ni historial público",
     "noPublicNote": "Las direcciones ZKAS no tienen páginas públicas en el explorador. Solo la clave de solo lectura del titular puede encontrar monedas recibidas, montos e historial de pagos.",
     "network": "Red",
-    "mainnet": "ZKAS mainnet",
+    "mainnet": "Red principal de ZKAS",
     "privacy": "Privacidad",
     "mandatory": "Obligatorio"
   },
@@ -2256,7 +2256,10 @@
     "backupNewer": "Esta copia la creó una versión más nueva de la billetera. Actualiza la app primero.",
     "backupPassphrase": "La frase de contraseña de esta copia no es correcta.",
     "backupNoSeed": "La copia se abrió, pero no contiene una clave de billetera válida.",
-    "browserNoWorker": "Este dispositivo no puede crear un voto privado: su navegador no tiene WebAssembly worker."
+    "browserNoWorker": "Este dispositivo no puede crear un voto privado: su navegador no tiene WebAssembly worker.",
+    "voteSlow": "El voto tardó demasiado en prepararse. Inténtalo de nuevo en un momento.",
+    "voteStopped": "La billetera se detuvo o se cambió antes de terminar el voto. Inténtalo de nuevo.",
+    "browserNotAnswering": "La billetera de este navegador no responde. Recarga la página."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",
@@ -2710,6 +2713,9 @@
       "rk-stratum": "Puente para tus propios mineros",
       "zkas-pool": "El pool de minería de ZKas",
       "zkas-stream": "Minería comunitaria"
+    },
+    "rowName": {
+      "earnings-calculator": "Calculadora de ganancias"
     }
   },
   "topNotice": {
@@ -2941,7 +2947,8 @@
     "registrationWeight": "La cantidad del registro no coincide con la mostrada, así que no se envió nada. Recarga la página.",
     "transferOther": "La transferencia de poder de voto se creó para otro padrón de votantes, así que no se envió nada. Recarga la página.",
     "poolMismatch": "Los datos del servicio de votación para esta encuesta privada no coinciden con la encuesta, así que no se muestra nada y no se firmó nada. Recarga la página o usa otro servicio de votación.",
-    "noKey": "Este dispositivo no tiene la frase de recuperación de esta billetera, así que no puede firmar. Restaura la billetera con su frase para hacerlo."
+    "noKey": "Este dispositivo no tiene la frase de recuperación de esta billetera, así que no puede firmar. Restaura la billetera con su frase para hacerlo.",
+    "feeTooHigh": "El servicio de la billetera pidió una comisión mayor de la que puede costar un voto. No se firmó nada."
   },
   "biometricPrompt": {
     "enableTitle": "Activar el desbloqueo con huella",

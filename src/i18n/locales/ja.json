@@ -1009,7 +1009,7 @@
     "desktop": "デスクトップ",
     "web": "Web",
     "line": "ZKas Wallet {{version}} · {{platform}}",
-    "lineBuilt": "ZKas Wallet {{version}} · {{platform}} · built {{built}} UTC"
+    "lineBuilt": "ZKas Wallet {{version}} · {{platform}} · ビルド {{built}} UTC"
   },
   "timing": {
     "anyMoment": "まもなく",
@@ -2239,7 +2239,10 @@
     "backupNewer": "このバックアップは新しいバージョンのウォレットで作成されました。先にアプリを更新してください。",
     "backupPassphrase": "このバックアップファイルのパスフレーズが違います。",
     "backupNoSeed": "バックアップは開けましたが、有効なウォレットの鍵が含まれていません。",
-    "browserNoWorker": "この端末では非公開の投票を作成できません。ブラウザに WebAssembly worker がありません。"
+    "browserNoWorker": "この端末では非公開の投票を作成できません。ブラウザに WebAssembly worker がありません。",
+    "voteSlow": "投票の準備に時間がかかりすぎました。少ししてからもう一度お試しください。",
+    "voteStopped": "投票が完了する前にウォレットが停止または切り替えられました。もう一度お試しください。",
+    "browserNotAnswering": "このブラウザのウォレットが応答していません。ページを再読み込みしてください。"
   },
   "tray": {
     "open": "ZKas Walletを開く",
@@ -2673,6 +2676,9 @@
       "rk-stratum": "自分のマイナー用ブリッジ",
       "zkas-pool": "ZKas のマイニングプール",
       "zkas-stream": "コミュニティマイニング"
+    },
+    "rowName": {
+      "earnings-calculator": "収益計算ツール"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "登録の金額が表示された額と異なるため、何も送信していません。ページを再読み込みしてください。",
     "transferOther": "投票権の移転が別の有権者名簿用に作成されたため、何も送信していません。ページを再読み込みしてください。",
     "poolMismatch": "この非公開投票について投票サービスが持つ記録が投票と一致しないため、何も表示せず、何も署名していません。ページを再読み込みするか、別の投票サービスを使ってください。",
-    "noKey": "この端末はこのウォレットのリカバリーフレーズを保持していないため、署名できません。これを行うには、フレーズでウォレットを復元してください。"
+    "noKey": "この端末はこのウォレットのリカバリーフレーズを保持していないため、署名できません。これを行うには、フレーズでウォレットを復元してください。",
+    "feeTooHigh": "ウォレットサービスが投票の上限を超える手数料を求めました。何も署名していません。"
   },
   "biometricPrompt": {
     "enableTitle": "指紋でのロック解除をオンにする",

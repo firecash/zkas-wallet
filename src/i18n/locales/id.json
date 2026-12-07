@@ -241,7 +241,7 @@
   },
   "debugLogsCard": {
     "title": "Log debug",
-    "verbose": "Verbose",
+    "verbose": "Terperinci",
     "normal": "Normal",
     "verboseLabel": "Log engine verbose",
     "verboseHint": "Detail lebih dari engine perangkat. Aktifkan saat dompet macet dibuka atau kirim gagal, lalu Tampilkan log engine.",
@@ -2239,7 +2239,10 @@
     "backupNewer": "Cadangan ini dibuat oleh versi dompet yang lebih baru. Perbarui aplikasi dulu.",
     "backupPassphrase": "Frasa sandi untuk berkas cadangan ini salah.",
     "backupNoSeed": "Cadangan terbuka, tetapi tidak berisi kunci dompet yang valid.",
-    "browserNoWorker": "Perangkat ini tidak bisa membuat suara privat: browsernya tidak punya WebAssembly worker."
+    "browserNoWorker": "Perangkat ini tidak bisa membuat suara privat: browsernya tidak punya WebAssembly worker.",
+    "voteSlow": "Suara terlalu lama disiapkan. Coba lagi sebentar lagi.",
+    "voteStopped": "Dompet dihentikan atau diganti sebelum suara selesai. Coba lagi.",
+    "browserNotAnswering": "Dompet di browser ini tidak merespons. Muat ulang halaman."
   },
   "tray": {
     "open": "Buka ZKas Wallet",
@@ -2673,6 +2676,9 @@
       "rk-stratum": "Jembatan untuk penambang Anda sendiri",
       "zkas-pool": "Pool penambangan ZKas",
       "zkas-stream": "Penambangan komunitas"
+    },
+    "rowName": {
+      "earnings-calculator": "Kalkulator penghasilan"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "Jumlah pendaftaran berbeda dari yang ditampilkan, jadi tidak ada yang dikirim. Muat ulang halaman.",
     "transferOther": "Pengalihan hak suara dibuat untuk daftar pemilih lain, jadi tidak ada yang dikirim. Muat ulang halaman.",
     "poolMismatch": "Catatan layanan voting untuk pemungutan suara privat ini tidak cocok dengan pemungutan suaranya, jadi tidak ada yang ditampilkan dan tidak ada yang ditandatangani. Muat ulang halaman atau gunakan layanan voting lain.",
-    "noKey": "Perangkat ini tidak menyimpan frasa pemulihan dompet ini, jadi tidak dapat menandatangani. Pulihkan dompet dengan frasanya untuk melakukan ini."
+    "noKey": "Perangkat ini tidak menyimpan frasa pemulihan dompet ini, jadi tidak dapat menandatangani. Pulihkan dompet dengan frasanya untuk melakukan ini.",
+    "feeTooHigh": "Layanan dompet meminta biaya lebih tinggi dari batas untuk suara. Tidak ada yang ditandatangani."
   },
   "biometricPrompt": {
     "enableTitle": "Aktifkan buka dengan sidik jari",

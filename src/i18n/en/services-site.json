@@ -149,6 +149,9 @@
       "earnings-calculator": "zkas-mining.web.app"
     },
     "listPrompt": "Run a service for ZKas?",
-    "listLabel": "Get listed"
+    "listLabel": "Get listed",
+    "rowName": {
+      "earnings-calculator": "Earnings calculator"
+    }
   }
 }

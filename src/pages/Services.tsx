@@ -70,10 +70,13 @@ function Card({ card }: { card: ServiceCard }) {
           {card.rows.map((row) => {
             const rl = logoUrl(row.logo);
             const rowKey = `row.${row.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+            // Row names are services' own names, except a plain description standing in for one
+            // ("Earnings calculator"), which has a `rowName.` translation.
+            const nameKey = `rowName.${rowKey.slice(4)}`;
             return (
               <a key={row.href + row.name} className="service-row" href={href(row.href)} target="_blank" rel="noreferrer">
                 {rl ? <img src={rl} alt="" width={30} height={30} /> : <span className="service-row-dot" aria-hidden="true" />}
-                <span><b>{row.name}</b>{row.sub && <small>{siteText(rowKey, row.sub)}</small>}</span>
+                <span><b>{siteText(nameKey, row.name)}</b>{row.sub && <small>{siteText(rowKey, row.sub)}</small>}</span>
                 <ArrowUpRight className="service-row-go" size={16} aria-hidden="true" />
               </a>
             );

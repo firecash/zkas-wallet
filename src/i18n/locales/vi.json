@@ -2239,7 +2239,10 @@
     "backupNewer": "Bản sao lưu này được tạo bởi phiên bản ví mới hơn. Hãy cập nhật ứng dụng trước.",
     "backupPassphrase": "Cụm mật khẩu cho tệp sao lưu này không đúng.",
     "backupNoSeed": "Đã mở bản sao lưu nhưng không có khóa ví hợp lệ.",
-    "browserNoWorker": "Thiết bị này không thể tạo phiếu bầu riêng tư: trình duyệt không có WebAssembly worker."
+    "browserNoWorker": "Thiết bị này không thể tạo phiếu bầu riêng tư: trình duyệt không có WebAssembly worker.",
+    "voteSlow": "Chuẩn bị phiếu bầu mất quá nhiều thời gian. Hãy thử lại sau giây lát.",
+    "voteStopped": "Ví đã bị dừng hoặc chuyển trước khi bỏ phiếu xong. Hãy thử lại.",
+    "browserNotAnswering": "Ví trong trình duyệt này không phản hồi. Hãy tải lại trang."
   },
   "tray": {
     "open": "Mở ZKas Wallet",
@@ -2673,6 +2676,9 @@
       "rk-stratum": "Cầu nối cho máy đào của riêng bạn",
       "zkas-pool": "Pool đào ZKas",
       "zkas-stream": "Đào cộng đồng"
+    },
+    "rowName": {
+      "earnings-calculator": "Máy tính thu nhập"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "Số lượng đăng ký khác với số đang hiển thị, nên chưa gửi gì. Hãy tải lại trang.",
     "transferOther": "Việc chuyển quyền bỏ phiếu được tạo cho một danh sách cử tri khác, nên chưa gửi gì. Hãy tải lại trang.",
     "poolMismatch": "Dữ liệu của dịch vụ bỏ phiếu cho cuộc bỏ phiếu riêng tư này không khớp với cuộc bỏ phiếu, nên không có gì được hiển thị và không có gì được ký. Hãy tải lại trang hoặc dùng dịch vụ bỏ phiếu khác.",
-    "noKey": "Thiết bị này không có cụm từ khôi phục của ví, nên không thể ký. Hãy khôi phục ví bằng cụm từ khôi phục để làm việc này."
+    "noKey": "Thiết bị này không có cụm từ khôi phục của ví, nên không thể ký. Hãy khôi phục ví bằng cụm từ khôi phục để làm việc này.",
+    "feeTooHigh": "Dịch vụ ví yêu cầu mức phí cao hơn mức cho phép của một phiếu bầu. Chưa ký gì cả."
   },
   "biometricPrompt": {
     "enableTitle": "Bật mở khóa bằng vân tay",

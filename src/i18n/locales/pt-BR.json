@@ -1724,7 +1724,7 @@
     "noPublic": "Sem saldo ou histórico público",
     "noPublicNote": "Endereços ZKAS não têm páginas públicas no explorador. Só a chave de visualização do titular encontra as moedas recebidas, os valores e o histórico de pagamentos.",
     "network": "Rede",
-    "mainnet": "ZKAS mainnet",
+    "mainnet": "Rede principal ZKAS",
     "privacy": "Privacidade",
     "mandatory": "Obrigatório"
   },
@@ -2256,7 +2256,10 @@
     "backupNewer": "Este backup foi criado por uma versão mais nova da carteira. Atualize o app primeiro.",
     "backupPassphrase": "Frase-senha incorreta para este arquivo de backup.",
     "backupNoSeed": "O backup abriu, mas não contém uma chave de carteira válida.",
-    "browserNoWorker": "Este dispositivo não consegue montar um voto privado: o navegador não tem WebAssembly worker."
+    "browserNoWorker": "Este dispositivo não consegue montar um voto privado: o navegador não tem WebAssembly worker.",
+    "voteSlow": "O voto demorou demais para ser preparado. Tente de novo em instantes.",
+    "voteStopped": "A carteira foi parada ou trocada antes de o voto terminar. Tente de novo.",
+    "browserNotAnswering": "A carteira neste navegador não está respondendo. Recarregue a página."
   },
   "tray": {
     "open": "Abrir ZKas Wallet",
@@ -2710,6 +2713,9 @@
       "rk-stratum": "Ponte para seus próprios mineradores",
       "zkas-pool": "O pool de mineração ZKas",
       "zkas-stream": "Mineração comunitária"
+    },
+    "rowName": {
+      "earnings-calculator": "Calculadora de ganhos"
     }
   },
   "topNotice": {
@@ -2941,7 +2947,8 @@
     "registrationWeight": "O valor do registro é diferente do mostrado, então nada foi enviado. Recarregue a página.",
     "transferOther": "A transferência de poder de voto foi montada para outra lista de eleitores, então nada foi enviado. Recarregue a página.",
     "poolMismatch": "Os registros do serviço de votação para esta votação privada não correspondem à votação, então nada é mostrado e nada foi assinado. Recarregue a página ou use outro serviço de votação.",
-    "noKey": "Este dispositivo não tem a frase de recuperação desta carteira, então não pode assinar. Restaure a carteira com a frase para fazer isso."
+    "noKey": "Este dispositivo não tem a frase de recuperação desta carteira, então não pode assinar. Restaure a carteira com a frase para fazer isso.",
+    "feeTooHigh": "O serviço da carteira pediu uma taxa maior do que um voto pode custar. Nada foi assinado."
   },
   "biometricPrompt": {
     "enableTitle": "Ativar o desbloqueio por digital",

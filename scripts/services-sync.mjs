@@ -138,6 +138,8 @@ function catalogue(doc) {
       k.links.forEach((l, i) => (e[`link${i}`] = l.label));
       site.card[k.id] = e;
       for (const r of k.rows ?? []) if (r.sub) site.row[slug(r.name)] = r.sub;
+      // A row named with plain words ("Earnings calculator") rather than a service's own name.
+      for (const r of k.rows ?? []) if (/\s[a-z]/.test(r.name)) (site.rowName ??= {})[slug(r.name)] = r.name;
     }
   }
   return { servicesSite: site };

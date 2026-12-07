@@ -185,7 +185,7 @@ export function formatDuration(secs: number): string {
  */
 function behindDetail(behind?: number): string {
   return behind && behind > 0
-    ? i18n.t("status.behindDetail", { count: behind, n: behind.toLocaleString() })
+    ? i18n.t("status.behindDetail", { count: behind, n: formatAmount(behind) })
     : i18n.t("status.behindDetailBare");
 }
 

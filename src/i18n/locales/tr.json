@@ -2240,7 +2240,10 @@
     "backupNewer": "Bu yedek daha yeni bir cüzdan sürümüyle oluşturuldu. Önce uygulamayı güncelleyin.",
     "backupPassphrase": "Bu yedek dosyası için parola ifadesi yanlış.",
     "backupNoSeed": "Yedek açıldı ama geçerli bir cüzdan anahtarı içermiyor.",
-    "browserNoWorker": "Bu cihaz gizli oy oluşturamıyor: tarayıcısında WebAssembly worker yok."
+    "browserNoWorker": "Bu cihaz gizli oy oluşturamıyor: tarayıcısında WebAssembly worker yok.",
+    "voteSlow": "Oyun hazırlanması çok uzun sürdü. Birazdan tekrar deneyin.",
+    "voteStopped": "Oy tamamlanmadan cüzdan durduruldu veya değiştirildi. Tekrar deneyin.",
+    "browserNotAnswering": "Bu tarayıcıdaki cüzdan yanıt vermiyor. Sayfayı yeniden yükleyin."
   },
   "tray": {
     "open": "ZKas Wallet'ı aç",
@@ -2684,6 +2687,9 @@
       "rk-stratum": "Kendi madencileriniz için köprü",
       "zkas-pool": "ZKas madencilik havuzu",
       "zkas-stream": "Topluluk madenciliği"
+    },
+    "rowName": {
+      "earnings-calculator": "Kazanç hesaplayıcı"
     }
   },
   "topNotice": {
@@ -2915,7 +2921,8 @@
     "registrationWeight": "Kaydın tutarı gösterilenden farklı, bu yüzden hiçbir şey gönderilmedi. Sayfayı yeniden yükleyin.",
     "transferOther": "Oy gücü devri başka bir seçmen kütüğü için oluşturuldu, bu yüzden hiçbir şey gönderilmedi. Sayfayı yeniden yükleyin.",
     "poolMismatch": "Oylama hizmetinin bu özel oylamaya ait kayıtları oylamayla uyuşmuyor, bu yüzden hiçbir şey gösterilmiyor ve hiçbir şey imzalanmadı. Sayfayı yeniden yükleyin veya başka bir oylama hizmeti kullanın.",
-    "noKey": "Bu cihazda bu cüzdanın kurtarma ifadesi yok, bu yüzden imzalayamaz. Bunu yapmak için cüzdanı kurtarma ifadesiyle geri yükleyin."
+    "noKey": "Bu cihazda bu cüzdanın kurtarma ifadesi yok, bu yüzden imzalayamaz. Bunu yapmak için cüzdanı kurtarma ifadesiyle geri yükleyin.",
+    "feeTooHigh": "Cüzdan hizmeti, bir oyun izin verilen ücretinden yüksek bir ücret istedi. Hiçbir şey imzalanmadı."
   },
   "biometricPrompt": {
     "enableTitle": "Parmak iziyle kilit açmayı aç",

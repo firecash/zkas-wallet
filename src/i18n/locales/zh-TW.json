@@ -2239,7 +2239,10 @@
     "backupNewer": "此備份由較新版本的錢包產生。請先更新應用程式。",
     "backupPassphrase": "此備份檔案的密碼短語錯誤。",
     "backupNoSeed": "備份已開啟，但其中沒有有效的錢包金鑰。",
-    "browserNoWorker": "此裝置無法產生私密投票：其瀏覽器沒有 WebAssembly worker。"
+    "browserNoWorker": "此裝置無法產生私密投票：其瀏覽器沒有 WebAssembly worker。",
+    "voteSlow": "投票準備時間過長。請稍後再試。",
+    "voteStopped": "投票完成前錢包被停止或切換。請再試一次。",
+    "browserNotAnswering": "此瀏覽器中的錢包沒有回應。請重新載入頁面。"
   },
   "tray": {
     "open": "開啟 ZKas Wallet",
@@ -2673,6 +2676,9 @@
       "rk-stratum": "為你自己的礦機提供橋接",
       "zkas-pool": "ZKas 礦池",
       "zkas-stream": "社群挖礦"
+    },
+    "rowName": {
+      "earnings-calculator": "收益計算器"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "登記數額與顯示的不同，因此未送出任何內容。請重新載入頁面。",
     "transferOther": "投票權重的轉讓是為另一個投票名冊產生的，因此未送出任何內容。請重新載入頁面。",
     "poolMismatch": "投票服務中此私密投票的紀錄與投票不符，因此未顯示任何內容，也未簽署任何內容。請重新載入頁面或改用其他投票服務。",
-    "noKey": "此裝置沒有此錢包的助記詞，因此無法簽署。請用助記詞復原錢包後再操作。"
+    "noKey": "此裝置沒有此錢包的助記詞，因此無法簽署。請用助記詞復原錢包後再操作。",
+    "feeTooHigh": "錢包服務要求的手續費高於投票允許的上限。未簽署任何內容。"
   },
   "biometricPrompt": {
     "enableTitle": "開啟指紋解鎖",

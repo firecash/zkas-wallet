@@ -44,6 +44,10 @@ export function serverText(raw: string): string | null {
   if (m.includes("no settled coin of this wallet covers")) return i18n.t("serverError.feeNotSettled");
   if (m.includes("rejected transaction") || m.includes("network refused the payment") || m.includes("would not accept this payment")) return i18n.t("serverError.refused");
   // The in-browser wallet's messages: its worker has no translations, so they are said here.
+  // A vote, before the payment wording below catches "took too long" and "stopped or switched".
+  if (m.includes("vote took too long to prepare")) return i18n.t("serverError.voteSlow");
+  if (m.includes("before the vote was finished") || m === "the wallet in this browser was stopped") return i18n.t("serverError.voteStopped");
+  if (m.includes("the wallet in this browser is not running") || m.includes("the wallet in this browser did not answer")) return i18n.t("serverError.browserNotAnswering");
   if (m.includes("still starting in this browser")) return i18n.t("serverError.browserStarting");
   if (m.includes("took too long to prepare in this browser")) return i18n.t("serverError.browserSlow");
   if (m.includes("was stopped or switched before the payment was sent")) return i18n.t("serverError.browserStopped");
@@ -95,5 +99,6 @@ const VOTE_ERRORS: [string, () => string][] = [
   ["the registration's weight differs from the amount shown", () => i18n.t("voteError.registrationWeight")],
   ["the transfer was built for another roll", () => i18n.t("voteError.transferOther")],
   ["pool records do not lead to the poll's pool root", () => i18n.t("voteError.poolMismatch")],
+  ["asked for a larger fee than this wallet signs for a vote", () => i18n.t("voteError.feeTooHigh")],
   ["seed_required", () => i18n.t("voteError.noKey")],
 ];

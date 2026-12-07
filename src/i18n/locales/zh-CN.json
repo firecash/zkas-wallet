@@ -1225,17 +1225,17 @@
   },
   "networkGlobe": {
     "ambientCommitment": "币承诺 ⊕ #{{blue}}",
-    "ambientCommitmentBare": "note commitment ⊕",
-    "ambientAnchor": "sinsemilla · anchor",
-    "ambientWork": "kHeavyHash · live work",
+    "ambientCommitmentBare": "币承诺 ⊕",
+    "ambientAnchor": "sinsemilla · 锚点",
+    "ambientWork": "kHeavyHash · 实时算力",
     "ambientRelay": "隐私交易中继",
     "ambientSealed": "{{txs}} 笔付款 · 金额已密封",
-    "ambientSealedBare": "amounts sealed",
-    "ambientPeers": "peers: relaying",
+    "ambientSealedBare": "金额已密封",
+    "ambientPeers": "节点：转发中",
     "txInfo_one": "{{count}}个Orchard操作 · halo2证明已验证 · 已中继",
     "txInfo_other": "{{count}}个Orchard操作 · halo2证明已验证 · 已中继",
     "blockTag": "⬢ {{blue}} · {{txs}} 笔付款",
-    "blockInfo": "accepted block"
+    "blockInfo": "已接受区块"
   },
   "exportfile": {
     "shared": "{{filename}} 已就绪，可保存或发送。",
@@ -2239,7 +2239,10 @@
     "backupNewer": "此备份由更新版本的钱包生成。请先更新应用。",
     "backupPassphrase": "此备份文件的密码短语错误。",
     "backupNoSeed": "备份已打开，但其中没有有效的钱包密钥。",
-    "browserNoWorker": "此设备无法生成私密投票：其浏览器没有 WebAssembly worker。"
+    "browserNoWorker": "此设备无法生成私密投票：其浏览器没有 WebAssembly worker。",
+    "voteSlow": "投票准备时间过长。请稍后重试。",
+    "voteStopped": "投票完成前钱包被停止或切换。请重试。",
+    "browserNotAnswering": "此浏览器中的钱包没有响应。请重新加载页面。"
   },
   "tray": {
     "open": "打开 ZKas Wallet",
@@ -2673,6 +2676,9 @@
       "rk-stratum": "为你自己的矿机提供桥接",
       "zkas-pool": "ZKas 矿池",
       "zkas-stream": "社区挖矿"
+    },
+    "rowName": {
+      "earnings-calculator": "收益计算器"
     }
   },
   "topNotice": {
@@ -2904,7 +2910,8 @@
     "registrationWeight": "登记数额与显示的不同，因此未发送任何内容。请重新加载页面。",
     "transferOther": "投票权重的转让是为另一个投票名册生成的，因此未发送任何内容。请重新加载页面。",
     "poolMismatch": "投票服务中此私密投票的记录与投票不符，因此未显示任何内容，也未签署任何内容。请重新加载页面或使用其他投票服务。",
-    "noKey": "此设备没有此钱包的助记词，因此无法签名。请用助记词恢复钱包后再操作。"
+    "noKey": "此设备没有此钱包的助记词，因此无法签名。请用助记词恢复钱包后再操作。",
+    "feeTooHigh": "钱包服务要求的手续费高于投票允许的上限。未签署任何内容。"
   },
   "biometricPrompt": {
     "enableTitle": "开启指纹解锁",

@@ -761,6 +761,7 @@
     "registrationWeight": "The registration's amount differs from the one shown, so nothing was sent. Reload the page.",
     "transferOther": "The transfer of voting power was built for another voter roll, so nothing was sent. Reload the page.",
     "poolMismatch": "The vote service's records for this private poll do not match the poll, so nothing is shown and nothing was signed. Reload the page or use another vote service.",
-    "noKey": "This device does not hold this wallet's recovery phrase, so it cannot sign. Restore the wallet with its phrase to do this."
+    "noKey": "This device does not hold this wallet's recovery phrase, so it cannot sign. Restore the wallet with its phrase to do this.",
+    "feeTooHigh": "The wallet service asked for a higher fee than a vote may cost. Nothing was signed."
   }
 }

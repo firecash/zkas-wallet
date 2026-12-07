@@ -2256,7 +2256,10 @@
     "backupNewer": "Questo backup è stato creato da una versione più recente del wallet. Aggiorna prima l’app.",
     "backupPassphrase": "Passphrase errata per questo file di backup.",
     "backupNoSeed": "Il backup si è aperto ma non contiene una chiave di wallet valida.",
-    "browserNoWorker": "Questo dispositivo non può preparare un voto privato: il browser non ha un worker WebAssembly."
+    "browserNoWorker": "Questo dispositivo non può preparare un voto privato: il browser non ha un worker WebAssembly.",
+    "voteSlow": "Il voto ha richiesto troppo tempo per essere preparato. Riprova tra poco.",
+    "voteStopped": "Il portafoglio è stato fermato o cambiato prima che il voto fosse finito. Riprova.",
+    "browserNotAnswering": "Il portafoglio in questo browser non risponde. Ricarica la pagina."
   },
   "tray": {
     "open": "Apri ZKas Wallet",
@@ -2710,6 +2713,9 @@
       "rk-stratum": "Bridge per i tuoi miner",
       "zkas-pool": "Il pool di mining ZKas",
       "zkas-stream": "Mining della comunità"
+    },
+    "rowName": {
+      "earnings-calculator": "Calcolatore di guadagni"
     }
   },
   "topNotice": {
@@ -2941,7 +2947,8 @@
     "registrationWeight": "L'importo dell'iscrizione è diverso da quello mostrato, quindi non è stato inviato nulla. Ricarica la pagina.",
     "transferOther": "Il trasferimento del potere di voto è stato costruito per un'altra lista elettorale, quindi non è stato inviato nulla. Ricarica la pagina.",
     "poolMismatch": "I dati del servizio di voto per questa votazione privata non corrispondono alla votazione, quindi non viene mostrato nulla e non è stato firmato nulla. Ricarica la pagina o usa un altro servizio di voto.",
-    "noKey": "Questo dispositivo non contiene la frase di recupero di questo portafoglio, quindi non può firmare. Ripristina il portafoglio con la sua frase per farlo."
+    "noKey": "Questo dispositivo non contiene la frase di recupero di questo portafoglio, quindi non può firmare. Ripristina il portafoglio con la sua frase per farlo.",
+    "feeTooHigh": "Il servizio del portafoglio ha chiesto una commissione più alta di quella ammessa per un voto. Non è stato firmato nulla."
   },
   "biometricPrompt": {
     "enableTitle": "Attiva lo sblocco con l'impronta",
