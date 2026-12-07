@@ -72,7 +72,8 @@
     "searchAria": "결제 검색",
     "votesCount_other": "투표 · {{count}}",
     "showEverything": "모두 보기",
-    "waitsForConnection": "지갑이 다시 연결되면 거래 내역이 여기에 표시됩니다."
+    "waitsForConnection": "지갑이 다시 연결되면 거래 내역이 여기에 표시됩니다.",
+    "arrivingRowBehind": "입금 중 · {{amount}} ZKAS. 지갑이 따라잡으면 여기에 표시"
   },
   "send": {
     "scanAria": "QR 스캔",
@@ -1135,7 +1136,10 @@
     "technical": "기술 세부 정보",
     "offlineFull": "연결이 없습니다. 코인은 네트워크에 있으며 아무것도 잃지 않습니다. 지갑이 자동으로 다시 연결됩니다.",
     "serviceDownFull": "{{where}}에서 응답이 없습니다. 코인은 안전합니다. 다시 시도하거나 지갑 실행 위치를 변경하세요.",
-    "hostedReading": "지갑 서비스가 대신 네트워크를 읽고 있습니다."
+    "hostedReading": "지갑 서비스가 대신 네트워크를 읽고 있습니다.",
+    "lineNodeSlow": "노드가 느립니다. 코인은 안전합니다.",
+    "rowArrivingBehind": "지갑이 따라잡은 뒤 약 10분 후 사용 가능합니다.",
+    "nodeSlowFull": "이 지갑이 읽는 노드가 몇 분째 너무 느리게 응답해 잔액이 뒤처져 있을 수 있습니다. 코인은 네트워크에서 안전합니다. 지갑은 스스로 계속 시도합니다. 지갑이 실행되는 위치나 노드를 바꾸면 도움이 될 수 있습니다."
   },
   "desktopServices": {
     "desktopOnly": "이 기능은 데스크톱 앱에서 사용 가능합니다."

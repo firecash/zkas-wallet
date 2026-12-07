@@ -87,6 +87,7 @@
     "lineGettingReady": "Getting ready to pay · {{pct}}",
     "lineOffline": "Offline. Your coins are safe.",
     "lineNotUpdating": "Not updating. Your coins are safe.",
+    "lineNodeSlow": "The node is slow. Your coins are safe.",
     "lineArriving": "{{amount}} ZKAS arriving",
     "lineArrivingEta": "{{amount}} ZKAS arriving · ready in {{eta}}",
     "retry": "Retry",
@@ -94,6 +95,7 @@
     "rowReady": "Ready to spend",
     "rowArriving": "Arriving",
     "rowArrivingHint": "Spendable in about 10 minutes.",
+    "rowArrivingBehind": "Spendable about 10 minutes after the wallet has caught up.",
     "rowOnWay": "Sent, on its way",
     "rowCoins": "Coins",
     "rowRunsOn": "Runs on",
@@ -101,6 +103,7 @@
     "technical": "Technical details",
     "offlineFull": "No connection. Your coins are on the network and nothing is lost. The wallet reconnects by itself.",
     "serviceDownFull": "{{where}} did not answer. Your coins are safe. Try again, or change where your wallet runs.",
+    "nodeSlowFull": "The node this wallet reads from has answered too slowly for a few minutes, so your balance may be behind. Your coins are safe on the network. The wallet keeps trying by itself. Changing where your wallet runs, or its node, can help.",
     "hostedReading": "The wallet service is reading the network for you."
   },
   "desktopServices": {

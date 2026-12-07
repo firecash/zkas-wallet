@@ -212,7 +212,8 @@
     "searchAria": "搜索付款",
     "votesCount_other": "投票 · {{count}}",
     "showEverything": "显示全部",
-    "waitsForConnection": "钱包重新连接后，历史记录将显示在这里。"
+    "waitsForConnection": "钱包重新连接后，历史记录将显示在这里。",
+    "arrivingRowBehind": "到账中 · {{amount}} ZKAS。钱包追上进度后显示在此"
   },
   "vaultSetting": {
     "title": "安全与备份",
@@ -1169,7 +1170,10 @@
     "technical": "技术详情",
     "offlineFull": "无网络连接。你的币在网络上，不会丢失。钱包会自动重新连接。",
     "serviceDownFull": "{{where}} 没有响应。你的币是安全的。请重试，或更改钱包的运行位置。",
-    "hostedReading": "钱包服务正在为你读取网络数据。"
+    "hostedReading": "钱包服务正在为你读取网络数据。",
+    "lineNodeSlow": "节点较慢。你的币是安全的。",
+    "rowArrivingBehind": "钱包追上进度后约 10 分钟可花费。",
+    "nodeSlowFull": "此钱包读取数据的节点已有几分钟响应过慢，因此你的余额可能滞后。你的币在网络上是安全的。钱包会自动继续尝试。更换钱包的运行位置或节点可能会有帮助。"
   },
   "desktopServices": {
     "desktopOnly": "此控件仅在桌面应用可用。"

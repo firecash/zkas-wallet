@@ -37,7 +37,7 @@ import {
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, isValidMnemonic, signLocal, verifyLocal, type Network } from "./signer";
 import { ReservedCoinsError, reservations } from "./reserve";
 import { answerSamePayment, paymentIntent, retryStanding, consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
-import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration } from "./status";
+import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration, daemonNoteIsProblem, isSlowNodeNote, arrivingRowKeys } from "./status";
 import { useZkasPrice, fmtFiat, fiatValue, withApprox, type ZkasPrice } from "./price";
 import { arrivalAmount, ownActivityExplainsRise, quietUntil } from "./arrivals";
 import { feeReserveSompi } from "./fees";
@@ -417,10 +417,18 @@ const CONF_RECENT_RETRY_MS = 60 * 60 * 1000;
 /// active-sync window, so a backgrounded wallet keeps syncing; far above the
 /// 1 s foreground cadence, so a background tab is no longer a request per second.
 const HIDDEN_POLL_MS = 30_000;
-/// How many consecutive polls the on-device engine's node must be unreachable before the
-/// automatic assignment moves to another public node. Deliberately several: a node that
-/// blips should not cost an engine restart, and a restart discards warm page state.
-const NODE_DOWN_POLLS_BEFORE_ROTATE = 6;
+/// How long the on-device engine's node must stay unreachable before the automatic assignment
+/// moves to another public node. A node that blips should not cost an engine restart, and a
+/// restart discards warm page state.
+///
+/// It was six polls, about six seconds. A just-started engine reports no node until it has
+/// connected, which took five seconds on a phone on 7 Dec, and walletd's own reconnect after a
+/// missed health probe takes three 10-second probes. So a move to the phone restarted the engine
+/// on the backup node five seconds after starting it, every time, and the backup was the slow
+/// one. A minute is past both, and still short next to a node that is really gone.
+const NODE_DOWN_ROTATE_MS = 60_000;
+/// How long the daemon must report no node before the wallet says it cannot reach the network.
+const NODE_DOWN_HOLD_MS = 20_000;
 
 function nextConfirmationPoll(tx: LocalTx, confirmations: number | null): number {
   const age = Date.now() - tx.ts;
@@ -800,12 +808,15 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // the "can't reach the wallet service" screen — that unmounts the whole wallet
   // (a half-filled Send form included) and oscillates on a flaky connection.
   const failedPolls = useRef(0);
+  /// When the current run of failed polls began (set on its first failure).
+  const firstFailAt = useRef(0);
   /// When the last poll ran inside the failing-service backoff (see skipPollWhileFailing).
   const lastFailingPoll = useRef(0);
   /// Consecutive polls the on-device engine's node has been unreachable. Sustained, not
   /// instantaneous: a node blips, and restarting the engine on every blip costs more
   /// than the blip does.
-  const nodeDownPolls = useRef(0);
+  /** Since when the on-device engine has reported no node (0 while it has one). */
+  const nodeLostSince = useRef(0);
   // Guards a single in-flight self-heal restart of the on-device engine, so a
   // failure streak triggers at most one restart at a time (not one per second).
   const engineHealing = useRef(false);
@@ -964,11 +975,15 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         // receiving is unaffected. The only thing genuinely unavailable in that state is
         // broadcasting a new payment, which is not what "can't reach the network" says.
         //
-        // Held for the same 6s as `synced`, so a real outage still surfaces and a blip
-        // does not. Reported as the wallet flipping to an error on a daemon that was fine.
+        // Held for NODE_DOWN_HOLD_MS, so a real outage still surfaces and a blip does not.
+        // Reported as the wallet flipping to an error on a daemon that was fine. It was 6 s, the
+        // same as `synced`; a phone engine that has just started (every move to the phone, every
+        // node change) reports no node until it connects, 5 s on 7 Dec and longer on a slow
+        // link, and walletd's own reconnect takes a few seconds more. Each of those put "Not
+        // updating. Your coins are safe." up for a moment.
         if (s.node_connected !== false) nodeDownSince.current = null;
         else if (nodeDownSince.current == null) nodeDownSince.current = now;
-        const nodeDownStable = s.node_connected === false && now - (nodeDownSince.current ?? now) >= 6000;
+        const nodeDownStable = s.node_connected === false && elapsedSince(nodeDownSince.current ?? now, now) >= NODE_DOWN_HOLD_MS;
         const stable = {
           ...s,
           synced: syncedStable,
@@ -1145,9 +1160,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // `rotatePublicNode` answers null when no backup is configured, which is a valid
       // setup — it just cannot be failed away from, and reporting that beats pretending.
       if (embeddedChosen() && !s.node_connected) {
-        nodeDownPolls.current += 1;
-        if (nodeDownPolls.current >= NODE_DOWN_POLLS_BEFORE_ROTATE) {
-          nodeDownPolls.current = 0;
+        if (!nodeLostSince.current) nodeLostSince.current = Date.now();
+        if (elapsedSince(nodeLostSince.current) >= NODE_DOWN_ROTATE_MS) {
+          nodeLostSince.current = 0;
           const next = rotatePublicNode();
           if (next) {
             void (async () => {
@@ -1162,7 +1177,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           }
         }
       } else if (s.node_connected) {
-        nodeDownPolls.current = 0;
+        nodeLostSince.current = 0;
       }
       // Once per wallet per session: make the birthday travel with the wallet.
       // Wallets from before the per-address copy existed have it only under their
@@ -1391,6 +1406,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // resume handler clears the counter and re-ensures the engine on foreground.
       if (typeof document === "undefined" || !document.hidden) {
         failedPolls.current += 1;
+        if (failedPolls.current === 1) firstFailAt.current = Date.now();
         // A heavy on-device send/consolidation blocks the single-process engine, so
         // the 1s status poll times out for the whole ~50s it runs. That is the engine
         // WORKING, not down: don't self-heal (a restart would kill the send in flight)
@@ -1439,7 +1455,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         // or STARTING: a send blocks the in-process engine for ~50s and a cold start
         // fails every poll until the port is up, and in both cases the wallet is
         // working, so a staleness note there would be noise about nothing.
-        if (!busy && !starting && failedPolls.current >= 3) setPollStalled(true);
+        // And at least STALL_AFTER_MS of it: three refusals take three seconds, which is an engine
+        // restarting (a port rebind, an app resume), not a wallet the user cannot see.
+        if (!busy && !starting && failedPolls.current >= 3 && elapsedSince(firstFailAt.current) >= STALL_AFTER_MS) setPollStalled(true);
         const tokenRejected = (error as Error)?.name === "WalletdUnauthorizedError";
         // Never while a payment is being sent. This flip unmounts the Send sheet, and with it
         // everything the screen knew about the payment still going out; a hosted daemon busy
@@ -2015,6 +2033,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
               <History
                 txs={txs}
                 arrivingZkas={pendingInFc(status)}
+                maturingSompi={Number(status?.maturing_sompi ?? 0)}
                 justSent={justSent}
                 synced={!!status?.synced}
                 daaScore={status?.daa_score}
@@ -2924,11 +2943,17 @@ function useElapsedWhile(on: boolean): number | null {
   return secs;
 }
 
-/// A daemon message that describes work in progress rather than a fault. Such a
-/// message must never be rendered as an error — see the call site.
-function isTransientNote(msg: string): boolean {
-  const m = msg.trim();
-  return /[….]{1,3}$/.test(m) && m === m.toLowerCase() && m.length < 40;
+/// How long the status poll must keep failing before the balance is marked as not updating.
+const STALL_AFTER_MS = 15_000;
+
+/// Milliseconds since `value` last changed (0 on the render that sees it change). Read on every
+/// render; the status poll re-renders about once a second, which is all the precision it needs.
+function useSinceChange(value: unknown): number {
+  const seen = useRef<{ value: unknown; at: number }>({ value, at: Date.now() });
+  const now = Date.now();
+  if (!Object.is(seen.current.value, value)) seen.current = { value, at: now };
+  // A clock that stepped back reads as a long time: a stuck wallet is never hidden by it.
+  return elapsedSince(seen.current.at, now);
 }
 
 /// A daemon fault, said in words the person reading it can act on.
@@ -2986,6 +3011,8 @@ function BalanceHero({
   // How long this wallet has been getting ready. The daemon publishes no progress for
   // it, so the honest thing to show is elapsed time — see `status.ts`.
   const warmingSeconds = useElapsedWhile(warming);
+  // How long the scan cursor has stood still: a retrying note is only a problem after a while.
+  const sinceProgress = useSinceChange(status.scanned_blocks);
   // The displayed balance folds in what the CHAIN has already confirmed but the
   // wallet's tree has not ingested yet (the daemon's 0-conf preview of the
   // unsettled window), so a received payment lands here seconds after it is mined.
@@ -3091,7 +3118,10 @@ function BalanceHero({
   const pendingCount = txs.filter((t) => t.pending).length;
   const offline = view.phase === "offline";
   // A daemon fault (not a progress note it happens to put in the same field).
-  const problem = !!status.error && !isTransientNote(status.error);
+  // A fault at once; a note about something the service is already retrying only once the
+  // wallet has stood still for NOT_MOVING_MS (status.ts `daemonNoteKind`).
+  const problem = daemonNoteIsProblem(status.error, sinceProgress);
+  const slowNode = problem && isSlowNodeNote(status.error);
   // The change owed back by our own in-flight send is part of the headline: the
   // daemon already debited the whole input note, so leaving it out reads as the
   // money being gone for the seconds until the send is mined — the "balance goes
@@ -3178,11 +3208,19 @@ function BalanceHero({
   // ONE line says what the wallet is doing. Priority: a problem, then the sync state, then
   // money on its way out, then money arriving, then "Ready".
   type Line = { tone: "ok" | "busy" | "warn"; text: string; right?: string | null; retry?: boolean };
+  // Incoming 0-conf value (mined or in the mempool, not yet in the wallet's own count).
+  const arrivingNow = !changeNotice.shown && inNotice.shown && !ownActivityExplainsRise(txs) ? inNotice.amount : 0;
   const arrivingAmt = changeNotice.shown ? 0 : inNotice.shown && !ownActivityExplainsRise(txs) ? inNotice.amount : arrivingRest > 0.00000001 && !ownActivityExplainsRise(txs) ? arrivingRest : 0;
   const line: Line = (() => {
     if (unreachable) return down === "offline" ? { tone: "warn", text: t("status.lineOffline"), retry: true } : { tone: "warn", text: t("status.lineNotUpdating") };
+    if (slowNode && !offline && !stalled) return { tone: "warn", text: t("status.lineNodeSlow") };
     if (offline || problem || stalled) return { tone: "warn", text: t("status.lineNotUpdating") };
     if (view.phase === "opening") return { tone: "busy", text: view.label };
+    // Money arriving while the wallet catches up: the service previews the newest blocks above its
+    // cursor, so a payment shows the moment it is mined, not when the scan gets there. That is what
+    // the person is waiting for; the scan's progress stays on the right and in the bar.
+    if ((view.phase === "setting-up" || view.phase === "catching-up") && arrivingNow > 0)
+      return { tone: "busy", text: t("status.lineArriving", { amount: noticeAmt(arrivingNow) }), right: pctStr };
     if (view.phase === "setting-up") return { tone: "busy", text: pctStr ? t("status.lineFinding", { pct: pctStr }) : t("status.lineFindingBare"), right: view.eta };
     if (view.phase === "catching-up") return view.canSpend ? { tone: "busy", text: view.label } : { tone: "busy", text: pctStr ? t("status.lineCatchingUp", { pct: pctStr }) : view.label, right: view.eta };
     if (view.phase === "almost-ready") return { tone: "busy", text: pctStr ? t("status.lineGettingReady", { pct: pctStr }) : view.label, right: view.eta };
@@ -3219,7 +3257,9 @@ function BalanceHero({
       : t("status.serviceDownFull", { where: where || t("connectionButton.walletService") })
     : offline
       ? view.detail
-      : problem
+      : slowNode
+        ? t("status.nodeSlowFull")
+        : problem
         ? friendlyDaemonError(status.error ?? "")
         : stalled
           ? t("status.serviceDownFull", { where: where || t("connectionButton.walletService") })
@@ -3325,7 +3365,7 @@ function BalanceHero({
               <div className="detail-row">
                 <dt>
                   {t("status.rowArriving")}
-                  <small>{status.maturing_eta_secs ? formatDuration(status.maturing_eta_secs) : t("status.rowArrivingHint")}</small>
+                  <small>{status.maturing_eta_secs ? formatDuration(status.maturing_eta_secs) : !status.synced && pendingIn > 0 ? t("status.rowArrivingBehind") : t("status.rowArrivingHint")}</small>
                 </dt>
                 <dd className="mono">{t("send.zkasAmount", { amount: noticeAmt(maturing) })}</dd>
               </div>
@@ -8794,12 +8834,13 @@ function sameHistory(a: ChainHistory, b: ChainHistory): boolean {
 /// re-sorted and re-read localStorage per row. Its props are primitives plus
 /// lists whose identity the parent already preserves (`sameTxs`).
 /** A confirmed payment still settling, shown at the top of History until it becomes a row. */
-function ArrivingRow({ amount }: { amount: number }) {
+function ArrivingRow({ amount, behind = false }: { amount: number; behind?: boolean }) {
   const { t } = useTranslation();
+  // A wallet still catching up lists the payment when its scan reaches it, not in a few minutes.
   return (
     <div className="history-arriving appear" role="status">
       <span className="status-dot busy" aria-hidden="true" />
-      <span>{t("history.arrivingRow", { amount: formatAmount(amount) })}</span>
+      <span>{t(behind ? "history.arrivingRowBehind" : "history.arrivingRow", { amount: formatAmount(amount) })}</span>
     </div>
   );
 }
@@ -8811,6 +8852,7 @@ const HISTORY_FMT: HistoryFormat = { confBadge, fmtClock, dayLabel, localTxToRow
 const History = memo(function History({
   txs,
   arrivingZkas = 0,
+  maturingSompi = 0,
   justSent,
   onSendAnother,
   synced,
@@ -8829,6 +8871,9 @@ const History = memo(function History({
   /// Confirmed incoming value still settling (too near the tip to be a history row yet). A paid
   /// wallet said "Nothing yet" for minutes while the balance above already showed the money.
   arrivingZkas?: number;
+  /// Value received but not yet spendable (`status.maturing_sompi`): the newest incoming rows it
+  /// covers say "Arriving" until it matures (status.ts `arrivingRowKeys`).
+  maturingSompi?: number;
 }) {
   // Chain-derived history (mints, receives, and OVK-recovered sends): fetched
   // from the daemon, so it survives a seed restore and shows on every device.
@@ -9099,6 +9144,8 @@ const History = memo(function History({
     },
     [listFilter, needle, lookups],
   );
+  // Received rows not spendable yet, from ALL chain rows (a filter must not change which are).
+  const arrivingKeys = useMemo(() => arrivingRowKeys(allRows, maturingSompi, daaScore ?? 0), [allRows, maturingSompi, daaScore]);
   // These are always SENDS, so they must honour the same filter and search the
   // chain rows do — otherwise a send shows up under "Received".
   const pending = useMemo(() => notYetOnChain.filter(deviceMatches), [notYetOnChain, deviceMatches]);
@@ -9252,7 +9299,7 @@ const History = memo(function History({
         {chain === null && down ? (
           <p className="muted">{t("history.waitsForConnection")}</p>
         ) : arrivingZkas > 0 ? (
-          <ArrivingRow amount={arrivingZkas} />
+          <ArrivingRow amount={arrivingZkas} behind={!synced} />
         ) : chain !== null ? (
           <div className="history-empty">
             {/* Ghost rows: the shape of what will be here. */}
@@ -9281,7 +9328,7 @@ const History = memo(function History({
           ))}
         </div>
       )}
-      {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} />}
+      {arrivingZkas > 0 && <ArrivingRow amount={arrivingZkas} behind={!synced} />}
       {recovering && (
         <p className="muted small" role="status">
           <span className="spin sm" /> {t("history.recovering")}
@@ -9315,6 +9362,7 @@ const History = memo(function History({
           justSent={justSent}
           lookups={lookups}
           fmt={HISTORY_FMT}
+          arriving={arrivingKeys}
           onOpen={setDetail}
         />
       </div>

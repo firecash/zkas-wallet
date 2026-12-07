@@ -72,7 +72,8 @@
     "searchAria": "Cari pembayaran",
     "votesCount_other": "Pemungutan suara · {{count}}",
     "showEverything": "Tampilkan semua",
-    "waitsForConnection": "Riwayat tampil di sini saat dompet terhubung kembali."
+    "waitsForConnection": "Riwayat tampil di sini saat dompet terhubung kembali.",
+    "arrivingRowBehind": "Masuk · {{amount}} ZKAS. Muncul di sini setelah dompet selesai menyusul"
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",
@@ -1135,7 +1136,10 @@
     "technical": "Detail teknis",
     "offlineFull": "Tidak ada koneksi. Koin Anda ada di jaringan dan tidak ada yang hilang. Dompet terhubung kembali sendiri.",
     "serviceDownFull": "{{where}} tidak menjawab. Koin Anda aman. Coba lagi, atau ubah tempat dompet Anda berjalan.",
-    "hostedReading": "Layanan dompet membaca jaringan untuk Anda."
+    "hostedReading": "Layanan dompet membaca jaringan untuk Anda.",
+    "lineNodeSlow": "Node lambat. Koin Anda aman.",
+    "rowArrivingBehind": "Bisa dibelanjakan sekitar 10 menit setelah dompet selesai menyusul.",
+    "nodeSlowFull": "Node yang dibaca dompet ini menjawab terlalu lambat selama beberapa menit, jadi saldo Anda mungkin tertinggal. Koin Anda aman di jaringan. Dompet terus mencoba sendiri. Mengganti tempat dompet Anda berjalan, atau node-nya, bisa membantu."
   },
   "desktopServices": {
     "desktopOnly": "Kontrol ini tersedia di aplikasi desktop."

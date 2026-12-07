@@ -201,7 +201,8 @@
     "searchAria": "搜尋付款",
     "votesCount_other": "投票 · {{count}}",
     "showEverything": "顯示全部",
-    "waitsForConnection": "錢包重新連線後，歷史記錄會顯示在這裡。"
+    "waitsForConnection": "錢包重新連線後，歷史記錄會顯示在這裡。",
+    "arrivingRowBehind": "到帳中 · {{amount}} ZKAS。錢包追上進度後顯示於此"
   },
   "sign": {
     "title": "簽署訊息",
@@ -1127,7 +1128,10 @@
     "technical": "技術細節",
     "offlineFull": "沒有網路連線。你的幣在網路上，不會遺失。錢包會自動重新連線。",
     "serviceDownFull": "{{where}} 沒有回應。你的幣很安全。請重試，或變更錢包的執行位置。",
-    "hostedReading": "錢包服務正在為你讀取網路資料。"
+    "hostedReading": "錢包服務正在為你讀取網路資料。",
+    "lineNodeSlow": "節點較慢。你的幣很安全。",
+    "rowArrivingBehind": "錢包追上進度後約 10 分鐘可花費。",
+    "nodeSlowFull": "此錢包讀取資料的節點已有幾分鐘回應過慢，因此你的餘額可能落後。你的幣在網路上很安全。錢包會自動繼續嘗試。更換錢包的執行位置或節點可能會有幫助。"
   },
   "desktopServices": {
     "desktopOnly": "此功能僅限桌面版應用程式使用。"

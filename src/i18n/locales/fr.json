@@ -75,7 +75,8 @@
     "votesCount_one": "Vote · {{count}}",
     "votesCount_other": "Vote · {{count}}",
     "showEverything": "Tout afficher",
-    "waitsForConnection": "L'historique s'affiche ici quand le portefeuille se reconnecte."
+    "waitsForConnection": "L'historique s'affiche ici quand le portefeuille se reconnecte.",
+    "arrivingRowBehind": "En arrivée · {{amount}} ZKAS. Listé ici quand le portefeuille aura rattrapé son retard"
   },
   "send": {
     "scanAria": "Scanner un QR",
@@ -1147,7 +1148,10 @@
     "technical": "Détails techniques",
     "offlineFull": "Pas de connexion. Vos pièces sont sur le réseau et rien n'est perdu. Le portefeuille se reconnecte tout seul.",
     "serviceDownFull": "{{where}} n'a pas répondu. Vos pièces sont en sécurité. Réessayez, ou changez où tourne votre portefeuille.",
-    "hostedReading": "Le service de portefeuille lit le réseau pour vous."
+    "hostedReading": "Le service de portefeuille lit le réseau pour vous.",
+    "lineNodeSlow": "Le nœud est lent. Vos pièces sont en sécurité.",
+    "rowArrivingBehind": "Disponible environ 10 minutes après que le portefeuille a rattrapé son retard.",
+    "nodeSlowFull": "Le nœud que lit ce portefeuille répond trop lentement depuis quelques minutes, votre solde peut donc être en retard. Vos pièces sont en sécurité sur le réseau. Le portefeuille continue d'essayer tout seul. Changer l'endroit où tourne votre portefeuille, ou son nœud, peut aider."
   },
   "desktopServices": {
     "desktopOnly": "Cette option est disponible dans l'appli de bureau."

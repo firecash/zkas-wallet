@@ -73,7 +73,8 @@
     "votesCount_one": "Stemmen · {{count}}",
     "votesCount_other": "Stemmen · {{count}}",
     "showEverything": "Alles tonen",
-    "waitsForConnection": "De geschiedenis verschijnt hier zodra de wallet weer verbonden is."
+    "waitsForConnection": "De geschiedenis verschijnt hier zodra de wallet weer verbonden is.",
+    "arrivingRowBehind": "Onderweg · {{amount}} ZKAS. Staat hier zodra de wallet is bijgewerkt"
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",
@@ -1170,7 +1171,10 @@
     "technical": "Technische details",
     "offlineFull": "Geen verbinding. Je munten staan op het netwerk en er gaat niets verloren. De wallet verbindt vanzelf opnieuw.",
     "serviceDownFull": "{{where}} gaf geen antwoord. Je munten zijn veilig. Probeer het opnieuw of wijzig waar je wallet draait.",
-    "hostedReading": "De walletservice leest het netwerk voor je."
+    "hostedReading": "De walletservice leest het netwerk voor je.",
+    "lineNodeSlow": "De node is traag. Je munten zijn veilig.",
+    "rowArrivingBehind": "Besteedbaar ongeveer 10 minuten nadat de wallet is bijgewerkt.",
+    "nodeSlowFull": "De node waar deze wallet van leest, antwoordt al een paar minuten te traag, dus je saldo kan achterlopen. Je munten zijn veilig op het netwerk. De wallet blijft het zelf proberen. Een andere plek voor je wallet, of een andere node, kan helpen."
   },
   "desktopServices": {
     "desktopOnly": "Dit onderdeel is beschikbaar in de desktop-app."

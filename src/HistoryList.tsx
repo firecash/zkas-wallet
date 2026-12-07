@@ -69,6 +69,8 @@ interface RowProps {
   voteAddress: string | undefined;
   /** Vote rows only (0 on the others): the revision of the ballot records and poll titles they read. */
   voteRev: number;
+  /** A received or mined row whose coins are not spendable yet. */
+  arriving?: boolean;
   onOpen: (row: HistoryDetailRow) => void;
 }
 
@@ -122,7 +124,7 @@ function VoteBody({ row, address, when }: { row: VoteRow; address: string | unde
 
 /** One History row. Memoised: it renders again only when its own row, the price, the language or the labels change,
  *  and a vote row also when this device's ballot records or poll titles do (`voteRev`, read by the memo's comparison). */
-export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups, fmt, t, voteAddress, onOpen }: RowProps) {
+export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups, fmt, t, voteAddress, arriving = false, onOpen }: RowProps) {
   if (item.t === "device") {
     const tx = item.tx;
     const confs = tx.confs ?? 0;
@@ -165,7 +167,7 @@ export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups
         <span className="tx-title">
           {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? <SentTitle to={r.recipient} lookups={lookups} t={t} /> : t("txDetail.kindReceived")}
         </span>
-        <MetaLine state="" when={when} memo={merge ? null : r.memo} t={t} />
+        <MetaLine state={arriving ? t("status.rowArriving") : ""} when={when} memo={merge ? null : r.memo} t={t} />
         <RowLabel label={lookups.label(r.txid)} />
       </span>
       <AmountCol neg={neg} zkas={zkas} price={price} t={t} />
@@ -195,8 +197,11 @@ export const HistoryList = memo(function HistoryList({
   justSent,
   lookups,
   fmt,
+  arriving,
   onOpen,
 }: {
+  /** Received rows (`txid:kind`) not spendable yet: they say "Arriving" (status.ts `arrivingRowKeys`). */
+  arriving?: Set<string>;
   /** Every row that matches, newest first. */
   rows: HistoryListRow[];
   /** At most this many are shown ("Show all" passes Infinity: then windows of HISTORY_WINDOW). */
@@ -265,6 +270,7 @@ export const HistoryList = memo(function HistoryList({
       t={t}
       voteAddress={voteAddress}
       voteRev={item.t === "chain" && item.row.voteAction ? voteRev : 0}
+      arriving={item.t === "chain" && !!arriving?.has(`${item.row.txid}:${item.row.kind}`)}
       onOpen={onOpen}
     />
   );

@@ -473,3 +473,72 @@ export function walletStatus(s: StatusInput): WalletStatusView {
 /// your own send raises it too, and announcing that as an incoming payment is a claim the
 /// user cannot check. The rule now weighs this device's own outgoing history, which does
 /// not belong in a module about how a wallet's sync state reads.
+
+/// What a note the wallet service put in `status.error` means for the person reading the wallet.
+///
+/// walletd writes two different things into that one field. Some are faults that stop the wallet
+/// until somebody acts ("sync halted", "repoint at an archival node"). Most are a step it is
+/// already taking by itself: a page that timed out ("node is slow to answer; retrying"), a short
+/// reorg ("…; retrying"), a node not yet at the wallet's cursor ("…; waiting"). The app read every
+/// one of them as a fault and said "Not updating. Your coins are safe." on the first 30-second page
+/// timeout, then took it back at the next good pass: seen twice in one session on a phone whose
+/// wallet was in fact catching up (7 Dec).
+///
+/// `retrying` notes are a problem only once the wallet has stopped moving (`NOT_MOVING_MS`).
+export type DaemonNote = "none" | "retrying" | "fault";
+
+export function daemonNoteKind(msg: string | null | undefined): DaemonNote {
+  const m = (msg ?? "").trim().toLowerCase();
+  if (!m) return "none";
+  // Progress notes ("scanning…"): never a fault.
+  if (/[….]{1,3}$/.test(m) && m.length < 40) return "retrying";
+  // A transient node failure on one page; the next pass asks again.
+  if (/^get_shielded_blocks failed/.test(m)) return "retrying";
+  // "…; retrying", "…; waiting", "…; rescanning", "…; resuming from the last checkpoint",
+  // "…; rebuilding from the node": what the service is already doing about it.
+  if (/;\s*(retrying|waiting|rescanning|resuming\b[^;]*|rebuilding\b[^;]*)$/.test(m)) return "retrying";
+  return "fault";
+}
+
+/// How long a wallet with a `retrying` note may stand still before the app calls it stuck. Three
+/// minutes covers several 30-second page timeouts and a node reconnect (three 10-second health
+/// probes), and is short enough that a wallet which really stopped is named within the time a
+/// person waits for a payment to show.
+export const NOT_MOVING_MS = 3 * 60_000;
+
+/// The slow-node note in particular, which has its own plainer wording.
+export function isSlowNodeNote(msg: string | null | undefined): boolean {
+  return /^node is slow/i.test((msg ?? "").trim());
+}
+
+/// Whether the daemon's note should be shown as a problem now: a fault at once, a retrying note
+/// only after the wallet has not moved for `NOT_MOVING_MS`.
+export function daemonNoteIsProblem(msg: string | null | undefined, msSinceProgress: number): boolean {
+  const kind = daemonNoteKind(msg);
+  return kind === "fault" || (kind === "retrying" && msSinceProgress >= NOT_MOVING_MS);
+}
+
+/// History: which incoming rows are still arriving (received, not yet spendable).
+///
+/// The daemon reports how much is still maturing (`maturing_sompi`) but not which notes, and a
+/// coin matures by age, newest last. So the newest received and mined rows are the arriving ones,
+/// as many as the maturing amount covers, and only rows young enough to be maturing at all
+/// (`ARRIVING_ROW_DAA`). Display only: what can be spent is the daemon's `spendable`, never this.
+export const ARRIVING_ROW_DAA = 1_500;
+
+export function arrivingRowKeys(
+  rows: { kind: string; txid: string; daaScore: number; amountSompi: number }[],
+  maturingSompi: number,
+  tipDaa: number,
+): Set<string> {
+  const out = new Set<string>();
+  if (!(maturingSompi > 0) || !(tipDaa > 0)) return out;
+  let left = maturingSompi;
+  const incoming = rows.filter((r) => (r.kind === "received" || r.kind === "coinbase") && r.daaScore > tipDaa - ARRIVING_ROW_DAA).sort((a, b) => b.daaScore - a.daaScore);
+  for (const r of incoming) {
+    if (r.amountSompi > left) break;
+    left -= r.amountSompi;
+    out.add(`${r.txid}:${r.kind}`);
+  }
+  return out;
+}

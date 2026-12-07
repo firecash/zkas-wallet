@@ -44,7 +44,7 @@ function body(path: string, name: string): string | null {
 const SHARED: Array<[string, string[]]> = [
   ["src/lib/statushelpers.ts",
    ["sameTxs", "spendableFc", "maturingFc", "reliablePreFc", "pendingInFc", "pendingOutFc",
-    "snapshotDirty", "visibleDeviceRows", "isTransientNote"]],
+    "snapshotDirty", "visibleDeviceRows"]],
   ["src/lib/utils.ts", ["copyText", "parseAmount", "trimFc"]],
   ["src/hooks/index.ts",
    ["prefersReducedMotion", "useCountUp", "useMinDwell", "useLatch", "useHeldAmount",

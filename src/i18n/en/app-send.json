@@ -190,6 +190,7 @@
     "loadOlder": "Load older transactions",
     "loadingOlder": "Loading…",
     "arrivingRow": "Arriving · {{amount}} ZKAS. Confirmed, listed here in a few minutes",
+    "arrivingRowBehind": "Arriving · {{amount}} ZKAS. Listed here once the wallet has caught up",
     "badgeVote": "Vote",
     "vote": {
       "ballot": "Ballot posted",

@@ -72,7 +72,8 @@
     "searchAria": "Tìm khoản thanh toán",
     "votesCount_other": "Bỏ phiếu · {{count}}",
     "showEverything": "Hiện tất cả",
-    "waitsForConnection": "Lịch sử sẽ hiện ở đây khi ví kết nối lại."
+    "waitsForConnection": "Lịch sử sẽ hiện ở đây khi ví kết nối lại.",
+    "arrivingRowBehind": "Đang đến · {{amount}} ZKAS. Sẽ hiện ở đây khi ví bắt kịp"
   },
   "send": {
     "scanAria": "Quét mã QR",
@@ -1127,7 +1128,10 @@
     "technical": "Chi tiết kỹ thuật",
     "offlineFull": "Không có kết nối. Xu của bạn nằm trên mạng và không mất gì. Ví sẽ tự kết nối lại.",
     "serviceDownFull": "{{where}} không phản hồi. Xu của bạn an toàn. Hãy thử lại hoặc đổi nơi ví chạy.",
-    "hostedReading": "Dịch vụ ví đang đọc mạng giúp bạn."
+    "hostedReading": "Dịch vụ ví đang đọc mạng giúp bạn.",
+    "lineNodeSlow": "Nút chậm. Xu của bạn an toàn.",
+    "rowArrivingBehind": "Chi tiêu được khoảng 10 phút sau khi ví bắt kịp.",
+    "nodeSlowFull": "Nút mà ví này đọc dữ liệu đã phản hồi quá chậm trong vài phút, nên số dư của bạn có thể bị chậm. Xu của bạn an toàn trên mạng. Ví tự tiếp tục thử. Đổi nơi ví chạy, hoặc nút của ví, có thể giúp ích."
   },
   "desktopServices": {
     "desktopOnly": "Tính năng này có sẵn trên ứng dụng máy tính."

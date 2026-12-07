@@ -72,7 +72,8 @@
     "searchAria": "Cari pembayaran",
     "votesCount_other": "Pengundian · {{count}}",
     "showEverything": "Tunjuk semua",
-    "waitsForConnection": "Sejarah dipaparkan di sini apabila dompet bersambung semula."
+    "waitsForConnection": "Sejarah dipaparkan di sini apabila dompet bersambung semula.",
+    "arrivingRowBehind": "Sedang masuk · {{amount}} ZKAS. Dipaparkan di sini selepas dompet selesai mengejar"
   },
   "vaultSetting": {
     "title": "Keselamatan & sandaran",
@@ -1135,7 +1136,10 @@
     "technical": "Butiran teknikal",
     "offlineFull": "Tiada sambungan. Syiling anda ada dalam rangkaian dan tiada apa yang hilang. Dompet bersambung semula sendiri.",
     "serviceDownFull": "{{where}} tidak menjawab. Syiling anda selamat. Cuba lagi, atau ubah tempat dompet anda berjalan.",
-    "hostedReading": "Perkhidmatan dompet sedang membaca rangkaian untuk anda."
+    "hostedReading": "Perkhidmatan dompet sedang membaca rangkaian untuk anda.",
+    "lineNodeSlow": "Nod perlahan. Syiling anda selamat.",
+    "rowArrivingBehind": "Boleh dibelanjakan kira-kira 10 minit selepas dompet selesai mengejar.",
+    "nodeSlowFull": "Nod yang dibaca oleh dompet ini membalas terlalu perlahan sejak beberapa minit, jadi baki anda mungkin ketinggalan. Syiling anda selamat di rangkaian. Dompet terus mencuba sendiri. Menukar tempat dompet anda berjalan, atau nodnya, boleh membantu."
   },
   "desktopServices": {
     "desktopOnly": "Kawalan ini ada dalam aplikasi desktop."

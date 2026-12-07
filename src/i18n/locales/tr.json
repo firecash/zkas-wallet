@@ -73,7 +73,8 @@
     "votesCount_one": "Oylama · {{count}}",
     "votesCount_other": "Oylama · {{count}}",
     "showEverything": "Tümünü göster",
-    "waitsForConnection": "Cüzdan yeniden bağlandığında geçmiş burada görünür."
+    "waitsForConnection": "Cüzdan yeniden bağlandığında geçmiş burada görünür.",
+    "arrivingRowBehind": "Geliyor · {{amount}} ZKAS. Cüzdan yetiştiğinde burada listelenir"
   },
   "send": {
     "scanAria": "QR Tara",
@@ -1102,7 +1103,10 @@
     "technical": "Teknik ayrıntılar",
     "offlineFull": "Bağlantı yok. Coin'leriniz ağda ve hiçbir şey kaybolmadı. Cüzdan kendiliğinden yeniden bağlanır.",
     "serviceDownFull": "{{where}} yanıt vermedi. Coin'leriniz güvende. Tekrar deneyin veya cüzdanınızın çalıştığı yeri değiştirin.",
-    "hostedReading": "Cüzdan hizmeti ağı sizin için okuyor."
+    "hostedReading": "Cüzdan hizmeti ağı sizin için okuyor.",
+    "lineNodeSlow": "Düğüm yavaş. Coin'leriniz güvende.",
+    "rowArrivingBehind": "Cüzdan yetiştikten yaklaşık 10 dakika sonra harcanabilir.",
+    "nodeSlowFull": "Bu cüzdanın okuduğu düğüm birkaç dakikadır çok yavaş yanıt veriyor, bu yüzden bakiyeniz geride olabilir. Coin'leriniz ağda güvende. Cüzdan kendiliğinden denemeye devam eder. Cüzdanınızın çalıştığı yeri veya düğümünü değiştirmek yardımcı olabilir."
   },
   "desktopServices": {
     "desktopOnly": "Bu kontrol yalnızca masaüstü uygulamasında kullanılabilir."

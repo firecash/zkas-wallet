@@ -75,7 +75,8 @@
     "votesCount_one": "Votazioni · {{count}}",
     "votesCount_other": "Votazioni · {{count}}",
     "showEverything": "Mostra tutto",
-    "waitsForConnection": "La cronologia appare qui quando il portafoglio si riconnette."
+    "waitsForConnection": "La cronologia appare qui quando il portafoglio si riconnette.",
+    "arrivingRowBehind": "In arrivo · {{amount}} ZKAS. Elencati qui quando il wallet si sarà aggiornato"
   },
   "send": {
     "needSeed": "Questo dispositivo non ha ancora la chiave del portafoglio. Inserisci la frase di recupero per abilitare l'invio.",
@@ -1147,7 +1148,10 @@
     "technical": "Dettagli tecnici",
     "offlineFull": "Nessuna connessione. Le tue monete sono sulla rete e nulla è perso. Il portafoglio si riconnette da solo.",
     "serviceDownFull": "{{where}} non ha risposto. Le tue monete sono al sicuro. Riprova, o cambia dove viene eseguito il portafoglio.",
-    "hostedReading": "Il servizio portafoglio legge la rete per te."
+    "hostedReading": "Il servizio portafoglio legge la rete per te.",
+    "lineNodeSlow": "Il nodo è lento. Le tue monete sono al sicuro.",
+    "rowArrivingBehind": "Spendibili circa 10 minuti dopo che il wallet si è aggiornato.",
+    "nodeSlowFull": "Il nodo da cui legge questo wallet risponde troppo lentamente da qualche minuto, quindi il saldo potrebbe essere indietro. Le tue monete sono al sicuro sulla rete. Il wallet continua a riprovare da solo. Cambiare dove gira il wallet, o il suo nodo, può aiutare."
   },
   "desktopServices": {
     "desktopOnly": "Questo controllo è disponibile nell'app desktop."

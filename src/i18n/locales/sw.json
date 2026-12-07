@@ -73,7 +73,8 @@
     "votesCount_one": "Upigaji kura · {{count}}",
     "votesCount_other": "Upigaji kura · {{count}}",
     "showEverything": "Onyesha yote",
-    "waitsForConnection": "Historia itaonekana hapa pochi ikiunganishwa tena."
+    "waitsForConnection": "Historia itaonekana hapa pochi ikiunganishwa tena.",
+    "arrivingRowBehind": "Zinawasili · {{amount}} ZKAS. Zitaonekana hapa pochi ikishafikia mtandao"
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",
@@ -1136,7 +1137,10 @@
     "technical": "Maelezo ya kiufundi",
     "offlineFull": "Hakuna muunganisho. Sarafu zako ziko kwenye mtandao na hakuna kilichopotea. Pochi huunganisha tena yenyewe.",
     "serviceDownFull": "{{where}} haikujibu. Sarafu zako ziko salama. Jaribu tena, au badilisha mahali pochi yako inaendeshwa.",
-    "hostedReading": "Huduma ya pochi inakusomea mtandao."
+    "hostedReading": "Huduma ya pochi inakusomea mtandao.",
+    "lineNodeSlow": "Nodi ni ya polepole. Sarafu zako ziko salama.",
+    "rowArrivingBehind": "Zitatumika kama dakika 10 baada ya pochi kufikia mtandao.",
+    "nodeSlowFull": "Nodi ambayo pochi hii inasoma kutoka kwake imekuwa ikijibu polepole mno kwa dakika kadhaa, kwa hiyo salio lako linaweza kuwa nyuma. Sarafu zako ziko salama kwenye mtandao. Pochi inaendelea kujaribu yenyewe. Kubadilisha mahali pochi yako inapoendeshwa, au nodi yake, kunaweza kusaidia."
   },
   "desktopServices": {
     "desktopOnly": "Kidhibiti hiki kinapatikana kwenye programu ya kompyuta."

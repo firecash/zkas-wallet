@@ -75,7 +75,8 @@
     "votesCount_one": "Votación · {{count}}",
     "votesCount_other": "Votación · {{count}}",
     "showEverything": "Mostrar todo",
-    "waitsForConnection": "El historial aparece aquí cuando la billetera se reconecta."
+    "waitsForConnection": "El historial aparece aquí cuando la billetera se reconecta.",
+    "arrivingRowBehind": "Entrante · {{amount}} ZKAS. Aparecerá aquí cuando la billetera se ponga al día"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -1147,7 +1148,10 @@
     "technical": "Detalles técnicos",
     "offlineFull": "Sin conexión. Tus monedas están en la red y no se pierde nada. La billetera se reconecta sola.",
     "serviceDownFull": "{{where}} no respondió. Tus monedas están seguras. Inténtalo de nuevo o cambia dónde funciona tu billetera.",
-    "hostedReading": "El servicio de billetera lee la red por ti."
+    "hostedReading": "El servicio de billetera lee la red por ti.",
+    "lineNodeSlow": "El nodo va lento. Tus monedas están seguras.",
+    "rowArrivingBehind": "Disponible unos 10 minutos después de que la billetera se ponga al día.",
+    "nodeSlowFull": "El nodo del que lee esta billetera lleva unos minutos respondiendo demasiado lento, así que tu saldo puede estar atrasado. Tus monedas están seguras en la red. La billetera sigue intentándolo sola. Cambiar dónde se ejecuta tu billetera, o su nodo, puede ayudar."
   },
   "desktopServices": {
     "desktopOnly": "Este control está disponible en la app de escritorio."

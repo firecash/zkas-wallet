@@ -73,7 +73,8 @@
     "votesCount_one": "Abstimmen · {{count}}",
     "votesCount_other": "Abstimmen · {{count}}",
     "showEverything": "Alles zeigen",
-    "waitsForConnection": "Der Verlauf erscheint hier, sobald das Wallet wieder verbunden ist."
+    "waitsForConnection": "Der Verlauf erscheint hier, sobald das Wallet wieder verbunden ist.",
+    "arrivingRowBehind": "Im Eingang · {{amount}} ZKAS. Erscheint hier, sobald das Wallet aufgeholt hat"
   },
   "send": {
     "scanAria": "QR scannen",
@@ -820,7 +821,10 @@
     "technical": "Technische Details",
     "offlineFull": "Keine Verbindung. Deine Münzen sind im Netzwerk, und nichts ist verloren. Das Wallet verbindet sich von selbst neu.",
     "serviceDownFull": "{{where}} hat nicht geantwortet. Deine Münzen sind sicher. Versuche es erneut oder ändere, wo dein Wallet läuft.",
-    "hostedReading": "Der Wallet-Dienst liest das Netzwerk für dich."
+    "hostedReading": "Der Wallet-Dienst liest das Netzwerk für dich.",
+    "lineNodeSlow": "Der Node ist langsam. Deine Münzen sind sicher.",
+    "rowArrivingBehind": "Verfügbar etwa 10 Minuten, nachdem das Wallet aufgeholt hat.",
+    "nodeSlowFull": "Der Node, von dem dieses Wallet liest, antwortet seit einigen Minuten zu langsam, daher kann dein Guthaben zurückliegen. Deine Münzen sind im Netzwerk sicher. Das Wallet versucht es weiter von selbst. Ein anderer Ort für dein Wallet oder ein anderer Node kann helfen."
   },
   "desktopServices": {
     "desktopOnly": "Diese Steuerung gibt es nur in der Desktop-App."

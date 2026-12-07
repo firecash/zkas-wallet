@@ -75,7 +75,8 @@
     "votesCount_one": "Votação · {{count}}",
     "votesCount_other": "Votação · {{count}}",
     "showEverything": "Mostrar tudo",
-    "waitsForConnection": "O histórico aparece aqui quando a carteira se reconecta."
+    "waitsForConnection": "O histórico aparece aqui quando a carteira se reconecta.",
+    "arrivingRowBehind": "Chegando · {{amount}} ZKAS. Aparece aqui quando a carteira se atualizar"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -1139,7 +1140,10 @@
     "technical": "Detalhes técnicos",
     "offlineFull": "Sem conexão. Suas moedas estão na rede e nada se perdeu. A carteira reconecta sozinha.",
     "serviceDownFull": "{{where}} não respondeu. Suas moedas estão seguras. Tente de novo ou mude onde sua carteira roda.",
-    "hostedReading": "O serviço de carteira está lendo a rede para você."
+    "hostedReading": "O serviço de carteira está lendo a rede para você.",
+    "lineNodeSlow": "O nó está lento. Suas moedas estão seguras.",
+    "rowArrivingBehind": "Disponível cerca de 10 minutos depois que a carteira se atualizar.",
+    "nodeSlowFull": "O nó que esta carteira lê está respondendo devagar demais há alguns minutos, então seu saldo pode estar atrasado. Suas moedas estão seguras na rede. A carteira continua tentando sozinha. Mudar onde sua carteira roda, ou o nó dela, pode ajudar."
   },
   "desktopServices": {
     "desktopOnly": "Este controle está disponível no app para desktop."

@@ -217,7 +217,8 @@
     "votesCount_one": "Głosowanie · {{count}}",
     "votesCount_other": "Głosowanie · {{count}}",
     "showEverything": "Pokaż wszystko",
-    "waitsForConnection": "Historia pojawi się tutaj, gdy portfel połączy się ponownie."
+    "waitsForConnection": "Historia pojawi się tutaj, gdy portfel połączy się ponownie.",
+    "arrivingRowBehind": "W drodze · {{amount}} ZKAS. Pojawi się tu, gdy portfel nadrobi zaległości"
   },
   "vaultSetting": {
     "title": "Bezpieczeństwo i kopia",
@@ -1192,7 +1193,10 @@
     "technical": "Szczegóły techniczne",
     "offlineFull": "Brak połączenia. Twoje monety są w sieci i nic nie przepada. Portfel sam połączy się ponownie.",
     "serviceDownFull": "{{where}} nie odpowiada. Twoje monety są bezpieczne. Spróbuj ponownie lub zmień miejsce, gdzie działa portfel.",
-    "hostedReading": "Usługa portfela czyta sieć za ciebie."
+    "hostedReading": "Usługa portfela czyta sieć za ciebie.",
+    "lineNodeSlow": "Węzeł jest wolny. Twoje monety są bezpieczne.",
+    "rowArrivingBehind": "Do wydania około 10 minut po tym, jak portfel nadrobi zaległości.",
+    "nodeSlowFull": "Węzeł, z którego czyta ten portfel, od kilku minut odpowiada zbyt wolno, więc saldo może być nieaktualne. Twoje monety są bezpieczne w sieci. Portfel sam próbuje dalej. Pomóc może zmiana miejsca, w którym działa portfel, albo jego węzła."
   },
   "desktopServices": {
     "desktopOnly": "Ta opcja jest dostępna w aplikacji desktopowej."
