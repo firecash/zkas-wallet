@@ -71,8 +71,13 @@ describe("a node-link blip is not a network outage", () => {
     // only thing actually unavailable is broadcasting, which is not what that says.
     expect(APP).toMatch(/nodeDownSince/);
     expect(APP, "must be held, like synced and warming already are").toMatch(
-      /nodeDownStable[\s\S]{0,200}>=\s*6000/,
+      /nodeDownStable[\s\S]{0,200}>=\s*NODE_DOWN_HOLD_MS/,
     );
+    // At least the 6 s it started at. Raised to 20 s on 7 Dec: a phone engine that has just
+    // started reports no node until it connects (5 s on a real phone, longer on a slow link), so
+    // 6 s put "Not updating" up on every move to the phone and every node change.
+    const hold = Number(/const NODE_DOWN_HOLD_MS = ([\d_]+);/.exec(APP)?.[1].replace(/_/g, ""));
+    expect(hold).toBeGreaterThanOrEqual(6000);
   });
 
   it("reports the flag as ABSENT while unconfirmed, never as connected", () => {
