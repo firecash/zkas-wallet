@@ -2895,5 +2895,13 @@
     "transferOther": "Uhamisho wa nguvu ya kura uliundwa kwa orodha nyingine ya wapiga kura, kwa hivyo hakuna kilichotumwa. Pakia ukurasa upya.",
     "poolMismatch": "Rekodi za huduma ya kura kwa kura hii ya maoni ya faragha hazilingani na kura hiyo, kwa hivyo hakuna kinachoonyeshwa na hakuna kilichotiwa saini. Pakia ukurasa upya au tumia huduma nyingine ya kura.",
     "noKey": "Kifaa hiki hakina maneno ya kurejesha ya pochi hii, kwa hivyo hakiwezi kutia saini. Rejesha pochi kwa maneno yake ili kufanya hivi."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Washa kufungua kwa alama ya kidole",
+    "confirm": "Thibitisha alama ya kidole chako",
+    "enableBody": "Unganisha alama hii ya kidole ili kufungua ZKas",
+    "unlockTitle": "Fungua ZKas",
+    "unlockBody": "Fungua pochi yako kwenye kifaa hiki",
+    "cancel": "Ghairi"
   }
 }

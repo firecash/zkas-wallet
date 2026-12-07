@@ -2921,5 +2921,13 @@
     "transferOther": "Il trasferimento del potere di voto è stato costruito per un'altra lista elettorale, quindi non è stato inviato nulla. Ricarica la pagina.",
     "poolMismatch": "I dati del servizio di voto per questa votazione privata non corrispondono alla votazione, quindi non viene mostrato nulla e non è stato firmato nulla. Ricarica la pagina o usa un altro servizio di voto.",
     "noKey": "Questo dispositivo non contiene la frase di recupero di questo portafoglio, quindi non può firmare. Ripristina il portafoglio con la sua frase per farlo."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Attiva lo sblocco con l'impronta",
+    "confirm": "Conferma la tua impronta",
+    "enableBody": "Collega questa impronta per sbloccare ZKas",
+    "unlockTitle": "Sblocca ZKas",
+    "unlockBody": "Sblocca il tuo wallet su questo dispositivo",
+    "cancel": "Annulla"
   }
 }

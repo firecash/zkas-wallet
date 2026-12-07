@@ -2895,5 +2895,13 @@
     "transferOther": "Oy gücü devri başka bir seçmen kütüğü için oluşturuldu, bu yüzden hiçbir şey gönderilmedi. Sayfayı yeniden yükleyin.",
     "poolMismatch": "Oylama hizmetinin bu özel oylamaya ait kayıtları oylamayla uyuşmuyor, bu yüzden hiçbir şey gösterilmiyor ve hiçbir şey imzalanmadı. Sayfayı yeniden yükleyin veya başka bir oylama hizmeti kullanın.",
     "noKey": "Bu cihazda bu cüzdanın kurtarma ifadesi yok, bu yüzden imzalayamaz. Bunu yapmak için cüzdanı kurtarma ifadesiyle geri yükleyin."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Parmak iziyle kilit açmayı aç",
+    "confirm": "Parmak izinizi doğrulayın",
+    "enableBody": "ZKas kilidini açmak için bu parmak izini bağlayın",
+    "unlockTitle": "ZKas kilidini aç",
+    "unlockBody": "Bu cihazda cüzdanınızın kilidini açın",
+    "cancel": "İptal"
   }
 }

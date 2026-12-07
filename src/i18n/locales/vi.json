@@ -2884,5 +2884,13 @@
     "transferOther": "Việc chuyển quyền bỏ phiếu được tạo cho một danh sách cử tri khác, nên chưa gửi gì. Hãy tải lại trang.",
     "poolMismatch": "Dữ liệu của dịch vụ bỏ phiếu cho cuộc bỏ phiếu riêng tư này không khớp với cuộc bỏ phiếu, nên không có gì được hiển thị và không có gì được ký. Hãy tải lại trang hoặc dùng dịch vụ bỏ phiếu khác.",
     "noKey": "Thiết bị này không có cụm từ khôi phục của ví, nên không thể ký. Hãy khôi phục ví bằng cụm từ khôi phục để làm việc này."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Bật mở khóa bằng vân tay",
+    "confirm": "Xác nhận vân tay của bạn",
+    "enableBody": "Liên kết vân tay này để mở khóa ZKas",
+    "unlockTitle": "Mở khóa ZKas",
+    "unlockBody": "Mở khóa ví trên thiết bị này",
+    "cancel": "Hủy"
   }
 }

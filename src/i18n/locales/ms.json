@@ -2884,5 +2884,13 @@
     "transferOther": "Pemindahan kuasa mengundi dibina untuk senarai pengundi lain, jadi tiada apa-apa dihantar. Muat semula halaman.",
     "poolMismatch": "Rekod perkhidmatan undian untuk undian peribadi ini tidak sepadan dengan undian itu, jadi tiada apa-apa ditunjukkan dan tiada apa-apa ditandatangani. Muat semula halaman atau gunakan perkhidmatan undian lain.",
     "noKey": "Peranti ini tidak menyimpan frasa pemulihan dompet ini, jadi ia tidak boleh menandatangan. Pulihkan dompet dengan frasanya untuk melakukan ini."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Hidupkan buka kunci cap jari",
+    "confirm": "Sahkan cap jari anda",
+    "enableBody": "Pautkan cap jari ini untuk membuka ZKas",
+    "unlockTitle": "Buka ZKas",
+    "unlockBody": "Buka dompet anda pada peranti ini",
+    "cancel": "Batal"
   }
 }

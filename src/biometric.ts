@@ -38,6 +38,7 @@ import { Capacitor, registerPlugin } from "@capacitor/core";
 import { NativeBiometric } from "capacitor-native-biometric";
 import { lockWaitMs, unlock, unlockView, verifySecret, viewKeyForBiometric, viewKeyValid, viewPolicyOn } from "./applock";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
+import i18n from "./i18n";
 
 /** Namespaces the OLD stored secret in capacitor-native-biometric's store. */
 const SERVER = "info.zkas.wallet.applock";
@@ -144,10 +145,11 @@ export async function enableBiometricUnlock(secret: string, opts: { viewKey?: st
   try {
     await BioKey.store({
       secret: stored,
-      title: "Enable fingerprint unlock",
-      subtitle: "Confirm your fingerprint",
-      description: "Link this fingerprint to unlock ZKas",
-      negativeText: "Cancel",
+      // The system prompt shows these words as given: in the app's language, not English.
+      title: i18n.t("biometricPrompt.enableTitle"),
+      subtitle: i18n.t("biometricPrompt.confirm"),
+      description: i18n.t("biometricPrompt.enableBody"),
+      negativeText: i18n.t("biometricPrompt.cancel"),
     });
   } catch {
     // No scan, no binding. If a binding existed it may still hold what the policy no longer
@@ -173,12 +175,12 @@ export async function disableBiometricUnlock(): Promise<void> {
   await deleteLegacy();
 }
 
-const UNLOCK_PROMPT = {
-  title: "Unlock ZKas",
-  subtitle: "Confirm your fingerprint",
-  description: "Unlock your wallet on this device",
-  negativeText: "Cancel",
-};
+const unlockPrompt = () => ({
+  title: i18n.t("biometricPrompt.unlockTitle"),
+  subtitle: i18n.t("biometricPrompt.confirm"),
+  description: i18n.t("biometricPrompt.unlockBody"),
+  negativeText: i18n.t("biometricPrompt.cancel"),
+});
 
 /**
  * Prompt for a fingerprint, retrieve the secret, and unlock.
@@ -202,7 +204,7 @@ export async function unlockWithBiometric(): Promise<boolean> {
   if (legacyBiometricStored()) return migrateLegacy();
   let secret: string;
   try {
-    secret = (await BioKey.unlock(UNLOCK_PROMPT)).secret;
+    secret = (await BioKey.unlock(unlockPrompt())).secret;
   } catch (e) {
     // The key is gone (a fingerprint was added or removed) or nothing is stored: the
     // binding is dead, so stop offering it. A cancel or a failed scan keeps it.
@@ -245,7 +247,7 @@ async function migrateLegacy(): Promise<boolean> {
     return false;
   }
   try {
-    await BioKey.store({ secret, ...UNLOCK_PROMPT });
+    await BioKey.store({ secret, ...unlockPrompt() });
   } catch {
     return false; // cancelled: nothing changes; a typed PIN removes the old copy
   }

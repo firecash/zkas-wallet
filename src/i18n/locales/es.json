@@ -2921,5 +2921,13 @@
     "transferOther": "La transferencia de poder de voto se creó para otro padrón de votantes, así que no se envió nada. Recarga la página.",
     "poolMismatch": "Los datos del servicio de votación para esta encuesta privada no coinciden con la encuesta, así que no se muestra nada y no se firmó nada. Recarga la página o usa otro servicio de votación.",
     "noKey": "Este dispositivo no tiene la frase de recuperación de esta billetera, así que no puede firmar. Restaura la billetera con su frase para hacerlo."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Activar el desbloqueo con huella",
+    "confirm": "Confirma tu huella",
+    "enableBody": "Vincula esta huella para desbloquear ZKas",
+    "unlockTitle": "Desbloquear ZKas",
+    "unlockBody": "Desbloquea tu billetera en este dispositivo",
+    "cancel": "Cancelar"
   }
 }

@@ -2884,5 +2884,13 @@
     "transferOther": "投票权重的转让是为另一个投票名册生成的，因此未发送任何内容。请重新加载页面。",
     "poolMismatch": "投票服务中此私密投票的记录与投票不符，因此未显示任何内容，也未签署任何内容。请重新加载页面或使用其他投票服务。",
     "noKey": "此设备没有此钱包的助记词，因此无法签名。请用助记词恢复钱包后再操作。"
+  },
+  "biometricPrompt": {
+    "enableTitle": "开启指纹解锁",
+    "confirm": "验证你的指纹",
+    "enableBody": "用此指纹解锁 ZKas",
+    "unlockTitle": "解锁 ZKas",
+    "unlockBody": "在此设备上解锁你的钱包",
+    "cancel": "取消"
   }
 }

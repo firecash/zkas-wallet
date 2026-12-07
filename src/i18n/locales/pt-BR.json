@@ -2921,5 +2921,13 @@
     "transferOther": "A transferência de poder de voto foi montada para outra lista de eleitores, então nada foi enviado. Recarregue a página.",
     "poolMismatch": "Os registros do serviço de votação para esta votação privada não correspondem à votação, então nada é mostrado e nada foi assinado. Recarregue a página ou use outro serviço de votação.",
     "noKey": "Este dispositivo não tem a frase de recuperação desta carteira, então não pode assinar. Restaure a carteira com a frase para fazer isso."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Ativar o desbloqueio por digital",
+    "confirm": "Confirme sua digital",
+    "enableBody": "Vincule esta digital para desbloquear o ZKas",
+    "unlockTitle": "Desbloquear o ZKas",
+    "unlockBody": "Desbloqueie sua carteira neste dispositivo",
+    "cancel": "Cancelar"
   }
 }

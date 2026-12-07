@@ -2947,5 +2947,13 @@
     "transferOther": "Przekazanie siły głosu zbudowano dla innej listy wyborców, więc nic nie wysłano. Odśwież stronę.",
     "poolMismatch": "Dane usługi głosowania dla tego prywatnego głosowania nie zgadzają się z głosowaniem, więc nic nie jest wyświetlane i nic nie podpisano. Odśwież stronę lub użyj innej usługi głosowania.",
     "noKey": "To urządzenie nie ma frazy odzyskiwania tego portfela, więc nie może podpisywać. Przywróć portfel jego frazą, aby to zrobić."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Włącz odblokowywanie odciskiem palca",
+    "confirm": "Potwierdź odcisk palca",
+    "enableBody": "Połącz ten odcisk palca z odblokowywaniem ZKas",
+    "unlockTitle": "Odblokuj ZKas",
+    "unlockBody": "Odblokuj portfel na tym urządzeniu",
+    "cancel": "Anuluj"
   }
 }

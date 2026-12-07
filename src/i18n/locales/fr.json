@@ -2921,5 +2921,13 @@
     "transferOther": "Le transfert de poids de vote a été construit pour une autre liste électorale, rien n'a donc été envoyé. Rechargez la page.",
     "poolMismatch": "Les données du service de vote pour ce sondage privé ne correspondent pas au sondage, rien n'est donc affiché ni signé. Rechargez la page ou utilisez un autre service de vote.",
     "noKey": "Cet appareil ne détient pas la phrase de récupération de ce portefeuille, il ne peut donc pas signer. Restaurez le portefeuille avec sa phrase pour faire cela."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Activer le déverrouillage par empreinte",
+    "confirm": "Confirmez votre empreinte",
+    "enableBody": "Associez cette empreinte pour déverrouiller ZKas",
+    "unlockTitle": "Déverrouiller ZKas",
+    "unlockBody": "Déverrouillez votre portefeuille sur cet appareil",
+    "cancel": "Annuler"
   }
 }

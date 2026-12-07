@@ -2884,5 +2884,13 @@
     "transferOther": "投票權重的轉讓是為另一個投票名冊產生的，因此未送出任何內容。請重新載入頁面。",
     "poolMismatch": "投票服務中此私密投票的紀錄與投票不符，因此未顯示任何內容，也未簽署任何內容。請重新載入頁面或改用其他投票服務。",
     "noKey": "此裝置沒有此錢包的助記詞，因此無法簽署。請用助記詞復原錢包後再操作。"
+  },
+  "biometricPrompt": {
+    "enableTitle": "開啟指紋解鎖",
+    "confirm": "驗證你的指紋",
+    "enableBody": "用此指紋解鎖 ZKas",
+    "unlockTitle": "解鎖 ZKas",
+    "unlockBody": "在此裝置上解鎖你的錢包",
+    "cancel": "取消"
   }
 }

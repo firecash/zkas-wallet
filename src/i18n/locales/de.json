@@ -2895,5 +2895,13 @@
     "transferOther": "Die Übertragung des Stimmgewichts wurde für ein anderes Wählerverzeichnis erstellt, daher wurde nichts gesendet. Lade die Seite neu.",
     "poolMismatch": "Die Daten des Abstimmungsdienstes zu dieser privaten Umfrage passen nicht zur Umfrage, daher wird nichts angezeigt und nichts signiert. Lade die Seite neu oder nutze einen anderen Abstimmungsdienst.",
     "noKey": "Dieses Gerät hat die Wiederherstellungsphrase dieses Wallets nicht und kann daher nicht signieren. Stelle das Wallet mit seiner Phrase wieder her, um das zu tun."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Entsperren per Fingerabdruck einschalten",
+    "confirm": "Fingerabdruck bestätigen",
+    "enableBody": "Diesen Fingerabdruck zum Entsperren von ZKas verknüpfen",
+    "unlockTitle": "ZKas entsperren",
+    "unlockBody": "Deine Wallet auf diesem Gerät entsperren",
+    "cancel": "Abbrechen"
   }
 }

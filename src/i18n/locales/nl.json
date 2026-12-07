@@ -2895,5 +2895,13 @@
     "transferOther": "De overdracht van stemkracht is gemaakt voor een andere kiezerslijst, dus er is niets verzonden. Laad de pagina opnieuw.",
     "poolMismatch": "De gegevens van de stemdienst voor deze privéstemming komen niet overeen met de stemming, dus er wordt niets getoond en er is niets ondertekend. Laad de pagina opnieuw of gebruik een andere stemdienst.",
     "noKey": "Dit apparaat heeft de herstelzin van deze wallet niet en kan dus niet ondertekenen. Herstel de wallet met zijn zin om dit te doen."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Ontgrendelen met vingerafdruk aanzetten",
+    "confirm": "Bevestig je vingerafdruk",
+    "enableBody": "Koppel deze vingerafdruk om ZKas te ontgrendelen",
+    "unlockTitle": "ZKas ontgrendelen",
+    "unlockBody": "Ontgrendel je wallet op dit apparaat",
+    "cancel": "Annuleren"
   }
 }

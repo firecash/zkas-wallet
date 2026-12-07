@@ -2884,5 +2884,13 @@
     "transferOther": "Pengalihan hak suara dibuat untuk daftar pemilih lain, jadi tidak ada yang dikirim. Muat ulang halaman.",
     "poolMismatch": "Catatan layanan voting untuk pemungutan suara privat ini tidak cocok dengan pemungutan suaranya, jadi tidak ada yang ditampilkan dan tidak ada yang ditandatangani. Muat ulang halaman atau gunakan layanan voting lain.",
     "noKey": "Perangkat ini tidak menyimpan frasa pemulihan dompet ini, jadi tidak dapat menandatangani. Pulihkan dompet dengan frasanya untuk melakukan ini."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Aktifkan buka dengan sidik jari",
+    "confirm": "Konfirmasi sidik jari Anda",
+    "enableBody": "Tautkan sidik jari ini untuk membuka ZKas",
+    "unlockTitle": "Buka ZKas",
+    "unlockBody": "Buka dompet Anda di perangkat ini",
+    "cancel": "Batal"
   }
 }

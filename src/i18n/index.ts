@@ -77,12 +77,19 @@ const locales = import.meta.glob("./locales/*.json", { import: "default" }) as R
 
 /// Pick the best supported language for a BCP-47 tag ("pt-BR" → pt-BR, "pt" → pt-BR,
 /// "zh-Hant-TW" → zh-TW, "de-AT" → de). Unknown → null.
+/// Codes a device reports for a language we ship under another code: Android's Java locale
+/// still says "in" for Indonesian; Dari is written in Persian script; Cantonese reads Traditional
+/// Chinese; "zsm" is Standard Malay.
+const ALIASES: Record<string, string> = { in: "id", prs: "fa", yue: "zh-TW", zsm: "ms" };
+
 export function matchLanguage(tag: string): string | null {
-  const lower = tag.toLowerCase();
+  const lower = tag.trim().replace(/_/g, "-").toLowerCase();
+  if (!lower) return null;
   const exact = LANGUAGES.find((l) => l.code.toLowerCase() === lower);
   if (exact) return exact.code;
   if (lower.startsWith("zh")) return /hant|tw|hk|mo/.test(lower) ? "zh-TW" : "zh-CN";
   const base = lower.split("-")[0];
+  if (ALIASES[base]) return ALIASES[base];
   const byBase = LANGUAGES.find((l) => l.code.toLowerCase().split("-")[0] === base);
   return byBase ? byBase.code : null;
 }
@@ -95,7 +102,9 @@ export function detectLanguage(): string {
   } catch {
     /* storage blocked: fall through to the browser's preference */
   }
-  const prefs = typeof navigator !== "undefined" ? navigator.languages ?? [navigator.language] : [];
+  // Both lists: some Android WebViews report an EMPTY navigator.languages with a correct
+  // navigator.language, and `languages ?? [language]` then fell through to English.
+  const prefs = typeof navigator !== "undefined" ? [...(navigator.languages ?? []), navigator.language] : [];
   for (const p of prefs) {
     const m = p ? matchLanguage(p) : null;
     if (m) return m;
@@ -278,7 +287,9 @@ const initial = detectLanguage();
 // stored key is only written when the user confirms or picks one (see setLanguage
 // callers); `applyLanguage` below loads without persisting.
 applyDirection(initial);
-if (initial !== "en") void applyLanguage(initial);
+/// Settles once the boot language is active. main.tsx waits for it (capped) before the first
+/// render, so the first screen is never drawn in English and redrawn in the user's language.
+export const languageReady: Promise<void> = initial !== "en" ? applyLanguage(initial).catch(() => undefined) : Promise.resolve();
 
 export { i18n };
 export default i18n;

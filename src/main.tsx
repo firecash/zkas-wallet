@@ -91,7 +91,7 @@ import { applyStoredTheme } from "./theme";
 // Importing the instance also initialises i18next with the merged English catalogue and
 // applies the stored/browser language before the first render. The instance itself is
 // for the class-based Boundary and the pre-React boot guard, which cannot use hooks.
-import i18n from "./i18n";
+import i18n, { languageReady } from "./i18n";
 import { initDesktop, isDesktop, syncTrayLabels, vaultStatus } from "./desktop";
 import { FirstRunNode, needsNodeChoice, markNodeChoiceMade } from "./FirstRunNode";
 import { FirstRunConnect } from "./FirstRunConnect";
@@ -689,6 +689,8 @@ async function boot() {
     /* the app's own first poll asks instead */
   }
 
+  // The device language's catalogue is one small local chunk; the splash is still up.
+  await Promise.race([languageReady, new Promise((resolve) => setTimeout(resolve, 1500))]);
   syncTrayLabels();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

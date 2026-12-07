@@ -314,5 +314,13 @@
   "hapticSetting": {
     "title": "Vibration",
     "detail": "A short tick when you tap, and a pattern when a payment is sent or received."
+  },
+  "biometricPrompt": {
+    "enableTitle": "Turn on fingerprint unlock",
+    "confirm": "Confirm your fingerprint",
+    "enableBody": "Link this fingerprint to unlock ZKas",
+    "unlockTitle": "Unlock ZKas",
+    "unlockBody": "Unlock your wallet on this device",
+    "cancel": "Cancel"
   }
 }
