@@ -283,21 +283,9 @@ a { color: var(--ember-text); }
 /* Fiat value of the holdings, under the ZKAS figure (Kaspium-style). Quiet — the
    ZKAS amount is the truth, this is the estimate. */
 /* The note count, demoted from a grid button to a chip under the figure. */
-.balance-notes {
-  margin-top: 8px;
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font: 600 12px/1.4 var(--sans);
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition: border-color var(--t-fast) linear, color var(--t-fast) linear;
-}
-.balance-notes:hover { border-color: var(--ember); color: var(--ember-text); }
+
 .balance-fiat { color: var(--muted); font-size: 15px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.fiat-sub { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+
 /* The eye: hide every amount (balance, fiat, spendable, history) for shoulder
    surfers. Sits in the balance card's top corner. */
 .balance-eye {
@@ -318,15 +306,7 @@ a { color: var(--ember-text); }
    those transitions resized the balance card and shoved the whole page up and
    down. Two lines of room is enough for the longest state on a narrow phone;
    centring keeps a one-line state optically where a one-line state belongs. */
-.balance .balance-status {
-  min-height: 2.9em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 4px;
-  text-wrap: balance;
-}
+
 /* Same reasoning for the transient money notices. They come and go on their own
    dwell timers, and each arrival used to push everything below it down. Reserving
    one line each keeps the card a stable height whether or not they are showing. */
@@ -336,78 +316,21 @@ a { color: var(--ember-text); }
    ("12.34567890 ZKAS sent — confirmed, updating your balance shortly") wrap on a
    phone, so the slot still grew and shrank and the card still jumped — which is
    exactly what this was supposed to stop. Sized for the wrapped case. */
-.balance .notice-slot {
-  min-height: 2.9em;
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
+
 /* Nothing to say right now: keep the space, drop the margin, so an idle wallet does
    not carry four empty gaps. */
-.balance .notice-slot:empty {
-  min-height: 0;
-  margin-top: 0;
-}
 
 /* Privacy assurance on the Receive card. Reinforces the one promise that
    distinguishes this wallet, right where a person shares their address. */
-.privacy-note {
-  display: flex;
-  gap: 11px;
-  align-items: flex-start;
-  margin-top: 18px;
-  padding: 13px 15px;
-  border-radius: var(--r-control);
-  background: var(--ember-soft);
-  border: 1px solid rgb(var(--ember-rgb) / 0.22);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink);
-}
-.privacy-note b { color: var(--ember-text); font-weight: 600; }
-.privacy-note-mark {
-  flex: none;
-  width: 18px; height: 18px;
-  margin-top: 1px;
-  border-radius: 50%;
-  background: var(--ember);
-  position: relative;
-  box-shadow: 0 0 0 4px var(--ember-soft);
-}
+
 /* An eye with a slash — "unseen" — in pure CSS. */
-.privacy-note-mark::before {
-  content: "";
-  position: absolute; inset: 5px 3px;
-  border: 1.6px solid var(--ember-ink);
-  border-radius: 50% / 60%;
-}
-.privacy-note-mark::after {
-  content: "";
-  position: absolute; left: 2px; top: 8px;
-  width: 14px; height: 1.6px;
-  background: var(--ember-ink);
-  transform: rotate(-45deg);
-  transform-origin: left center;
-}
+
 /* ============================================================================
    Receive — "The Vault": segmented spine + shielded QR frame. Every accent color
    flows through --ember / --ember-rgb, so a chosen accent recolors the aura,
    brackets, chip and toggle together. Glyphs are pure CSS (CSP-safe).
    ========================================================================== */
-.rcv-toggle {
-  position: relative;
-  display: grid;
-  /* minmax(0, …): a plain 1fr floors at the label's min-content, so a long
-     translation ("Solicitar importe") pushed the track past the card. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 2px 0 18px;
-  padding: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
+
 .rcv-seg {
   position: relative; z-index: 1;
   min-height: 40px;
@@ -428,23 +351,7 @@ a { color: var(--ember-text); }
    its label is always measured against the colour it actually sits on. */
 .rcv-seg.on { color: var(--ember-ink); background-color: var(--ember); transition: color var(--t-base) var(--e-std), background-color var(--t-base) var(--e-std); }
 .rcv-seg { min-height: 44px; }
-.rcv-seg-ind {
-  position: absolute; z-index: 0;
-  top: 4px; bottom: 4px; inset-inline-start: 4px;
-  width: calc(50% - 4px);
-  border-radius: 999px;
-  background: var(--ember);
-  transition: transform var(--t-base) var(--e-std);
-}
-.rcv-seg-ind[data-mode="request"] { transform: translateX(100%); }
-[dir="rtl"] .rcv-seg-ind[data-mode="request"] { transform: translateX(-100%); }
 
-.qr-vault {
-  position: relative;
-  display: flex; flex-direction: column; align-items: center; gap: 13px;
-  margin: 18px 0 4px;
-  padding: 8px 0 2px;
-}
 .qr-frame {
   position: relative; z-index: 1;
   width: 220px; height: 220px;
@@ -463,53 +370,7 @@ a { color: var(--ember-text); }
 .qr-corner.tr { top: -7px; right: -7px; border-left: 0;  border-bottom: 0; border-radius: 0 14px 0 0; }
 .qr-corner.bl { bottom: -7px; left: -7px;  border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
 .qr-corner.br { bottom: -7px; right: -7px; border-left: 0;  border-top: 0; border-radius: 0 0 14px 0; }
-.qr-vault.empty .qr-frame { background: var(--surface-2); box-shadow: none; }
-.qr-await {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
-  color: var(--muted); font-size: 12px; font-weight: 600;
-}
-.qr-await .shield-chip-mark { width: 15px; height: 17px; opacity: 0.7; }
 
-.shield-chip {
-  position: relative; z-index: 1;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding-block: 5px; padding-inline: 10px 12px;
-  border-radius: 999px;
-  background: var(--ember-soft);
-  border: 1px solid rgb(var(--ember-rgb) / 0.30);
-  color: var(--ember-text);
-  font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
-}
-.shield-chip-mark { position: relative; flex: none; width: 11px; height: 12px; color: inherit; }
-.shield-chip-mark::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
-  height: 8px; border-radius: 2px; background: currentColor;
-}
-.shield-chip-mark::after {
-  content: ""; position: absolute; left: 2px; right: 2px; top: 0;
-  height: 7px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0;
-}
-
-.privacy-terse {
-  display: flex; align-items: center; gap: 9px;
-  margin-top: 16px; padding: 10px 14px;
-  border-radius: var(--r-control);
-  background: var(--ember-soft);
-  border: 1px solid rgb(var(--ember-rgb) / 0.22);
-  color: var(--ember-text);
-  font-size: 12.5px; font-weight: 600;
-}
-.privacy-terse-mark { position: relative; flex: none; width: 18px; height: 18px; }
-.privacy-terse-mark::before {
-  content: ""; position: absolute; inset: 5px 1px;
-  border: 1.6px solid currentColor; border-radius: 50% / 60%;
-}
-.privacy-terse-mark::after {
-  content: ""; position: absolute; left: 1px; top: 8px;
-  width: 16px; height: 1.7px; background: currentColor;
-  transform: rotate(-40deg); transform-origin: left center;
-}
 .request-amount { margin-top: 2px; }
 
 /* ── The sheet (components/Sheet.tsx) ─────────────────────────────────────────
@@ -665,19 +526,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   flex-direction: column;
   align-items: center;
   gap: 6px;
-}
-.connect-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.connect-sub { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
-.connect-pill {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ember-text);
-  background: var(--ember-soft);
-  border: 1px solid rgb(var(--ember-rgb) / 0.22);
-  border-radius: 999px;
-  padding: 5px 11px;
 }
 
 /* Theme picker (Appearance): Auto / Light / Dark as one segmented control. Labels wrap
@@ -889,21 +737,13 @@ select { appearance: none; cursor: pointer; }
 
 /* Daemon toggle button: the URL can be long (hosted mobile default is an absolute
    https URL). Truncate it with an ellipsis so the button never outgrows the card. */
-.daemon-btn { min-width: 0; }
-.daemon-url {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.daemon-mode { flex: 0 0 auto; white-space: nowrap; }
 
 /* Messages */
 .msg { border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: 13px; line-height: 1.5; }
 /* Coral is danger, amber a warning, mint a success: the same three as the sites. */
 .msg.err { background: color-mix(in srgb, var(--bad) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--border)); color: var(--bad-text); }
 .msg.ok { background: color-mix(in srgb, var(--ember) 8%, var(--surface)); border: 1px solid var(--ember-line); color: var(--ink); }
-.msg.calm { border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); }
+
 .msg.warn { background: color-mix(in srgb, var(--warn) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border)); color: var(--warn); }
 
 .qr { display: flex; justify-content: center; margin: 16px 0; }
@@ -915,10 +755,6 @@ select { appearance: none; cursor: pointer; }
 .spin { display: inline-block; flex: none; width: 16px; height: 16px; border: 2px solid color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; border-radius: 50%; animation: sp 0.7s linear infinite; }
 .spin.sm { width: 12px; height: 12px; }
 @keyframes sp { to { transform: rotate(360deg); } }
-
-.notegrid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 13px; }
-.notegrid .k { color: var(--muted); font-family: var(--mono); min-width: 0; overflow-wrap: anywhere; }
-.notegrid .v { text-align: end; font-family: var(--mono); }
 
 .setup ol { line-height: 1.8; padding-inline-start: 20px; }
 .setup code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; font-family: var(--mono); font-size: 12px; }
@@ -942,22 +778,6 @@ select { appearance: none; cursor: pointer; }
 [dir="rtl"] .syncbar-fill { transform-origin: 100% 50%; }
 
 /* Hosted-mode security warning banner */
-.warnbar {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-panel);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-.warnbar b { color: var(--ink); }
-.warnbar-icon { flex: none; color: var(--ember-text); }
-.warnbar a { color: var(--ember-text); text-decoration: underline; }
 
 .wallet-topline {
   display: flex;
@@ -969,7 +789,7 @@ select { appearance: none; cursor: pointer; }
 .wallet-topline:empty { display: none; }
 .wallet-topline > * { min-width: 0; }
 /* The hosted warning takes its own full-width line under the two chips. */
-.wallet-topline .warnbar { flex: 1 1 100%; min-width: 0; }
+
 /* The one notice line: calm, no card, one dismiss. */
 .topnotice { display: flex; flex: 1 1 100%; min-width: 0; align-items: center; gap: 6px; padding: 2px 0 2px 12px; border-inline-start: 2px solid var(--ember-line); color: var(--muted); font-size: 13px; line-height: 1.45; }
 .topnotice-text { min-width: 0; flex: 1 1 auto; }
@@ -1024,17 +844,7 @@ select { appearance: none; cursor: pointer; }
 .connection-button b { font-size: 14px; overflow-wrap: anywhere; }
 .connection-button > svg:first-child { color: var(--ember); flex: none; }
 .connection-button > svg:last-child { color: var(--muted); }
-.modalcard.connection-modal {
-  width: min(600px, calc(100vw - 24px));
-  max-width: 600px;
-  max-height: min(760px, calc(100dvh - 24px));
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-.connection-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.connection-modal-head > div { min-width: 0; flex: 1 1 auto; }
-.connection-modal-head h2 { margin: 3px 0 0; overflow-wrap: anywhere; }
-.connection-list { display: grid; gap: 8px; margin: 16px 0; }
+
 .connection-option {
   display: flex;
   width: 100%;
@@ -1060,8 +870,7 @@ select { appearance: none; cursor: pointer; }
    privacy caption you can't finish reading is worse than useless. */
 .connection-option small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; white-space: normal; overflow: visible; }
 .connection-option small.connection-option-warn { color: var(--ember-text); }
-.connection-add-own { margin-top: 8px; }
-.connection-add-own > .connection-add { margin: 8px 0 0; padding: 0; border: 0; }
+
 .run-on-phone { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .run-on-phone > button { width: 100%; }
 /* The trailing action word ("Use" / "Connecting…") keeps its width and never wraps
@@ -1070,16 +879,6 @@ select { appearance: none; cursor: pointer; }
 .connection-option.saved > button:first-child > span:last-child { flex: 0 0 auto; max-width: 38%; color: var(--ember-text); font-size: 12px; font-weight: 700; text-align: end; overflow-wrap: anywhere; }
 .connection-option.saved { padding: 0; }
 .connection-option.saved > button:first-child { display: flex; min-width: 0; min-height: 56px; flex: 1; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.connection-remove { display: grid; width: 42px; align-self: stretch; place-items: center; border: 0; border-inline-start: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
-.connection-remove:hover:not(:disabled) { color: var(--bad); }
-.connection-remove:disabled { opacity: .28; cursor: not-allowed; }
-.connection-add { margin: 15px 0; padding-top: 15px; border-top: 1px solid var(--border); }
-.connection-add h3 { margin: 0 0 9px; font-size: 13px; }
-.connection-add-grid { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(210px, 1.3fr) auto; gap: 7px; }
-.connection-add-grid.walletd { grid-template-columns: minmax(120px, .7fr) minmax(210px, 1.3fr); }
-.connection-add-grid.walletd .btn { justify-self: start; }
-.connection-add-grid input { min-width: 0; margin: 0; }
-.connection-add-grid .btn { min-width: 0; white-space: normal; }
 
 /* Send card: header row ("Send" + available balance) */
 .sendhead {
@@ -1166,42 +965,8 @@ select { appearance: none; cursor: pointer; }
 .fieldhint.muted { color: var(--muted); }
 
 /* Confirm screen: label/value rows, with a divided, emphasized total. */
-.confirm-row {
-  display: flex;
-  flex-wrap: wrap;           /* a long label ("Frais de réseau") keeps its line; the value drops under it, end-aligned */
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
-}
-.confirm-row > * { min-width: 0; overflow-wrap: anywhere; }
-.confirm-row > :last-child { margin-inline-start: auto; text-align: end; }
-.confirm-row.total {
-  border-bottom: none;
-  margin-top: 2px;
-  padding-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
-}
 
 /* Non-custodial "secure mode" toggle in the Send card. */
-.secure-toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 12px 0 4px;
-  font-size: 0.86rem;
-  color: var(--muted, #a0a0b0);
-  cursor: pointer;
-  line-height: 1.4;
-}
-.secure-toggle input {
-  width: auto;
-  margin-top: 2px;
-  flex: 0 0 auto;
-}
 
 /* Camera QR scanner overlay (Send → Scan). Fills the screen above everything. */
 .scan-overlay {
@@ -1307,8 +1072,8 @@ select { appearance: none; cursor: pointer; }
   .txlist { gap: 6px; }
   .txrow { padding: 8px 12px; border-radius: 10px; }
   .txrow-amt { font-size: 13px; }
-  .txrow-sub { margin-top: 2px; font-size: 12px; }
-  .txrow-badge { font-size: 12px; padding: 2px 7px; }
+  
+  
 }
 .txrow {
   display: block;
@@ -1320,7 +1085,7 @@ select { appearance: none; cursor: pointer; }
   padding: 12px 14px;
 }
 .txrow:hover { background-color: var(--row-press); }
-.txrow-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
 .txrow-amt { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
 /* Amount on one line (a figure and its unit, never split), the fiat value under it. */
 .txrow-amtcol { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
@@ -1329,7 +1094,7 @@ select { appearance: none; cursor: pointer; }
 /* Day headings in History: Today, Yesterday, then the date. */
 .txday { margin: 12px 2px 2px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .txlist > .txday:first-child { margin-top: 2px; }
-.txrow-votes-n { margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+
 .txrow-votes-chev { flex: none; color: var(--muted); transition: transform var(--t-fast) linear; }
 .txrow-votes-chev.open { transform: rotate(180deg); }
 .txvotes { display: flex; flex-direction: column; gap: 6px; padding-inline-start: 10px; border-inline-start: 2px solid var(--border); }
@@ -1337,30 +1102,6 @@ select { appearance: none; cursor: pointer; }
    "good" green, money out stays neutral ink (never alarm-red — a send is normal). */
 .txrow-amt.pos { color: var(--good); }
 .txrow-amt.neg { color: var(--ink); }
-.txrow-badge {
-  flex: none;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-radius: 999px;
-  padding: 3px 9px;
-}
-.txrow-badge.pending { color: var(--ember-text); border: 1px solid rgb(var(--ember-rgb) / 0.45); background: rgb(var(--ember-rgb) / 0.1); }
-.txrow-badge.done { color: var(--good); border: 1px solid rgb(var(--ember-rgb) / 0.4); background: rgb(var(--ember-rgb) / 0.1); }
-.txrow-badge.recv { color: var(--ember-text); border: 1px solid rgb(var(--ember-rgb) / 0.35); background: rgb(var(--ember-rgb) / 0.08); }
-.txrow-sub .memo { font-style: italic; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
-.txrow-sub {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.txrow-sub .mono { min-width: 0; overflow-wrap: anywhere; }
-.txrow-sub > span:last-child { flex: none; }
 
 /* --- Motion & feedback ------------------------------------------------------ */
 
@@ -1382,19 +1123,6 @@ select { appearance: none; cursor: pointer; }
 }
 
 /* Post-send banner at the top of History: confirmation is watched here live. */
-.sentbanner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  border: 1px solid rgb(var(--ember-rgb) / 0.4);
-  border-radius: 12px;
-  background: rgb(var(--ember-rgb) / 0.1);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.sentbanner > div { flex: 1; min-width: 0; }
 
 /* The just-sent row: a mint tint that fades, twice. A pseudo-element, so only opacity moves. */
 .txrow.fresh { position: relative; }
@@ -1415,31 +1143,8 @@ select { appearance: none; cursor: pointer; }
 
 /* --- Warm-up (one-time send speed-up) --------------------------------------- */
 
-.warmtag { color: var(--ember-text); }
-.warmnote {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--muted);
-  max-width: 420px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.msg.warmbanner { font-size: 13px; }
-
 /* Incomplete-history warning: the node pruned blocks this wallet has notes in,
    so the shown balance is a lower bound. Amber, boxed — must not be missable. */
-.gapnote {
-  margin: 10px auto 0;
-  max-width: 460px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  text-align: start;
-  color: #e8b04b;
-  background: rgba(232, 176, 75, 0.08);
-  border: 1px solid rgba(232, 176, 75, 0.35);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
 
 /* Send progress: three stage dots under the button (prove → sign → broadcast). */
 /* Send animation — a coin sealed into a shield, then fired down a light-trail.
@@ -1859,7 +1564,7 @@ select { appearance: none; cursor: pointer; }
   62.5%, to { transform: translateX(100%); }
 }
 [dir="rtl"] .skel::after { animation-direction: reverse; }
-.skel-in { animation: appear var(--t-fast) linear both; }
+
 @media (prefers-reduced-motion: reduce) {
   .skel::after { display: none; }
   .toast { animation: none; }
@@ -1941,8 +1646,6 @@ select { appearance: none; cursor: pointer; }
   font-size: 13px;
   text-align: center;
 }
-
-
 
 /* --- Wallet bar -----------------------------------------------------------
    Which wallet you are looking at, on the main screen. Appears only when a
@@ -2076,16 +1779,7 @@ select { appearance: none; cursor: pointer; }
   border-color: var(--border);
 }
 .qa-send:hover:not(:disabled) { background: var(--ember-soft); border-color: var(--ember); }
-.qa-consolidate {
-  grid-column: 1 / -1;
-  min-height: 44px;
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--border);
-  font-size: 14px;
-}
-.qa-consolidate:hover:not(:disabled) { background: var(--ember-soft); border-color: var(--ember); }
-.qa-detail { color: var(--muted); font-size: 12px; font-weight: 550; }
+
 /* Disabled Send is a STATE, not a dead button: it stays legible so the status line
    above it ("Setting up your wallet…") reads as the explanation. A greyed-out
    control the user cannot read is just a broken one. */
@@ -2097,10 +1791,8 @@ select { appearance: none; cursor: pointer; }
 
 .consolidate-dialog { max-width: 520px; }
 .host-url-list { display: grid; gap: 5px; overflow-wrap: anywhere; }
-.send-confirm-actions { align-items: stretch; }
+
 /* Same rule as `.row > .btn`: labels that fit share the row, otherwise stack. */
-.send-confirm-actions > .btn { flex: 1 1 0; }
-.send-confirm-actions > .btn { flex: 1 1 max-content; }
 
 /* A way out of Receive/Send, which no tab lights up any more. Quiet by design — it is
    an escape hatch, not a call to action, and it must not compete with the primary
@@ -2126,12 +1818,7 @@ select { appearance: none; cursor: pointer; }
    It used to be the word "Ready" in the same muted grey as every warning and notice
    in the card — so "everything is fine" looked exactly like "something needs you".
    A dot is read before a word is. */
-.status-ok {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-}
+
 /* The balance is being HELD because polls have stopped arriving. Same slot and the
    same muted colour as .status-ok, so the card does not change height or shout — the
    difference that matters is the absence of the green dot, not a new colour. */
@@ -2150,21 +1837,9 @@ select { appearance: none; cursor: pointer; }
    card or force a horizontal scroll — this file is full of notes about not letting the
    layout move — and it may break anywhere, because bech32 has no word boundaries worth
    respecting. */
-.addr-full {
-  overflow-wrap: anywhere;
-  word-break: break-all;
-  line-height: 1.45;
-  text-align: right;
-}
-.status-stale {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-style: italic;
-}
+
 .status-dot.off { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
-.status-stale:has(.status-dot.off) { font-style: normal; }
+
 .status-dot {
   width: 7px;
   height: 7px;
@@ -2237,16 +1912,7 @@ select { appearance: none; cursor: pointer; }
 @media (hover: hover) { .app-page-links > button:hover { color: var(--ink); background: var(--surface-2); } }
 .app-page-links > button.active { color: var(--ember-ink); background: var(--ember); }
 .app-shell-content { min-width: 0; }
-.route-loading {
-  min-height: 55vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.route-loading .spin { color: var(--ember); }
+
 .app-shell .tabs { top: calc(56px + env(safe-area-inset-top)); }
 
 /* A real desktop workspace, not a phone column stretched across a monitor.
@@ -2329,7 +1995,7 @@ select { appearance: none; cursor: pointer; }
     white-space: nowrap;
   }
   .wallet-overview .balance .amt .unit { margin-left: 6px; font-size: 17px; }
-  .wallet-overview .balance .notice-slot { line-height: 1.45; }
+  
   .wallet-workspace .tabs { box-shadow: 0 8px 26px rgba(0, 0, 0, .28); }
 }
 
@@ -2470,17 +2136,7 @@ select { appearance: none; cursor: pointer; }
 .control-input:focus { border-color: var(--ember); box-shadow: 0 0 0 3px var(--ember-soft); }
 .control-input.mono, .mono.control-input { font-family: var(--mono); font-size: 12px; }
 .short-field { max-width: 190px; }
-.nested-settings { margin-top: 15px; padding: 15px; border: 1px solid var(--border); border-radius: var(--r-control); background: color-mix(in srgb, var(--surface-2) 72%, transparent); }
-.nested-settings .field-label:first-child { margin-top: 0; }
-.asic-card ol { margin: 14px 0; padding-inline-start: 22px; line-height: 2; }
-.asic-card code, .asic-inline code { overflow-wrap: anywhere; color: var(--ember-text); font-family: var(--mono); }
-.asic-inline { display: flex; flex-direction: column; gap: 6px; margin: 15px 0; padding: 13px; border-radius: var(--r-control); background: var(--surface-2); }
-.asic-inline span { color: var(--muted); font-size: 12px; }
-.address-line { overflow-wrap: anywhere; }
-.worker-list { margin-top: 12px; border-top: 1px solid var(--border); }
-.worker-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 2px; border-bottom: 1px solid var(--border); font-size: 12px; }
-.worker-list > div > * { min-width: 0; overflow-wrap: anywhere; }
-.worker-list span { color: var(--muted); }
+
 .disclosure { width: 100%; text-align: start; font-size: 14px; }
 .advanced-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 12px; }
 .advanced-row p { flex: 1 0 100%; }
@@ -2539,35 +2195,23 @@ select { appearance: none; cursor: pointer; }
 .mining-live-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; align-items: center; gap: 8px; }
 .mining-live-actions .btn { display: inline-flex; align-items: center; gap: 6px; margin: 0; text-decoration: none; }
 .mining-live-card .disclosure { margin-top: 7px; }
-.mining-logs { margin-top: 12px; }
+
 .cpu-card .disclosure { width: 100%; text-align: start; }
 
 /* Explorer --------------------------------------------------------------- */
 .explorer-page { width: min(1080px, calc(100% - 28px)); }
 .explorer-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; }
-.network-globe-canvas { position: relative; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.network-globe-canvas:active { cursor: grabbing; }
-.meshtags { position: absolute; z-index: 15; inset: 0; overflow: hidden; pointer-events: none; color: var(--ember-text); font: 12px/1 var(--mono); }
-.meshtag, .meshtag--dim, .meshtag--block { position: absolute; display: inline-block; max-width: 56%; overflow: hidden; color: #5ff2b0; text-overflow: ellipsis; text-shadow: 0 0 8px rgb(var(--ember-rgb) / .45); white-space: nowrap; animation: meshtag-float 2.6s ease-out forwards; }
-.meshtag--dim { color: #76848a; text-shadow: none; animation-name: meshtag-ambient; }
-.meshtag--block { color: var(--ember-text); font-size: 12px; text-shadow: none; animation-name: meshtag-ambient; }
-.meshtag--link { padding: 4px 8px; border: 1px solid rgb(var(--ember-rgb) / .25); border-radius: 9px; background: color-mix(in srgb, var(--bg) 92%, transparent); color: var(--ember-text); text-decoration: none; pointer-events: auto; cursor: pointer; }
-.meshtag--link:hover { opacity: 1 !important; border-color: rgba(138, 255, 196, .7); animation-play-state: paused; }
-.meshtag--link::after { content: attr(data-info); display: block; max-width: 0; overflow: hidden; margin-top: 3px; color: #87959a; font-size: 12px; opacity: 0; white-space: nowrap; }
-.meshtag--link:hover::after { max-width: none; opacity: 1; }
+
 @keyframes meshtag-float { 0% { opacity: 0; translate: 0 8px; } 12% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; translate: 0 -14px; } }
 @keyframes meshtag-ambient { 0%, 100% { opacity: 0; } 25%, 70% { opacity: .6; } }
-@media (prefers-reduced-motion: reduce) { .meshtag, .meshtag--dim, .meshtag--block { display: none; animation: none; } }
-.explorer-columns { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .8fr); gap: 12px; align-items: start; }
-.explorer-columns aside { min-width: 0; }
+
 .explorer-list { margin-top: 12px; border-top: 1px solid var(--border); }
 .explorer-list button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; min-height: 55px; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--ink); text-align: start; font: inherit; cursor: pointer; }
 .explorer-list button:hover { color: var(--ember-text); }
 .explorer-list button > span { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .explorer-list button > span:last-child { flex: 0 1 auto; align-items: flex-end; text-align: end; }
 .explorer-list small { color: var(--muted); }
-.live-dot { color: var(--good); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
-.live-dot::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 15%, transparent); }
+
 .explorer-note { margin: 13px 0 0; line-height: 1.5; }
 .explorer-metrics { margin-top: 12px; }
 .explorer-metrics .metric strong { font-family: var(--mono); font-size: 17px; font-variant-numeric: tabular-nums; }
@@ -2691,7 +2335,7 @@ select { appearance: none; cursor: pointer; }
   .walletbar { min-width: 0; font-size: 13px; padding: 8px 10px; gap: 7px; }
   .walletbar-name { max-width: 32vw; }
   .connection-button { padding: 6px 10px; }
-  .connection-add-grid { grid-template-columns: 1fr; }
+  
   .host-mode-list.choice-row.three { grid-template-columns: 1fr; }
   .history-heading { align-items: stretch; flex-direction: column; gap: 9px; }
   .history-heading .btn { width: 100%; max-width: 100%; }
@@ -2776,7 +2420,7 @@ select { appearance: none; cursor: pointer; }
   .mining-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .explorer-page, .services-page { width: min(100% - 20px, 1080px); }
   .explorer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .explorer-columns, .selfhost-grid { grid-template-columns: 1fr; }
+  .selfhost-grid { grid-template-columns: 1fr; }
   .services-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .services-tabs button { grid-column: span 2; padding: 6px 4px; }
   .services-tabs button svg { display: none; }
@@ -2818,8 +2462,7 @@ select { appearance: none; cursor: pointer; }
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }
-  .status-dot,
-  .live-dot::before {
+  .status-dot {
     forced-color-adjust: none;
   }
 }
@@ -2834,8 +2477,6 @@ select { appearance: none; cursor: pointer; }
 
 /* Pairing is the intended way to connect to another machine's wallet service, so it
    leads the Add form rather than hiding under the manual fields. */
-.connection-pair { display: grid; gap: 6px; margin-bottom: 12px; }
-.connection-pair .btn { justify-self: start; }
 
 /* A long secret (64 hex chars) needs the full card width and a left edge to read
    against — right-aligning it inside a flex row overflowed on narrow windows. */
@@ -2874,15 +2515,6 @@ select { appearance: none; cursor: pointer; }
    common things are scannable and the rare ones (node source, signatures) stay
    out of the way until wanted. All colour comes from the shared tokens, so both
    themes and every accent follow automatically. */
-.settings-section {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-  font-weight: 700;
-  color: var(--muted);
-  margin: 26px 6px 2px;
-}
-.settings-section:first-child { margin-top: 6px; }
 
 .setrow { padding: 0; overflow: hidden; margin-top: 8px; }
 .setrow-head {
@@ -2949,24 +2581,11 @@ select { appearance: none; cursor: pointer; }
 
 /* Network privacy card (Settings). A compact list of the connection modes and a
    live pill for how this device is currently reaching its wallet service. */
-.privacy-modes { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 14px; }
-.privacy-mode { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--ember-soft); }
-.privacy-mode > b { font-size: 13.5px; }
-.privacy-mode code, .privacy-mode > b code { font-size: 0.92em; }
-.privacy-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 /* First-run connection chooser: reuse the connection-modal option styling, with a
    little breathing room and a stacked custom-entry form. */
-.firstrun-conn { margin: 4px 0 6px; }
-.firstrun-conn .connection-option { width: 100%; }
-.firstrun-custom { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.firstrun-custom .btn.small { align-self: flex-start; }
 
 /* What's-new update notice */
-.whatsnew-list { display: flex; flex-direction: column; gap: 12px; }
-.whatsnew-list > div { display: flex; flex-direction: column; gap: 2px; }
-.whatsnew-list b { font-size: 14px; }
 
 /* Orbot help (shown when a Tor connect fails) */
 .orbot-help { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--ember-soft); }
@@ -3007,7 +2626,7 @@ input.mono, .host-token { font-size: 16px; }
 /* On a phone a translated label ("Anclaje de compromiso actual") can be most of the
    row: let it wrap instead of forcing the value (or the card) out of view. */
 @media (max-width: 620px) {
-  .detail-row .k, .notegrid .k { white-space: normal; overflow-wrap: anywhere; }
+  .detail-row .k { white-space: normal; overflow-wrap: anywhere; }
 }
 .detail-row.stacked { display: block; }
 .detail-row.stacked .v { display: block; text-align: start; margin-top: 4px; overflow-wrap: anywhere; }
@@ -3015,14 +2634,6 @@ input.mono, .host-token { font-size: 16px; }
 /* A viewer's balance card: the slot Send and Consolidate occupy on a wallet that
    can spend, saying plainly why nothing is offered there. Not a disabled button —
    there is no action to enable. */
-.qa-viewonly {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  cursor: default;
-  opacity: 0.85;
-}
-.qa-viewonly .qa-detail { font-size: 12px; }
 
 /* The version, as a small rounded pill. Readable at a glance, quiet enough to
    live in the desktop chrome permanently without competing with anything. */
@@ -3077,8 +2688,6 @@ input.mono, .host-token { font-size: 16px; }
 /* Language: inline switcher on the welcome screen, one-time "showing in …" bar. */
 .lang-inline { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: -4px 0 8px; color: var(--muted); }
 .lang-inline select { width: auto; max-width: 60%; padding: 4px 8px; font-size: 13px; }
-.lang-notice-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.lang-notice-body select { width: auto; padding: 4px 8px; font-size: 13px; }
 
 /* Globe button + language list. */
 /* flex: 0 0 auto + nowrap: the globe/flag button is never squeezed and never breaks
@@ -3104,9 +2713,7 @@ input.mono, .host-token { font-size: 16px; }
 /* Amounts, addresses, hashes, keys and code never flip: they are machine strings,
    read left-to-right in every language. `isolate` keeps a span from being
    reordered by the Arabic text around it. */
-.amt, .amt-hidden, .txrow-amt, .balance-fiat, .fiat-sub, .send-amount,
-.addr, .address-line, .contact-addr, .mono, .host-token, .log-view, code, kbd,
-input[inputmode="decimal"], input[inputmode="numeric"], input.mono, textarea.mono {
+.amt,.amt-hidden,.txrow-amt,.balance-fiat,.send-amount,.addr,.contact-addr,.mono,.host-token,.log-view,code,kbd,input[inputmode="decimal"],input[inputmode="numeric"],input.mono,textarea.mono {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -3149,15 +2756,7 @@ html { -webkit-text-size-adjust: 100%; }
    `lock-spin` and the shimmer are the only sign the app is still working. A
    frozen spinner during a 37-second wallet creation reads as a crash, which is
    worse on a slow device than the animation it saves. */
-body.reduced-effects .scan-laser,
-body.reduced-effects .sendscene .ss-coin,
-body.reduced-effects .sendscene .ss-payload,
-body.reduced-effects .sendscene .ss-streak,
-body.reduced-effects .sendscene .ss-spark,
-body.reduced-effects .meshtag,
-body.reduced-effects .meshtag--dim,
-body.reduced-effects .meshtag--block,
-body.reduced-effects .txrow.fresh::after { animation: none; }
+body.reduced-effects .scan-laser,body.reduced-effects .sendscene .ss-coin,body.reduced-effects .sendscene .ss-payload,body.reduced-effects .sendscene .ss-streak,body.reduced-effects .sendscene .ss-spark,body.reduced-effects .txrow.fresh::after { animation: none; }
 /* Skeletons keep a still placeholder rather than a sweeping gradient. */
 body.reduced-effects .skel::after { display: none; }
 
@@ -3172,7 +2771,6 @@ body.reduced-effects * { transition-duration: 120ms !important; }
    quote bar and the sheet text on the wrong side in those languages, so a
    translated chat would still read as broken. */
 /* ── Chat ───────────────────────────────────────────────────────────────── */
-
 
 .chat-consent-list {
   margin: 0 0 14px;
@@ -3240,7 +2838,7 @@ body.reduced-effects * { transition-duration: 120ms !important; }
      which is the opposite of what grouping is for. */
   overscroll-behavior: contain;
 }
-.chat-empty { text-align: center; margin: auto; }
+
 .chat-msg { display: flex; gap: 10px; align-items: flex-start; }
 .chat-avatar {
   flex: 0 0 auto;
@@ -3252,12 +2850,10 @@ body.reduced-effects * { transition-duration: 120ms !important; }
   text-transform: lowercase;
   font-variant-numeric: tabular-nums;
 }
-.chat-body { min-width: 0; flex: 1 1 auto; }
-.chat-meta { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; flex-wrap: wrap; }
-.chat-meta b { font-weight: 650; }
+
 /* Always visible, never styled away: a nickname is not an identity. */
 .chat-fp { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
-.chat-meta time { color: var(--muted); font-size: 12px; margin-inline-start: auto; }
+
 .chat-quote {
   border-inline-start: 2px solid var(--border);
   padding: 2px 0 2px;
@@ -3281,12 +2877,6 @@ body.reduced-effects * { transition-duration: 120ms !important; }
   white-space: pre-wrap;
 }
 .chat-msg.mine .chat-text { color: var(--ink); }
-.chat-reply {
-  background: none; border: 0; padding: 2px 0 0;
-  color: var(--muted); font-size: 12px; font-family: inherit;
-  cursor: pointer;
-}
-.chat-reply:hover { color: var(--ember); }
 
 .chat-replying {
   display: flex; align-items: center; gap: 10px;
@@ -3376,10 +2966,7 @@ body.reduced-effects * { transition-duration: 120ms !important; }
 .chat-sheet-wrap { align-items: flex-end; }
 .chat-sheet { width: 100%; max-width: 560px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .chat-sheet h2 { margin-top: 0; font-size: 16px; }
-.chat-sheet-quote {
-  border-inline-start: 2px solid var(--border); padding-inline-start: 9px; margin: 0 0 10px;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
+
 .chat-sheet-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   width: 100%; min-height: 46px; padding: 11px 13px;
@@ -3421,15 +3008,6 @@ body.reduced-effects * { transition-duration: 120ms !important; }
   border-inline-start: 2px solid rgb(var(--ember-rgb) / 0.55);
   padding-inline-start: 6px;
   margin-inline-start: -2px;
-}
-.chat-msg.mine .chat-meta b { color: var(--ember); }
-.chat-intro {
-  text-align: center;
-  margin: 2px 0 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  line-height: 1.45;
 }
 
 /* The chat room switcher: rooms and the open conversation visible at once.
@@ -3609,8 +3187,6 @@ body.reduced-effects * { transition-duration: 120ms !important; }
 .setup-advanced[open] > summary::before { transform: rotate(180deg); }
 
 /* The boot mark, sized for the first-open card. */
-.connect-mark { margin-bottom: 10px; }
-.connect-mark img { width: 72px; height: 72px; }
 
 /* Don't rely on the UA hiding a closed <details>'s children: a global input rule
    in this stylesheet wins over it, and the "advanced" fields stayed on screen
@@ -3670,36 +3246,16 @@ body.reduced-effects .lock-brand .bl-logo::after { animation: none !important; }
    Every control answers the finger: down fast, back with a small overshoot. Discrete
    controls dip to .97; full-width rows to .985 (the same scale on a 350px row reads as the
    whole screen flinching). Transform only. With motion reduced the answer is colour alone. */
-.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
-.segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back, .copybtn,
-.chat-chip, .topnotice-x, .mode-card, .accent-opt,
-.txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option, .service-card {
+.btn,.qa,.chip,.inlinebtn,.tabs button,.app-page-links > button,.theme-opt,.rcv-seg,.segmented button,.lang-item,.lang-button,.balance-eye,.action-sheet-close,.sheet-back,.copybtn,.chat-chip,.topnotice-x,.accent-opt,.txrow,.contact-row,.setrow-head,.walletbar,.connection-button,.connection-option,.service-card {
   transition: transform var(--t-release) var(--e-back), background-color var(--t-fast) linear, border-color var(--t-fast) linear, color var(--t-fast) linear, opacity var(--t-fast) linear;
 }
-:is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
-.segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back,
-.chat-chip, .topnotice-x, .mode-card, .accent-opt):active:not(:disabled) {
-  transform: scale(0.97);
-  transition-duration: var(--t-press);
-  transition-timing-function: var(--e-out);
-}
+
 :is(.txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option):active:not(:disabled) {
   transform: scale(0.985);
   background-color: var(--row-press);
   transition-duration: var(--t-press);
   transition-timing-function: var(--e-out);
 }
-@media (prefers-reduced-motion: reduce) {
-  :is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
-  .segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back,
-  .chat-chip, .topnotice-x, .mode-card, .accent-opt,
-  .txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option):active { transform: none; }
-}
-body.reduced-effects :is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-links > button, .theme-opt, .rcv-seg,
-.segmented button, .lang-item, .lang-button, .balance-eye, .action-sheet-close, .sheet-back,
-.chat-chip, .topnotice-x, .mode-card, .accent-opt,
-.txrow, .contact-row, .setrow-head, .walletbar, .connection-button, .connection-option):active { transform: none; }
-
 
 /* Minimum tap target, everywhere. Measured on a 390x844 phone before this: the
    sheet close button 36x36, the Receive Address/Request segments 40 tall, the
@@ -3712,7 +3268,6 @@ body.reduced-effects :is(.btn, .qa, .chip, .inlinebtn, .tabs button, .app-page-l
 .chat-chip, .chat-earlier { min-height: 44px; }
 .lang-button select, .setrow select, select.control-input { min-height: 44px; }
 input#tx-label { min-height: 44px; }
-.warnbar a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Very narrow phones (320px: iPhone SE 1, small Android). Three chips share the
    top bar and all three clipped — "WALLET SERV…", "Wal…" for the wallet name,
@@ -3732,12 +3287,8 @@ input#tx-label { min-height: 44px; }
 
 /* Shown wherever the wallet's tab row lacks Signatures and Tools: below 900px the app keeps
    only History and the gear in it (ROOMY_QUERY in App.tsx), and below 620px hides it. */
-.phone-only { display: none; }
-@media (max-width: 899.98px) {
-  .app-shell:not(.desktop-shell) .phone-only { display: revert; }
-}
+
 .pane-back { margin-bottom: 12px; }
-.setrow-chev-go { transform: rotate(-90deg); }
 
 /* A confirmed payment still settling, at the top of History. */
 .history-arriving { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border: 1px dashed color-mix(in srgb, var(--ember) 55%, transparent); border-radius: 12px; color: var(--ember-text, var(--ember)); font-size: 14px; }
@@ -3874,7 +3425,7 @@ body.reduced-effects .card.balance.fx-in::after { animation: none; opacity: 0.7;
 .txrow-vote { display: block; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ink); overflow-wrap: break-word; }
 .txrow-vote-head { overflow-wrap: break-word; }
 .ballot-icon { flex: none; color: var(--ember-text); }
-.txrow-badge.vote { color: var(--ember-text); border: 1px solid var(--ember-line); background: var(--ember-soft); }
+
 .txrow-vote-poll { display: block; min-width: 0; overflow-wrap: break-word; color: var(--ink); opacity: 0.85; font: 400 13px/18px var(--sans); }
 .tx-meta.txrow-vote-meta { white-space: normal; overflow: visible; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
 .vote-detail-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ember-text); }
@@ -3931,8 +3482,7 @@ html, body {
 h1, h2, h3, h4 { text-wrap: balance; }
 
 /* Type: Clash Display for headings and the balance, mono for every number and id. */
-h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .action-sheet h2,
-.onboard h1, .onboard h2, .seed-head h2, .lockcard h2 {
+h1,.control-heading h1,.control-heading h2,.service-card h2,.modalcard h2,.action-sheet h2,.onboard h1,.onboard h2,.lockcard h2 {
   font-family: var(--display);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -3941,16 +3491,9 @@ h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .
    Display's narrow word space ran 'No account,no email' together). */
 .onboard-welcome .onboard-title, .service-card h2 { font-family: var(--sans); letter-spacing: 0; word-spacing: normal; }
 .onboard-welcome .onboard-title { margin: 0 0 12px; color: var(--ink); font-size: 21px; font-weight: 600; line-height: 1.3; text-transform: none; }
-.mode-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: start; }
-.mode-card { display: flex; min-width: 0; min-height: 44px; flex-direction: column; gap: 4px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
-.mode-card b { font-size: 14px; }
-.mode-card small { color: var(--muted); font-size: 12.5px; line-height: 1.4; overflow-wrap: break-word; }
-.mode-card.on { border-color: var(--ember); box-shadow: 0 0 0 1px var(--ember); background: var(--ember-soft); }
-.mode-pick-warn { margin: 8px 0 0; color: var(--warn); text-align: start; }
-.onboard-more { display: grid; gap: 6px; }
+
 .onboard-welcome .btn { margin-top: 14px; }
-.onboard-welcome .onboard-more .btn { margin-top: 0; }
-.onboard-more .btn { width: 100%; margin: 0; }
+
 .balance .amt {
   font-family: var(--display);
   font-weight: 600;
@@ -3961,7 +3504,7 @@ h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .
   direction: ltr;
   unicode-bidi: isolate;
 }
-.txrow-amt, .detail-row .v.mono, .notegrid .v { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.txrow-amt,.detail-row .v.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 /* Labels: sans caps like the sites' section labels. */
 .card h2, .eyebrow, .balance-label { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .12em; }
@@ -3969,7 +3512,7 @@ h1, .control-heading h1, .control-heading h2, .service-card h2, .modalcard h2, .
 
 /* Text floor: 12px body, 11px labels (the sites' minimum is 12 / 10.5). */
 .small { font-size: 12.5px; }
-.endpoint-title small, .connection-button small, .meshtag--link::after { font-size: 12px; }
+.endpoint-title small,.connection-button small { font-size: 12px; }
 .endpoint-card > button code, .asic-credentials code, .explorer-full-id { font-size: 12px; }
 
 /* Panels: 16px radius, hairline, the site panel colour. */
@@ -3997,10 +3540,10 @@ input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
 .linkbtn { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-block: 10px; }
 .chip, .filterbar .chip { min-height: 44px; min-width: 44px; padding-inline: 12px; }
 .balance-eye { min-width: 44px; min-height: 44px; }
-.balance-notes { min-height: 44px; display: inline-flex; align-items: center; padding-block: 8px; }
+
 .inlinebtn { min-height: 44px; min-width: 44px; }
-.action-sheet-close, .modal-close { min-width: 44px; min-height: 44px; }
-.explorer-live-full, .explorer-full-link { display: inline-flex; align-items: center; min-height: 44px; }
+.action-sheet-close { min-width: 44px; min-height: 44px; }
+.explorer-live-full { display: inline-flex; align-items: center; min-height: 44px; }
 .explorer-live-hero .explorer-live-full { display: flex; }
 .lang-item { min-height: 44px; }
 .setrow-head { min-height: 56px; }
@@ -4079,8 +3622,7 @@ button { font-family: inherit; }
 
 /* Arabic, Persian and Urdu letters join: letter-spacing tears the word apart, and they have
    no capitals. Caps labels go back to plain spacing there (and for CJK, which has no case). */
-[dir="rtl"] :is(.card h2, .eyebrow, .balance-label, .card h3, .txrow-badge, .connection-button small),
-:lang(ja) :is(.card h2, .eyebrow, .balance-label), :lang(zh) :is(.card h2, .eyebrow, .balance-label), :lang(ko) :is(.card h2, .eyebrow, .balance-label) {
+:lang(ja) :is(.card h2, .eyebrow, .balance-label),:lang(zh) :is(.card h2, .eyebrow, .balance-label),:lang(ko) :is(.card h2, .eyebrow, .balance-label) {
   letter-spacing: 0;
 }
 
@@ -4157,7 +3699,7 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 .action-sheet .amt-lg .unit { font: 500 16px/20px var(--sans); letter-spacing: 0; color: var(--muted); }
 
 /* title: sheet and page titles 22/28; the welcome line and "Sent" are 28/34. */
-.modalcard h2, .action-sheet h2, .sheet-title, .onboard h2, .seed-head h2, .lockcard h2, .control-card h2 {
+.modalcard h2,.action-sheet h2,.sheet-title,.onboard h2,.lockcard h2,.control-card h2 {
   font: 600 22px/28px var(--display);
   letter-spacing: -0.01em;
   text-transform: none;
@@ -4167,7 +3709,7 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 .control-heading h1 { font: 600 28px/34px var(--display); letter-spacing: -0.01em; }
 
 /* label: section labels are muted caps, never mint. */
-.card h2, .eyebrow, .balance-label, .settings-section, .txday {
+.card h2,.eyebrow,.balance-label,.txday {
   font: 600 12px/16px var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4183,15 +3725,15 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 
 /* row, body, meta */
 .setrow-title, .contact-name, .txrow-vote { font: 600 15px/20px var(--sans); letter-spacing: 0; }
-.txrow-sub, .setrow-summary, .fieldhint, .txrow-fiat, .qa-detail { font-size: 13px; line-height: 18px; }
+.setrow-summary,.fieldhint,.txrow-fiat { font-size: 13px; line-height: 18px; }
 .txrow-fiat { font-size: 12px; line-height: 16px; }
 .small { font-size: 13px; line-height: 18px; }
-.privacy-note, .privacy-terse, .warnbar, .gapnote, .sendscene-cap { font-size: 13px; }
+.sendscene-cap { font-size: 13px; }
 
 /* mono: amounts in rows 14/20 at 500; addresses and ids 13/20. */
 .txrow-amt { font: 500 14px/20px var(--mono); }
-.addr, .contact-addr, .detail-row .v.mono, .address-line { font: 400 13px/20px var(--mono); }
-.balance .amt, .txrow-amt, .txrow-fiat, .balance-fiat, .fiat-sub, .send-amount, .amt-lg, .notegrid .v, .detail-row .v { font-variant-numeric: tabular-nums; }
+.addr,.contact-addr,.detail-row .v.mono { font: 400 13px/20px var(--mono); }
+.balance .amt,.txrow-amt,.txrow-fiat,.balance-fiat,.send-amount,.amt-lg,.detail-row .v { font-variant-numeric: tabular-nums; }
 
 /* Scripts the display face does not cover fall to the system face; a heavier weight keeps
    the hierarchy there. */
@@ -4199,15 +3741,9 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 :lang(ar) :is(h1, h2, .sheet-title), :lang(fa) :is(h1, h2, .sheet-title), :lang(ur) :is(h1, h2, .sheet-title),
 :lang(hi) :is(h1, h2, .sheet-title), :lang(bn) :is(h1, h2, .sheet-title), :lang(th) :is(h1, h2, .sheet-title),
 :lang(ja) :is(h1, h2, .sheet-title), :lang(ko) :is(h1, h2, .sheet-title), :lang(zh) :is(h1, h2, .sheet-title) { font-weight: 700; }
-[dir="rtl"] :is(.card h2, .eyebrow, .balance-label, .card h3, .settings-section, .txday),
-:lang(ja) :is(.card h2, .card h3, .settings-section, .txday), :lang(zh) :is(.card h2, .card h3, .settings-section, .txday), :lang(ko) :is(.card h2, .card h3, .settings-section, .txday) { letter-spacing: 0; }
 
 /* Radius: 8 for controls, 14 for panels, 20 for sheet tops, 50% for discs and dots. */
-.btn, .qa, .inlinebtn, .chip, input, textarea, select, .addr, .msg, .segmented, .segmented button,
-.theme-picker, .theme-opt, .rcv-toggle, .rcv-seg, .rcv-seg-ind, .lang-button, .lang-item, .connection-button,
-.connection-option, .mode-card, .chat-chip, .balance-eye, .balance-notes, .topnotice-x, .tabs, .tabs button,
-.app-page-links > button, .sentbanner, .conf-pill, .txrow-badge, .connect-pill, .shield-chip, .version-badge,
-.pane-back, .toast, .ss-step, .txrow-votes-n, .vote-mine-chip, .vote-won, .warnbar, .gapnote, .rescanbox {
+.btn,.qa,.inlinebtn,.chip,input,textarea,select,.addr,.msg,.segmented,.segmented button,.theme-picker,.theme-opt,.rcv-seg,.lang-button,.lang-item,.connection-button,.connection-option,.chat-chip,.balance-eye,.topnotice-x,.tabs,.tabs button,.app-page-links > button,.conf-pill,.version-badge,.pane-back,.toast,.ss-step,.vote-mine-chip,.vote-won,.rescanbox {
   border-radius: var(--r-control);
 }
 .modalcard, .card.modalcard, .qr-frame, .service-card, .control-card, .explorer-live-hero { border-radius: var(--r-panel); }
@@ -4288,7 +3824,7 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 .setrow-head { padding: 0; min-height: 52px; }
 .setrow.open .setrow-head { border-bottom: 0; }
 .setrow-body { padding: 4px 0 20px; }
-.settings-section { margin: 28px 0 4px; }
+
 .tabs { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0; box-shadow: none; }
 .skel-rows { display: grid; gap: 8px; }
 
@@ -4671,8 +4207,7 @@ div.status-line { cursor: default; }
 .txrow .txrow-amtcol { flex: none; align-items: flex-end; text-align: end; max-width: 46%; }
 .txrow .tx-unit { display: none; }
 .txrow .txrow-label { margin-top: 0; font-weight: 500; }
-.txrow .txrow-main { gap: 8px; }
-.txrow-vote-row .txrow-sub { margin-top: 2px; }
+
 .txvotes { gap: 0; padding-inline-start: 0; border: 0; margin-inline-start: 48px; }
 .txrow.fresh::after { border-radius: var(--r-control); }
 .history-more { display: flex; margin-top: 8px; }
