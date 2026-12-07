@@ -1676,7 +1676,10 @@
     "now": "現在",
     "secondsAgo": "{{n}} 秒前",
     "minutesAgo": "{{n}} 分鐘前",
-    "hoursAgo": "{{n}} 小時前"
+    "hoursAgo": "{{n}} 小時前",
+    "daysAgo": "{{n}} 天前",
+    "detailNotFound": "網路上沒有此 ID 對應的內容。請確認是否完整複製。",
+    "detailUnreachable": "無法連線至瀏覽器。請檢查網路連線後再試一次。"
   },
   "dashboardView": {
     "liveUnavailable": "網路資料暫時沒有更新，以下是最後收到的資料。你的錢包和資金不受影響。",

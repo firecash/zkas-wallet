@@ -1676,7 +1676,10 @@
     "now": "지금",
     "secondsAgo": "{{n}}초 전",
     "minutesAgo": "{{n}}분 전",
-    "hoursAgo": "{{n}}시간 전"
+    "hoursAgo": "{{n}}시간 전",
+    "daysAgo": "{{n}}일 전",
+    "detailNotFound": "네트워크에 이 ID를 가진 항목이 없습니다. 전체가 복사되었는지 확인하세요.",
+    "detailUnreachable": "익스플로러에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
   },
   "dashboardView": {
     "liveUnavailable": "지금은 네트워크 수치가 업데이트되지 않아 마지막으로 받은 수치를 보여 줍니다. 지갑과 돈에는 영향이 없습니다.",

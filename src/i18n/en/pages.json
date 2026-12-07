@@ -444,7 +444,10 @@
     "now": "now",
     "secondsAgo": "{{n}}s ago",
     "minutesAgo": "{{n}}m ago",
-    "hoursAgo": "{{n}}h ago"
+    "hoursAgo": "{{n}}h ago",
+    "daysAgo": "{{n}}d ago",
+    "detailNotFound": "The network has nothing with this id. Check that it was copied whole.",
+    "detailUnreachable": "The explorer could not be reached. Check your connection and try again."
   },
   "dashboardView": {
     "liveUnavailable": "Network figures are not updating right now, so these are the last ones received. Your wallet and your money are not affected.",

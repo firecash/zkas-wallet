@@ -1642,7 +1642,10 @@
     "now": "bây giờ",
     "secondsAgo": "{{n}} giây trước",
     "minutesAgo": "{{n}} phút trước",
-    "hoursAgo": "{{n}} giờ trước"
+    "hoursAgo": "{{n}} giờ trước",
+    "daysAgo": "{{n}} ngày trước",
+    "detailNotFound": "Mạng không có gì với mã này. Hãy kiểm tra rằng đã sao chép đủ.",
+    "detailUnreachable": "Không kết nối được trình khám phá. Hãy kiểm tra kết nối rồi thử lại."
   },
   "dashboardView": {
     "liveUnavailable": "Số liệu mạng hiện không cập nhật, đây là số liệu nhận được gần nhất. Ví và tiền của bạn không bị ảnh hưởng.",

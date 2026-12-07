@@ -143,6 +143,18 @@ async function explorerGet<T>(path: string, timeoutMs = 10_000): Promise<T> {
   return explorerFetch<T>(configured, path, timeoutMs);
 }
 
+/** The explorer answered, but not with what was asked for. `status` is its HTTP status (404: no
+ *  such block or transaction). The message is for code and logs; screens say it in the person's
+ *  language (pages/Explorer.tsx). */
+export class ExplorerError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function explorerFetch<T>(base: string, path: string, timeoutMs: number): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -157,12 +169,12 @@ async function explorerFetch<T>(base: string, path: string, timeoutMs: number): 
       try {
         body = JSON.parse(text);
       } catch {
-        throw new Error(`Explorer returned an invalid response (${response.status}).`);
+        throw new ExplorerError(`Explorer returned an invalid response (${response.status}).`, response.ok ? 502 : response.status);
       }
     }
     if (!response.ok) {
       const message = body && typeof body === "object" && "error" in body ? String((body as { error: unknown }).error) : response.statusText;
-      throw new Error(message || `Explorer request failed (${response.status}).`);
+      throw new ExplorerError(message || `Explorer request failed (${response.status}).`, response.status);
     }
     return body as T;
   } finally {

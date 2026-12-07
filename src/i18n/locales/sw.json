@@ -1784,7 +1784,10 @@
     "now": "sasa",
     "secondsAgo": "sekunde {{n}} zilizopita",
     "minutesAgo": "dakika {{n}} zilizopita",
-    "hoursAgo": "saa {{n}} zilizopita"
+    "hoursAgo": "saa {{n}} zilizopita",
+    "daysAgo": "siku {{n}} zilizopita",
+    "detailNotFound": "Mtandao hauna kitu chenye kitambulisho hiki. Hakikisha kimenakiliwa chote.",
+    "detailUnreachable": "Kichunguzi hakikupatikana. Angalia muunganisho wako kisha ujaribu tena."
   },
   "restoreFromBackup": {
     "errChooseFile": "Chagua faili ya nakala rudufu.",

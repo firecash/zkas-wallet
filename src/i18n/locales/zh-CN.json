@@ -1783,7 +1783,10 @@
     "now": "刚刚",
     "secondsAgo": "{{n}}秒前",
     "minutesAgo": "{{n}}分钟前",
-    "hoursAgo": "{{n}}小时前"
+    "hoursAgo": "{{n}}小时前",
+    "daysAgo": "{{n}}天前",
+    "detailNotFound": "网络上没有此 ID 对应的内容。请检查是否完整复制。",
+    "detailUnreachable": "无法连接浏览器。请检查网络连接后重试。"
   },
   "restoreFromBackup": {
     "errChooseFile": "请选择一个备份文件。",

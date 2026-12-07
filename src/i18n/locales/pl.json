@@ -1707,7 +1707,10 @@
     "now": "teraz",
     "secondsAgo": "{{n}}s temu",
     "minutesAgo": "{{n}}min temu",
-    "hoursAgo": "{{n}}g temu"
+    "hoursAgo": "{{n}}g temu",
+    "daysAgo": "{{n}}d temu",
+    "detailNotFound": "W sieci nie ma niczego o tym identyfikatorze. Sprawdź, czy został skopiowany w całości.",
+    "detailUnreachable": "Nie udało się połączyć z eksploratorem. Sprawdź połączenie i spróbuj ponownie."
   },
   "dashboardView": {
     "liveUnavailable": "Dane sieci nie aktualizują się teraz, więc to ostatnie otrzymane. Nie ma to wpływu na Twój portfel ani pieniądze.",

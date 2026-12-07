@@ -1692,7 +1692,10 @@
     "now": "adesso",
     "secondsAgo": "{{n}}s fa",
     "minutesAgo": "{{n}}m fa",
-    "hoursAgo": "{{n}}h fa"
+    "hoursAgo": "{{n}}h fa",
+    "daysAgo": "{{n}}g fa",
+    "detailNotFound": "La rete non ha nulla con questo ID. Controlla di averlo copiato per intero.",
+    "detailUnreachable": "Impossibile raggiungere l’explorer. Controlla la connessione e riprova."
   },
   "dashboardView": {
     "liveUnavailable": "I dati di rete non si aggiornano ora, quindi questi sono gli ultimi ricevuti. Il tuo portafoglio e i tuoi soldi non ne risentono.",

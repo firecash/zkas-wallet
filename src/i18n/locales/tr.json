@@ -1643,7 +1643,10 @@
     "now": "şimdi",
     "secondsAgo": "{{n}}sn önce",
     "minutesAgo": "{{n}}dk önce",
-    "hoursAgo": "{{n}}sa önce"
+    "hoursAgo": "{{n}}sa önce",
+    "daysAgo": "{{n}}g önce",
+    "detailNotFound": "Ağda bu kimliğe sahip bir şey yok. Tamamının kopyalandığını kontrol edin.",
+    "detailUnreachable": "Gezgine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."
   },
   "dashboardView": {
     "liveUnavailable": "Ağ verileri şu anda güncellenmiyor, bunlar alınan son veriler. Cüzdanınız ve paranız etkilenmez.",

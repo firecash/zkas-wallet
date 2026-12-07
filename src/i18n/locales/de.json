@@ -1514,7 +1514,10 @@
     "now": "jetzt",
     "secondsAgo": "vor {{n}}s",
     "minutesAgo": "vor {{n}}m",
-    "hoursAgo": "vor {{n}}h"
+    "hoursAgo": "vor {{n}}h",
+    "daysAgo": "vor {{n}}T",
+    "detailNotFound": "Im Netzwerk gibt es nichts mit dieser ID. Prüfe, ob sie vollständig kopiert wurde.",
+    "detailUnreachable": "Der Explorer ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
   },
   "transactionView": {
     "title": "Transaktion",

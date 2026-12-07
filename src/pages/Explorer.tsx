@@ -16,6 +16,7 @@ import {
   type HalvingInfo,
   type PulseInfo,
   type TransactionDetail,
+  ExplorerError,
 } from "../api/explorer";
 
 type Dashboard = {
@@ -86,13 +87,29 @@ function ago(timestamp: string | number): string {
   if (seconds < 5) return i18n.t("explorer.now");
   if (seconds < 60) return i18n.t("explorer.secondsAgo", { n: seconds });
   if (seconds < 3_600) return i18n.t("explorer.minutesAgo", { n: Math.floor(seconds / 60) });
-  return i18n.t("explorer.hoursAgo", { n: Math.floor(seconds / 3_600) });
+  if (seconds < 86_400) return i18n.t("explorer.hoursAgo", { n: Math.floor(seconds / 3_600) });
+  // Days past a day: "72h ago" made a reader do the sum.
+  return i18n.t("explorer.daysAgo", { n: Math.floor(seconds / 86_400) });
 }
 
-/// "in 4 days", in the reader's language (the API's own `nextHalvingDate` is English).
+/** What a failed block or transaction lookup says: "nothing with this id" for the explorer's
+ *  404, "could not be reached" for the rest. Never the server's or the browser's English. */
+function lookupFailure(e: unknown): string {
+  return e instanceof ExplorerError && e.status === 404 ? i18n.t("explorer.detailNotFound") : i18n.t("explorer.detailUnreachable");
+}
+
+/// "in 4 days", in the reader's language (the API's own `nextHalvingDate` is English). A moment
+/// already past (the figure is older than the event) reads as past, "5 minutes ago", never as
+/// "in 1 minute" for ever.
 function until(unixSeconds: number): string {
   const secs = unixSeconds - Date.now() / 1000;
   const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: "auto" });
+  if (secs < -30) {
+    const past = -secs;
+    if (past < 3_600) return rtf.format(-Math.max(1, Math.round(past / 60)), "minute");
+    if (past < 2 * 86_400) return rtf.format(-Math.round(past / 3_600), "hour");
+    return rtf.format(-Math.round(past / 86_400), "day");
+  }
   if (secs < 3_600) return rtf.format(Math.max(1, Math.round(secs / 60)), "minute");
   if (secs < 2 * 86_400) return rtf.format(Math.round(secs / 3_600), "hour");
   return rtf.format(Math.round(secs / 86_400), "day");
@@ -343,7 +360,7 @@ function BlockView({ id }: { id: string }) {
         if (live) setBlock(b);
       })
       .catch((e) => {
-        if (live) setError((e as Error).message);
+        if (live) setError(lookupFailure(e));
       });
     return () => {
       live = false;
@@ -398,7 +415,7 @@ function TransactionView({ id }: { id: string }) {
         if (live) setTx(x);
       })
       .catch((e) => {
-        if (live) setError((e as Error).message);
+        if (live) setError(lookupFailure(e));
       });
     return () => {
       live = false;
@@ -482,10 +499,18 @@ export function Explorer() {
 /// The network's live view, embedded. Dark until it has loaded (never a white box in a dark
 /// app), and if it has not loaded in 6 seconds, or the device is offline, a plain line and a
 /// link to open it instead (A4 F18).
-function LiveFrame({ title }: { title: string }) {
+export function LiveFrame({ title }: { title: string }) {
   const { t } = useTranslation();
   const [loaded, setLoaded] = useState(false);
-  const [late, setLate] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
+  const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+  // The note ("Live view unavailable" and a link) over a frame that has not loaded yet. It never
+  // removes the frame: on a slow phone the 6 s note used to unmount the frame mid-load, and the
+  // flag was never cleared, so Explore said "unavailable" until the app restarted.
+  const [late, setLate] = useState(offline);
+  const [online, setOnline] = useState(() => !offline());
+  /** Each try is a fresh frame (its key). Tries come by themselves with growing waits while the
+   *  frame is on screen and has not loaded, and at once when the device comes back online. */
+  const [attempt, setAttempt] = useState(0);
   // The live view is a page with two canvases on animation-frame loops, and explorer.zkas.info is
   // the same site as the wallet, so it runs on the wallet's own main thread (an Android WebView
   // has no other): at 4x CPU it held that thread at ~100 % while Explore was open, every tap there
@@ -508,6 +533,14 @@ function LiveFrame({ title }: { title: string }) {
     }, 300);
     const onVis = () => setVisible(!document.hidden);
     document.addEventListener("visibilitychange", onVis);
+    const onOnline = () => {
+      setOnline(true);
+      setLate(false);
+      setAttempt((n) => n + 1);
+    };
+    const onOffline = () => setOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
     const el = box.current;
     let io: IntersectionObserver | null = null;
     if (el && typeof IntersectionObserver !== "undefined") {
@@ -518,6 +551,8 @@ function LiveFrame({ title }: { title: string }) {
       window.clearTimeout(timer);
       if (idle) w.cancelIdleCallback?.(idle);
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
       io?.disconnect();
       // Explore is kept mounted, hidden, while another tab is shown (keptScreens.tsx), and this
       // cleanup is what runs when it is hidden. A hidden frame would go on drawing on the
@@ -527,22 +562,32 @@ function LiveFrame({ title }: { title: string }) {
       if (f) f.src = "about:blank";
       setSettled(false);
       setLoaded(false);
+      setLate(offline());
     };
   }, []);
-  const mounted = settled && onScreen && visible;
+  // Offline there is nothing to load: the note shows and the frame waits for `online`.
+  const mounted = settled && onScreen && visible && online;
   // An unmounted frame loads again from scratch: fade it in again, and time its load from then.
+  // Mounted again (shown, scrolled back, online), it gets a fresh 6 s before the note shows.
   useEffect(() => {
     if (!mounted) setLoaded(false);
+    else setLate(false);
   }, [mounted]);
   useEffect(() => {
     if (loaded || !mounted) return;
-    const timer = window.setTimeout(() => setLate(true), 6_000);
-    return () => window.clearTimeout(timer);
-  }, [loaded, mounted]);
+    const note = window.setTimeout(() => setLate(true), 6_000);
+    // Not loaded by now: a fresh frame, after 20 s, then 40, 80, 160, at most every 5 minutes.
+    const retry = window.setTimeout(() => setAttempt((n) => n + 1), Math.min(300_000, 20_000 * 2 ** Math.min(attempt, 4)));
+    return () => {
+      window.clearTimeout(note);
+      window.clearTimeout(retry);
+    };
+  }, [loaded, mounted, attempt]);
   return (
     <div ref={box} className={"explorer-live-box" + (loaded ? " loaded" : "")}>
-      {!(late && !loaded) && (mounted ? (
+      {mounted ? (
         <iframe
+          key={attempt}
           ref={frame}
           className="explorer-live-frame"
           src={`${EXPLORER_SITE}/live?embed=pools`}
@@ -550,7 +595,11 @@ function LiveFrame({ title }: { title: string }) {
           loading="lazy"
           referrerPolicy="no-referrer"
           sandbox="allow-scripts allow-same-origin"
-          onLoad={(e) => { if (e.currentTarget.src !== "about:blank") setLoaded(true); }}
+          onLoad={(e) => {
+            if (e.currentTarget.src === "about:blank") return;
+            setLoaded(true);
+            setLate(false);
+          }}
           // The wallet page can be cross-origin isolated (its browser engine needs
           // threads). explorer.zkas.info/live answers with Cross-Origin-Embedder-Policy:
           // require-corp and Cross-Origin-Resource-Policy: cross-origin (checked 5 Dec),
@@ -561,7 +610,7 @@ function LiveFrame({ title }: { title: string }) {
         />
       ) : (
         <div className="explorer-live-frame" aria-hidden="true" />
-      ))}
+      )}
       {late && !loaded && (
         <div className="explorer-live-down" role="status">
           <p>{t("liveView.down")}</p>
@@ -571,3 +620,6 @@ function LiveFrame({ title }: { title: string }) {
     </div>
   );
 }
+
+/** For tests: the age and time words and the lookup failure text. */
+export const __explorerText = { ago, until, lookupFailure };

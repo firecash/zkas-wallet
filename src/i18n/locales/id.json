@@ -1730,7 +1730,10 @@
     "now": "sekarang",
     "secondsAgo": "{{n}}d lalu",
     "minutesAgo": "{{n}}m lalu",
-    "hoursAgo": "{{n}}j lalu"
+    "hoursAgo": "{{n}}j lalu",
+    "daysAgo": "{{n}}h lalu",
+    "detailNotFound": "Jaringan tidak punya apa pun dengan ID ini. Pastikan ID disalin utuh.",
+    "detailUnreachable": "Explorer tidak dapat dihubungi. Periksa koneksi Anda lalu coba lagi."
   },
   "transactionView": {
     "title": "Transaksi",

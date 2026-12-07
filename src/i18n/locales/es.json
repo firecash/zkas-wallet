@@ -1692,7 +1692,10 @@
     "now": "ahora",
     "secondsAgo": "hace {{n}}s",
     "minutesAgo": "hace {{n}}m",
-    "hoursAgo": "hace {{n}}h"
+    "hoursAgo": "hace {{n}}h",
+    "daysAgo": "hace {{n}}d",
+    "detailNotFound": "La red no tiene nada con este identificador. Comprueba que se copió completo.",
+    "detailUnreachable": "No se pudo contactar con el explorador. Comprueba tu conexión e inténtalo de nuevo."
   },
   "dashboardView": {
     "liveUnavailable": "Las cifras de la red no se están actualizando ahora, así que son las últimas recibidas. Tu billetera y tu dinero no se ven afectados.",

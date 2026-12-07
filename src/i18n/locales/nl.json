@@ -1731,7 +1731,10 @@
     "now": "nu",
     "secondsAgo": "{{n}}s geleden",
     "minutesAgo": "{{n}}m geleden",
-    "hoursAgo": "{{n}}u geleden"
+    "hoursAgo": "{{n}}u geleden",
+    "daysAgo": "{{n}}d geleden",
+    "detailNotFound": "Het netwerk heeft niets met deze id. Controleer of hij helemaal is gekopieerd.",
+    "detailUnreachable": "De explorer is niet bereikbaar. Controleer je verbinding en probeer het opnieuw."
   },
   "transactionView": {
     "title": "Transactie",

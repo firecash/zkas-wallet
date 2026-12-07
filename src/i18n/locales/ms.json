@@ -1642,7 +1642,10 @@
     "now": "sekarang",
     "secondsAgo": "{{n}}s lalu",
     "minutesAgo": "{{n}}m lalu",
-    "hoursAgo": "{{n}}j lalu"
+    "hoursAgo": "{{n}}j lalu",
+    "daysAgo": "{{n}}h lalu",
+    "detailNotFound": "Rangkaian tiada apa-apa dengan ID ini. Pastikan ID disalin sepenuhnya.",
+    "detailUnreachable": "Explorer tidak dapat dihubungi. Semak sambungan anda dan cuba lagi."
   },
   "dashboardView": {
     "liveUnavailable": "Angka rangkaian tidak dikemas kini sekarang, jadi ini angka terakhir yang diterima. Dompet dan wang anda tidak terjejas.",

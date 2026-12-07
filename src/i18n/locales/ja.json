@@ -1522,7 +1522,10 @@
     "now": "たった今",
     "secondsAgo": "{{n}}秒前",
     "minutesAgo": "{{n}}分前",
-    "hoursAgo": "{{n}}時間前"
+    "hoursAgo": "{{n}}時間前",
+    "daysAgo": "{{n}}日前",
+    "detailNotFound": "ネットワークにこのIDのものはありません。全体がコピーされているか確認してください。",
+    "detailUnreachable": "エクスプローラーに接続できませんでした。接続を確認して、もう一度お試しください。"
   },
   "dashboardView": {
     "liveUnavailable": "ネットワークの数値が今は更新されていないため、最後に受け取った数値を表示しています。ウォレットとお金には影響ありません。",

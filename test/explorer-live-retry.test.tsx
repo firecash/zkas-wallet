@@ -1,0 +1,113 @@
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
+import { render, cleanup, act } from "@testing-library/react";
+import "../src/i18n";
+import { LiveFrame } from "../src/pages/Explorer";
+
+// Explore's live view gave up for the whole session: after 6 s it REMOVED the frame mid-load on a
+// slow phone, and the flag that said so was never reset, so "Live view unavailable" stayed until
+// the app restarted. The same when the app opened offline.
+
+let online = true;
+beforeEach(() => {
+  online = true;
+  vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const frame = () => document.querySelector("iframe.explorer-live-frame") as HTMLIFrameElement | null;
+const note = () => document.querySelector(".explorer-live-down");
+
+describe("live view", () => {
+  it("keeps loading under the note on a slow start, and the note goes when it loads", async () => {
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(frame()).not.toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_500);
+    });
+    expect(note()).not.toBeNull();
+    // Still there, still loading.
+    const f = frame();
+    expect(f).not.toBeNull();
+    await act(async () => {
+      f!.dispatchEvent(new Event("load"));
+    });
+    expect(note()).toBeNull();
+  });
+
+  it("tries again by itself, with growing waits", async () => {
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    const first = frame();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(21_000);
+    });
+    // A fresh frame: the first attempt was replaced.
+    expect(frame()).not.toBeNull();
+    expect(frame()).not.toBe(first);
+  });
+
+  it("an offline start waits, then loads when the device is back online", async () => {
+    online = false;
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(note()).not.toBeNull();
+    expect(frame()).toBeNull();
+    online = true;
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(frame()).not.toBeNull();
+    expect(note()).toBeNull();
+  });
+
+  it("shown again after being hidden, it starts over instead of keeping the note", async () => {
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_500);
+    });
+    expect(note()).not.toBeNull();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    hidden.mockReturnValue(false);
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(note()).toBeNull();
+    expect(frame()).not.toBeNull();
+  });
+});
+
+describe("explore words", () => {
+  it("ages go on to days, a moment already past reads as past, and a failed lookup is said plainly", async () => {
+    vi.useRealTimers();
+    const { __explorerText: x } = await import("../src/pages/Explorer");
+    const { ExplorerError } = await import("../src/api/explorer");
+    const now = Date.now();
+    expect(x.ago(Math.floor(now / 1000) - 3 * 86_400)).toBe("3d ago");
+    expect(x.ago(Math.floor(now / 1000) - 5 * 3_600)).toBe("5h ago");
+    expect(x.until(Math.floor(now / 1000) - 600)).toBe("10 minutes ago");
+    expect(x.until(Math.floor(now / 1000) + 4 * 86_400)).toBe("in 4 days");
+    expect(x.lookupFailure(new ExplorerError("Not Found", 404))).toMatch(/nothing with this id/);
+    expect(x.lookupFailure(new DOMException("The operation was aborted.", "AbortError"))).toMatch(/could not be reached/);
+    expect(x.lookupFailure(new ExplorerError("Bad Gateway", 502))).not.toMatch(/Gateway/);
+  });
+});

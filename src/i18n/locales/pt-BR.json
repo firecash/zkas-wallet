@@ -1641,7 +1641,10 @@
     "now": "agora",
     "secondsAgo": "{{n}}s atrás",
     "minutesAgo": "{{n}}min atrás",
-    "hoursAgo": "{{n}}h atrás"
+    "hoursAgo": "{{n}}h atrás",
+    "daysAgo": "{{n}}d atrás",
+    "detailNotFound": "A rede não tem nada com este ID. Confira se ele foi copiado por inteiro.",
+    "detailUnreachable": "Não foi possível acessar o explorador. Verifique sua conexão e tente de novo."
   },
   "dashboardView": {
     "liveUnavailable": "Os números da rede não estão atualizando agora, então estes são os últimos recebidos. Sua carteira e seu dinheiro não são afetados.",

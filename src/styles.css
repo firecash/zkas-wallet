@@ -4976,6 +4976,8 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
    for a mouse. */
 .explorer-live-box:not(.loaded) .explorer-live-frame { pointer-events: none; }
 @media (pointer: coarse) { .explorer-live-frame { pointer-events: none; } }
+/* Over the frame, which keeps loading underneath (it is invisible until it has loaded). */
+.explorer-live-box .explorer-live-down { position: absolute; inset: 0; }
 .explorer-live-down { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 260px; padding: 16px; text-align: center; color: var(--muted); }
 .explorer-live-down p { margin: 0; font: 500 15px/22px var(--sans); color: var(--ink); }
 .explorer-live-down a { display: inline-flex; align-items: center; min-height: 44px; }

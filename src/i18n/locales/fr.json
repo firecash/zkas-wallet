@@ -1692,7 +1692,10 @@
     "now": "maintenant",
     "secondsAgo": "il y a {{n}} s",
     "minutesAgo": "il y a {{n}} min",
-    "hoursAgo": "il y a {{n}} h"
+    "hoursAgo": "il y a {{n}} h",
+    "daysAgo": "il y a {{n}} j",
+    "detailNotFound": "Le réseau n’a rien avec cet identifiant. Vérifiez qu’il a été copié en entier.",
+    "detailUnreachable": "L’explorateur est injoignable. Vérifiez votre connexion et réessayez."
   },
   "dashboardView": {
     "liveUnavailable": "Les chiffres du réseau ne se mettent pas à jour pour l’instant, ce sont donc les derniers reçus. Votre portefeuille et votre argent ne sont pas concernés.",
