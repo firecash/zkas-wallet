@@ -80,6 +80,7 @@ import { Component, Fragment, lazy, StrictMode, Suspense, useCallback, useEffect
 import { createRoot } from "react-dom/client";
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { KeptScreens } from "./keptScreens";
+import { attachAppLifecycle } from "./lifecycle";
 import { routeMotion, routeRendered, withRouteTransition } from "./lib/viewtransition";
 import { useTranslation } from "react-i18next";
 import { Blocks, HardDrive, LayoutGrid, Pickaxe, Server, Settings, WalletCards } from "lucide-react";
@@ -692,6 +693,9 @@ async function boot() {
   // The device language's catalogue is one small local chunk; the splash is still up.
   await Promise.race([languageReady, new Promise((resolve) => setTimeout(resolve, 1500))]);
   syncTrayLabels();
+  // Checkpoint on the way out, the browser engine's save, another tab's wallet switch and the
+  // hosted keep-alive, whichever screen is shown (see lifecycle.ts).
+  attachAppLifecycle();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <ToastHost>

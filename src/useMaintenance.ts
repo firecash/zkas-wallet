@@ -112,13 +112,17 @@ export function useMaintenance(options: MaintenanceOptions): void {
           // ONE round. The point is to keep the count down over time, not to empty
           // the wallet into a merge storm the moment the app opens.
           const merged = await consolidateNonCustodial(seed, network, address, spendable, undefined, 1);
-          if (!cancelled && merged.rounds > 0) {
+          if (merged.rounds > 0) {
             // Recorded only on success, so a daemon that is busy or a device that
             // cannot sign does not consume the wallet's next maintenance window.
+            // Recorded even when the wallet screen went away meanwhile (a hidden <Activity>
+            // runs this effect's cleanup while Explore, Services or Vote is shown): the merge
+            // went out, and an unrecorded one made the next tick run a second at once, an
+            // extra fee and proof.
             recordMaintenanceRun(token, Date.now());
             failures.current = 0;
             lastFailureAt.current = null;
-            onMerged?.();
+            if (!cancelled) onMerged?.();
           }
         } catch {
           // Locked app, no seed on this device, prover busy, node unreachable — all

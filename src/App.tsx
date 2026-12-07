@@ -12,7 +12,7 @@ import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, useSyncExternalStore, type ReactNode } from "react";
 import { screenPortal } from "./lib/screenPortal";
 import { dotQrDataUrl } from "./lib/dotqr";
-import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, checkpointNow, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
+import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
 import { playSound, setSoundsOn, soundsOn, unlockAudio } from "./sounds";
 import { animationsOn, FxLayer, setAnimationsOn, showFx } from "./fx";
@@ -117,17 +117,18 @@ import { DisplayCurrencySetting } from "./DisplayCurrencySetting";
 import { useConcealWhenAway, useSecureScreen } from "./screenprivacy";
 import { SecretTextarea } from "./components/SecretTextarea";
 import { disableBiometricUnlock, enableBiometricUnlock, isBiometricAvailable, isBiometricConfigured } from "./biometric";
-import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncNow, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, takeBackgroundPromptPending } from "./bgsync";
+import { bgSyncAvailable, bgSyncDisable, bgSyncEnable, bgSyncEnabled, bgSyncReconfigure, bgShouldPromptForBackground, bgRequestBackground, bgSuppressPrompt, takeBackgroundPromptPending } from "./bgsync";
 import { startPrewarm, stopPrewarm } from "./prewarm";
 import { getTxLabel, setTxLabel } from "./txlabels";
 import { takePaymentLink } from "./paymentlinks";
 import { HOSTED_WALLETD_URL } from "./lib/relay";
 import { LOG_PARTS, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
+import { walletScreenShown } from "./lifecycle";
 import { embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
 import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
 import { rotatePublicNode } from "./embedded";
 import { FastSyncSettings, fastSyncSummary } from "./FastSyncSettings";
-import { browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSaveNow, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
+import { browserMayResumeSynced, browserModeChosen, browserPrepareAhead, browserSend, setBrowserModeChosen, stopBrowserEngine } from "./webengine";
 import { isWatchOnly, clearWatchKey, isViewKey, watchKey } from "./lib/watchonly";
 import { showAccessTokenField, setShowAccessTokenField } from "./lib/accesstoken";
 import { adoptViewKey } from "./lib/watchadopt";
@@ -881,14 +882,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   /// not replace the wallet with an alarm. See where it is read.
   const nodeDownSince = useRef<number | null>(null);
   const warmingSince = useRef<number | null>(null);
-  // The wallet this TAB is showing. Compared against the `storage` event's new value so
-  // a switch made in another tab can be noticed; see onOtherTabSwitch below.
-  // readLocal, not a bare accessor: a useRef initialiser runs DURING RENDER, and with
-  // site storage blocked (Safari "Block all cookies") the accessor itself throws rather
-  // than returning null — which would take the whole wallet screen down. main.tsx guards
-  // the same read on the boot path for exactly this reason, noting the splash once stayed
-  // up forever because of it; this one was added later and missed it.
-  const bootToken = useRef<string | null>(readLocal("wallet_token"));
   /// When the last poll ran while the page was hidden (see HIDDEN_POLL_MS).
   const lastHiddenPoll = useRef(0);
 
@@ -1694,74 +1687,23 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         void refresh();
       }
     };
-    // Going to the BACKGROUND (screen off, app switched away): ask the on-device
-    // engine to write its scan checkpoint right now. Android may freeze or kill this
-    // process at any moment after this and there is no foreground service keeping it
-    // alive — and a killed process never runs the graceful-shutdown flush, so every
-    // block scanned since the last periodic checkpoint (every 1000 blocks) was redone
-    // on the next open, which read as "progress went back to 0". keepalive lets the
-    // request complete even as the page is being backgrounded. Best-effort.
-    const onHidden = () => {
-      // "Run in this browser": the engine is the worker in this page. iOS suspends a hidden
-      // Safari tab within seconds and may kill it later, so its checkpoint is written now.
-      if (browserModeChosen()) {
-        browserSaveNow("hidden");
-        return;
-      }
-      if (!embeddedChosen()) return;
-      try {
-        // Shell-aware: keepalive fetch on web/mobile, through Rust on desktop, where a
-        // WebView request would hit a possibly-stale port and CORS and fail silently.
-        void checkpointNow().catch(() => {});
-      } catch {
-        /* nothing to do — the periodic checkpoint still applies */
-      }
-      // Hand the catch-up to the background worker as we go. This is the last
-      // moment we know the wallet was wanted, and the periodic job cannot run
-      // more often than every 15 minutes — Android's floor — with Doze pushing
-      // it further. An expedited one-shot is granted a slot promptly instead.
-      void bgSyncNow();
-    };
+    // Going to the background, leaving the page, and another tab switching wallet are handled
+    // by the shell (lifecycle.ts), not here: this screen sits in a hidden <Activity> while
+    // Explore, Services or Vote is shown, and its effects do not run then.
     const onVis = () => {
       if (typeof document === "undefined") return;
-      if (document.hidden) onHidden();
-      else onResume();
-    };
-    // ANOTHER TAB switching wallet. localStorage is shared across tabs but a
-    // CustomEvent is not, so `wallets-changed` never left the tab that fired it: the
-    // second tab went on showing Wallet A's name, while `wallet_token` underneath it
-    // had become Wallet B's and every poll from then on fetched Wallet B. Measured with
-    // two tabs — the untouched one reported label "Wallet A" with token "bbbb…", so it
-    // displayed another wallet's balance, and its Receive screen another wallet's
-    // address, under the wrong name. Copying that address is the part that does damage.
-    //
-    // A reload is exactly what every in-tab switchWallet call site already does, which
-    // is also the invariant the status merge depends on when it lets a previous poll
-    // fill in an address. The `storage` event only fires in OTHER documents, so the tab
-    // that made the change does not reload twice, and comparing against the token this
-    // tab is actually using keeps an unrelated key or a rewrite of the same value from
-    // triggering anything.
-    const onOtherTabSwitch = (e: StorageEvent) => {
-      if (e.key !== "wallet_token") return;
-      if (!e.newValue || e.newValue === bootToken.current) return;
-      location.reload();
-    };
-    // Leaving the page (closed, navigated away, or put in the back-forward cache) — Safari does
-    // not always fire visibilitychange first.
-    const onPageHide = () => {
-      if (browserModeChosen()) browserSaveNow("pagehide");
+      if (!document.hidden) onResume();
     };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("focus", onResume);
-    window.addEventListener("storage", onOtherTabSwitch);
-    window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("focus", onResume);
-      window.removeEventListener("storage", onOtherTabSwitch);
-      window.removeEventListener("pagehide", onPageHide);
     };
   }, [refresh]);
+  // While this screen is shown its 1 s poll keeps the wallet active; off screen the shell's
+  // slow keep-alive does (lifecycle.ts).
+  useEffect(() => walletScreenShown(), []);
 
   // Android Back dismisses the Send/Receive sheet the way a backdrop tap does —
   // and, like the tap, never while a payment is broadcasting.
