@@ -265,6 +265,15 @@ export class ChatClient {
 
   connect(): void {
     if (this.closed) return;
+    // One socket, ever. "Try again" and a wake call this on a client whose backoff timer may
+    // still be pending or whose socket may still be open; each call used to open ANOTHER one
+    // and leave the old one running, so the relay went on seeing the IP after chat closed,
+    // every frame arrived twice, and the old socket's onclose nulled the new one.
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+    this.drop();
     if (!relayReachable()) {
       // Deliberately no retry: nothing about waiting changes the answer, and a
       // backoff loop here would be a timer that never fires usefully.
@@ -282,12 +291,16 @@ export class ChatClient {
     }
     this.ws = ws;
 
+    // Every handler checks it is still THE socket: one replaced by a later connect() can
+    // still deliver a frame or a close before it is gone.
     ws.onopen = () => {
+      if (this.ws !== ws) return;
       this.retry = 0;
       this.onState("live");
       this.subscribeRoom();
     };
     ws.onmessage = (msg) => {
+      if (this.ws !== ws) return;
       let frame: unknown;
       try {
         frame = JSON.parse(String(msg.data));
@@ -313,8 +326,11 @@ export class ChatClient {
         this.onAck(id, frame[2] === true, typeof frame[3] === "string" ? frame[3] : "");
       }
     };
-    ws.onerror = () => this.onState("error");
+    ws.onerror = () => {
+      if (this.ws === ws) this.onState("error");
+    };
     ws.onclose = () => {
+      if (this.ws !== ws) return;
       // Same reasoning as `close()`: a dropped socket says nothing about
       // whether the relay took the message.
       this.clearAcks();
@@ -446,12 +462,37 @@ export class ChatClient {
     this.awaitingAck.set(id, timer);
   }
 
+  /** Connect now if there is no live socket: after a wake or a network change, rather than
+   *  waiting out a backoff of up to 30 s. A socket that is open or opening is left alone. */
+  reconnect(): void {
+    if (this.closed) return;
+    const s = this.ws?.readyState;
+    if (s === WebSocket.OPEN || s === WebSocket.CONNECTING) return;
+    this.retry = 0;
+    this.connect();
+  }
+
   close(): void {
     this.closed = true;
     if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
     this.clearAcks();
-    this.ws?.close();
+    this.drop();
+  }
+
+  /** Let go of the current socket, if any, so none of its handlers act again, and close it. */
+  private drop(): void {
+    const old = this.ws;
     this.ws = null;
+    if (!old) return;
+    // Its answers can no longer arrive; same reasoning as a dropped socket (see clearAcks).
+    this.clearAcks();
+    old.onopen = old.onmessage = old.onerror = old.onclose = null;
+    try {
+      old.close();
+    } catch {
+      /* already closing */
+    }
   }
 
   /**
@@ -478,7 +519,11 @@ export class ChatClient {
     if (this.closed) return;
     const delay = Math.min(30_000, 1000 * 2 ** Math.min(this.retry, 5));
     this.retry += 1;
-    this.retryTimer = setTimeout(() => this.connect(), delay);
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      this.connect();
+    }, delay);
   }
 }
 
