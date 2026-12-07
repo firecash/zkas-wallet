@@ -7284,25 +7284,59 @@ const EARLY_PROVE_PAUSE_MS = 800;
 /// instead of offering the form, which would build it again. A resend of the same payment
 /// carries the same id anyway (noncustodial.ts keeps it), so walletd would answer "already sent";
 /// this screen is so nobody has to rely on that to find out.
-function SendStillGoing({ marker, error, onDone, onHistory }: { marker: SendMarker; error?: string; onDone: (sent: boolean) => void; onHistory: () => void }) {
+/// How often the "may have gone out" screen asks again by itself (rc34 audit P1-13: only "Check
+/// again" did, and Back is off while the answer is pending).
+export const STILL_GOING_RECHECK_MS = 5_000;
+/// A payment found sent this soon after it started is recorded on this device, so the balance
+/// shows it at once. Later the wallet's scan has likely counted it already, and a local row
+/// would take it off twice until it ages out.
+const STILL_GOING_RECORD_MS = 2 * 60_000;
+
+export function SendStillGoing({ marker, error, onDone, onHistory, onRecord }: { marker: SendMarker; error?: string; onDone: (sent: boolean) => void; onHistory: () => void; onRecord?: (rows: Omit<LocalTx, "pending">[]) => void }) {
   const { t } = useTranslation();
   const hide = useHideBalances();
   type View = "checking" | "in_progress" | "sent" | "none" | "unknown";
   const [view, setView] = useState<View>(marker.rid ? "checking" : "unknown");
-  const check = useCallback(() => {
+  const recorded = useRef(false);
+  const onRecordRef = useRef(onRecord);
+  onRecordRef.current = onRecord;
+  const check = useCallback((quiet = false) => {
     if (!marker.rid) {
       setView("unknown");
       return;
     }
-    setView("checking");
+    if (!quiet) setView("checking");
     api.requestStatus(marker.rid).then(
-      (r) => setView(r.state === "sent" ? "sent" : "in_progress"),
+      (r) => {
+        if (r.state === "sent") {
+          const txids = (r.transactions ?? []).map((x) => x.txid).filter(Boolean);
+          if (!recorded.current && txids.length && Date.now() - marker.at < STILL_GOING_RECORD_MS) {
+            recorded.current = true;
+            const amount = r.amount_sompi_exact ? Number(r.amount_sompi_exact) / 1e8 : marker.amountFc;
+            const fee = r.fee_sompi_exact ? Number(r.fee_sompi_exact) / 1e8 : 0;
+            const payId = `pay_${marker.at.toString(36)}_still`;
+            // One row per transaction; the payment's totals on the first (the parts are not told
+            // apart), so the payment's subtraction adds up to what left the wallet.
+            onRecordRef.current?.(
+              txids.map((txid, i) => ({ txid, to: marker.to, amountFc: i === 0 ? amount : 0, feeFc: i === 0 ? fee : 0, ts: marker.at, preFc: 0, spentFc: i === 0 ? amount + fee : 0, payId })),
+            );
+          }
+          setView("sent");
+        } else setView("in_progress");
+      },
       (e) => setView((e as { httpStatus?: number })?.httpStatus === 404 ? "none" : "unknown"),
     );
-  }, [marker.rid]);
+  }, [marker.rid, marker.at, marker.amountFc, marker.to]);
   useEffect(() => {
     check();
   }, [check]);
+  // Ask again by itself while the answer is still open.
+  const open = !!marker.rid && (view === "in_progress" || view === "unknown");
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setInterval(() => check(true), STILL_GOING_RECHECK_MS);
+    return () => window.clearInterval(timer);
+  }, [open, check]);
   const sum = t("send.inFlightBody", { amount: hide ? MASK : formatAmount(marker.amountFc), to: findContact(marker.to)?.name ?? shortAddr(marker.to) });
   // One title per answer, so the title and the sentence under it never disagree.
   const title =
@@ -7338,7 +7372,7 @@ function SendStillGoing({ marker, error, onDone, onHistory }: { marker: SendMark
           </button>
         )}
         {view !== "sent" && (
-          <button className={view === "unknown" || view === "none" ? "btn ghost" : "btn"} disabled={view === "checking"} onClick={check}>
+          <button className={view === "unknown" || view === "none" ? "btn ghost" : "btn"} disabled={view === "checking"} onClick={() => check()}>
             {t("send.inFlightCheckAgain")}
           </button>
         )}
@@ -8161,6 +8195,7 @@ export function Send({
         marker={marker}
         error={error}
         onHistory={onLeave}
+        onRecord={(rows) => deliverSent(rows.map((r) => ({ ...r, preFc: reliablePreFc(status) })), { stay: true })}
         onDone={(sent) => {
           clearSendMarker();
           setMarker(null);
