@@ -396,6 +396,11 @@ export function setEmbeddedChosen(on: boolean): void {
 }
 
 let startPromise: Promise<number> | null = null;
+/// What the start in flight (`startPromise`) was asked to start with. A second call for other
+/// settings must not adopt it: it would record its own node, Tor flag and fast-sync settings
+/// while the engine dials the first call's node (two starts 5 s apart on two nodes, owner log
+/// 7 Dec). It waits for that start and then restarts with its own.
+let startingWith: { node: string; tor: boolean; fast: boolean; fastUrl: string } | null = null;
 
 // True while a heavy on-device operation (proving/signing/broadcasting a send, or a
 // consolidation) is running. The engine is single-process, so it cannot answer the
@@ -447,11 +452,20 @@ export async function ensureEmbedded(nodeAddr?: string, tor?: boolean, pin = tru
   // caller told it succeeded, the row still showing the old address. The
   // persisted pair is the right baseline precisely because it is only written
   // once a start has actually bound a port.
+  const want = { node, tor: useTor, fast: useFast, fastUrl: useFastUrl };
   const repaired = repairStoredNodeAddrs();
   const baseline = startedWith ?? { node: embeddedNode(), tor: embeddedTor(), fast: embeddedFastSync(), fastUrl: embeddedChainFilesUrl() };
   const changed =
     repaired || node !== baseline.node || useTor !== baseline.tor || useFast !== baseline.fast || useFastUrl !== baseline.fastUrl;
   const already = await Native.status().catch(() => ({ port: 0, running: false }));
+  // Checked after the await above: another call may have begun its start meanwhile.
+  const inflight = startPromise;
+  if (inflight && startingWith && !sameStart(startingWith, want)) {
+    await inflight.catch(() => 0);
+    // That start has finished (or failed) and recorded what it started with; this call now
+    // sees it as a change and restarts the engine with its own settings.
+    return ensureEmbedded(nodeAddr, tor, pin, fast);
+  }
   if (already.running && already.port > 0 && !changed) return `http://127.0.0.1:${already.port}`;
   if (already.running && changed) {
     await stopEmbedded().catch(() => {});
@@ -480,9 +494,11 @@ export async function ensureEmbedded(nodeAddr?: string, tor?: boolean, pin = tru
     // already carried over Tor.
     const socks = useTor && !isIosPlatform() ? ORBOT_SOCKS : undefined;
     startPromise = Native.start({ nodeAddr: node, socks, fastSync: useFast, chainFilesUrl: useFastUrl }).then((r) => r.port);
+    startingWith = want;
   }
+  const mine = startPromise;
   try {
-    const port = await startPromise;
+    const port = await mine;
     if (!port) throw new Error("engine returned no port");
     setEmbeddedTor(useTor);
     setEmbeddedFastSync(useFast);
@@ -491,8 +507,16 @@ export async function ensureEmbedded(nodeAddr?: string, tor?: boolean, pin = tru
     void setEngineDebugLogs(embeddedDebugChosen());
     return `http://127.0.0.1:${port}`;
   } finally {
-    startPromise = null;
+    // Only this call's start: a later one may already have replaced it.
+    if (startPromise === mine) {
+      startPromise = null;
+      startingWith = null;
+    }
   }
+}
+
+function sameStart(a: { node: string; tor: boolean; fast: boolean; fastUrl: string }, b: { node: string; tor: boolean; fast: boolean; fastUrl: string }): boolean {
+  return a.node === b.node && a.tor === b.tor && a.fast === b.fast && a.fastUrl === b.fastUrl;
 }
 
 export async function stopEmbedded(): Promise<void> {
@@ -502,6 +526,7 @@ export async function stopEmbedded(): Promise<void> {
   // it set let the next ensureEmbedded await a cancelled start and adopt a dead
   // port. The node-change path already did this; the public stop did not.
   startPromise = null;
+  startingWith = null;
   startedWith = null;
 }
 
