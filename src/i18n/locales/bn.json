@@ -1148,7 +1148,8 @@
   "exportfile": {
     "shared": "{{filename}} সংরক্ষণ বা পাঠানোর জন্য প্রস্তুত।",
     "copied": "{{filename}} ক্লিপবোর্ডে কপি হয়েছে। রাখতে একটি ফাইলে পেস্ট করুন।",
-    "downloaded": "{{filename}} ডাউনলোডে সংরক্ষিত।"
+    "downloaded": "{{filename}} ডাউনলোডে সংরক্ষিত।",
+    "cancelled": "কিছুই সংরক্ষিত হয়নি: {{filename}} কোথাও যাওয়ার আগেই শেয়ার বন্ধ করা হয়েছে।"
   },
   "confirmations": {
     "confirmed": "নিশ্চিত",

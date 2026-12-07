@@ -1114,7 +1114,8 @@
   "exportfile": {
     "shared": "{{filename}} kaydetmeye veya göndermeye hazır.",
     "copied": "{{filename}} panoya kopyalandı. Saklamak için bir dosyaya yapıştırın.",
-    "downloaded": "{{filename}} indirilenlere kaydedildi."
+    "downloaded": "{{filename}} indirilenlere kaydedildi.",
+    "cancelled": "Hiçbir şey kaydedilmedi: {{filename}} bir yere gitmeden paylaşım kapatıldı."
   },
   "confirmations": {
     "confirmed": "onaylandı",

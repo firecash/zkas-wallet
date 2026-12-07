@@ -30,7 +30,9 @@ import { isNative } from "./api";
 import { isDesktop } from "./desktop";
 import i18n from "./i18n";
 
-export type ExportOutcome = "shared" | "copied" | "downloaded";
+/// "cancelled": the user closed the share sheet. Nothing was saved, and the caller must not say
+/// it was (a dismissed sheet used to read as "Backup written").
+export type ExportOutcome = "shared" | "copied" | "downloaded" | "cancelled";
 
 /// True when a native share sheet can take an actual file. Feature-detected rather
 /// than platform-sniffed: `canShare` with a `files` payload is the only reliable
@@ -71,8 +73,9 @@ export async function exportFile(filename: string, mime: string, content: string
       return "shared";
     } catch (e) {
       // A user dismissing the sheet is a cancellation, NOT a failure to export, and
-      // must not fall through to silently copying their backup to the clipboard.
-      if ((e as Error)?.name === "AbortError") return "shared";
+      // must not fall through to silently copying their backup to the clipboard. Nor is it
+      // a save: the caller keeps its form open and says nothing was written.
+      if ((e as Error)?.name === "AbortError") return "cancelled";
       /* anything else: fall through and try the next route */
     }
   }
@@ -140,5 +143,7 @@ export function exportMessage(outcome: ExportOutcome, filename: string): string 
       return i18n.t("exportfile.copied", { filename });
     case "downloaded":
       return i18n.t("exportfile.downloaded", { filename });
+    case "cancelled":
+      return i18n.t("exportfile.cancelled", { filename });
   }
 }

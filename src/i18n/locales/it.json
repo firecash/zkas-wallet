@@ -1159,7 +1159,8 @@
   "exportfile": {
     "shared": "{{filename}} è pronto da salvare o inviare.",
     "copied": "{{filename}} copiato negli appunti. Incollalo in un file per conservarlo.",
-    "downloaded": "{{filename}} salvato nei download."
+    "downloaded": "{{filename}} salvato nei download.",
+    "cancelled": "Non è stato salvato nulla: la condivisione è stata chiusa prima che {{filename}} venisse inviato."
   },
   "confirmations": {
     "confirmed": "confermato",

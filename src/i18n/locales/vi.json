@@ -1139,7 +1139,8 @@
   "exportfile": {
     "shared": "{{filename}} sẵn sàng để lưu hoặc gửi.",
     "copied": "Đã sao chép {{filename}} vào clipboard. Dán vào một tệp để giữ lại.",
-    "downloaded": "{{filename}} đã lưu vào mục tải xuống."
+    "downloaded": "{{filename}} đã lưu vào mục tải xuống.",
+    "cancelled": "Chưa lưu gì: bảng chia sẻ đã đóng trước khi {{filename}} được gửi đi."
   },
   "confirmations": {
     "confirmed": "đã xác nhận",

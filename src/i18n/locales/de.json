@@ -1021,7 +1021,8 @@
   "exportfile": {
     "shared": "{{filename}} kann gespeichert oder gesendet werden.",
     "copied": "{{filename}} in die Zwischenablage kopiert. Füge es in eine Datei ein, um es aufzubewahren.",
-    "downloaded": "{{filename}} in Downloads gespeichert."
+    "downloaded": "{{filename}} in Downloads gespeichert.",
+    "cancelled": "Nichts wurde gespeichert: Das Teilen wurde geschlossen, bevor {{filename}} irgendwohin ging."
   },
   "confirmations": {
     "confirmed": "bestätigt",

@@ -1182,7 +1182,8 @@
   "exportfile": {
     "shared": "{{filename}} iko tayari kuhifadhiwa au kutumwa.",
     "copied": "{{filename}} imenakiliwa kwenye ubao wa kunakili. Ibandike kwenye faili ili kuihifadhi.",
-    "downloaded": "{{filename}} imehifadhiwa kwenye vipakuliwa vyako."
+    "downloaded": "{{filename}} imehifadhiwa kwenye vipakuliwa vyako.",
+    "cancelled": "Hakuna kilichohifadhiwa: kushiriki kulifungwa kabla {{filename}} haijatumwa popote."
   },
   "confirmations": {
     "confirmed": "imethibitishwa",

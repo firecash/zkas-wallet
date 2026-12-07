@@ -1237,7 +1237,8 @@
   "exportfile": {
     "shared": "{{filename}} 已就绪，可保存或发送。",
     "copied": "{{filename}} 已复制到剪贴板。粘贴到文件中即可保存。",
-    "downloaded": "{{filename}} 已保存到下载目录。"
+    "downloaded": "{{filename}} 已保存到下载目录。",
+    "cancelled": "未保存任何内容：在 {{filename}} 发出前分享已关闭。"
   },
   "confirmations": {
     "confirmed": "已确认",

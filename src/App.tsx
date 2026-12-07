@@ -9123,7 +9123,7 @@ const History = memo(function History({
     void (async () => {
       try {
         const how = await exportFile(name, "text/csv", historyCsv(allRows));
-        toast.show("good", exportMessage(how, name));
+        toast.show(how === "cancelled" ? "info" : "good", exportMessage(how, name));
       } catch {
         toast.show("bad", t("history.exportFailed"));
       }
@@ -10547,10 +10547,13 @@ export function DeviceSeedBackup() {
         // clipboard where sharing is unavailable.
         const name = `zkas-wallet-backup-${Math.floor(Date.now() / 1000)}.json`;
         const how = await exportFile(name, "application/json", doc);
+        // Backing out of the share sheet wrote nothing: the form stays open and says so.
+        if (how === "cancelled") return setErr(exportMessage(how, name));
         setDone({ path: how === "copied" ? "" : name, folder: "" });
       } else {
         const name = `zkas-wallet-backup-${Math.floor(Date.now() / 1000)}.json`;
         const how = await exportFile(name, "application/json", doc);
+        if (how === "cancelled") return setErr(exportMessage(how, name));
         setDone({ path: how === "copied" ? "" : name, folder: "" });
       }
       setPass("");

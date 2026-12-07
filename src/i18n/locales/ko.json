@@ -1181,7 +1181,8 @@
   "exportfile": {
     "shared": "{{filename}}을(를) 저장하거나 보낼 준비가 되었습니다.",
     "copied": "{{filename}}이(가) 클립보드에 복사되었습니다. 파일에 붙여넣어 보관하세요.",
-    "downloaded": "{{filename}}이(가) 다운로드에 저장되었습니다."
+    "downloaded": "{{filename}}이(가) 다운로드에 저장되었습니다.",
+    "cancelled": "저장된 것이 없습니다: {{filename}}을(를) 보내기 전에 공유가 닫혔습니다."
   },
   "confirmations": {
     "confirmed": "확인 완료",

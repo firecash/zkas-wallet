@@ -61,12 +61,15 @@ describe("getting a file out of the wallet in a native shell", () => {
   // Dismissing the share sheet is a decision, not a failure. Treating it as failure
   // would quietly dump an encrypted wallet backup onto the clipboard of a user who
   // just chose not to export it.
-  it("treats a dismissed share sheet as done, not as a reason to copy the backup", async () => {
+  // ...and not as a save either (rc34 audit P1-5): "shared" here made the backup form say
+  // "Backup written" when nothing was. It is reported as cancelled.
+  it("treats a dismissed share sheet as cancelled, not as a reason to copy the backup", async () => {
     const err = Object.assign(new Error("cancelled"), { name: "AbortError" });
     const writeText = vi.fn().mockResolvedValue(undefined);
     setNav({ share: vi.fn().mockRejectedValue(err), canShare: () => true, clipboard: { writeText } });
-    expect(await exportFile("b.json", "application/json", "{}")).toBe("shared");
+    expect(await exportFile("b.json", "application/json", "{}")).toBe("cancelled");
     expect(writeText).not.toHaveBeenCalled();
+    expect(exportMessage("cancelled", "b.json")).not.toBe(exportMessage("shared", "b.json"));
   });
 
   it("falls back to the clipboard when sharing is unavailable", async () => {

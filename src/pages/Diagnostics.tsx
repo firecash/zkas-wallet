@@ -93,6 +93,7 @@ export function Diagnostics() {
     setNote("");
     try {
       const r = await exportLogs();
+      if (r.outcome === "cancelled") return;
       const how = r.outcome === "shared" ? t("diagnostics.exportShared") : r.outcome === "copied" ? t("diagnostics.exportCopied") : t("diagnostics.exportDownloaded");
       setNote(r.path ? t("diagnostics.savedTo", { path: r.path }) : how);
     } catch (e) {

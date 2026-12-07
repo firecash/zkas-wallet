@@ -1204,7 +1204,8 @@
   "exportfile": {
     "shared": "{{filename}} gotowy do zapisu lub wysłania.",
     "copied": "{{filename}} skopiowano do schowka. Wklej do pliku, aby go zachować.",
-    "downloaded": "{{filename}} zapisany w plikach do pobrania."
+    "downloaded": "{{filename}} zapisany w plikach do pobrania.",
+    "cancelled": "Nic nie zostało zapisane: udostępnianie zamknięto, zanim {{filename}} gdziekolwiek trafił."
   },
   "confirmations": {
     "confirmed": "potwierdzone",

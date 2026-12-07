@@ -112,7 +112,8 @@
   "exportfile": {
     "shared": "{{filename}} is ready to save or send.",
     "copied": "{{filename}} copied to your clipboard. Paste it into a file to keep it.",
-    "downloaded": "{{filename}} saved to your downloads."
+    "downloaded": "{{filename}} saved to your downloads.",
+    "cancelled": "Nothing was saved: the share was closed before {{filename}} went anywhere."
   },
   "confirmations": {
     "confirmed": "confirmed",

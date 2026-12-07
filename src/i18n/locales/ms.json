@@ -1147,7 +1147,8 @@
   "exportfile": {
     "shared": "{{filename}} sedia disimpan atau dihantar.",
     "copied": "{{filename}} disalin ke papan klip. Tampal ke dalam fail untuk menyimpannya.",
-    "downloaded": "{{filename}} disimpan ke muat turun."
+    "downloaded": "{{filename}} disimpan ke muat turun.",
+    "cancelled": "Tiada apa-apa disimpan: perkongsian ditutup sebelum {{filename}} dihantar ke mana-mana."
   },
   "confirmations": {
     "confirmed": "disahkan",

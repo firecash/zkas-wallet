@@ -1148,7 +1148,8 @@
   "exportfile": {
     "shared": "{{filename}} آماده ذخیره یا ارسال است.",
     "copied": "{{filename}} در کلیپ‌بورد کپی شد. برای نگه داشتن، آن را در یک فایل بچسبانید.",
-    "downloaded": "{{filename}} در دانلودها ذخیره شد."
+    "downloaded": "{{filename}} در دانلودها ذخیره شد.",
+    "cancelled": "چیزی ذخیره نشد: اشتراک‌گذاری پیش از ارسال {{filename}} بسته شد."
   },
   "confirmations": {
     "confirmed": "تأیید شده",

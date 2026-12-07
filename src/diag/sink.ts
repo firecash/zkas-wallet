@@ -30,7 +30,7 @@ export interface NativeDiagConfig {
 }
 
 export interface ExportResult {
-  outcome: "saved" | "shared" | "copied" | "downloaded";
+  outcome: "saved" | "shared" | "copied" | "downloaded" | "cancelled";
   path?: string;
 }
 

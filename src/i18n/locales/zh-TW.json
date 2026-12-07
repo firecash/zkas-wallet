@@ -1181,7 +1181,8 @@
   "exportfile": {
     "shared": "{{filename}} 已可儲存或發送。",
     "copied": "{{filename}} 已複製到剪貼簿。請貼到檔案中儲存。",
-    "downloaded": "{{filename}} 已儲存至下載項目。"
+    "downloaded": "{{filename}} 已儲存至下載項目。",
+    "cancelled": "未儲存任何內容：在 {{filename}} 送出前分享已關閉。"
   },
   "confirmations": {
     "confirmed": "已確認",

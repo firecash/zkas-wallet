@@ -1151,7 +1151,8 @@
   "exportfile": {
     "shared": "{{filename}} pronto para salvar ou enviar.",
     "copied": "{{filename}} copiado para a área de transferência. Cole num arquivo para guardar.",
-    "downloaded": "{{filename}} salvo em downloads."
+    "downloaded": "{{filename}} salvo em downloads.",
+    "cancelled": "Nada foi salvo: o compartilhamento foi fechado antes de {{filename}} ir para algum lugar."
   },
   "confirmations": {
     "confirmed": "confirmado",

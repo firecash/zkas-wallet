@@ -1237,7 +1237,8 @@
   "exportfile": {
     "shared": "{{filename}} siap disimpan atau dikirim.",
     "copied": "{{filename}} disalin ke papan klip. Tempel ke file untuk menyimpannya.",
-    "downloaded": "{{filename}} tersimpan di unduhan."
+    "downloaded": "{{filename}} tersimpan di unduhan.",
+    "cancelled": "Tidak ada yang disimpan: berbagi ditutup sebelum {{filename}} dikirim ke mana pun."
   },
   "confirmations": {
     "confirmed": "terkonfirmasi",

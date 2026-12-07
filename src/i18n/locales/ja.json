@@ -993,7 +993,8 @@
   "exportfile": {
     "shared": "{{filename}}の保存・送信準備完了。",
     "copied": "{{filename}}をクリップボードにコピーしました。ファイルに貼り付けて保存してください。",
-    "downloaded": "{{filename}}をダウンロードに保存しました。"
+    "downloaded": "{{filename}}をダウンロードに保存しました。",
+    "cancelled": "何も保存されていません：{{filename}} を送る前に共有が閉じられました。"
   },
   "confirmations": {
     "confirmed": "確認済み",

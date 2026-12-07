@@ -1286,7 +1286,8 @@
   "exportfile": {
     "shared": "{{filename}} جاهز للحفظ أو الإرسال.",
     "copied": "نُسخ {{filename}} إلى الحافظة. الصقه في ملف للاحتفاظ به.",
-    "downloaded": "تم حفظ {{filename}} في التنزيلات."
+    "downloaded": "تم حفظ {{filename}} في التنزيلات.",
+    "cancelled": "لم يُحفظ شيء: أُغلقت المشاركة قبل إرسال {{filename}} إلى أي مكان."
   },
   "confirmations": {
     "confirmed": "مؤكد",

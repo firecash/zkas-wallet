@@ -1193,7 +1193,8 @@
   "exportfile": {
     "shared": "{{filename}} est prêt à être sauvegardé ou envoyé.",
     "copied": "{{filename}} copié dans le presse-papiers. Collez-le dans un fichier pour le conserver.",
-    "downloaded": "{{filename}} sauvegardé dans vos téléchargements."
+    "downloaded": "{{filename}} sauvegardé dans vos téléchargements.",
+    "cancelled": "Rien n’a été enregistré : le partage a été fermé avant l’envoi de {{filename}}."
   },
   "confirmations": {
     "confirmed": "confirmé",

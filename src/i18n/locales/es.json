@@ -1193,7 +1193,8 @@
   "exportfile": {
     "shared": "{{filename}} listo para guardar o enviar.",
     "copied": "{{filename}} copiado al portapapeles. Pégalo en un archivo para guardarlo.",
-    "downloaded": "{{filename}} guardado en descargas."
+    "downloaded": "{{filename}} guardado en descargas.",
+    "cancelled": "No se guardó nada: se cerró el menú de compartir antes de enviar {{filename}} a ningún sitio."
   },
   "confirmations": {
     "confirmed": "confirmado",

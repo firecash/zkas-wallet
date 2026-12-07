@@ -1182,7 +1182,8 @@
   "exportfile": {
     "shared": "{{filename}} is klaar om op te slaan of te verzenden.",
     "copied": "{{filename}} gekopieerd naar je klembord. Plak het in een bestand om het te bewaren.",
-    "downloaded": "{{filename}} opgeslagen in downloads."
+    "downloaded": "{{filename}} opgeslagen in downloads.",
+    "cancelled": "Er is niets opgeslagen: delen werd gesloten voordat {{filename}} ergens heen ging."
   },
   "confirmations": {
     "confirmed": "bevestigd",
