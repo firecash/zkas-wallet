@@ -476,6 +476,9 @@ export function Explorer() {
   );
 }
 
+/// The network's live view, embedded, with the ZKas against Zcash pool comparison card
+/// (?embed=pools): under the scene in a phone-width frame, beside it from 760 px. Plain ?embed=1
+/// reduced the comparison to a "13x" chip with no words under 420 px, which read as missing.
 /// The network's live view, embedded. Dark until it has loaded (never a white box in a dark
 /// app), and if it has not loaded in 6 seconds, or the device is offline, a plain line and a
 /// link to open it instead (A4 F18).
@@ -542,7 +545,7 @@ function LiveFrame({ title }: { title: string }) {
         <iframe
           ref={frame}
           className="explorer-live-frame"
-          src={`${EXPLORER_SITE}/live?embed=1`}
+          src={`${EXPLORER_SITE}/live?embed=pools`}
           title={title}
           loading="lazy"
           referrerPolicy="no-referrer"

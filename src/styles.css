@@ -3039,6 +3039,9 @@ input.mono, .host-token { font-size: 16px; }
   border: 1px solid var(--border, #2a2a35);
   box-shadow: 0 10px 34px rgba(0, 0, 0, .35);
 }
+/* The framed page (?embed=pools) stacks the scene over the pool comparison card while the frame
+   is under 760 px wide, so it needs the height of both; from 760 px the card sits beside it. */
+.explorer-live-box { container-type: inline-size; }
 .explorer-live-frame {
   display: block;
   width: 100%;
@@ -3046,9 +3049,11 @@ input.mono, .host-token { font-size: 16px; }
   border: 0;
   background: #0b0b0f;
 }
+@container (min-width: 760px) { .explorer-live-frame { height: clamp(300px, 46vh, 520px); } }
+/* Under the frame, not over it: the comparison card fills the frame's lower edge. */
 .explorer-live-full {
-  position: absolute;
-  inset-inline-end: 12px; bottom: 12px;
+  width: fit-content;
+  margin-block: 0 12px; margin-inline: auto 12px;
   font-size: 12px; font-weight: 600;
   color: var(--ink);
   background: var(--surface);   /* opaque: it sits over the framed (always dark) live view */
@@ -3057,7 +3062,6 @@ input.mono, .host-token { font-size: 16px; }
   text-decoration: none;
 }
 .explorer-live-full:hover { border-color: var(--ember); color: var(--ember-text); }
-@media (max-width: 560px) { .explorer-live-frame { height: clamp(260px, 40vh, 380px); } }
 
 /* Language: inline switcher on the welcome screen, one-time "showing in …" bar. */
 .lang-inline { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: -4px 0 8px; color: var(--muted); }
@@ -3986,6 +3990,7 @@ input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
 .inlinebtn { min-height: 44px; min-width: 44px; }
 .action-sheet-close, .modal-close { min-width: 44px; min-height: 44px; }
 .explorer-live-full, .explorer-full-link { display: inline-flex; align-items: center; min-height: 44px; }
+.explorer-live-hero .explorer-live-full { display: flex; }
 .lang-item { min-height: 44px; }
 .setrow-head { min-height: 56px; }
 
