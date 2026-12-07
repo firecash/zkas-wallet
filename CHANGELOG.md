@@ -4,6 +4,21 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc33 — 2026-12-07
+
+Engine: zkas-rusty `e52bdbac` (fast restore stays on after a failed check, faster phone sync, a new wallet can spend in seconds, delete route, private logs). Signer: zkas-signer `2f3a582` (refuses an address from another network).
+
+- **Fingerprint opens, PIN pays.** An option in Security: the fingerprint opens the wallet to look, and sending, signing, voting, showing the recovery phrase and every export ask for the PIN after Review. Wrong PINs wait longer each time. The fingerprint key on Android now needs a real fingerprint to be read. Backup files and viewing keys now need the typed PIN, and secret screens are kept out of screenshots and the app switcher.
+- **Your own currency.** Look and language lets you pick the currency next to your balance (or none, which stops price checks). A price older than an hour is not shown.
+- **Safer amounts and addresses.** "1,000.50" can no longer turn into 100050; an address from a test network is refused; a payment still being sent when the wallet locks is not sent twice.
+- **A calmer wallet.** One status line, one notice line, History grouped by day, a Send sheet with Review, a PIN step, and a clear Done or Not sent. Dark by default; your theme choice is kept.
+- **Settings in five groups** (Security, Wallets, Where it runs, Look and language, About), and one "Where your wallet runs" screen that moves the wallet in one step and puts everything back if the move fails.
+- **First run in one tap.** Create opens the wallet at once; Receive asks you to write down the 12 words first. Restore asks "About when did you first use it?" instead of a block number.
+- **Faster.** Review no longer freezes for seconds, History stays quick with thousands of payments, the QR scanner uses a fraction of the power, Explore loads its live view only when shown and it uses a fifth of the power, the wallet opens and unlocks faster, and a new wallet is ready to receive at once.
+- **Faster sync.** Restores keep fast sync after a failed check, phones download and scan in parallel, and a new wallet can spend within seconds instead of ten minutes.
+- **Voting you can read.** Vote rows fit on phones, "could not load" is no longer shown as "no polls", no "Won" without a result, Register and Delegate ask first and show the fee, errors are plain sentences, sealed polls hide their bars until they close, and votes export to CSV as votes.
+- All texts in 25 languages.
+
 ## 1.0.52-rc32 — 2026-12-04
 
 Engine: zkas-rusty `91112fba` (history rows name vote transactions). Signer: zkas-signer `3475559`.
