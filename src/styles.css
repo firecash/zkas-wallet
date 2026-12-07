@@ -2565,7 +2565,7 @@ select { appearance: none; cursor: pointer; }
 .explorer-feed-empty { margin: 14px 2px; font-size: 14px; }
 .explorer-sealed { color: var(--ember-text); font-weight: 600; }
 .explorer-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
-.explorer-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ember-text); font-weight: 600; text-decoration: none; }
+.explorer-links a { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; color: var(--ember-text); font-weight: 600; text-decoration: none; }
 /* A dashboard that cannot load is not an emergency: the wallet and the money are untouched. */
 .control-notice { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-2); color: var(--muted); line-height: 1.5; }
 .explorer-detail-heading { margin-top: 0; }
@@ -4951,7 +4951,7 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
 
 /* B3 matrix: every new control is a 44 px target; the wallet list wraps its addresses. */
 .runs-on .linkbtn, .welcome-apps a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
-.spage .card a[href] { display: inline-flex; align-items: center; min-height: 44px; }
+.spage .card a[href] { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
 .spage .mode-tabs button { min-height: 44px; }
 .spage .contact-addr { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .avatar { background-color: var(--ember); }
