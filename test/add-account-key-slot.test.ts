@@ -187,7 +187,8 @@ describe("a device the bug already hit heals with no action (healKeySlots)", () 
       ]),
     );
     const { ds } = await mods();
-    const r = await ds.healKeySlots();
+    // The registration itself is the app's (App.tsx reRegisterHere); here it succeeds.
+    const r = await ds.healKeySlots(async () => true);
     expect(r.reRegister.map((x) => [x.token, x.address])).toEqual([[T1, addrOfKey(acct(0))]]);
     expect(await ds.secretOwnsAddress(r.reRegister[0].secret, addrOfKey(acct(0)))).toBe(true);
     const reg = JSON.parse(localStorage.getItem("wallets_v1")!);

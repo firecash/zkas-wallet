@@ -4,7 +4,7 @@
 const { execSync } = require("child_process"); const fs = require("fs"); const path = require("path");
 const ADB = "/root/zkas/android-sdk/platform-tools/adb -s emulator-5596";
 const MOCK = "http://127.0.0.1:8810";
-const APKS = { rc32: process.env.RC32 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc32-android.apk", rc33: process.env.RC33 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc33-android.apk", b2: process.env.B2 || "/root/zkas/rc34core/old-b2.apk", b3: process.env.B3 || "/root/zkas/keyaudit/apk/b3.apk", fix: process.env.FIXAPK || "/root/zkas/keyaudit/apk/fix.apk" };
+const APKS = { rc32: process.env.RC32 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc32-android.apk", rc33: process.env.RC33 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc33-android.apk", b2: process.env.B2 || "/root/zkas/rc34core/old-b2.apk", b3: process.env.B3 || "/root/zkas/keyaudit/apk/b3.apk", fix: process.env.FIXAPK || "/root/zkas/keyaudit/apk/fix.apk", rv: process.env.RVAPK || "/root/zkas/keyaudit/apk/review.apk" };
 const OUT = process.env.OUT || (process.env.KA_DIR || "/root/zkas/keyaudit") + "/out/" + (process.env.TAG || "x"); fs.mkdirSync(OUT, { recursive: true });
 const sh = (c) => execSync(`${ADB} ${c}`, { encoding: "utf8", maxBuffer: 64 << 20 }).trim();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -17,7 +17,16 @@ const wc = globalThis.crypto.subtle; const b64 = (u) => Buffer.from(u).toString(
 async function pbk(pin, salt) { const m = await wc.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]); return wc.deriveKey({ name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" }, m, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
 async function nseal(plain, pin) { const salt = globalThis.crypto.getRandomValues(new Uint8Array(16)); const iv = globalThis.crypto.getRandomValues(new Uint8Array(12)); const ct = await wc.encrypt({ name: "AES-GCM", iv }, await pbk(pin, salt), new TextEncoder().encode(plain)); return { saltB64: b64(salt), ivB64: b64(iv), ciphertextB64: b64(ct) }; }
 async function nunseal(e, pin) { if (e.kdf) return null; try { return new TextDecoder().decode(await wc.decrypt({ name: "AES-GCM", iv: unb64(e.ivB64) }, await pbk(pin, unb64(e.saltB64)), unb64(e.ciphertextB64))); } catch (x) { return null; } }
-let c = null; let lastAddErr = null;
+let c = null; let lastAddErr = null; const GEN = {};
+// A PIN prompt (the app's gate for a protected action, or the policy's own): type it and submit.
+async function typePinIfAsked(pin) {
+  for (let i = 0; i < 10; i++) {
+    const done = await ev((p) => { const pad = document.querySelector(".pin-key[data-key='1']"); if (pad) { for (const ch of p) document.querySelector(`.pin-key[data-key='${ch}']`)?.click(); const f = pad.closest("form"); setTimeout(() => { const b = f && f.querySelector("button[type=submit]"); if (b) b.click(); else if (f) f.requestSubmit(); }, 300); return true; }
+      const i2 = [...document.querySelectorAll("input[type=password],input[inputmode=numeric]")].find((e) => e.offsetParent !== null); if (!i2) return false; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i2, p); i2.dispatchEvent(new Event("input", { bubbles: true })); const f = i2.closest("form"); setTimeout(() => { const b = (f && f.querySelector("button[type=submit]")) || [...(i2.closest(".card,.sheet,[role=dialog]") || document).querySelectorAll("button.btn:not(.ghost)")].find((e) => !e.disabled); if (b) b.click(); }, 300); return true; }, pin).catch(() => false);
+    if (done) { await wait(2500); return true; } await wait(500);
+  }
+  return false;
+}
 async function connect() {
   let pid = ""; for (let i = 0; i < 40 && !pid; i++) { try { pid = sh("shell pidof com.firecash.wallet"); } catch (e) {} if (!pid) await wait(500); }
   try { execSync(`${ADB} forward --remove tcp:9396`); } catch (e) {}
@@ -47,7 +56,7 @@ async function state(label) {
   const s = { label, active: active && active.slice(0, 8), master0: short(master), wallets, strays: Object.keys(slots).filter((t) => t.startsWith("stray")), lock, view: !!d.app_lock_view_v1, keys: Object.keys(d).filter((k) => /seed|mnemonic|lock|account|wallet_token|unsealed|stray/.test(k)).map((k) => k.replace(/[0-9a-f]{16,}/, "<t>")).sort() };
   console.log("STATE", label, JSON.stringify(s)); fs.appendFileSync(OUT + "/state.jsonl", JSON.stringify(s) + "\n"); return { s, d };
 }
-async function clickText(texts, ms = 8000) { const end = Date.now() + ms; while (Date.now() < end) { const ok = await ev((ts) => { const b = [...document.querySelectorAll("button,a,[role=button]")].find((e) => ts.includes(e.textContent.trim()) && e.offsetParent !== null && !e.disabled); if (!b) return false; b.click(); return true; }, texts); if (ok) return true; await wait(300); } return false; }
+async function clickText(texts, ms = 8000) { const end = Date.now() + ms; while (Date.now() < end) { const ok = await ev((ts) => { const b = [...document.querySelectorAll("button,a,[role=button]")].find((e) => ts.includes(e.textContent.trim()) && e.getClientRects().length > 0 && !e.disabled) || [...document.querySelectorAll("button,a,[role=button]")].find((e) => ts.some((x) => e.textContent.trim().startsWith(x)) && e.getClientRects().length > 0 && !e.disabled); if (!b) return false; b.click(); return true; }, texts); if (ok) return true; await wait(300); } return false; }
 async function waitSel(sel, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await ev((s) => !!document.querySelector(s), sel)) return true; } catch (e) {} await wait(400); } return false; }
 async function bodyText() { return ev(() => document.body.innerText); }
 async function launch() {
@@ -124,9 +133,81 @@ async function step(s) {
   if (cmd === "expect" && arg === "slots") {
     // Every wallet that is not view-only holds a key (plain, or sealed with PIN) that derives ITS OWN address.
     const { s: st } = await state("expect-slots");
+    const dd = await dump();
     for (const w of st.wallets) {
+      const full = JSON.parse(dd.wallets_v1 || "[]").find((x) => x.token.startsWith(w.t));
+      if (full && dd["watch_fvk_" + full.token]) continue; // view-only: checked by expect:distinct
       const derives = (w.slot && w.slot.derives) || (st.lock && st.lock.sealedDerives && st.lock.sealedDerives[w.t]) || null;
       rec(`${w.label}: its own key is under its own token`, !!w.address && derives === w.address, { address: w.address, slotDerives: derives });
+    }
+    return;
+  }
+  // ---- review steps (independent review of 80298db) -----------------------------------------
+  // gen:N            a fresh throwaway phrase N (kept in memory, posted to the mock, never printed)
+  // restorePhrase:N  Add separate wallet -> I already have a wallet -> Recovery phrase N
+  // watchonly:N      Add separate wallet -> I already have a wallet -> View-only key of phrase N, account 0
+  // backupRestore:N  (onboarding) I already have a wallet -> Backup file: phrase N with accounts 1..BACKUP_ACCOUNTS
+  // removeActive     wallet switcher -> Remove this wallet -> Remove wallet (PIN when asked)
+  // lockoff:PIN      Settings -> App lock -> Turn off app lock
+  // pinpay:PIN       Settings -> PIN for payments -> Turn on
+  // kill:MS          start the app and kill it MS ms later (a start-up heal cut short)
+  // expect:distinct  every wallet's registry address is the one the service holds for its token,
+  //                  no two wallets share one, and a view-only wallet holds no key
+  if (cmd === "gen") { const sg = await signer(); const w = sg.new_wallet_mnemonic("mainnet"); GEN[arg] = w.mnemonic; await postSecret(w.mnemonic); return; }
+  if (cmd === "restorePhrase" || cmd === "watchonly") {
+    feeder(); await ev(() => { location.hash = "#/"; }); await wait(1000); await ev(() => document.querySelector(".walletbar")?.click()); await wait(1200);
+    let ok = await clickText(["Add separate wallet"]); c = null; await wait(8000);
+    ok = ok && (await clickText(["I already have a wallet"], 20000)); await wait(1200);
+    ok = ok && (await clickText([cmd === "watchonly" ? "View-only key" : "Recovery phrase"])); await wait(1200);
+    let value = GEN[arg];
+    if (cmd === "watchonly") { const sg = await signer(); value = sg.fvk_hex(sg.account_seed_hex(GEN[arg], 0)); }
+    await ev((v) => { const ta = [...document.querySelectorAll("textarea")].find((e) => e.getClientRects().length > 0); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; set.call(ta, v); ta.dispatchEvent(new Event("input", { bubbles: true })); }, value);
+    await wait(800);
+    ok = ok && (await clickText([cmd === "watchonly" ? "Watch this wallet" : "Restore"]));
+    if (process.env.PIN) { await wait(1500); await typePinIfAsked(process.env.PIN); }
+    const home2 = await home(90000); let err = null; try { err = await ev(() => [...document.querySelectorAll(".msg.err")].map((e) => e.textContent.trim()).join(" | ")); } catch (e) {}
+    cap(cmd); rec(cmd + " " + arg + ": home reached", ok && home2, { err }); return;
+  }
+  if (cmd === "backupRestore") {
+    feeder(); const n = +(process.env.BACKUP_ACCOUNTS || 2);
+    const salt = globalThis.crypto.getRandomValues(new Uint8Array(16)); const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    const ct = await wc.encrypt({ name: "AES-GCM", iv }, await pbk("backup-pass-1", salt), new TextEncoder().encode(GEN[arg]));
+    const doc = JSON.stringify({ magic: "zkas-wallet-backup", version: 3, kind: "device-seed", network: "mainnet", birthday: 10792000, accounts: n, accountList: Array.from({ length: n }, (_, i) => i + 1), saltB64: b64(salt), ivB64: b64(iv), ciphertextB64: b64(ct), createdUnix: Math.floor(Date.now() / 1000) });
+    let ok = await clickText(["I already have a wallet"], 20000); await wait(1200); ok = ok && (await clickText(["Backup file"])); await wait(1200);
+    await ev((v) => { const ta = [...document.querySelectorAll("textarea")].find((e) => e.getClientRects().length > 0); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; set.call(ta, v); ta.dispatchEvent(new Event("input", { bubbles: true })); const pw = [...document.querySelectorAll("input[type=password]")].find((e) => e.getClientRects().length > 0); const s2 = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; s2.call(pw, "backup-pass-1"); pw.dispatchEvent(new Event("input", { bubbles: true })); }, doc);
+    await wait(800); ok = ok && (await clickText(["Restore wallet"]));
+    const home2 = await home(180000); await wait(15000); cap("backup-restored"); rec("backup restore of " + n + " accounts: home reached", ok && home2); return;
+  }
+  if (cmd === "removeActive") {
+    await ev(() => { location.hash = "#/"; }); await wait(1000); await ev(() => document.querySelector(".walletbar")?.click()); await wait(1200);
+    let ok = await clickText(["Remove this wallet"]); await wait(1000); ok = ok && (await clickText(["Remove wallet"]));
+    if (process.env.PIN) { await wait(1500); await typePinIfAsked(process.env.PIN); }
+    c = null; await wait(9000); await home(30000); rec("remove active wallet", ok); return;
+  }
+  if (cmd === "lockoff") {
+    await ev(() => { location.hash = "#/settings?p=lock"; }); await wait(2000);
+    let ok = await clickText(["Turn off app lock"]); await wait(800);
+    await ev((p) => { const i = [...document.querySelectorAll("input[type=password]")].find((e) => e.offsetParent !== null); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, p); i.dispatchEvent(new Event("input", { bubbles: true })); }, arg);
+    await wait(500); ok = ok && (await clickText(["Turn off app lock"])); await wait(8000);
+    const off = await ev(() => !localStorage.getItem("app_lock_v2")); rec("app lock turned off", ok && off); delete process.env.PIN; return;
+  }
+  if (cmd === "pinpay") {
+    await ev(() => { location.hash = "#/settings?p=pin"; }); await wait(2000);
+    let ok = await clickText(["Turn on"]); await wait(1500); await typePinIfAsked(arg); await wait(6000);
+    const on = await ev(() => !!localStorage.getItem("app_lock_view_v1")); rec("PIN for payments turned on", ok && on); return;
+  }
+  // svcforget:N  the wallet service forgets Wallet N (the state in which the old app's status-poll repair
+  //              re-registered it from whatever key its slot held)
+  if (cmd === "svcforget") { const d = await dump(); const w = JSON.parse(d.wallets_v1 || "[]").find((x) => x.label === "Wallet " + arg); const r = await fetch(MOCK + "/daemon/api/wallet/delete", { method: "POST", headers: { "x-wallet-token": w.token } }); rec("service forgot Wallet " + arg, r.ok); return; }
+  if (cmd === "kill") { sh("shell am start -n com.firecash.wallet/.MainActivity"); await wait(+arg); sh("shell am force-stop com.firecash.wallet"); c = null; await wait(1000); return; }
+  if (cmd === "expect" && arg === "distinct") {
+    const { s: st, d } = await state("expect-distinct"); const svc = await (await fetch(MOCK + "/__state")).json();
+    const seen = new Map();
+    for (const w of st.wallets) {
+      const full = JSON.parse(d.wallets_v1).find((x) => x.token.startsWith(w.t)); const reg = svc.wallets.find((x) => x.t === w.t);
+      rec(`${w.label}: registry address is what the service holds for it`, !!reg && reg.address && short(reg.address) === w.address, { registry: w.address, service: reg && short(reg.address) });
+      if (seen.has(w.address)) rec(`${w.label}: address not shared with ${seen.get(w.address)}`, false, { address: w.address }); seen.set(w.address, w.label);
+      if (d["watch_fvk_" + full.token]) rec(`${w.label}: view-only wallet holds no key`, !w.slot && !w.sealed, { slot: w.slot, sealed: w.sealed });
     }
     return;
   }

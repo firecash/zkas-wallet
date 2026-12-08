@@ -21,6 +21,7 @@
 // Biometrics fit on top unchanged: a fingerprint would release this passphrase
 // from the OS keystore, and the seeds would still be sealed with it at rest.
 
+import { freeStrayName } from "./lib/strayname";
 import {
   deriveEntryKey,
   deriveRecordKey,
@@ -328,23 +329,34 @@ export function allUnlockedSeeds(): Record<string, string> | null {
  * Returns false when the device is locked (the caller must not keep cleartext).
  */
 export async function sealNewSeed(token: string, seedHex: string, secret?: string): Promise<boolean> {
-  const rec = record();
   const key = secret ?? sessionSecret;
-  if (!rec || !unlocked || !key) return false;
+  const start = record();
+  if (!start || !unlocked || !key) return false;
+  const sealed = await sealEntry(start, key, seedHex);
+  // Everything from here on is synchronous: read the record AGAIN, change it, write it. The
+  // record used to be read before the `await` above and written after it, so two seals in
+  // flight at once (the key-slot heal at start-up and Add account, or two accounts of a
+  // backup restore) each wrote the record they had read and the later write dropped the other
+  // one's entry, including a key just parked as a stray. And a lock (auto-lock, or "Require PIN
+  // for payments and keys" dropping the seeds) during the `await` left `unlocked` null, the
+  // assignment below threw, and the caller fell back to a PLAINTEXT copy on a locked device.
+  const rec = record();
+  const open = unlocked;
+  if (!rec || !open || (secret ?? sessionSecret) !== key) return false;
   // NEVER seal over another key. An entry already filed under this token that is not this seed
   // (or that this session could not open) is parked under `stray_<token>_<ts>` in the same
   // record, where the orphan scan still finds it, instead of being replaced: replacing it is
   // how a wallet's only copy of its key disappears (December 2026, "the first wallet does not
   // hold its key"). Same rule as the plain slot (deviceseed.ts `persistSeedFor`).
   const prev = rec.wallets[token];
-  if (prev && (unlocked[token] ?? "").trim() !== seedHex.trim()) {
-    const stray = `stray_${token}_${Date.now()}`;
+  if (prev && (open[token] ?? "").trim() !== seedHex.trim()) {
+    const stray = freeStrayName(token, (k) => k in rec.wallets);
     rec.wallets[stray] = prev;
-    if (unlocked[token] !== undefined) unlocked[stray] = unlocked[token];
+    if (open[token] !== undefined) open[stray] = open[token];
   }
-  rec.wallets[token] = await sealEntry(rec, key, seedHex);
+  rec.wallets[token] = sealed;
   write(rec);
-  unlocked[token] = seedHex;
+  open[token] = seedHex;
   // A view-only session must find this wallet too (balance, history, receive).
   if (viewSession) await addViewEntries({ [token]: seedHex }).catch(() => undefined);
   return true;
@@ -406,7 +418,7 @@ async function resealFallbacks(secret: string): Promise<void> {
       // stray: a plaintext fallback must never replace a sealed key it does not match.
       const prev = rec.wallets[token];
       if (prev && (unlocked?.[token] ?? "").trim() !== seedHex.trim()) {
-        const stray = `stray_${token}_${Date.now()}`;
+        const stray = freeStrayName(token, (k) => k in rec.wallets);
         rec.wallets[stray] = prev;
         if (unlocked && unlocked[token] !== undefined) unlocked[stray] = unlocked[token];
       }

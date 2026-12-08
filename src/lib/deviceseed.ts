@@ -2,6 +2,7 @@ import { readLocal, writeLocal } from "./safestore";
 import { loadStatusCache, type Status } from "../api";
 import { addressFromSeed, accountAddress, accountSeedHex, type Network } from "../signer";
 import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds, viewOnlySession, hasSealedSeed, unlockedSeedOf, forgetSealedSeed, seedsHeld } from "../applock";
+import { freeStrayName } from "./strayname";
 import { masterMnemonic, setAccountOf, clearAccountOf, adoptExistingPhrase, accountOf } from "../accounts";
 import { listWallets, ensureRegistered } from "../wallets";
 import { storageIsEphemeral } from "./storage-shim";
@@ -59,7 +60,7 @@ export function getDeviceSeed(): string {
 function parkPlainIfDifferent(token: string, replacement: string): void {
   const prev = readSeed(`device_seed_${token}`);
   if (!prev || prev.trim() === replacement.trim()) return;
-  localStorage.setItem(`device_seed_stray_${token}_${Date.now()}`, prev);
+  localStorage.setItem(`device_seed_${freeStrayName(token, (k) => readSeed(`device_seed_${k}`) !== null)}`, prev);
 }
 
 /// The key this device holds for `token` (any wallet, not only the active one): the unsealed copy
@@ -87,13 +88,18 @@ export function seedOf(token: string): string {
 ///
 /// A slot is never overwritten: a different key already filed there (plain or sealed) is parked
 /// as a stray first, so the worst a wrong call can do is misfile a key, never destroy one.
-export async function persistSeedFor(seed: string, forToken?: string): Promise<boolean> {
+///
+/// `sealedOnly`: with an app lock on, a key that cannot be sealed right now is NOT written in the
+/// clear (returns false). For a key that already exists elsewhere on the device (the heal below):
+/// moving it must never leave a plaintext copy on a locked device.
+export async function persistSeedFor(seed: string, forToken?: string, opts: { sealedOnly?: boolean } = {}): Promise<boolean> {
   const clean = seed.trim();
   if (!clean) return false;
   const token = forToken || readLocal("wallet_token") || "default";
   try {
     if (isLockEnabled()) {
       const ok = await sealNewSeed(token, clean).catch(() => false);
+      if (!ok && opts.sealedOnly) return false;
       if (!ok) {
         // Never drop a key silently (see setDeviceSeed): flagged plaintext, under ITS token.
         parkPlainIfDifferent(token, clean);
@@ -474,7 +480,7 @@ export async function secretDefinitelyOwns(secret: string, address: string): Pro
 ///
 /// Returns whether the seed was moved.
 async function shelveMismatchedSeed(token: string, secret: string): Promise<boolean> {
-  const stray = `stray_${token}_${Date.now()}`;
+  const stray = freeStrayName(token, (k) => readSeed(`device_seed_${k}`) !== null || k in (allUnlockedSeeds() ?? {}));
   try {
     if (isLockEnabled()) {
       if (!(await sealNewSeed(stray, secret))) return false;
@@ -616,12 +622,21 @@ export function clearBackupPending(token: string): void {
   }
 }
 
-/// What `healKeySlots` did. `reRegister`: wallets whose registration on the wallet service is for
-/// the WRONG key (see below), with the viewing-key source to register again under that token.
+/// What `healKeySlots` did. `reRegister`: wallets whose registration on the wallet service was for
+/// the WRONG key (see below) and that were registered again with their own. `complete`: false when
+/// the seeds stopped being readable partway (a lock, "Require PIN for payments and keys" dropping
+/// them), so the caller runs it again at the next chance.
 export interface HealReport {
   refiled: string[];
   reRegister: { token: string; secret: string; address: string }[];
+  complete: boolean;
 }
+
+/// Registers `secret`'s viewing key under `token` with the service that holds that wallet, and
+/// says whether it did. Supplied by the app (App.tsx), which knows which service that is and
+/// refuses (false) when it is not the one configured now: a viewing key goes only where the
+/// wallet already was.
+export type ReRegister = (token: string, secret: string, address: string) => Promise<boolean>;
 
 /// Put every wallet's key back in its own slot, with no user action. Runs once the seeds are
 /// readable (no app lock, or after a typed unlock); never in a view-only session.
@@ -630,7 +645,9 @@ export interface HealReport {
 /// other address, look for the right one among every key this device holds (every slot, every
 /// stray, the unlocked seeds) and the accounts of the device's recovery phrase, and file it under
 /// the wallet's token (`persistSeedFor`, which parks the wrong key as a stray instead of deleting
-/// it). Undecidable (no signer) leaves everything as it is.
+/// it). Undecidable (no signer) leaves everything as it is. With an app lock on a key is only
+/// ever moved SEALED: if the seeds are dropped partway the heal stops (`complete: false`) rather
+/// than leave a plaintext copy on a locked device.
 ///
 /// This brings back the wallets the Add account overwrite (fixed in `persistSeedFor`) left
 /// without their key on devices that ran rc32-rc34: the first wallet's slot held the new
@@ -640,15 +657,18 @@ export interface HealReport {
 /// re-registered the wallet on the wallet service with the NEW account's viewing key, after which
 /// the service (and the switcher) showed the new account's address under the old wallet's name.
 /// A wallet labelled account N of the device's phrase whose recorded address belongs to a
-/// different account while another wallet here is that account is exactly that, and is reported
-/// in `reRegister` with account N's key so the caller registers the right viewing key again.
-export async function healKeySlots(): Promise<HealReport> {
-  const out: HealReport = { refiled: [], reRegister: [] };
-  if (viewOnlySession()) return out;
-  if (isLockEnabled() && !seedsHeld()) return out;
+/// different account while another wallet here is that account is exactly that. It is fixed only
+/// through `register` (the service registers account N's viewing key under that token again);
+/// without one, or when it refuses or fails, that wallet is left exactly as it is: its registry
+/// address and its slot keep matching what the service shows, and the next start tries again.
+export async function healKeySlots(register?: ReRegister): Promise<HealReport> {
+  const out: HealReport = { refiled: [], reRegister: [], complete: true };
+  const sealedAway = () => isLockEnabled() && !seedsHeld();
+  if (viewOnlySession() || sealedAway()) return { ...out, complete: false };
   const wallets = listWallets();
   const master = masterMnemonic();
   for (const w of wallets) {
+    if (sealedAway()) return { ...out, complete: false };
     try {
       let expected = w.address || "";
       const account = accountOf(w.token);
@@ -659,6 +679,7 @@ export async function healKeySlots(): Promise<HealReport> {
         const claimedByOther = wallets.some((o) => o.token !== w.token && o.address === expected && accountOf(o.token) !== null && accountOf(o.token) !== account);
         if (own && own !== expected && claimedByOther) {
           const secret = account === 0 ? master : await accountSeedHex(master, account);
+          if (!register || !(await register(w.token, secret, own).catch(() => false))) continue;
           out.reRegister.push({ token: w.token, secret, address: own });
           ensureRegistered(w.token, own);
           expected = own;
@@ -680,7 +701,10 @@ export async function healKeySlots(): Promise<HealReport> {
         const a = await phraseAccountFor(master, expected);
         if (a !== null) found = a === 0 ? master : await accountSeedHex(master, a);
       }
-      if (found && found.trim() !== current.trim() && (await persistSeedFor(found, w.token))) out.refiled.push(w.token);
+      if (!found || found.trim() === current.trim()) continue;
+      if (sealedAway()) return { ...out, complete: false };
+      if (await persistSeedFor(found, w.token, { sealedOnly: true })) out.refiled.push(w.token);
+      else if (sealedAway()) return { ...out, complete: false };
     } catch {
       /* this wallet stays as it was; the next start tries again */
     }

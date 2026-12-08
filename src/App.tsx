@@ -81,7 +81,7 @@ import {
   type DesktopConfig,
 } from "./desktop";
 import { makeBackup, readBackup } from "./backup";
-import { listWallets as listAllWallets } from "./wallets";
+import { listWallets as listAllWallets, normBase } from "./wallets";
 import { AccentPicker, ThemePicker } from "./components/ThemePicker";
 import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
@@ -1519,23 +1519,32 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // (healKeySlots, lib/deviceseed.ts). Brings back the wallets that rc32-rc34's "Add account"
   // left without their key (their key was overwritten in the slot, or filed under another
   // wallet), with no action from the owner; a wallet the service had re-registered with the
-  // wrong viewing key is registered again with its own.
+  // wrong viewing key is registered again with its own (only on the service that holds it,
+  // reRegisterHere). Checked again every few seconds until it has run to the end: with "Require
+  // PIN for payments and keys" the seeds are readable only for moments after a typed PIN, and a
+  // run the lock cut short is run again.
   useEffect(() => {
-    if (!status?.address || keySlotsHealed) return;
-    if (viewOnlySession() || (isLockEnabled() && !seedsHeld())) return;
-    keySlotsHealed = true;
-    void (async () => {
-      const r = await healKeySlots();
-      for (const x of r.reRegister) {
-        await api.watch(await fvkHex(x.secret), birthdayOfToken(x.token) || knownBirthday(x.address), x.token).catch(() => undefined);
-      }
-      if (r.refiled.length || r.reRegister.length) {
-        console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
-        void refresh();
-      }
-    })().catch(() => {
-      keySlotsHealed = false;
-    });
+    if (!status?.address) return;
+    const attempt = () => {
+      if (keySlotsHealed || keySlotsHealing) return;
+      if (viewOnlySession() || (isLockEnabled() && !seedsHeld())) return;
+      keySlotsHealing = true;
+      void (async () => {
+        const r = await healKeySlots(reRegisterHere);
+        if (r.complete) keySlotsHealed = true;
+        if (r.refiled.length || r.reRegister.length) {
+          console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
+          void refresh();
+        }
+      })()
+        .catch(() => undefined)
+        .finally(() => {
+          keySlotsHealing = false;
+        });
+    };
+    attempt();
+    const id = window.setInterval(attempt, 5000);
+    return () => window.clearInterval(id);
   }, [status?.address]);
   useEffect(() => {
     const open = () => {
@@ -3485,8 +3494,22 @@ export async function persistDeviceSeed(seed: string, forToken?: string): Promis
   return persistSeedFor(seed, forToken);
 }
 
-/// healKeySlots has run in this page (see the effect in App).
+/// healKeySlots has run to the end in this page / is running now (see the effect in App).
 let keySlotsHealed = false;
+let keySlotsHealing = false;
+
+/// healKeySlots' re-registration (lib/deviceseed.ts `ReRegister`): register `secret`'s viewing key
+/// under `token` again, but ONLY on the service that already holds that wallet. `api.watch` goes to
+/// the service configured NOW, so a wallet last served by another one (an own server, the hosted
+/// service before a switch, a wallet the registry has no service for) is refused: its viewing key
+/// must not be handed to a service that never had it. Browser mode registers in the page.
+export async function reRegisterHere(token: string, secret: string, address: string): Promise<boolean> {
+  const w = listAllWallets().find((x) => x.token === token);
+  if (!w) return false;
+  if (!browserModeChosen() && (!w.base || normBase(w.base) !== normBase(getBase()))) return false;
+  const { address: got } = await api.watch(await fvkHex(secret), birthdayOfToken(token) || knownBirthday(address), token);
+  return got === address;
+}
 
 /// Undo `persistDeviceSeed` for a wallet whose registration failed: the plain copy, the
 /// "sealing failed" flag and, with an app lock on, the sealed copy in the lock record. Only the
