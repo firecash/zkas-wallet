@@ -861,6 +861,32 @@ export function parkSealedSeed(token: string): boolean {
   return true;
 }
 
+/** The sealed entries parked under `token` (`stray_<token>_*`), each with its opened value, or
+ *  null when this session cannot open it (locked, view-only). */
+export function sealedStraysOf(token: string): { name: string; value: string | null }[] {
+  const rec = record();
+  if (!rec) return [];
+  const prefix = `stray_${token}_`;
+  return Object.keys(rec.wallets)
+    .filter((k) => k.startsWith(prefix))
+    .map((name) => ({ name, value: unlocked?.[name] ?? null }));
+}
+
+/** File a sealed entry under another name, unopened (no secret needed). False when `from` is
+ *  absent or `to` is taken: nothing is ever replaced. */
+export function renameSealedEntry(from: string, to: string): boolean {
+  const rec = record();
+  if (!rec || !rec.wallets[from] || rec.wallets[to]) return false;
+  rec.wallets[to] = rec.wallets[from];
+  delete rec.wallets[from];
+  write(rec);
+  if (unlocked && unlocked[from] !== undefined) {
+    unlocked[to] = unlocked[from];
+    delete unlocked[from];
+  }
+  return true;
+}
+
 /** Undo one seal: drop the entry filed under `token` and its view entry, and nothing else.
  *  For a key stored moments ago whose wallet then failed to register. Unlike
  *  `forgetWalletLock` (Remove wallet) it leaves every `stray_<token>_*` entry alone: a key

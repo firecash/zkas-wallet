@@ -61,6 +61,7 @@ import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
 import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending, persistSeedFor, rollbackSeedFor, healKeySlots, type HealReport } from "./lib/deviceseed";
+import { keepUnprovenStrays } from "./lib/strayrescue";
 import { masterMnemonic, setMasterMnemonic, clearMasterMnemonic, setAccountOf, clearAccountOf, nextFreeAccount, releaseAccount, reserveAccount, accountOf, adoptExistingPhrase, hasMaster } from "./accounts";
 
 const WalletTools = lazy(() => import("./pages/WalletTools").then((m) => ({ default: m.WalletTools })));
@@ -10439,6 +10440,9 @@ export function SwitchWallet() {
       // lock is on): the seed, or a view-only wallet's viewing key.
       const seed = w.token === activeToken() ? getDeviceSeed() : readLocal(`device_seed_${w.token}`) ?? "";
       const viewKey = w.token === activeToken() ? watchKey() : "";
+      // Before anything is deleted: a key parked under this wallet that is not provably its own
+      // (another wallet's, or a lost one) is kept (lib/strayrescue.ts).
+      await keepUnprovenStrays(w.token, w.address ?? "").catch(() => 0);
       // The wallet service keeps this wallet's viewing key, scan and history under its token
       // until told to delete them (owner ledger: the app never called the delete route, so
       // "Remove wallet" left them on the server). Hosted or an own server only: the phone and
