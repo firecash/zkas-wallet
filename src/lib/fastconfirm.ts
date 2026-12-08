@@ -22,12 +22,13 @@ export function watchConfirmations(sent: Sent[], onChange: (list: LocalTx[]) => 
   let busy = false;
   const landed = async (s: Sent): Promise<number | null> => {
     if (!s.rid) return null;
-    const r = await api.requestStatus(s.rid).catch(() => null);
+    // Any failure (no service in browser mode, a refusal, a throw before the request) is "not yet".
+    const r = await Promise.resolve().then(() => api.requestStatus(s.rid!)).catch(() => null);
     const row = r?.transactions?.find((x) => x.txid === s.txid);
     return row?.state === "landed" ? Math.max(1, row.depth ?? 1) : null;
   };
   const viaChain = async (s: Sent): Promise<number | null> => {
-    const c = await chainTx(s.txid);
+    const c = await Promise.resolve().then(() => chainTx(s.txid)).catch(() => null);
     return c?.confirmations != null && c.confirmations > 0 ? c.confirmations : null;
   };
   const tick = async () => {
@@ -48,8 +49,9 @@ export function watchConfirmations(sent: Sent[], onChange: (list: LocalTx[]) => 
     }
     if (!waiting.size || now() > until) stop();
   };
-  const id = setInterval(() => void tick(), EVERY_MS);
-  void tick();
+  const run = () => void tick().catch(() => undefined); // a lookup never surfaces as an error
+  const id = setInterval(run, EVERY_MS);
+  run();
   function stop() {
     stopped = true;
     clearInterval(id);
