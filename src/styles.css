@@ -3832,25 +3832,28 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
   box-shadow: none;
   isolation: isolate;
 }
-/* The glow, on its own layer: from the corner the figure starts at (the right one in Arabic,
-   Persian and Urdu), fading to nothing well inside its box and running on under the fiat and
-   status lines. Painted on the card itself it was cut off at the card's edges, a tinted
-   rectangle ending at the fiat line, and in right-to-left languages it sat on the far side from
-   the figure. */
+/* The glow, on its own layer: brightest at the corner the figure starts at (the right one in
+   Arabic, Persian and Urdu) and fading to nothing on EVERY side. It runs out into the page's side
+   gutters (the body clips x-overflow) so no edge of it lands on the text column. Until 9 Dec it
+   started exactly at the column with its brightest point on that edge and only the top masked:
+   a tinted panel with a hard left edge on which the figure sat flush, reading as the balance
+   spilling out of its card (owner's phone screenshot, 9 Dec). */
 .wallet-wrap .card.balance::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -48px 0 auto 0;
+  top: -48px;
+  inset-inline: -16px;
   height: calc(100% + 120px);
   pointer-events: none;
-  background: radial-gradient(100% 100% at 0% 48px, rgb(var(--ember-rgb) / 0.10), rgb(var(--ember-rgb) / 0.035) 45%, transparent 100%);
-  /* No edge at the top either: the glow rises out of the ground above the card. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px);
-  mask-image: linear-gradient(to bottom, transparent, #000 48px);
+  background: radial-gradient(100% 100% at 16px 48px, rgb(var(--ember-rgb) / 0.10), rgb(var(--ember-rgb) / 0.035) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 72px), transparent), linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 72px), transparent), linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-composite: intersect;
 }
 [dir="rtl"] .wallet-wrap .card.balance::before {
-  background: radial-gradient(100% 100% at 100% 48px, rgb(var(--ember-rgb) / 0.10), rgb(var(--ember-rgb) / 0.035) 45%, transparent 100%);
+  background: radial-gradient(100% 100% at calc(100% - 16px) 48px, rgb(var(--ember-rgb) / 0.10), rgb(var(--ember-rgb) / 0.035) 45%, transparent 100%);
 }
 /* The light theme keeps its dark balance panel, which has its own edge and paints the glow inside it. */
 :root[data-theme="light"] .wallet-wrap .card.balance::before { content: none; }
@@ -4177,7 +4180,8 @@ body.reduced-effects .result-mark.ok::after { animation: none; }
   border: 0; background: transparent; color: var(--ink); font: 500 15px/20px var(--sans); text-align: start; cursor: pointer;
 }
 div.status-line { cursor: default; }
-.status-line .status-dot { flex: none; margin: 0; }
+/* Inset by its 3px halo, so the halo lines up with the text column instead of poking past it. */
+.status-line .status-dot { flex: none; margin: 0; margin-inline-start: 3px; }
 .status-line .status-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .status-line .status-right { flex: 0 1 auto; min-width: 0; color: var(--muted); font-size: 13px; text-align: end; }
 .status-line .status-retry { color: var(--ember-text); font-weight: 600; }
