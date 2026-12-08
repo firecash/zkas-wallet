@@ -28,6 +28,9 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(BiometricKeyPlugin.class);
     // The payment sounds, on the notification stream and quiet in silent mode (see src/sounds.ts).
     registerPlugin(PaySoundPlugin.class);
+    // Read-only view of this app's own localStorage files, to find a wallet key that the
+    // December 2026 "Add account" bug overwrote (src/lib/keyrecovery.ts).
+    registerPlugin(LocalStoreHistoryPlugin.class);
     super.onCreate(savedInstanceState);
     // The app switcher card of every other screen shows the balance and history. On
     // Android 13+ hide that thumbnail without blocking screenshots; older versions only
