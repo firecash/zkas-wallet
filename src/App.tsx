@@ -8566,6 +8566,14 @@ export function Send({
 
   const paste = async () => {
     const r = await pasteText();
+    if (r.ok && !/^(zkas|firecash)/i.test(parsePaymentUri(r.text).address.trim())) {
+      // Nothing like an address (a word, a sentence, a txid): the form keeps what it had. Pasting
+      // it used to put the text in the recipient field and empty the amount and the note. Text
+      // that starts like one still goes in, so the field can point at the typo.
+      toRef.current?.focus();
+      toast.show("info", t("send.clipboardNoAddressTitle"), t("send.clipboardEmptyBody"));
+      return;
+    }
     if (r.ok) {
       applyRequest(r.text);
       setEditingTo(false);

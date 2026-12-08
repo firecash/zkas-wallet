@@ -134,7 +134,8 @@
     "phaseConfirmed": "已確認",
     "settling": "{{amount}} ZKAS 仍在結算中，暫時無法傳送。",
     "settlingEta": "{{amount}} ZKAS 仍在結算中 · {{eta}}後可傳送",
-    "maturingHintEta": "目前只能傳送 {{spendable}} ZKAS。{{maturing}} ZKAS 仍在結算中，{{eta}}後可傳送。"
+    "maturingHintEta": "目前只能傳送 {{spendable}} ZKAS。{{maturing}} ZKAS 仍在結算中，{{eta}}後可傳送。",
+    "clipboardNoAddressTitle": "剪貼簿中沒有 ZKAS 地址"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",

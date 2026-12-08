@@ -212,7 +212,8 @@
     "phaseConfirmed": "Bevestigd",
     "settling": "{{amount}} ZKAS wordt nog verwerkt en kan nog niet worden verstuurd.",
     "settlingEta": "{{amount}} ZKAS wordt nog verwerkt · verstuurbaar over {{eta}}",
-    "maturingHintEta": "Nu kan alleen {{spendable}} ZKAS worden verstuurd. {{maturing}} ZKAS wordt nog verwerkt en is verstuurbaar over {{eta}}."
+    "maturingHintEta": "Nu kan alleen {{spendable}} ZKAS worden verstuurd. {{maturing}} ZKAS wordt nog verwerkt en is verstuurbaar over {{eta}}.",
+    "clipboardNoAddressTitle": "Het klembord bevat geen ZKAS-adres"
   },
   "sign": {
     "title": "Bericht ondertekenen",

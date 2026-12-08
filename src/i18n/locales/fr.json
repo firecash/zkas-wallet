@@ -214,7 +214,8 @@
     "phaseConfirmed": "Confirmé",
     "settling": "{{amount}} ZKAS sont encore en cours de règlement et ne peuvent pas encore être envoyés.",
     "settlingEta": "{{amount}} ZKAS encore en cours de règlement · envoyables dans {{eta}}",
-    "maturingHintEta": "Seuls {{spendable}} ZKAS peuvent être envoyés maintenant. {{maturing}} ZKAS sont encore en cours de règlement et seront envoyables dans {{eta}}."
+    "maturingHintEta": "Seuls {{spendable}} ZKAS peuvent être envoyés maintenant. {{maturing}} ZKAS sont encore en cours de règlement et seront envoyables dans {{eta}}.",
+    "clipboardNoAddressTitle": "Le presse-papiers ne contient pas d’adresse ZKAS"
   },
   "sign": {
     "title": "Signer un message",

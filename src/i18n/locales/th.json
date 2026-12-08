@@ -211,7 +211,8 @@
     "phaseConfirmed": "ยืนยันแล้ว",
     "settling": "{{amount}} ZKAS ยังอยู่ระหว่างการชำระและยังส่งไม่ได้",
     "settlingEta": "{{amount}} ZKAS ยังอยู่ระหว่างการชำระ · ส่งได้ใน {{eta}}",
-    "maturingHintEta": "ตอนนี้ส่งได้เพียง {{spendable}} ZKAS อีก {{maturing}} ZKAS ยังอยู่ระหว่างการชำระและจะส่งได้ใน {{eta}}"
+    "maturingHintEta": "ตอนนี้ส่งได้เพียง {{spendable}} ZKAS อีก {{maturing}} ZKAS ยังอยู่ระหว่างการชำระและจะส่งได้ใน {{eta}}",
+    "clipboardNoAddressTitle": "คลิปบอร์ดไม่มีที่อยู่ ZKAS"
   },
   "sign": {
     "title": "ลงนามข้อความ",

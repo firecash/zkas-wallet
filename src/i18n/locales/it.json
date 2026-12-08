@@ -214,7 +214,8 @@
     "phaseConfirmed": "Confermato",
     "settling": "{{amount}} ZKAS sono ancora in assestamento e non si possono ancora inviare.",
     "settlingEta": "{{amount}} ZKAS ancora in assestamento · inviabili tra {{eta}}",
-    "maturingHintEta": "Ora si possono inviare solo {{spendable}} ZKAS. {{maturing}} ZKAS sono ancora in assestamento e saranno inviabili tra {{eta}}."
+    "maturingHintEta": "Ora si possono inviare solo {{spendable}} ZKAS. {{maturing}} ZKAS sono ancora in assestamento e saranno inviabili tra {{eta}}.",
+    "clipboardNoAddressTitle": "Gli appunti non contengono un indirizzo ZKAS"
   },
   "sign": {
     "title": "Firma messaggio",

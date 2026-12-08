@@ -134,7 +134,8 @@
     "phaseConfirmed": "Confirmed",
     "settling": "{{amount}} ZKAS is still settling and cannot be sent yet.",
     "settlingEta": "{{amount}} ZKAS is still settling · sendable in {{eta}}",
-    "maturingHintEta": "Only {{spendable}} ZKAS can be sent right now. {{maturing}} ZKAS is still settling and becomes sendable in {{eta}}."
+    "maturingHintEta": "Only {{spendable}} ZKAS can be sent right now. {{maturing}} ZKAS is still settling and becomes sendable in {{eta}}.",
+    "clipboardNoAddressTitle": "The clipboard doesn't hold a ZKAS address"
   },
   "sign": {
     "title": "Sign message",

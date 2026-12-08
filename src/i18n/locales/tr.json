@@ -212,7 +212,8 @@
     "phaseConfirmed": "Onaylandı",
     "settling": "{{amount}} ZKAS hâlâ yerleşiyor ve henüz gönderilemez.",
     "settlingEta": "{{amount}} ZKAS hâlâ yerleşiyor · {{eta}} içinde gönderilebilir",
-    "maturingHintEta": "Şu anda yalnızca {{spendable}} ZKAS gönderilebilir. {{maturing}} ZKAS hâlâ yerleşiyor ve {{eta}} içinde gönderilebilir olacak."
+    "maturingHintEta": "Şu anda yalnızca {{spendable}} ZKAS gönderilebilir. {{maturing}} ZKAS hâlâ yerleşiyor ve {{eta}} içinde gönderilebilir olacak.",
+    "clipboardNoAddressTitle": "Panoda ZKAS adresi yok"
   },
   "sign": {
     "title": "Mesaj imzala",

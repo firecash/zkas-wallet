@@ -212,7 +212,8 @@
     "phaseConfirmed": "تصدیق شدہ",
     "settling": "{{amount}} ZKAS ابھی طے ہو رہے ہیں اور ابھی بھیجے نہیں جا سکتے۔",
     "settlingEta": "{{amount}} ZKAS ابھی طے ہو رہے ہیں · {{eta}} میں بھیجے جا سکیں گے",
-    "maturingHintEta": "اس وقت صرف {{spendable}} ZKAS بھیجے جا سکتے ہیں۔ {{maturing}} ZKAS ابھی طے ہو رہے ہیں اور {{eta}} میں بھیجے جا سکیں گے۔"
+    "maturingHintEta": "اس وقت صرف {{spendable}} ZKAS بھیجے جا سکتے ہیں۔ {{maturing}} ZKAS ابھی طے ہو رہے ہیں اور {{eta}} میں بھیجے جا سکیں گے۔",
+    "clipboardNoAddressTitle": "کلپ بورڈ میں کوئی ZKAS پتا نہیں ہے"
   },
   "sign": {
     "title": "پیغام پر دستخط",

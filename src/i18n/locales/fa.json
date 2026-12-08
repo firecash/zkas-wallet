@@ -212,7 +212,8 @@
     "phaseConfirmed": "تأیید شد",
     "settling": "{{amount}} ZKAS هنوز در حال تسویه است و فعلاً قابل ارسال نیست.",
     "settlingEta": "{{amount}} ZKAS هنوز در حال تسویه است · قابل ارسال تا {{eta}} دیگر",
-    "maturingHintEta": "اکنون فقط {{spendable}} ZKAS قابل ارسال است. {{maturing}} ZKAS هنوز در حال تسویه است و تا {{eta}} دیگر قابل ارسال می‌شود."
+    "maturingHintEta": "اکنون فقط {{spendable}} ZKAS قابل ارسال است. {{maturing}} ZKAS هنوز در حال تسویه است و تا {{eta}} دیگر قابل ارسال می‌شود.",
+    "clipboardNoAddressTitle": "کلیپ‌بورد نشانی ZKAS ندارد"
   },
   "sign": {
     "title": "امضای پیام",

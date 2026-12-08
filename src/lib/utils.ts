@@ -115,9 +115,14 @@ export async function pasteText(): Promise<PasteResult> {
       const { value } = await Clipboard.read();
       const native = (value ?? "").trim();
       return native ? { ok: true, text: native } : { ok: false, reason: "empty" };
-    } catch {
-      // Plugin missing (an older shell) or the read refused — fall through to the web
-      // path, which at worst reports the same failure this would have.
+    } catch (e) {
+      // The plugin's answer is final on the native app. It REJECTS on an empty clipboard
+      // ("There is no data on the clipboard"); falling through to the web path then asked the
+      // WebView, which never shares the clipboard, and an empty clipboard was reported as "this
+      // browser won't share the clipboard", in an app. Only a shell without the plugin goes on.
+      const code = (e as { code?: string } | null)?.code;
+      const msg = String((e as { message?: string } | null)?.message ?? e ?? "");
+      if (code !== "UNIMPLEMENTED" && !/not implemented/i.test(msg)) return { ok: false, reason: "empty" };
     }
   }
   if (!navigator.clipboard?.readText) return { ok: false, reason: "unavailable" };

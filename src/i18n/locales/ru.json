@@ -216,7 +216,8 @@
     "phaseConfirmed": "Подтверждено",
     "settling": "{{amount}} ZKAS ещё зачисляются, отправить их пока нельзя.",
     "settlingEta": "{{amount}} ZKAS ещё зачисляются · можно отправить через {{eta}}",
-    "maturingHintEta": "Сейчас можно отправить только {{spendable}} ZKAS. {{maturing}} ZKAS ещё зачисляются, их можно будет отправить через {{eta}}."
+    "maturingHintEta": "Сейчас можно отправить только {{spendable}} ZKAS. {{maturing}} ZKAS ещё зачисляются, их можно будет отправить через {{eta}}.",
+    "clipboardNoAddressTitle": "В буфере обмена нет адреса ZKAS"
   },
   "sign": {
     "title": "Подписать сообщение",

@@ -220,3 +220,34 @@ describe("change that is not spendable yet says when it will be", () => {
     expect(settlingEtaSecs(current, [])).toBe(125);
   });
 });
+
+// Owner, 8 Dec: tapping Paste with an empty clipboard, or one holding something else, said "This
+// browser won't share the clipboard" in the Android app. Text that is not an address also landed
+// in the recipient field and emptied the amount.
+describe("Paste on Send", () => {
+  it("text that is nothing like an address leaves the form as it was and says so", async () => {
+    const user = userEvent.setup(); // installs its own clipboard: write into that one
+    await navigator.clipboard.writeText("hello there");
+    await mountApp();
+    await waitFor(() => expect(heroText()).toContain("5"));
+    await user.click(await screen.findByRole("button", { name: "Send ZKAS" }));
+    await user.type(screen.getByPlaceholderText("0.00"), "1.5");
+    await user.click(screen.getByRole("button", { name: "Paste" }));
+    expect(await screen.findByText("The clipboard doesn't hold a ZKAS address")).toBeInTheDocument();
+    expect(screen.queryByText("This browser won't share the clipboard")).toBeNull();
+    expect((screen.getByPlaceholderText("zkas:…") as HTMLInputElement).value).toBe("");
+    expect((screen.getByPlaceholderText("0.00") as HTMLInputElement).value).toBe("1.5");
+  }, 20_000);
+
+  it("an address is pasted in", async () => {
+    const user = userEvent.setup();
+    await navigator.clipboard.writeText(` ${OTHER}\n`);
+    await mountApp();
+    await waitFor(() => expect(heroText()).toContain("5"));
+    await user.click(await screen.findByRole("button", { name: "Send ZKAS" }));
+    await user.click(screen.getByRole("button", { name: "Paste" }));
+    // A valid address folds into the recipient block, which shows it.
+    await waitFor(() => expect(screen.queryByPlaceholderText("zkas:…")).toBeNull());
+    expect(document.body.textContent).not.toContain("The clipboard doesn't hold");
+  }, 20_000);
+});

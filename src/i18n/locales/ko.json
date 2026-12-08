@@ -211,7 +211,8 @@
     "phaseConfirmed": "확인됨",
     "settling": "{{amount}} ZKAS는 아직 정산 중이라 아직 보낼 수 없습니다.",
     "settlingEta": "{{amount}} ZKAS 정산 중 · {{eta}} 후 송금 가능",
-    "maturingHintEta": "지금은 {{spendable}} ZKAS만 보낼 수 있습니다. {{maturing}} ZKAS는 아직 정산 중이며 {{eta}} 후에 보낼 수 있습니다."
+    "maturingHintEta": "지금은 {{spendable}} ZKAS만 보낼 수 있습니다. {{maturing}} ZKAS는 아직 정산 중이며 {{eta}} 후에 보낼 수 있습니다.",
+    "clipboardNoAddressTitle": "클립보드에 ZKAS 주소가 없습니다"
   },
   "sign": {
     "title": "메시지 서명",

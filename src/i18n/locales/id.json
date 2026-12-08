@@ -211,7 +211,8 @@
     "phaseConfirmed": "Terkonfirmasi",
     "settling": "{{amount}} ZKAS masih diselesaikan dan belum bisa dikirim.",
     "settlingEta": "{{amount}} ZKAS masih diselesaikan · bisa dikirim dalam {{eta}}",
-    "maturingHintEta": "Saat ini hanya {{spendable}} ZKAS yang bisa dikirim. {{maturing}} ZKAS masih diselesaikan dan bisa dikirim dalam {{eta}}."
+    "maturingHintEta": "Saat ini hanya {{spendable}} ZKAS yang bisa dikirim. {{maturing}} ZKAS masih diselesaikan dan bisa dikirim dalam {{eta}}.",
+    "clipboardNoAddressTitle": "Papan klip tidak berisi alamat ZKAS"
   },
   "sign": {
     "title": "Tanda tangani pesan",

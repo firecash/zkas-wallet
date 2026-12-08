@@ -214,7 +214,8 @@
     "phaseConfirmed": "Confirmado",
     "settling": "{{amount}} ZKAS ainda está sendo liquidado e ainda não pode ser enviado.",
     "settlingEta": "{{amount}} ZKAS ainda está sendo liquidado · enviável em {{eta}}",
-    "maturingHintEta": "Agora só é possível enviar {{spendable}} ZKAS. {{maturing}} ZKAS ainda está sendo liquidado e poderá ser enviado em {{eta}}."
+    "maturingHintEta": "Agora só é possível enviar {{spendable}} ZKAS. {{maturing}} ZKAS ainda está sendo liquidado e poderá ser enviado em {{eta}}.",
+    "clipboardNoAddressTitle": "A área de transferência não contém um endereço ZKAS"
   },
   "sign": {
     "title": "Assinar mensagem",

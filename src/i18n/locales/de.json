@@ -212,7 +212,8 @@
     "phaseConfirmed": "Bestätigt",
     "settling": "{{amount}} ZKAS werden noch abgewickelt und können noch nicht gesendet werden.",
     "settlingEta": "{{amount}} ZKAS werden noch abgewickelt · sendbar in {{eta}}",
-    "maturingHintEta": "Gerade können nur {{spendable}} ZKAS gesendet werden. {{maturing}} ZKAS werden noch abgewickelt und sind in {{eta}} sendbar."
+    "maturingHintEta": "Gerade können nur {{spendable}} ZKAS gesendet werden. {{maturing}} ZKAS werden noch abgewickelt und sind in {{eta}} sendbar.",
+    "clipboardNoAddressTitle": "In der Zwischenablage ist keine ZKAS-Adresse"
   },
   "sign": {
     "title": "Nachricht signieren",

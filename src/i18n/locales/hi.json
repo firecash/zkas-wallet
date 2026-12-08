@@ -134,7 +134,8 @@
     "phaseConfirmed": "पुष्टि हो गई",
     "settling": "{{amount}} ZKAS अभी सेटल हो रहे हैं और अभी भेजे नहीं जा सकते।",
     "settlingEta": "{{amount}} ZKAS अभी सेटल हो रहे हैं · {{eta}} में भेजे जा सकेंगे",
-    "maturingHintEta": "अभी केवल {{spendable}} ZKAS भेजे जा सकते हैं। {{maturing}} ZKAS अभी सेटल हो रहे हैं और {{eta}} में भेजे जा सकेंगे।"
+    "maturingHintEta": "अभी केवल {{spendable}} ZKAS भेजे जा सकते हैं। {{maturing}} ZKAS अभी सेटल हो रहे हैं और {{eta}} में भेजे जा सकेंगे।",
+    "clipboardNoAddressTitle": "क्लिपबोर्ड में कोई ZKAS पता नहीं है"
   },
   "sign": {
     "title": "संदेश पर हस्ताक्षर करें",

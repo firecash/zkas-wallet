@@ -228,7 +228,8 @@
     "phaseConfirmed": "Disahkan",
     "settling": "{{amount}} ZKAS masih diselesaikan dan belum boleh dihantar.",
     "settlingEta": "{{amount}} ZKAS masih diselesaikan · boleh dihantar dalam {{eta}}",
-    "maturingHintEta": "Buat masa ini hanya {{spendable}} ZKAS boleh dihantar. {{maturing}} ZKAS masih diselesaikan dan boleh dihantar dalam {{eta}}."
+    "maturingHintEta": "Buat masa ini hanya {{spendable}} ZKAS boleh dihantar. {{maturing}} ZKAS masih diselesaikan dan boleh dihantar dalam {{eta}}.",
+    "clipboardNoAddressTitle": "Papan keratan tidak mengandungi alamat ZKAS"
   },
   "sign": {
     "title": "Tandatangan mesej",

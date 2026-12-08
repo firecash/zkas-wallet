@@ -214,7 +214,8 @@
     "phaseConfirmed": "Confirmado",
     "settling": "{{amount}} ZKAS aún se están asentando y todavía no se pueden enviar.",
     "settlingEta": "{{amount}} ZKAS aún se están asentando · enviables en {{eta}}",
-    "maturingHintEta": "Ahora mismo solo se pueden enviar {{spendable}} ZKAS. {{maturing}} ZKAS aún se están asentando y se podrán enviar en {{eta}}."
+    "maturingHintEta": "Ahora mismo solo se pueden enviar {{spendable}} ZKAS. {{maturing}} ZKAS aún se están asentando y se podrán enviar en {{eta}}.",
+    "clipboardNoAddressTitle": "El portapapeles no contiene una dirección ZKAS"
   },
   "sign": {
     "title": "Firmar mensaje",

@@ -212,7 +212,8 @@
     "phaseConfirmed": "Imethibitishwa",
     "settling": "{{amount}} ZKAS bado zinakamilishwa na haziwezi kutumwa bado.",
     "settlingEta": "{{amount}} ZKAS bado zinakamilishwa · zinaweza kutumwa baada ya {{eta}}",
-    "maturingHintEta": "Kwa sasa ni {{spendable}} ZKAS tu zinazoweza kutumwa. {{maturing}} ZKAS bado zinakamilishwa na zitaweza kutumwa baada ya {{eta}}."
+    "maturingHintEta": "Kwa sasa ni {{spendable}} ZKAS tu zinazoweza kutumwa. {{maturing}} ZKAS bado zinakamilishwa na zitaweza kutumwa baada ya {{eta}}.",
+    "clipboardNoAddressTitle": "Ubao wa kunakili hauna anwani ya ZKAS"
   },
   "sign": {
     "title": "Saini ujumbe",

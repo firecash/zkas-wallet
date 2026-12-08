@@ -212,7 +212,8 @@
     "phaseConfirmed": "নিশ্চিত",
     "settling": "{{amount}} ZKAS এখনো নিষ্পত্তি হচ্ছে এবং এখনো পাঠানো যাবে না।",
     "settlingEta": "{{amount}} ZKAS এখনো নিষ্পত্তি হচ্ছে · {{eta}} পরে পাঠানো যাবে",
-    "maturingHintEta": "এখন কেবল {{spendable}} ZKAS পাঠানো যাবে। {{maturing}} ZKAS এখনো নিষ্পত্তি হচ্ছে এবং {{eta}} পরে পাঠানো যাবে।"
+    "maturingHintEta": "এখন কেবল {{spendable}} ZKAS পাঠানো যাবে। {{maturing}} ZKAS এখনো নিষ্পত্তি হচ্ছে এবং {{eta}} পরে পাঠানো যাবে।",
+    "clipboardNoAddressTitle": "ক্লিপবোর্ডে কোনো ZKAS ঠিকানা নেই"
   },
   "sign": {
     "title": "মেসেজ সাইন করুন",

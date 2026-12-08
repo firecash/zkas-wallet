@@ -1944,7 +1944,8 @@
     "phaseConfirmed": "承認済み",
     "settling": "{{amount}} ZKAS はまだ確定処理中のため、まだ送金できません。",
     "settlingEta": "{{amount}} ZKAS は確定処理中 · {{eta}}後に送金可能",
-    "maturingHintEta": "今送金できるのは {{spendable}} ZKAS だけです。{{maturing}} ZKAS は確定処理中で、{{eta}}後に送金できます。"
+    "maturingHintEta": "今送金できるのは {{spendable}} ZKAS だけです。{{maturing}} ZKAS は確定処理中で、{{eta}}後に送金できます。",
+    "clipboardNoAddressTitle": "クリップボードにZKASアドレスがありません"
   },
   "sign": {
     "title": "メッセージに署名",

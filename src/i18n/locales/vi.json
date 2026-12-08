@@ -211,7 +211,8 @@
     "phaseConfirmed": "Đã xác nhận",
     "settling": "{{amount}} ZKAS vẫn đang được xử lý và chưa thể gửi.",
     "settlingEta": "{{amount}} ZKAS vẫn đang được xử lý · có thể gửi sau {{eta}}",
-    "maturingHintEta": "Hiện chỉ có thể gửi {{spendable}} ZKAS. {{maturing}} ZKAS vẫn đang được xử lý và có thể gửi sau {{eta}}."
+    "maturingHintEta": "Hiện chỉ có thể gửi {{spendable}} ZKAS. {{maturing}} ZKAS vẫn đang được xử lý và có thể gửi sau {{eta}}.",
+    "clipboardNoAddressTitle": "Bộ nhớ tạm không có địa chỉ ZKAS"
   },
   "sign": {
     "title": "Ký tin nhắn",

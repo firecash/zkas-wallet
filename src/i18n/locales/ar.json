@@ -220,7 +220,8 @@
     "phaseConfirmed": "مؤكَّدة",
     "settling": "{{amount}} ZKAS لا تزال قيد التسوية ولا يمكن إرسالها بعد.",
     "settlingEta": "{{amount}} ZKAS لا تزال قيد التسوية · قابلة للإرسال خلال {{eta}}",
-    "maturingHintEta": "يمكن إرسال {{spendable}} ZKAS فقط الآن. {{maturing}} ZKAS لا تزال قيد التسوية وتصبح قابلة للإرسال خلال {{eta}}."
+    "maturingHintEta": "يمكن إرسال {{spendable}} ZKAS فقط الآن. {{maturing}} ZKAS لا تزال قيد التسوية وتصبح قابلة للإرسال خلال {{eta}}.",
+    "clipboardNoAddressTitle": "الحافظة لا تحتوي على عنوان ZKAS"
   },
   "sign": {
     "title": "توقيع رسالة",

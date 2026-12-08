@@ -134,7 +134,8 @@
     "phaseConfirmed": "Potwierdzono",
     "settling": "{{amount}} ZKAS jeszcze się rozlicza i nie można go jeszcze wysłać.",
     "settlingEta": "{{amount}} ZKAS jeszcze się rozlicza · do wysłania za {{eta}}",
-    "maturingHintEta": "Teraz można wysłać tylko {{spendable}} ZKAS. {{maturing}} ZKAS jeszcze się rozlicza i będzie do wysłania za {{eta}}."
+    "maturingHintEta": "Teraz można wysłać tylko {{spendable}} ZKAS. {{maturing}} ZKAS jeszcze się rozlicza i będzie do wysłania za {{eta}}.",
+    "clipboardNoAddressTitle": "W schowku nie ma adresu ZKAS"
   },
   "sign": {
     "title": "Podpisz wiadomość",
