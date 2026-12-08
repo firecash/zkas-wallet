@@ -13,7 +13,7 @@ ADB="/root/zkas/android-sdk/platform-tools/adb -s emulator-5596"
 for i in $(seq 1 90); do [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
 $ADB root >/dev/null 2>&1; sleep 2
 cd $T; fails=0; P=135790
-run() { [ -n "$ONLY" ] && ! grep -qw "$1" <<<"$ONLY" && return; TAG=rv-$1 OUT=$KA_DIR/out/rv-$1 STEPS=$2 PIN=${3:-} BACKUP_ACCOUNTS=${BACKUP_ACCOUNTS:-2} timeout 1500 nice -n 19 node --experimental-websocket ka.js 2>&1 | grep -E "^(PASS|FAIL|STATE|DONE|STEP|RECEIVE|REVEAL)" > $KA_DIR/logs/rv-$1.log; grep -q "^FAIL\|^STEP ERROR" $KA_DIR/logs/rv-$1.log && fails=$((fails+1)); echo "$1 $(grep -c ^PASS $KA_DIR/logs/rv-$1.log) pass $(grep -c '^FAIL\|^STEP ERROR' $KA_DIR/logs/rv-$1.log) fail"; }
+run() { [ -n "$ONLY" ] && ! tr ' ' '\n' <<<"$ONLY" | grep -qx -- "$1" && return; TAG=rv-$1 OUT=$KA_DIR/out/rv-$1 STEPS=$2 PIN=${3:-} BACKUP_ACCOUNTS=${BACKUP_ACCOUNTS:-2} timeout 1500 nice -n 19 node --experimental-websocket ka.js 2>&1 | grep -E "^(PASS|FAIL|STATE|DONE|STEP|RECEIVE|REVEAL)" > $KA_DIR/logs/rv-$1.log; grep -q "^FAIL\|^STEP ERROR" $KA_DIR/logs/rv-$1.log && fails=$((fails+1)); echo "$1 $(grep -c ^PASS $KA_DIR/logs/rv-$1.log) pass $(grep -c '^FAIL\|^STEP ERROR' $KA_DIR/logs/rv-$1.log) fail"; }
 ONLY="${*:-}"
 H="wait:20,reload,wait:15"
 CHK="expect:slots,expect:distinct"

@@ -831,6 +831,23 @@ export function forgetMnemonicLock(): void {
   sessionMnemonic = null;
 }
 
+/** Move the sealed entry filed under `token` aside to a free `stray_<token>_<ts>` in the same
+ *  record (nothing is deleted; the orphan scan still finds it). Only while the seeds are held.
+ *  For a key the heal found misfiled under a wallet that is not its own (deviceseed.ts). */
+export function parkSealedSeed(token: string): boolean {
+  const rec = record();
+  const open = unlocked;
+  if (!rec || !open || !rec.wallets[token]) return false;
+  const stray = freeStrayName(token, (k) => k in rec.wallets);
+  rec.wallets[stray] = rec.wallets[token];
+  delete rec.wallets[token];
+  write(rec);
+  if (open[token] !== undefined) open[stray] = open[token];
+  delete open[token];
+  forgetViewEntry(token);
+  return true;
+}
+
 /** Undo one seal: drop the entry filed under `token` and its view entry, and nothing else.
  *  For a key stored moments ago whose wallet then failed to register. Unlike
  *  `forgetWalletLock` (Remove wallet) it leaves every `stray_<token>_*` entry alone: a key

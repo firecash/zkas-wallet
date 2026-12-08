@@ -82,8 +82,8 @@ async function revealCheck(label, pin) {
   let t = await bodyText();
   if (!/Recovery phrase|Recovery code/.test(t)) { await ev(() => { location.hash = "#/settings"; }); await wait(1500); await clickText(["Recovery phrase", "Security"]); await wait(1500); await clickText(["Recovery phrase"]); await wait(1500); }
   await clickText(["Reveal recovery phrase…", "Reveal recovery code…", "Reveal recovery phrase...", "Reveal recovery code..."]); await wait(1500);
-  if (pin) { await ev((p) => { const i = document.querySelector('.card input[type=password],.card input[inputmode=numeric]'); if (i) { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, p); i.dispatchEvent(new Event("input", { bubbles: true })); } }, pin); await wait(500); }
-  await clickText(["Reveal"]); await wait(6000);
+  if (pin) { await typePinIfAsked(pin); await wait(500); }
+  await clickText(["Reveal"]); if (pin) { await wait(1500); await typePinIfAsked(pin); } await wait(6000);
   t = await bodyText(); cap("reveal-" + label);
   const noKey = /doesn't hold this wallet's key|does not hold the key/i.test(t);
   const shown = await ev(() => { const g = document.querySelector(".seed-grid,.seed-words,.mnemonic,.seed,.seed-box,code,pre"); return g ? g.textContent.trim().split(/\s+/).length : 0; }); const words = shown;
@@ -102,7 +102,7 @@ async function step(s) {
   if (cmd === "launch") return launch();
   if (cmd === "reload") return reloadPage();
   if (cmd === "create") { feeder(); if (await waitSel(".onboard-welcome .btn", 15000)) await ev(() => document.querySelector(".onboard-welcome .btn").click()); else await clickText(["Create new wallet", "Create a wallet"]); const ok = await home(60000); cap("created"); await ev(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("backup_pending_")) localStorage.removeItem(k); }); rec("create: home reached", ok); return; }
-  if (cmd === "addAccount") { feeder(); await ev(() => { location.hash = "#/"; }); await wait(1000); await ev(() => document.querySelector(".walletbar")?.click()); await wait(1200); const ok = await clickText(["Add account"]); c = null; await wait(9000); let err = null; try { err = await ev(() => [...document.querySelectorAll(".msg.err,.err")].map((e) => e.textContent.trim()).filter(Boolean).join(" | ")); } catch (e) {} cap("after-add-account"); lastAddErr = err; rec("add account: button found", ok, { err }); await home(30000); return; }
+  if (cmd === "addAccount") { feeder(); await ev(() => { location.hash = "#/"; }); await wait(1000); await ev(() => document.querySelector(".walletbar")?.click()); await wait(1200); const ok = await clickText(["Add account"]); if (process.env.PIN && (await ev(() => !!localStorage.getItem("app_lock_view_v1")).catch(() => false))) { await wait(1500); await typePinIfAsked(process.env.PIN); } c = null; await wait(9000); let err = null; try { err = await ev(() => [...document.querySelectorAll(".msg.err,.err")].map((e) => e.textContent.trim()).filter(Boolean).join(" | ")); } catch (e) {} cap("after-add-account"); lastAddErr = err; rec("add account: button found", ok, { err }); await home(30000); return; }
   if (cmd === "switch") { const ok = await switchTo(+arg); rec("switch to Wallet " + arg, ok); return; }
   if (cmd === "check") { const { s: st } = await state(arg || "check"); const r = await receiveCheck(arg || "c"); const act = st.wallets.find((w) => w.active); console.log("RECEIVE", arg, JSON.stringify(r)); RES.push({ name: "receive " + (arg || ""), ok: !r.cannot, d: { wallet: act && act.label, ...r } }); console.log(r.cannot ? "FAIL" : "PASS", "receive on", act && act.label, "says", r.cannot ? "'This device cannot spend from this address'" : "nothing wrong"); return; }
   if (cmd === "state") { await state(arg || "state"); return; }
@@ -179,7 +179,8 @@ async function step(s) {
     const home2 = await home(180000); await wait(15000); cap("backup-restored"); rec("backup restore of " + n + " accounts: home reached", ok && home2); return;
   }
   if (cmd === "removeActive") {
-    await ev(() => { location.hash = "#/"; }); await wait(1000); await ev(() => document.querySelector(".walletbar")?.click()); await wait(1200);
+    // Settings -> Your wallets. A phrase never backed up blocks the removal (backup first); these are test wallets.
+    await ev(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("backup_pending_")) localStorage.removeItem(k); location.hash = "#/settings?p=walletlist"; }); await wait(2500);
     let ok = await clickText(["Remove this wallet"]); await wait(1000); ok = ok && (await clickText(["Remove wallet"]));
     if (process.env.PIN) { await wait(1500); await typePinIfAsked(process.env.PIN); }
     c = null; await wait(9000); await home(30000); rec("remove active wallet", ok); return;

@@ -1,7 +1,7 @@
 import { readLocal, writeLocal } from "./safestore";
 import { loadStatusCache, type Status } from "../api";
 import { addressFromSeed, accountAddress, accountSeedHex, type Network } from "../signer";
-import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds, viewOnlySession, hasSealedSeed, unlockedSeedOf, forgetSealedSeed, seedsHeld } from "../applock";
+import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds, viewOnlySession, hasSealedSeed, unlockedSeedOf, forgetSealedSeed, seedsHeld, parkSealedSeed } from "../applock";
 import { freeStrayName } from "./strayname";
 import { masterMnemonic, setAccountOf, clearAccountOf, adoptExistingPhrase, accountOf } from "../accounts";
 import { listWallets, ensureRegistered } from "../wallets";
@@ -667,6 +667,7 @@ export async function healKeySlots(register?: ReRegister): Promise<HealReport> {
   if (viewOnlySession() || sealedAway()) return { ...out, complete: false };
   const wallets = listWallets();
   const master = masterMnemonic();
+  const foreign: { token: string; key: string }[] = [];
   for (const w of wallets) {
     if (sealedAway()) return { ...out, complete: false };
     try {
@@ -701,12 +702,42 @@ export async function healKeySlots(register?: ReRegister): Promise<HealReport> {
         const a = await phraseAccountFor(master, expected);
         if (a !== null) found = a === 0 ? master : await accountSeedHex(master, a);
       }
-      if (!found || found.trim() === current.trim()) continue;
+      if (!found) {
+        // No key for this wallet anywhere here, but its slot holds ANOTHER wallet's key: moved
+        // aside in the second pass below, once that wallet has its own copy.
+        if (current && owns === false) foreign.push({ token: w.token, key: current });
+        continue;
+      }
+      if (found.trim() === current.trim()) continue;
       if (sealedAway()) return { ...out, complete: false };
       if (await persistSeedFor(found, w.token, { sealedOnly: true })) out.refiled.push(w.token);
       else if (sealedAway()) return { ...out, complete: false };
     } catch {
       /* this wallet stays as it was; the next start tries again */
+    }
+  }
+  // A slot holding another wallet's key while its own wallet has no key here at all: a view-only
+  // wallet (whose `isWatchOnly` the foreign key switched off) or a wallet whose own key the old
+  // overwrite destroyed. Moved aside, never deleted, and only when some OTHER wallet here now
+  // holds that very key under its own token, so the key stays where it belongs as well.
+  for (const f of foreign) {
+    if (sealedAway()) return { ...out, complete: false };
+    try {
+      let ownerHasIt = false;
+      for (const o of wallets) {
+        if (o.token === f.token || !o.address) continue;
+        if (seedOf(o.token).trim() === f.key.trim() && (await secretOwnsAddress(f.key, o.address)) === true) ownerHasIt = true;
+      }
+      if (!ownerHasIt) continue;
+      if (isLockEnabled()) {
+        if (!parkSealedSeed(f.token)) continue;
+      } else {
+        parkPlainIfDifferent(f.token, "");
+        localStorage.removeItem(`device_seed_${f.token}`);
+      }
+      out.refiled.push(f.token);
+    } catch {
+      /* left as it was */
     }
   }
   return out;

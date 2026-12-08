@@ -172,3 +172,64 @@ describe("re-registering a wallet the service registered with another account's 
     expect(watch.mock.calls[0][2]).toBe(T1);
   });
 });
+
+// 5. On rc32-rc34 the overwrite also hit a wallet whose own key the device never held (a view-only
+//    wallet) or no longer holds (a separate wallet whose phrase was replaced): its slot kept ANOTHER
+//    wallet's key. The heal found no key for it and left that key there, so a view-only wallet
+//    stopped being view-only (`isWatchOnly` is "a viewing key and no seed") and showed as a wallet
+//    with a foreign key ("This device cannot spend from this address"). Found on the emulator
+//    (rc33 -> this build, view-only wallet active during Add account).
+describe("a slot left holding ANOTHER wallet's key, with no key of its own anywhere", () => {
+  const W = "44444444444444444444444444444444";
+  function viewOnlyHit() {
+    localStorage.setItem("wallet_token", T1);
+    localStorage.setItem("device_mnemonic", PHRASE);
+    localStorage.setItem(`device_seed_${T1}`, acct(0));
+    localStorage.setItem(`watch_fvk_${W}`, "a".repeat(192));
+    localStorage.setItem(`device_seed_${W}`, acct(1)); // account 1's key, written into the view-only wallet's slot
+    localStorage.setItem(`wallet_account_${T1}`, "0");
+    localStorage.setItem(`wallet_account_${T2}`, "1");
+    localStorage.setItem(
+      "wallets_v1",
+      JSON.stringify([
+        { token: T1, label: "Wallet 1", address: addrOfKey(acct(0)) },
+        { token: W, label: "Wallet 3", address: "zkas:addr-someone" },
+        { token: T2, label: "Wallet 4", address: addrOfKey(acct(1)) },
+      ]),
+    );
+  }
+
+  it("plain: the foreign key is moved aside once its own wallet holds it; nothing is deleted", async () => {
+    viewOnlyHit();
+    const { ds } = await mods();
+    const r = await ds.healKeySlots();
+    expect(r.complete).toBe(true);
+    expect(localStorage.getItem(`device_seed_${T2}`)).toBe(acct(1));
+    expect(localStorage.getItem(`device_seed_${W}`)).toBeNull();
+    expect(plainStrays(W)).toEqual([acct(1)]);
+    const wo = await import("../src/lib/watchonly");
+    localStorage.setItem("wallet_token", W);
+    expect(wo.isWatchOnly()).toBe(true);
+  });
+
+  it("sealed: the same inside the lock record", async () => {
+    viewOnlyHit();
+    const { ds, lock } = await mods();
+    await lock.enableLock("135790", "pin");
+    await ds.healKeySlots();
+    lock.lock();
+    expect(await lock.unlock("135790")).toBe(true);
+    expect(lock.unlockedSeedOf(T2)).toBe(acct(1));
+    expect(lock.unlockedSeedOf(W)).toBeNull();
+    const all = lock.allUnlockedSeeds()!;
+    expect(Object.entries(all).filter(([t]) => t.startsWith(`stray_${W}_`)).map(([, v]) => v)).toEqual([acct(1)]);
+  });
+
+  it("a key no other wallet here holds a copy of stays where it is", async () => {
+    viewOnlyHit();
+    localStorage.setItem("wallets_v1", JSON.stringify([{ token: W, label: "Wallet 3", address: "zkas:addr-someone" }]));
+    const { ds } = await mods();
+    await ds.healKeySlots();
+    expect(localStorage.getItem(`device_seed_${W}`)).toBe(acct(1));
+  });
+});
