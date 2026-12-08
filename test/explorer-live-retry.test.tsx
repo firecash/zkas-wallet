@@ -96,6 +96,39 @@ describe("live view", () => {
   });
 });
 
+// Owner, 9 Dec: Explore took ~5 s to show the network on every visit, because the frame was emptied
+// whenever Explore was hidden and reloaded from scratch. Once loaded it now stays, paused.
+describe("a loaded live view is kept, paused, never reloaded", () => {
+  it("hidden and shown again: the same frame, told it cannot be seen and then that it can", async () => {
+    const { unmount } = render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    const f = frame()!;
+    expect(f).not.toBeNull();
+    const posted: unknown[] = [];
+    vi.spyOn(f.contentWindow!, "postMessage").mockImplementation((m: unknown) => void posted.push(m));
+    await act(async () => {
+      f.dispatchEvent(new Event("load"));
+    });
+    const src = f.getAttribute("src");
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(frame()).toBe(f);
+    expect(f.getAttribute("src")).toBe(src);
+    expect(posted).toContainEqual({ type: "zkas:frame-visible", visible: false });
+    hidden.mockReturnValue(false);
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(frame()).toBe(f);
+    expect(posted[posted.length - 1]).toEqual({ type: "zkas:frame-visible", visible: true });
+    unmount();
+  });
+});
+
 describe("explore words", () => {
   it("ages go on to days, a moment already past reads as past, and a failed lookup is said plainly", async () => {
     vi.useRealTimers();

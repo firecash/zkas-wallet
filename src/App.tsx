@@ -12,7 +12,7 @@ import { ProvePayment } from "./PaymentProof";
 import { useCallback, useEffect, useRef, useState, lazy, Suspense, useMemo, memo, useSyncExternalStore, type ReactNode } from "react";
 import { screenPortal } from "./lib/screenPortal";
 import { dotQrDataUrl } from "./lib/dotqr";
-import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
+import { abortInFlight, api, takePrefetchedStatus, recentDaaScore, chainTx, warmChainLink, findReachableDaemon, getBase, getToken, getWalletdBearer, setBase, setToken, setWalletdBearer, normalizeDaemonInput, walletdTransportError, isOnionAddress, isNative, localEngine, loadStatusCache, saveStatusCache, type ChainHistory, type ChainHistoryRow, type Status } from "./api";
 import { attachTapHaptics, errorFeedback, hapticsOn, setHapticsOn, successFeedback } from "./haptics";
 import { unlockAudio } from "./sounds";
 import { announceArriving, announceSent, announceSettled } from "./paymoment";
@@ -67,6 +67,7 @@ import { KeylessHelp, KEYS_CHANGED, announceKeysChanged } from "./KeylessHelp";
 import { searchPhoneForLostKeys, phoneSearchAvailable } from "./lib/keyrecovery";
 import { noteHeal, noteSearch } from "./lib/keycheck";
 import { keepUnprovenStrays } from "./lib/strayrescue";
+import { watchConfirmations } from "./lib/fastconfirm";
 import { masterMnemonic, setMasterMnemonic, clearMasterMnemonic, setAccountOf, clearAccountOf, nextFreeAccount, releaseAccount, reserveAccount, accountOf, adoptExistingPhrase, hasMaster } from "./accounts";
 
 const WalletTools = lazy(() => import("./pages/WalletTools").then((m) => ({ default: m.WalletTools })));
@@ -1614,6 +1615,10 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // several when the amount needed more notes than a single transaction can spend.
   // `opts.stay` records the rows WITHOUT the jump to History: a partially-sent
   // payment must keep the Send screen mounted so its error stays visible.
+  /// The fast confirmation watchers started by payments (lib/fastconfirm): stopped with this view,
+  /// so none outlives it (each runs up to 45 s).
+  const confirmWatchers = useRef<(() => void)[]>([]);
+  useEffect(() => () => confirmWatchers.current.splice(0).forEach((stop) => stop()), []);
   const onSent = useCallback(
     (sent: Omit<LocalTx, "pending">[], opts?: { stay?: boolean; shown?: boolean }) => {
       let list = loadTxs();
@@ -1630,6 +1635,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       if (opts?.stay) return;
       // Sound, haptic and the check's ripple, once per payment (keyed by its txids).
       announceSent(getToken() ?? "", sent.map((x) => x.txid));
+      // "Confirmed" as soon as the chain has it, not at the next 1-2 s status tick (lib/fastconfirm).
+      confirmWatchers.current.push(watchConfirmations(sent, (list) => setTxs(list)));
       refresh();
       // The Send sheet is up and shows Done itself; closing it lands on the row.
       if (opts?.shown) return;
@@ -8182,6 +8189,8 @@ export function Send({
       // "Run in this browser": the payment is proven in the page and submitted through the chain
       // gateway; no wallet service takes part. Same result shape, so everything below is shared.
       if (browserModeChosen()) stageBoth("proving");
+      // The confirmation lookups that follow the submit find the connection already open.
+      warmChainLink();
       const r: { txid: string; fee_sompi?: number; parts?: { txid: string; amount_sompi: number; fee_sompi: number }[]; rid?: string } = browserModeChosen()
         ? await browserSend(seed.trim(), to.trim(), amt, memo, spendReserved)
         : await sendNonCustodial(

@@ -161,12 +161,26 @@ function DashboardView() {
     fullRefreshInFlight.current = true;
     try {
       // Settled, not all-or-nothing: one endpoint hiccuping costs one tile, not the screen.
+      // And each tile is drawn the moment ITS answer lands. This waited for all five, so the
+      // screen was as slow as the slowest answer (the ~18 KB block list): on a phone's slow link
+      // the small tiles sat on old numbers for seconds after their own answers had arrived.
+      const asItLands = <K extends "dag" | "pulse" | "reward" | "halving" | "blocks">(key: K, p: Promise<Dashboard[K] | null>) =>
+        p.then((v) => {
+          // A cold cache starts from an empty dashboard, so the first answer is drawn too.
+          const before = dataRef.current ?? { dag: null, pulse: null, reward: null, halving: null, blocks: null, savedAt: Date.now() };
+          if (v !== null) {
+            const next = { ...before, [key]: v, savedAt: Date.now() };
+            dataRef.current = next;
+            setData(next);
+          }
+          return v;
+        });
       const [dag, pulse, reward, halving, blocks] = await Promise.all([
-        settled(explorerApi.blockdag()),
-        settled(explorerApi.pulse("15m")),
-        settled(explorerApi.blockReward()),
-        settled(explorerApi.halving()),
-        settled(explorerApi.recentBlocks()),
+        asItLands("dag", settled(explorerApi.blockdag())),
+        asItLands("pulse", settled(explorerApi.pulse("15m"))),
+        asItLands("reward", settled(explorerApi.blockReward())),
+        asItLands("halving", settled(explorerApi.halving())),
+        asItLands("blocks", settled(explorerApi.recentBlocks())),
       ]);
       const previous = dataRef.current;
       if (![dag, pulse, reward, halving, blocks].some((r) => r !== null)) {
@@ -523,6 +537,14 @@ export function LiveFrame({ title }: { title: string }) {
   // size and colour holds its place, so nothing moves.
   const box = useRef<HTMLDivElement | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
+  /** Tell the frame whether it can be seen; it pauses its drawing and polls while not. */
+  const postVisible = (visible: boolean) => {
+    try {
+      frame.current?.contentWindow?.postMessage({ type: "zkas:frame-visible", visible }, EXPLORER_SITE);
+    } catch {
+      /* not loaded yet: it starts visible, and its own observers cover the page being hidden */
+    }
+  };
   const [settled, setSettled] = useState(false);
   const [onScreen, setOnScreen] = useState(() => typeof IntersectionObserver === "undefined");
   const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
@@ -534,6 +556,8 @@ export function LiveFrame({ title }: { title: string }) {
       if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setSettled(true), { timeout: 1_200 });
       else setSettled(true);
     }, 300);
+    // Shown again (Explore's effects run again): a frame already loaded resumes at once.
+    postVisible(!document.hidden);
     const onVis = () => setVisible(!document.hidden);
     document.addEventListener("visibilitychange", onVis);
     const onOnline = () => {
@@ -558,18 +582,21 @@ export function LiveFrame({ title }: { title: string }) {
       window.removeEventListener("offline", onOffline);
       io?.disconnect();
       // Explore is kept mounted, hidden, while another tab is shown (keptScreens.tsx), and this
-      // cleanup is what runs when it is hidden. A hidden frame would go on drawing on the
-      // wallet's main thread, so it is emptied here, in the same commit, and the render that
-      // removes it follows. Shown again, the frame waits for idle as on a first visit.
-      const f = frame.current;
-      if (f) f.src = "about:blank";
-      setSettled(false);
-      setLoaded(false);
-      setLate(offline());
+      // cleanup is what runs when it is hidden. The frame is PAUSED, not emptied: told it cannot be
+      // seen, it stops drawing and stops every poll (live.html `paused()`), so it costs the main
+      // thread nothing. It used to be emptied here and reloaded from scratch on every visit (a new
+      // TLS connection, the 109 KB page, its data, its start-up): the "Explore takes ~5 s to show
+      // the network" the owner timed on a phone link (9 Dec). Shown again it resumes at once.
+      postVisible(false);
     };
   }, []);
-  // Offline there is nothing to load: the note shows and the frame waits for `online`.
-  const mounted = settled && onScreen && visible && online;
+  // Once loaded, the frame stays: scrolled away or hidden it is paused, never reloaded. Offline
+  // before its first load there is nothing to load: the note shows and it waits for `online`.
+  const [kept, setKept] = useState(false);
+  useEffect(() => { if (loaded) setKept(true); }, [loaded]);
+  const mounted = kept || (settled && onScreen && visible && online);
+  const shown = onScreen && visible;
+  useEffect(() => { postVisible(shown); }, [shown, loaded]);
   // An unmounted frame loads again from scratch: fade it in again, and time its load from then.
   // Mounted again (shown, scrolled back, online), it gets a fresh 6 s before the note shows.
   useEffect(() => {

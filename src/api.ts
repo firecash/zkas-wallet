@@ -1588,6 +1588,19 @@ function chainBase(): string | null {
   return publicEndpoint("/chain", fallback);
 }
 
+/// Open the connection to the chain API before it is needed: called as a payment starts, so the
+/// first confirmation lookup after the submit does not also pay for TCP and TLS set-up (two to
+/// four round trips, 1-2 s on a phone's slow link, measured 9 Dec). At most once a minute; the
+/// answer (the ~0.5 KB DAG summary any explorer visitor reads) is not used.
+let chainWarmAt = 0;
+export function warmChainLink(): void {
+  if (Date.now() - chainWarmAt < 60_000) return;
+  const base = chainBase();
+  if (!base) return; // Tor on, no onion: nothing is fetched, as for chainTx
+  chainWarmAt = Date.now();
+  void fetch(`${base}/info/blockdag`).then((r) => r.body?.cancel()).catch(() => undefined);
+}
+
 /** Confirmations for a broadcast txid, or null if the chain doesn't know it yet.
  * Hard 4s timeout: this runs inside the wallet's 1-second status poll, and one
  * hung request (mobile network, sleeping proxy) used to stall the ENTIRE poll —
