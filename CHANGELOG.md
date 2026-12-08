@@ -6,7 +6,7 @@ more useful than the tidy version.
 
 ## 1.0.52-rc34 — 2026-12-07
 
-Engine: zkas-rusty `d71b93af` (a phone on a slow link no longer gets stuck near the tip; money arriving shows while the wallet catches up; a moved wallet keeps its scan). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33. Browser engine: zkas-rusty `1f8f970e` (branch web-arriving).
+Engine: zkas-rusty `ef63172f` (a phone on a slow link no longer gets stuck near the tip; money arriving shows while the wallet catches up; a moved wallet keeps its scan; light sync reads the windows that may hold your payments from the chain files, never from the node; progress is saved during catch-up; the newest hours come from signed chain files). Signer: zkas-signer `2f3a582`. Fixes the phone problems in rc33. Browser engine: zkas-rusty `1f8f970e` (branch web-arriving).
 
 - **Every screen scrolls again.** In rc33 Home, Explore and Services did not scroll on phones (caused by rc33's own page layout change). A sheet now closes with its screen, and View on explorer closes the payment sheet.
 - **ZKas against Zcash is back on phones** under the live view in Explore.
