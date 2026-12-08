@@ -212,6 +212,11 @@ async function step(s) {
     }
     return;
   }
+  // ui: the visible buttons and inputs (labels and types only, never field values or page text)
+  if (cmd === "ui") { const u = await ev(() => ({ hash: location.hash, buttons: [...document.querySelectorAll("button")].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim().slice(0, 40)), inputs: [...document.querySelectorAll("input,textarea")].filter((e) => e.getClientRects().length).map((e) => e.type || e.tagName), pinpad: !!document.querySelector(".pin-key") })); console.log("STEP UI", arg, JSON.stringify(u)); return; }
+  if (cmd === "goto") { await ev((h) => { location.hash = h; }, decodeURIComponent(arg)); await wait(2500); return; }
+  if (cmd === "click") { const ok = await clickText([decodeURIComponent(arg)]); console.log("STEP CLICK", arg, ok); await wait(1500); return; }
+  if (cmd === "pin") { const ok = await typePinIfAsked(arg); console.log("STEP PIN", ok); return; }
   if (cmd === "wait") { await wait(+arg * 1000); return; }
   if (cmd === "shot") { cap(arg); return; }
   throw new Error("unknown step " + s);

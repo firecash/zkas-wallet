@@ -60,7 +60,7 @@ import { takeReveal, useDecrypt } from "./lib/reveal";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
-import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending, persistSeedFor, rollbackSeedFor, healKeySlots } from "./lib/deviceseed";
+import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending, persistSeedFor, rollbackSeedFor, healKeySlots, type HealReport } from "./lib/deviceseed";
 import { masterMnemonic, setMasterMnemonic, clearMasterMnemonic, setAccountOf, clearAccountOf, nextFreeAccount, releaseAccount, reserveAccount, accountOf, adoptExistingPhrase, hasMaster } from "./accounts";
 
 const WalletTools = lazy(() => import("./pages/WalletTools").then((m) => ({ default: m.WalletTools })));
@@ -85,7 +85,7 @@ import { listWallets as listAllWallets, normBase } from "./wallets";
 import { AccentPicker, ThemePicker } from "./components/ThemePicker";
 import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
-import { NothingToLock, hasSealedMnemonic, hasSealedSeed, seedsHeld, sessionView, viewOnlySession } from "./applock";
+import { NothingToLock, hasSealedMnemonic, hasSealedSeed, onSeedsOpened, seedsHeld, sessionView, viewOnlySession } from "./applock";
 import { PinCancelled, pinPolicyOn, pinWillBeAsked, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
 import { loadSendDraft, saveSendDraft, clearSendDraft } from "./lib/senddraft";
 import { wipeWalletState } from "./walletstate";
@@ -1520,27 +1520,15 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   // left without their key (their key was overwritten in the slot, or filed under another
   // wallet), with no action from the owner; a wallet the service had re-registered with the
   // wrong viewing key is registered again with its own (only on the service that holds it,
-  // reRegisterHere). Checked again every few seconds until it has run to the end: with "Require
-  // PIN for payments and keys" the seeds are readable only for moments after a typed PIN, and a
-  // run the lock cut short is run again.
+  // reRegisterHere). Checked again every few seconds until it has run to the end (a run the lock
+  // cut short is run again). With "Require PIN for payments and keys" the seeds are open only
+  // inside a typed unlock, so there it runs from applock's onSeedsOpened (healKeySlotsOnce).
   useEffect(() => {
     if (!status?.address) return;
     const attempt = () => {
-      if (keySlotsHealed || keySlotsHealing) return;
-      if (viewOnlySession() || (isLockEnabled() && !seedsHeld())) return;
-      keySlotsHealing = true;
-      void (async () => {
-        const r = await healKeySlots(reRegisterHere);
-        if (r.complete) keySlotsHealed = true;
-        if (r.refiled.length || r.reRegister.length) {
-          console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
-          void refresh();
-        }
-      })()
-        .catch(() => undefined)
-        .finally(() => {
-          keySlotsHealing = false;
-        });
+      void healKeySlotsOnce().then((r) => {
+        if (r && (r.refiled.length || r.reRegister.length)) void refresh();
+      });
     };
     attempt();
     const id = window.setInterval(attempt, 5000);
@@ -3497,6 +3485,32 @@ export async function persistDeviceSeed(seed: string, forToken?: string): Promis
 /// healKeySlots has run to the end in this page / is running now (see the effect in App).
 let keySlotsHealed = false;
 let keySlotsHealing = false;
+
+/// healKeySlots, once per page to the end: from the App effect when the seeds are readable, and
+/// (applock `onSeedsOpened`) inside a typed unlock under "Require PIN for payments and keys",
+/// where the seeds are open only until the PIN's action is done. A run the lock cut short
+/// (`complete: false`) is run again at the next chance.
+async function healKeySlotsOnce(): Promise<HealReport | null> {
+  if (keySlotsHealed || keySlotsHealing) return null;
+  if (viewOnlySession() || (isLockEnabled() && !seedsHeld())) return null;
+  keySlotsHealing = true;
+  try {
+    // Bounded: inside an unlock this is waited for, and a registration may hang on a slow service.
+    const r = await healKeySlots((token, secret, address) =>
+      Promise.race([reRegisterHere(token, secret, address), new Promise<boolean>((done) => setTimeout(() => done(false), 15_000))]),
+    );
+    if (r.complete) keySlotsHealed = true;
+    if (r.refiled.length || r.reRegister.length) console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
+    return r;
+  } catch {
+    return null;
+  } finally {
+    keySlotsHealing = false;
+  }
+}
+onSeedsOpened(async () => {
+  await healKeySlotsOnce();
+});
 
 /// healKeySlots' re-registration (lib/deviceseed.ts `ReRegister`): register `secret`'s viewing key
 /// under `token` again, but ONLY on the service that already holds that wallet. `api.watch` goes to

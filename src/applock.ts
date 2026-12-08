@@ -630,6 +630,9 @@ export async function unlock(secret: string, opts: { ticket?: boolean; quiet?: b
     // from the seeds this typed secret just opened, then let the policy decide how long the
     // seeds stay (pinpolicy.ts; by default only for the action the PIN was typed for).
     await openViewAfterTypedUnlock(secret);
+    // Before the policy drops the seeds again: under this policy this is the only moment they
+    // are open long enough for work that needs them (the key-slot heal, App.tsx).
+    if (seedsOpenedHook) await seedsOpenedHook().catch(() => undefined);
     if (!opts.quiet) typedUnlockHook?.(!!opts.ticket);
   }
   return ok;
@@ -944,6 +947,13 @@ let viewSession: { key: CryptoKey; views: Record<string, WalletView> } | null = 
 let viewDeriver: ((seed: string, token: string) => Promise<WalletView>) | null = null;
 export function setViewDeriver(fn: ((seed: string, token: string) => Promise<WalletView>) | null): void {
   viewDeriver = fn;
+}
+
+/** Awaited inside every successful typed unlock while "Require PIN for payments and keys" is on,
+ *  with the seeds open, before the policy drops them. */
+let seedsOpenedHook: (() => Promise<void>) | null = null;
+export function onSeedsOpened(fn: (() => Promise<void>) | null): void {
+  seedsOpenedHook = fn;
 }
 
 /** Told after every successful TYPED unlock while the policy is on; `ticket` when the PIN was

@@ -233,3 +233,33 @@ describe("a slot left holding ANOTHER wallet's key, with no key of its own anywh
     expect(localStorage.getItem(`device_seed_${W}`)).toBe(acct(1));
   });
 });
+
+// 6. With "Require PIN for payments and keys" the seeds are open only inside the typed unlock:
+//    the policy drops them the moment the PIN's action is done. The heal waited for a moment the
+//    seeds were readable (the App effect, then a 5 s re-check) and never got one: on the emulator
+//    (rc33 -> this build, policy on) the first wallet still held account 1's sealed key after an
+//    unlock and a PIN-typed Reveal. It now runs inside the typed unlock, before the policy drops
+//    the seeds (applock `onSeedsOpened`, registered by App).
+describe("with PIN for payments on", () => {
+  it("the heal runs inside the typed unlock, while the seeds are open", async () => {
+    hitDevice();
+    const { lock } = await mods(); // importing App registers the heal on onSeedsOpened
+    lock.setViewDeriver(async (seed: string) => ({ fvk: "f".repeat(192), address: addrOfKey(seed) }));
+    await lock.enableLock("135790", "pin");
+    expect(await lock.enableViewPolicy("135790", { graceMin: 0 })).not.toBeNull();
+    lock.lock();
+    lock.onTypedUnlock(() => {
+      lock.dropSeeds(); // what the policy does with grace 0
+    });
+    expect(await lock.unlock("135790")).toBe(true);
+    expect(lock.seedsHeld()).toBe(false);
+    // Open them again only to look.
+    lock.onTypedUnlock(null);
+    expect(await lock.unlock("135790")).toBe(true);
+    const ds = await import("../src/lib/deviceseed");
+    expect(await ds.secretOwnsAddress(lock.unlockedSeedOf(T1)!, addrOfKey(acct(0)))).toBe(true);
+    expect(lock.unlockedSeedOf(T2)).toBe(acct(1));
+    // ...and the view-only session's viewing key for the first wallet is its own again.
+    expect(lock.sessionView(T1)?.address).not.toBe(addrOfKey(acct(1)));
+  });
+});
