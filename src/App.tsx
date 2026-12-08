@@ -60,7 +60,7 @@ import { takeReveal, useDecrypt } from "./lib/reveal";
 import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
-import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending } from "./lib/deviceseed";
+import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending, persistSeedFor, rollbackSeedFor, healKeySlots } from "./lib/deviceseed";
 import { masterMnemonic, setMasterMnemonic, clearMasterMnemonic, setAccountOf, clearAccountOf, nextFreeAccount, releaseAccount, reserveAccount, accountOf, adoptExistingPhrase, hasMaster } from "./accounts";
 
 const WalletTools = lazy(() => import("./pages/WalletTools").then((m) => ({ default: m.WalletTools })));
@@ -85,7 +85,7 @@ import { listWallets as listAllWallets } from "./wallets";
 import { AccentPicker, ThemePicker } from "./components/ThemePicker";
 import { currentTheme } from "./theme";
 import { failureText } from "./lib/failure";
-import { NothingToLock, hasSealedMnemonic, hasSealedSeed, sessionView, viewOnlySession } from "./applock";
+import { NothingToLock, hasSealedMnemonic, hasSealedSeed, seedsHeld, sessionView, viewOnlySession } from "./applock";
 import { PinCancelled, pinPolicyOn, pinWillBeAsked, protect, recordAllowanceSpend, type Lease, type ProtectedAction } from "./pinpolicy";
 import { loadSendDraft, saveSendDraft, clearSendDraft } from "./lib/senddraft";
 import { wipeWalletState } from "./walletstate";
@@ -1515,6 +1515,28 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       if (await secretOwnsAddress(secret, address)) await adoptExistingPhrase(token, secret);
     })().catch(() => undefined);
   }, [status?.address]);
+  // Every wallet's key back in its own slot, once per session, as soon as the seeds are readable
+  // (healKeySlots, lib/deviceseed.ts). Brings back the wallets that rc32-rc34's "Add account"
+  // left without their key (their key was overwritten in the slot, or filed under another
+  // wallet), with no action from the owner; a wallet the service had re-registered with the
+  // wrong viewing key is registered again with its own.
+  useEffect(() => {
+    if (!status?.address || keySlotsHealed) return;
+    if (viewOnlySession() || (isLockEnabled() && !seedsHeld())) return;
+    keySlotsHealed = true;
+    void (async () => {
+      const r = await healKeySlots();
+      for (const x of r.reRegister) {
+        await api.watch(await fvkHex(x.secret), birthdayOfToken(x.token) || knownBirthday(x.address), x.token).catch(() => undefined);
+      }
+      if (r.refiled.length || r.reRegister.length) {
+        console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
+        void refresh();
+      }
+    })().catch(() => {
+      keySlotsHealed = false;
+    });
+  }, [status?.address]);
   useEffect(() => {
     const open = () => {
       const request = takePaymentLink();
@@ -2076,13 +2098,6 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   );
 }
 
-/// The signing seed kept on THIS device (localStorage, scoped to the wallet
-/// token). Stored at create/import so sends sign silently on-device — the user
-/// is never asked to re-type it. Clearing site data forgets it; Send then asks
-/// once and re-remembers.
-function deviceSeedKey(): string {
-  return `device_seed_${readLocal("wallet_token") || "default"}`;
-}
 /// Re-exported from `lib/deviceseed`, which is where this lives now.
 ///
 /// There were two copies of this function with the same logic and different reads: that one
@@ -3463,42 +3478,23 @@ function addSeparateWallet(): void {
 /// page can tear down before the seal completes and the new wallet comes back
 /// with no key at all. Anything that reloads must await this instead.
 /** `forToken` stores the key against a wallet that is not the active one — used
- *  when a new account is created in the background. */
-async function persistDeviceSeed(seed: string, forToken?: string): Promise<boolean> {
-  try {
-    if (isLockEnabled()) {
-      const token = forToken || readLocal("wallet_token") || "default";
-      const ok = await sealNewSeed(token, seed);
-      if (!ok) {
-        // Same principle as setDeviceSeed: never drop a key silently.
-        localStorage.setItem(deviceSeedKey(), seed);
-        localStorage.setItem(`seed_unsealed_${token}`, "1");
-      }
-    } else {
-      localStorage.setItem(deviceSeedKey(), seed);
-    }
-  } catch {
-    return false; // storage full / private mode / quota — nothing was written
-  }
-  // Prove it. A wallet whose key did not land is a wallet that can RECEIVE and
-  // never spend, which is the single worst state this app can leave a user in —
-  // so the caller must be able to refuse to create it.
-  return getDeviceSeed().trim() === seed.trim();
+ *  when a new account is created in the background. The work is `persistSeedFor`
+ *  (lib/deviceseed.ts): this copy wrote the plain key to the ACTIVE wallet's slot
+ *  whatever `forToken` said, which is how "Add account" overwrote the first wallet's key. */
+export async function persistDeviceSeed(seed: string, forToken?: string): Promise<boolean> {
+  return persistSeedFor(seed, forToken);
 }
+
+/// healKeySlots has run in this page (see the effect in App).
+let keySlotsHealed = false;
 
 /// Undo `persistDeviceSeed` for a wallet whose registration failed: the plain copy, the
 /// "sealing failed" flag and, with an app lock on, the sealed copy in the lock record. Only the
 /// plain copy was removed, so with a lock on the sealed seed stayed and the slot was stuck
-/// ("this device already holds a key") (rc34 audit P1-3).
+/// ("this device already holds a key") (rc34 audit P1-3). The slot's previous key, parked as a
+/// stray when the new one was stored, is never touched (it is not this attempt's key).
 export function rollbackStoredKey(token: string | null): void {
-  const t = token || readLocal("wallet_token") || "default";
-  removeLocal(`device_seed_${t}`);
-  removeLocal(`seed_unsealed_${t}`);
-  try {
-    forgetWalletLock(t);
-  } catch {
-    /* no lock record */
-  }
+  rollbackSeedFor(token || readLocal("wallet_token") || "default");
 }
 
 /// After restoring a PHRASE backup, bring back the accounts it covered (1..highest).

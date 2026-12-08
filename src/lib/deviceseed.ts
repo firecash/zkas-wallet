@@ -1,9 +1,9 @@
 import { readLocal, writeLocal } from "./safestore";
 import { loadStatusCache, type Status } from "../api";
 import { addressFromSeed, accountAddress, accountSeedHex, type Network } from "../signer";
-import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds, viewOnlySession, hasSealedSeed } from "../applock";
-import { masterMnemonic, setAccountOf, clearAccountOf, adoptExistingPhrase } from "../accounts";
-import { listWallets } from "../wallets";
+import { unlockedDeviceSeed, isLockEnabled, sealNewSeed, allUnlockedSeeds, viewOnlySession, hasSealedSeed, unlockedSeedOf, forgetSealedSeed, seedsHeld } from "../applock";
+import { masterMnemonic, setAccountOf, clearAccountOf, adoptExistingPhrase, accountOf } from "../accounts";
+import { listWallets, ensureRegistered } from "../wallets";
 import { storageIsEphemeral } from "./storage-shim";
 
 /// Cheap shape test for a stored wallet secret: a legacy 64-hex seed, or a
@@ -52,8 +52,86 @@ export function getDeviceSeed(): string {
   return readSeed(deviceSeedKey()) || "";
 }
 
+/// Park the plain key filed under `token` as `device_seed_stray_<token>_<ts>` when it is not
+/// `replacement`. Nothing is deleted: the orphan scan (`heldSecrets`) still reads strays, so a
+/// key moved aside here is found again for whichever wallet it derives. Throws when storage
+/// refuses the copy, so the caller does not go on to overwrite the only copy.
+function parkPlainIfDifferent(token: string, replacement: string): void {
+  const prev = readSeed(`device_seed_${token}`);
+  if (!prev || prev.trim() === replacement.trim()) return;
+  localStorage.setItem(`device_seed_stray_${token}_${Date.now()}`, prev);
+}
+
+/// The key this device holds for `token` (any wallet, not only the active one): the unsealed copy
+/// this session holds, else the plain slot (with a lock on only when flagged as a fallback).
+export function seedOf(token: string): string {
+  const unlocked = unlockedSeedOf(token);
+  if (unlocked) return unlocked;
+  if (isLockEnabled()) return readSeed(`seed_unsealed_${token}`) ? readSeed(`device_seed_${token}`) || "" : "";
+  return readSeed(`device_seed_${token}`) || "";
+}
+
+/// Store `seed` as the key of the wallet under `forToken` (the active wallet when omitted), and
+/// PROVE it landed under THAT token.
+///
+/// This replaces App.tsx's `persistDeviceSeed`, which took `forToken` for the seal but wrote the
+/// plain copy (no app lock, or a seal that failed) to the ACTIVE wallet's slot and then checked
+/// the ACTIVE wallet's key. "Add account" stores the new account's key while the old wallet is
+/// still active, so with no app lock it OVERWROTE the active wallet's key with the new account's
+/// (the new wallet itself got none), and with an app lock the check read the active wallet's key,
+/// failed, and "Add account" always refused with "could not store the account key". Reproduced
+/// on the Android 15 emulator with rc33 and the rc34 test builds (December 2026): after Add
+/// account the first wallet showed "This device cannot spend from this address", and a separate
+/// wallet's own phrase was replaced outright (its Recovery phrase page: "This device doesn't hold
+/// this wallet's key"). Present since 1.0.46.
+///
+/// A slot is never overwritten: a different key already filed there (plain or sealed) is parked
+/// as a stray first, so the worst a wrong call can do is misfile a key, never destroy one.
+export async function persistSeedFor(seed: string, forToken?: string): Promise<boolean> {
+  const clean = seed.trim();
+  if (!clean) return false;
+  const token = forToken || readLocal("wallet_token") || "default";
+  try {
+    if (isLockEnabled()) {
+      const ok = await sealNewSeed(token, clean).catch(() => false);
+      if (!ok) {
+        // Never drop a key silently (see setDeviceSeed): flagged plaintext, under ITS token.
+        parkPlainIfDifferent(token, clean);
+        localStorage.setItem(`device_seed_${token}`, clean);
+        localStorage.setItem(`seed_unsealed_${token}`, "1");
+      }
+    } else {
+      parkPlainIfDifferent(token, clean);
+      localStorage.setItem(`device_seed_${token}`, clean);
+    }
+  } catch {
+    return false; // storage full / private mode / quota: nothing was written
+  }
+  return seedOf(token).trim() === clean;
+}
+
+/// Undo `persistSeedFor` for a wallet whose registration failed: its plain copy, the "sealing
+/// failed" flag and its sealed entry. Strays are left alone: one parked by the store being undone
+/// is the slot's PREVIOUS key.
+export function rollbackSeedFor(token: string): void {
+  try {
+    localStorage.removeItem(`device_seed_${token}`);
+    localStorage.removeItem(`seed_unsealed_${token}`);
+  } catch {
+    /* storage refused: nothing was stored either */
+  }
+  try {
+    forgetSealedSeed(token);
+  } catch {
+    /* no lock record */
+  }
+}
+
 export function setDeviceSeed(seed: string) {
   if (!seed) return;
+  // The slot is fixed NOW: the seal below is asynchronous, and its fallback used to look the
+  // active token up again when it ran, after a switch could have moved it.
+  const slot = deviceSeedKey();
   // With the lock on, keep the seed SEALED rather than in the clear — and
   // never simply drop it. This used to `return` early, so creating, importing
   // or restoring a wallet while locked stored nothing at all: a wallet that
@@ -75,7 +153,8 @@ export function setDeviceSeed(seed: string) {
     // and the state is discoverable. Losing the key is worse than storing it unsealed —
     // that is the principle this path exists on.
     const fallback = () => {
-      localStorage.setItem(deviceSeedKey(), seed);
+      parkPlainIfDifferent(token, seed);
+      localStorage.setItem(slot, seed);
       localStorage.setItem(`seed_unsealed_${token}`, "1");
     };
     // `.catch(fallback)`, and it is the whole point. This handled a RESOLVED false and
@@ -93,7 +172,8 @@ export function setDeviceSeed(seed: string) {
       .catch(fallback);
     return;
   }
-  localStorage.setItem(deviceSeedKey(), seed);
+  parkPlainIfDifferent(readLocal("wallet_token") || "default", seed);
+  localStorage.setItem(slot, seed);
 }
 
 function birthdayKey(): string {
@@ -436,6 +516,12 @@ export async function deviceCanSign(address: string): Promise<boolean | null> {
   // The same candidates findOrphanedSeed considers — every secret stored under any token,
   // plus any held unlocked in memory — read without writing any of them back.
   const candidates = new Set(heldSecrets().keys());
+  // ...and the device's recovery phrase: every account of it is spendable from here. Without it a
+  // wallet whose slot lost its cached key (the Add account overwrite, fixed in persistSeedFor)
+  // was told "This device cannot spend from this address" while the phrase that derives it sat
+  // on the device, and the send path (findOrphanedSeed) would have found it.
+  const master = masterMnemonic();
+  if (master) candidates.add(master.trim());
   // Nothing found is only an ANSWER if we were allowed to look. When the browser blocks
   // site storage the shim substitutes an in-memory store, so every read succeeds and
   // returns nothing — indistinguishable here from a device that genuinely holds no key.
@@ -528,4 +614,76 @@ export function clearBackupPending(token: string): void {
   } catch {
     /* ignore */
   }
+}
+
+/// What `healKeySlots` did. `reRegister`: wallets whose registration on the wallet service is for
+/// the WRONG key (see below), with the viewing-key source to register again under that token.
+export interface HealReport {
+  refiled: string[];
+  reRegister: { token: string; secret: string; address: string }[];
+}
+
+/// Put every wallet's key back in its own slot, with no user action. Runs once the seeds are
+/// readable (no app lock, or after a typed unlock); never in a view-only session.
+///
+/// For each registered wallet: if its slot holds no key, or a key that DEFINITELY derives some
+/// other address, look for the right one among every key this device holds (every slot, every
+/// stray, the unlocked seeds) and the accounts of the device's recovery phrase, and file it under
+/// the wallet's token (`persistSeedFor`, which parks the wrong key as a stray instead of deleting
+/// it). Undecidable (no signer) leaves everything as it is.
+///
+/// This brings back the wallets the Add account overwrite (fixed in `persistSeedFor`) left
+/// without their key on devices that ran rc32-rc34: the first wallet's slot held the new
+/// account's key and the new account's slot was empty.
+///
+/// One more state that bug can leave: with the slot overwritten, the status poll's repair
+/// re-registered the wallet on the wallet service with the NEW account's viewing key, after which
+/// the service (and the switcher) showed the new account's address under the old wallet's name.
+/// A wallet labelled account N of the device's phrase whose recorded address belongs to a
+/// different account while another wallet here is that account is exactly that, and is reported
+/// in `reRegister` with account N's key so the caller registers the right viewing key again.
+export async function healKeySlots(): Promise<HealReport> {
+  const out: HealReport = { refiled: [], reRegister: [] };
+  if (viewOnlySession()) return out;
+  if (isLockEnabled() && !seedsHeld()) return out;
+  const wallets = listWallets();
+  const master = masterMnemonic();
+  for (const w of wallets) {
+    try {
+      let expected = w.address || "";
+      const account = accountOf(w.token);
+      // The duplicate-registration state described above.
+      if (master && account !== null && expected) {
+        const net = networkOfAddress(expected);
+        const own = await accountAddress(master, net, account);
+        const claimedByOther = wallets.some((o) => o.token !== w.token && o.address === expected && accountOf(o.token) !== null && accountOf(o.token) !== account);
+        if (own && own !== expected && claimedByOther) {
+          const secret = account === 0 ? master : await accountSeedHex(master, account);
+          out.reRegister.push({ token: w.token, secret, address: own });
+          ensureRegistered(w.token, own);
+          expected = own;
+        }
+      }
+      if (!expected) continue;
+      const current = seedOf(w.token);
+      const owns = current ? await secretOwnsAddress(current, expected) : false;
+      if (owns === true || owns === null) continue;
+      let found = "";
+      for (const secret of heldSecrets().keys()) {
+        if ((await secretOwnsAddress(secret, expected)) === true) {
+          const r = await keyForWallet(secret, expected);
+          if (r) found = r.keyHex;
+          break;
+        }
+      }
+      if (!found && master) {
+        const a = await phraseAccountFor(master, expected);
+        if (a !== null) found = a === 0 ? master : await accountSeedHex(master, a);
+      }
+      if (found && found.trim() !== current.trim() && (await persistSeedFor(found, w.token))) out.refiled.push(w.token);
+    } catch {
+      /* this wallet stays as it was; the next start tries again */
+    }
+  }
+  return out;
 }

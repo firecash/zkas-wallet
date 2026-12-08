@@ -310,6 +310,11 @@ export function unlockedMnemonic(): string | null {
   return sessionMnemonic;
 }
 
+/** The unsealed seed filed under `token` this session, or null (locked, view-only, or none). */
+export function unlockedSeedOf(token: string): string | null {
+  return unlocked?.[token] ?? null;
+}
+
 /** Every unsealed seed this session, by token (null while locked). Lets the
  * wallet recover a seed orphaned under a stale token — see findOrphanedSeed. */
 export function allUnlockedSeeds(): Record<string, string> | null {
@@ -326,6 +331,17 @@ export async function sealNewSeed(token: string, seedHex: string, secret?: strin
   const rec = record();
   const key = secret ?? sessionSecret;
   if (!rec || !unlocked || !key) return false;
+  // NEVER seal over another key. An entry already filed under this token that is not this seed
+  // (or that this session could not open) is parked under `stray_<token>_<ts>` in the same
+  // record, where the orphan scan still finds it, instead of being replaced: replacing it is
+  // how a wallet's only copy of its key disappears (December 2026, "the first wallet does not
+  // hold its key"). Same rule as the plain slot (deviceseed.ts `persistSeedFor`).
+  const prev = rec.wallets[token];
+  if (prev && (unlocked[token] ?? "").trim() !== seedHex.trim()) {
+    const stray = `stray_${token}_${Date.now()}`;
+    rec.wallets[stray] = prev;
+    if (unlocked[token] !== undefined) unlocked[stray] = unlocked[token];
+  }
   rec.wallets[token] = await sealEntry(rec, key, seedHex);
   write(rec);
   unlocked[token] = seedHex;
@@ -386,6 +402,14 @@ async function resealFallbacks(secret: string): Promise<void> {
     const token = flag.slice("seed_unsealed_".length);
     const seedHex = localStorage.getItem(`device_seed_${token}`);
     if (seedHex) {
+      // A sealed entry already under this token that holds a DIFFERENT key is kept, parked as a
+      // stray: a plaintext fallback must never replace a sealed key it does not match.
+      const prev = rec.wallets[token];
+      if (prev && (unlocked?.[token] ?? "").trim() !== seedHex.trim()) {
+        const stray = `stray_${token}_${Date.now()}`;
+        rec.wallets[stray] = prev;
+        if (unlocked && unlocked[token] !== undefined) unlocked[stray] = unlocked[token];
+      }
       rec.wallets[token] = await sealEntry(rec, secret, seedHex);
       if (unlocked) unlocked[token] = seedHex;
       sealedSeeds.push(token);
@@ -793,6 +817,21 @@ export function forgetMnemonicLock(): void {
     dropIfEmpty(rec);
   }
   sessionMnemonic = null;
+}
+
+/** Undo one seal: drop the entry filed under `token` and its view entry, and nothing else.
+ *  For a key stored moments ago whose wallet then failed to register. Unlike
+ *  `forgetWalletLock` (Remove wallet) it leaves every `stray_<token>_*` entry alone: a key
+ *  parked there when the new one was stored is the previous key of that slot, and a failed
+ *  restore must not take it with it. */
+export function forgetSealedSeed(token: string): void {
+  const rec = record();
+  if (!rec) return;
+  if (unlocked) delete unlocked[token];
+  forgetViewEntry(token);
+  if (!rec.wallets[token]) return;
+  delete rec.wallets[token];
+  dropIfEmpty(rec);
 }
 
 /** Forget one wallet's sealed seed (used when that wallet is removed). */
