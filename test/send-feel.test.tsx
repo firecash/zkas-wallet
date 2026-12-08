@@ -158,12 +158,13 @@ describe("a payment the network never took is taken back clearly", () => {
     recordSend({ txid: TX, to: OTHER, amountFc: 1.5, feeFc: 0.03, spentFc: 1.53, preFc: 5, ts: Date.now() - 4 * 60_000, rid: "rid-4" });
     requestStatus.mockResolvedValue({ request_id: "rid-4", state: "sent", transactions: [{ txid: TX, state: "returned_or_settled" }] });
     await mountApp();
-    await waitFor(() => expect(requestStatus).toHaveBeenCalledWith("rid-4"), { timeout: 10_000 });
+    // Two agreeing answers is what made the old rule take it back: wait for both, then some.
+    await waitFor(() => expect(requestStatus.mock.calls.filter((c) => c[0] === "rid-4").length).toBeGreaterThanOrEqual(2), { timeout: 20_000 });
     await new Promise((r) => setTimeout(r, 3000));
     expect(screen.queryByText("Payment did not go through")).toBeNull();
     expect(loadTxs()[0].returned).toBeFalsy();
     expect(heroText()).toContain("3.47");
-  }, 25_000);
+  }, 35_000);
 
   it("a payment the chain has confirmed is never asked about", async () => {
     const { recordSend, applyChainStatus } = await import("../src/localtx");
