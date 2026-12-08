@@ -16,11 +16,27 @@ import { embeddedChosen, ensureEmbedded } from "./embedded";
 import { browserModeChosen, browserSaveNow } from "./webengine";
 import { readLocal } from "./lib/safestore";
 import { isLockEnabled, isUnlocked } from "./applock";
+import { elapsedSince } from "./lib/elapsed";
 
 /// How often the wallet's status is asked for while the wallet screen is not shown. walletd
 /// drops a wallet nobody asked about for 90 s from its active set; a third of that is margin
 /// for a slow answer and a throttled timer.
 export const KEEPALIVE_MS = 30_000;
+
+/// When the app last came back to the screen (0: not since this page loaded).
+let visibleSince = 0;
+
+/// How long a value has stood still, counting only time the app was on screen.
+///
+/// The wallet calls a daemon note a problem once the scan has not moved for NOT_MOVING_MS. That
+/// clock ran on while the app was in the background, where Android freezes the engine and cuts
+/// its network: back after 15 min, the cursor had "not moved for 15 min", the engine's first
+/// "node not reachable yet" (it is reconnecting, ~2-6 s) was read as a stall, and the reopened
+/// wallet showed its balance muted, "as of" the time it was left, under "The node is slow"
+/// (measured, Android 15 emulator, 8 Dec). Time off screen is not time the wallet failed to move.
+export function stillOnScreenFor(changedAt: number, now = Date.now()): number {
+  return elapsedSince(Math.max(changedAt, visibleSince), now);
+}
 
 let walletShown = 0;
 /// Set the first time the wallet screen is shown: before that the lock, the first-run service
@@ -101,6 +117,7 @@ export function _resetLifecycleForTests(): void {
   walletShown = 0;
   walletEverShown = false;
   keepAliveInFlight = false;
+  visibleSince = 0;
 }
 
 /// Attach the listeners once. Returns the detach (tests).
@@ -111,7 +128,10 @@ export function attachAppLifecycle(): () => void {
   const bootToken = readLocal("wallet_token");
   const onVis = () => {
     if (document.hidden) onAppHidden();
-    else onAppVisible();
+    else {
+      visibleSince = Date.now();
+      onAppVisible();
+    }
   };
   // Safari does not always fire visibilitychange before the page is closed or cached.
   const onPageHide = () => {

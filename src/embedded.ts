@@ -40,6 +40,9 @@ interface EmbeddedEnginePlugin {
   }>;
   setDebugLogs(opts: { on: boolean }): Promise<void>;
   keepAlive(opts: { on: boolean }): Promise<void>;
+  /// Stop starting the engine at process start (Android: EngineControl.earlyStart). Absent
+  /// from builds before it; callers tolerate that.
+  forgetStart?(): Promise<void>;
 }
 
 const Native = registerPlugin<EmbeddedEnginePlugin>("EmbeddedEngine");
@@ -381,6 +384,9 @@ export function setEmbeddedChosen(on: boolean): void {
     if (on) localStorage.setItem(CHOICE_KEY, "1");
     else {
       localStorage.removeItem(CHOICE_KEY);
+      // The native side starts the engine at process start with the last settings it was
+      // started with; out of phone mode it must not, or the next launch dials the node anyway.
+      if (embeddedAvailable()) void Native.forgetStart?.().catch(() => {});
       // Leaving phone mode also leaves Tor. The flag was written in exactly one
       // place — `ensureEmbedded` — and cleared in none, so every exit from phone
       // mode left it set. `privacyMode()` reads it, so the app then believed it

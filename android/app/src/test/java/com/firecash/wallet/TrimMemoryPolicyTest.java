@@ -13,58 +13,44 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * The trim levels are NOT ordered by severity: UI_HIDDEN (20) sits above
- * RUNNING_CRITICAL (15), so a `level >= TRIM_MEMORY_RUNNING_LOW` test treats "the user
- * switched apps" as a memory emergency. That is what shipped, and it threw away the
- * engine's decoded-leaf cache on every tab-out — so the witness/subtree warm in flight
- * restarted each time, which users saw as a sync that goes back to the beginning
- * whenever they leave the app and never finishes.
+ * When the app gives the engine's caches back to Android.
+ *
+ * The release drops the wallet's subtree cache, the spend index the "Preparing to pay"
+ * warm-up builds, which costs an O(span) Sinsemilla rebuild. A kill does NOT lose it (it is
+ * persisted in the checkpoint), and it is only ~4 bytes per leaf of span. On Android 14+
+ * TRIM_MEMORY_BACKGROUND arrives ~120 ms after every app switch (measured on the Android 15
+ * emulator, 8 Dec 2026), so releasing there made every reopen of a wallet with coins start
+ * with "Preparing to pay". Only a real emergency may release.
+ *
+ * The constants are not ordered by severity (UI_HIDDEN 20 > RUNNING_CRITICAL 15), so each
+ * level is pinned on its own.
  */
 public class TrimMemoryPolicyTest {
 
   @Test
-  public void tabbingOutDoesNotCostTheCache() {
-    // The regression, pinned: UI_HIDDEN is routine and must never drop anything.
-    assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_UI_HIDDEN, false));
-    assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_UI_HIDDEN, true));
+  public void switchingAppsKeepsTheSpendIndex() {
+    for (boolean syncing : new boolean[] {false, true}) {
+      assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_UI_HIDDEN, syncing));
+      // The level that arrives on every app switch on Android 14+.
+      assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_BACKGROUND, syncing));
+    }
   }
 
   @Test
-  public void realPressureWhileRunningDropsTheCache() {
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_LOW, false));
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_CRITICAL, false));
-    // Holding the sync service does not exempt us from pressure we are causing.
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_LOW, true));
+  public void routineReclaimKeepsTheSpendIndex() {
+    for (boolean syncing : new boolean[] {false, true}) {
+      assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_MODERATE, syncing));
+      assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_LOW, syncing));
+      // A kill reloads the index from the checkpoint; a release rebuilds it from scratch.
+      assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_MODERATE, syncing));
+    }
   }
 
   @Test
-  public void routinePressureIsNotWorthARedecode() {
-    assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_MODERATE, false));
-  }
-
-  @Test
-  public void backgroundReclaimYieldsUnlessWeAreSyncing() {
-    // Nothing in flight: help the system keep other apps alive.
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_BACKGROUND, false));
-    // Mid-sync under the foreground service: gutting the cache defeats the service.
-    // BACKGROUND arrives moments after any tab-out on a loaded phone, so it is the one
-    // level a sync in flight is exempt from.
-    assertFalse(MainActivity.shouldReleaseCache(TRIM_MEMORY_BACKGROUND, true));
-  }
-
-  @Test
-  public void aSyncInFlightDoesNotOutrankBeingNextToDie() {
-    // Past BACKGROUND the system is well into reclaiming and we are next. Holding the
-    // cache to protect the warm risks the kill, which costs the warm AND the scan
-    // progress since the last checkpoint — so the exemption stops here.
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_MODERATE, true));
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_MODERATE, false));
-  }
-
-  @Test
-  public void aboutToBeKilledAlwaysDrops() {
-    // A kill loses the scan progress since the last checkpoint; a re-decode does not.
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_COMPLETE, true));
-    assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_COMPLETE, false));
+  public void aRealEmergencyReleases() {
+    for (boolean syncing : new boolean[] {false, true}) {
+      assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_RUNNING_CRITICAL, syncing));
+      assertTrue(MainActivity.shouldReleaseCache(TRIM_MEMORY_COMPLETE, syncing));
+    }
   }
 }

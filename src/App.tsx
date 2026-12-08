@@ -40,7 +40,7 @@ import {
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, isValidMnemonic, signLocal, verifyLocal, type Network } from "./signer";
 import { ReservedCoinsError, reservations } from "./reserve";
 import { noteStatusSeen, answerSamePayment, paymentIntent, retryStanding, consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
-import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration, daemonNoteIsProblem, isSlowNodeNote, arrivingRowKeys } from "./status";
+import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration, daemonNoteIsProblem, isSlowNodeNote, isNodeLinkNote, arrivingRowKeys } from "./status";
 import { useZkasPrice, fmtFiat, fiatValue, withApprox, type ZkasPrice } from "./price";
 import { arrivalAmount, ownActivityExplainsRise, quietUntil } from "./arrivals";
 import { RETURN_CHECK_EVERY_MS, requestSaysReturned, sentPhase, settlingEtaSecs, settlingFc, wantsReturnCheck } from "./sendstate";
@@ -129,7 +129,7 @@ import { getTxLabel, setTxLabel } from "./txlabels";
 import { takePaymentLink } from "./paymentlinks";
 import { HOSTED_WALLETD_URL } from "./lib/relay";
 import { LOG_PARTS, collapseTransportNoise, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
-import { walletScreenShown } from "./lifecycle";
+import { stillOnScreenFor, walletScreenShown } from "./lifecycle";
 import { embeddedFastSync, embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
 import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
 import { rotatePublicNode } from "./embedded";
@@ -1043,6 +1043,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           // explicit false, and claiming a connection we have not confirmed would be the
           // opposite error.
           node_connected: s.node_connected === false && !nodeDownStable ? undefined : s.node_connected,
+          // The engine's note for that same missing link waits with it (see isNodeLinkNote).
+          error: s.node_connected === false && !nodeDownStable && isNodeLinkNote(s.error) ? null : s.error,
         };
         // Hold a known wallet through a TRANSIENT "no wallet" answer (the daemon
         // reloading, or a status racing a sync pass) — but only transiently. This
@@ -2204,9 +2206,17 @@ export { SEED_REQUIRED, resolveDeviceSeed };
 /// the engine's own resume rule would (`browserMayResumeSynced`: its last synced report, recent,
 /// at the position its checkpoint restarts from); otherwise the engine's first status decides.
 /// Never spend-ready: only the running engine knows that.
+///
+/// The phone's own engine, the same way: on a cold open it is not even listening for the first
+/// seconds, and after a pause it is behind the tip and reconnecting. The cached "Ready" with Send
+/// enabled lasted until the first poll and then dropped to "waiting" (build 5, Android 15 emulator,
+/// 8 Dec: "Ready" at 9 s, Send waiting at 15.8 s, sendable at 24 s). So the balance, address and
+/// history open at once, as "catching up", and Send waits for the engine's own answer.
 export function bootStatus(): Status | null {
   const c = loadStatusCache();
-  if (!c || !browserModeChosen()) return c;
+  if (!c) return c;
+  if (embeddedChosen()) return { ...c, synced: false, spend_ready: false };
+  if (!browserModeChosen()) return c;
   return { ...c, synced: !!c.synced && !!c.address && browserMayResumeSynced(c.address), spend_ready: false };
 }
 
@@ -3001,7 +3011,9 @@ function useSinceChange(value: unknown): number {
   const now = Date.now();
   if (!Object.is(seen.current.value, value)) seen.current = { value, at: now };
   // A clock that stepped back reads as a long time: a stuck wallet is never hidden by it.
-  return elapsedSince(seen.current.at, now);
+  // Only time on screen counts (see stillOnScreenFor): a wallet left for 15 minutes has not
+  // been "stuck for 15 minutes" the moment it is reopened.
+  return stillOnScreenFor(seen.current.at, now);
 }
 
 /// A daemon fault, said in words the person reading it can act on.

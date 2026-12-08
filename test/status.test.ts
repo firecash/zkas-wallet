@@ -367,3 +367,21 @@ describe("a wallet a page or two behind", () => {
     expect(v.pctFine).not.toBeNull();
   });
 });
+
+describe("the engine's note for a missing node link", () => {
+  // walletd sets "cannot reach the ZKas node[: detail]" exactly when it reports node_connected
+  // false. The wallet screen holds that flag for 20 s; the note has to wait with it, or every
+  // engine start and every reopen showed "Not updating" for the seconds a reconnect takes.
+  it("is recognised with or without the transport detail", async () => {
+    const { isNodeLinkNote } = await import("../src/status");
+    expect(isNodeLinkNote("cannot reach the ZKas node")).toBe(true);
+    expect(isNodeLinkNote("cannot reach the ZKas node: Not connected to server")).toBe(true);
+  });
+
+  it("does not swallow other faults or the slow-node note", async () => {
+    const { isNodeLinkNote } = await import("../src/status");
+    expect(isNodeLinkNote("node is slow to answer; retrying")).toBe(false);
+    expect(isNodeLinkNote("checkpoint could not be read")).toBe(false);
+    expect(isNodeLinkNote(null)).toBe(false);
+  });
+});

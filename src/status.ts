@@ -506,6 +506,17 @@ export function daemonNoteKind(msg: string | null | undefined): DaemonNote {
 /// person waits for a payment to show.
 export const NOT_MOVING_MS = 3 * 60_000;
 
+/// The engine's own note for a missing node link. walletd sets it exactly when it reports
+/// `node_connected: false` and has nothing else to say ("cannot reach the ZKas node[: detail]"),
+/// so it is the SAME fact as that flag and must wait as long as the flag does (the wallet screen
+/// holds a down link for NODE_DOWN_HOLD_MS). Classed on its own it was a fault, shown at once: every
+/// engine start and every reopen after Android cut the engine's network put "Not updating. Your
+/// coins are safe." and a muted, "as of" balance on screen for the seconds the engine took to
+/// reconnect (measured, Android 15 emulator, 8 Dec).
+export function isNodeLinkNote(msg: string | null | undefined): boolean {
+  return /^cannot reach the zkas node\b/i.test((msg ?? "").trim());
+}
+
 /// The slow-node note in particular, which has its own plainer wording.
 export function isSlowNodeNote(msg: string | null | undefined): boolean {
   return /^node is slow/i.test((msg ?? "").trim());

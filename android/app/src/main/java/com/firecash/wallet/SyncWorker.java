@@ -152,6 +152,13 @@ public class SyncWorker extends Worker {
                 if (i + 1 < tries) sleep(EMBEDDED_POLL_MS);
             }
             if (status == null) return Result.retry();
+            // The scan this wake did must survive the process. When the app's process was
+            // already alive (cached) this worker reuses its engine and does NOT stop it, so the
+            // graceful flush never runs: the engine writes its checkpoint only every 60 s, and
+            // Android freezes the process seconds after the worker returns and may kill it later.
+            // The next open then rescans everything since the last periodic save. One request,
+            // the same one the app makes on its way to the background.
+            if (embedded && !startedHere) postCheckpoint(base, token, bearer);
             processStatus(p, status, token);
             return Result.success();
         } finally {
@@ -191,6 +198,27 @@ public class SyncWorker extends Worker {
         return Build.VERSION.SDK_INT >= 29
             ? new ForegroundInfo(EngineForegroundService.NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             : new ForegroundInfo(EngineForegroundService.NOTIFICATION_ID, n);
+    }
+
+    /** POST base + /api/checkpoint: the engine writes its scan checkpoint now. Best effort. */
+    private void postCheckpoint(String base, String token, String bearer) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(base + "/api/checkpoint").openConnection();
+            c.setRequestMethod("POST");
+            c.setRequestProperty("X-Wallet-Token", token);
+            if (!bearer.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + bearer);
+            c.setConnectTimeout(10_000);
+            c.setReadTimeout(15_000);
+            c.setDoOutput(true);
+            c.getOutputStream().close();
+            int code = c.getResponseCode();
+            c.disconnect();
+            java.util.Map<String, Object> f = new java.util.HashMap<>();
+            f.put("code", code);
+            DiagStore.emit("bg", "checkpoint", code == 200 ? "info" : "warn", f);
+        } catch (Exception e) {
+            DiagStore.emit("bg", "checkpoint", "warn", java.util.Collections.singletonMap("err", (Object) e.getClass().getSimpleName()));
+        }
     }
 
     /** GET base + /api/status → parsed JSON, or null on any transport/HTTP failure. */

@@ -27,6 +27,67 @@ object EngineControl {
         0
     }
 
+    private const val EARLY_KEY = "engine_early_start"
+    private const val EARLY_NODE_KEY = "engine_node"
+    private const val EARLY_SOCKS_KEY = "engine_socks"
+
+    /**
+     * Remember what the app last started the engine with, so the next launch can start it
+     * from [earlyStart] before the WebView has run any JavaScript. Called after every
+     * successful start from the app.
+     */
+    @JvmStatic
+    fun rememberStart(ctx: Context, node: String, socks: String?) {
+        ctx.getSharedPreferences(BackgroundSyncPlugin.PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(EARLY_KEY, true)
+            .putString(EARLY_NODE_KEY, node)
+            .putString(EARLY_SOCKS_KEY, socks ?: "")
+            .apply()
+    }
+
+    /** Phone mode was left or the device erased: the next launch must not start the engine. */
+    @JvmStatic
+    fun forgetStart(ctx: Context) {
+        ctx.getSharedPreferences(BackgroundSyncPlugin.PREFS, Context.MODE_PRIVATE).edit()
+            .remove(EARLY_KEY).remove(EARLY_NODE_KEY).remove(EARLY_SOCKS_KEY)
+            .apply()
+    }
+
+    /**
+     * Start the on-device engine at process start, in parallel with the WebView.
+     *
+     * The app started it from JavaScript, i.e. only after the WebView had loaded and run the
+     * boot script, and the boot waits for that start before it draws the wallet. Measured on a
+     * cold open (Android 15 emulator, 8 Dec): the start call reached native code ~1.8 s after
+     * the boot script asked for it (the first engine call loads the 30 MB library through JNA),
+     * and the wallet's first frame waited for it. Started here, the library load, the engine's
+     * own start-up and its node connection overlap the WebView's start instead of following it.
+     *
+     * Same node, Tor proxy and Fast sync settings the app last started it with, so the app's
+     * own start finds it running and adopts it (`ensureEmbedded` compares against what was
+     * last started). Idempotent: `start` returns the running engine's port.
+     */
+    @JvmStatic
+    fun earlyStart(ctx: Context) {
+        val prefs = ctx.getSharedPreferences(BackgroundSyncPlugin.PREFS, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(EARLY_KEY, false)) return
+        val node = prefs.getString(EARLY_NODE_KEY, "") ?: ""
+        if (node.isEmpty()) return
+        val socks = (prefs.getString(EARLY_SOCKS_KEY, "") ?: "").ifEmpty { null }
+        val app = ctx.applicationContext
+        Thread({
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            reportMemoryBudget(app)
+            applyFastSync(app)
+            val dir = java.io.File(app.filesDir, "wallets").apply { mkdirs() }.absolutePath
+            val port = startEngine(node, dir, socks)
+            DiagStore.emit("engine", "early_start", if (port == 0) "warn" else "info", mapOf(
+                "ms" to (android.os.SystemClock.elapsedRealtime() - t0),
+                "ok" to (port != 0),
+            ))
+        }, "engine-early-start").start()
+    }
+
     private const val FAST_SYNC_KEY = "fast_sync"
     private const val CHAIN_FILES_URL_KEY = "chain_files_url"
 
@@ -78,16 +139,13 @@ object EngineControl {
     }
 
     /**
-     * Drop everything the engine can rebuild, and return how many decoded leaves went.
+     * Drop everything the engine can rebuild, and return how many bytes went.
      *
-     * Called from [MainActivity.onTrimMemory]. Android warns before it starts killing, and
-     * an engine that ignores the warning is the one that gets killed - which loses the
-     * user's scan progress and makes the next open pay a full cold restore.
-     *
-     * What it frees is the decoded leaf cache: ~32 bytes per leaf, so tens to hundreds of
-     * MB on a synced wallet, and pure cache - it is rebuilt lazily the next time a spend
-     * needs a witness. Nothing persisted is touched. Non-blocking on the Rust side, so it
-     * is safe to call on the main thread from a system callback.
+     * That is the page cache AND each wallet's subtree cache (the spend index), which is NOT
+     * cheap to rebuild: an O(span) Sinsemilla fold, seen by the user as "Preparing to pay".
+     * So [MainActivity.shouldReleaseCache] calls this only in a real memory emergency.
+     * Nothing persisted is touched. Non-blocking on the Rust side, so it is safe to call on
+     * the main thread from a system callback.
      */
     @JvmStatic
     fun releaseMemory(): Long = try {

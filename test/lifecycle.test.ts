@@ -24,7 +24,7 @@ vi.mock("../src/webengine", () => ({
   browserSaveNow: (why: string) => calls.browserSave.push(why),
 }));
 
-import { attachAppLifecycle, keepAlive, walletScreenShown, _resetLifecycleForTests, KEEPALIVE_MS } from "../src/lifecycle";
+import { attachAppLifecycle, keepAlive, stillOnScreenFor, walletScreenShown, _resetLifecycleForTests, KEEPALIVE_MS } from "../src/lifecycle";
 
 function setHidden(hidden: boolean) {
   Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
@@ -167,5 +167,33 @@ describe("the wallet screen kept in a hidden <Activity>", () => {
     expect(walletScreenIsShown()).toBe(true);
     await act(async () => go("/vote"));
     expect(walletScreenIsShown()).toBe(false);
+  });
+});
+
+describe("how long the wallet has stood still, on screen", () => {
+  // Measured 8 Dec (Android 15 emulator): back after 15 min, the cursor had "not moved for
+  // 15 min", so the engine's first "node not reachable yet" while it reconnected read as a
+  // stall and the reopened wallet showed a muted balance "as of" 15 min ago under "The node is
+  // slow". Time in the background is not time the wallet failed to move.
+  it("does not count the time the app spent in the background", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    detach = attachAppLifecycle();
+    const lastMoved = Date.now();
+    setHidden(true);
+    vi.setSystemTime(1_000_000 + 15 * 60_000);
+    setHidden(false);
+    expect(stillOnScreenFor(lastMoved)).toBe(0);
+    vi.setSystemTime(1_000_000 + 15 * 60_000 + 4_000);
+    expect(stillOnScreenFor(lastMoved)).toBe(4_000);
+  });
+
+  it("counts on-screen time in full, so a wallet stuck in front of the user is still named", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(2_000_000);
+    detach = attachAppLifecycle();
+    const lastMoved = Date.now();
+    vi.setSystemTime(2_000_000 + 5 * 60_000);
+    expect(stillOnScreenFor(lastMoved)).toBe(5 * 60_000);
   });
 });

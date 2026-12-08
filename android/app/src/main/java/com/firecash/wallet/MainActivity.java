@@ -11,6 +11,9 @@ public class MainActivity extends BridgeActivity {
     // The diagnostic log's native collectors, BEFORE super.onCreate so this activity's own
     // creation (cold vs warm start, time since the process began) is on the record.
     DiagCollectors.install(getApplication());
+    // Run on this phone: start the engine now, in parallel with the WebView, instead of after
+    // the boot script asks for it (see EngineControl.earlyStart). Nothing when not in phone mode.
+    EngineControl.earlyStart(getApplicationContext());
     setIntent(normalizePaymentShare(getIntent()));
     // The opt-in background sync (Settings → Background sync): a WorkManager
     // periodic wake that keeps the daemon-side scan warm and announces incoming
@@ -77,36 +80,24 @@ public class MainActivity extends BridgeActivity {
   /**
    * Android is running short of memory and is deciding what to kill.
    *
-   * The on-device engine is by far the largest thing in this process: a synced wallet
-   * holds its leaf stream plus a decoded copy of it, which is tens to hundreds of MB. If
-   * we sit on that, we are the obvious candidate — and being killed costs the user their
-   * scan progress and makes the next open pay a full cold restore.
+   * What `EngineControl.releaseMemory()` gives back is the engine's page cache AND each
+   * wallet's subtree cache: the spend index that the "Preparing to pay" warm-up builds. It is
+   * not a cheap re-decode. Rebuilding it folds every leaf since the wallet's base with a
+   * Sinsemilla hash (150-260 us each on a server core, slower on a phone), so a wallet with a
+   * large span pays seconds to minutes of "Preparing to pay" before Send is fast again.
    *
-   * So give back the part that is pure cache. It is rebuilt lazily the next time a spend
-   * needs a witness; nothing persisted is lost.
+   * Measured on Android 15 (emulator, 8 Dec): TRIM_MEMORY_BACKGROUND arrives ~120 ms after
+   * EVERY switch away from the app. Releasing on it threw the spend index away on every app
+   * switch, so every reopen of a wallet holding coins started with "Preparing to pay" again.
    *
-   * WHICH levels is the whole fix here. These constants are not ordered by severity, so
-   * `level >= TRIM_MEMORY_RUNNING_LOW` did the opposite of what the rule above intended:
+   * And releasing buys little: the cache is ~4 bytes per leaf of span, an eighth of the leaf
+   * stream it indexes, which stays resident. A kill, by contrast, does not lose it: the index
+   * is persisted in the checkpoint and reloads warm. So under routine background reclaim the
+   * release is strictly worse than doing nothing.
    *
-   *   RUNNING_MODERATE  5   real pressure, app in use
-   *   RUNNING_LOW      10   real pressure
-   *   RUNNING_CRITICAL 15   real pressure
-   *   UI_HIDDEN        20   the user tabbed out. NOT a memory signal at all
-   *   BACKGROUND       40   in the background LRU, system reclaiming
-   *   MODERATE         60   further down that list
-   *   COMPLETE         80   next to be killed
-   *
-   * UI_HIDDEN is 20, so it passed the test, and the cache was thrown away every single
-   * time the user left the app — the one case the comment set out to avoid. On a phone
-   * the next pass then re-decodes everything it had already decoded, which is why a sync
-   * "starts again from the beginning when I go to another app" and why it never seems to
-   * finish. Android documents UI_HIDDEN as a cue to release UI resources, not caches.
-   *
-   * So: real pressure while running, always. Merely hidden, never. In the background LRU,
-   * only when we are NOT holding the sync foreground service — that service is this app's
-   * bid to stay alive and finish the sync, and gutting the cache underneath it defeats
-   * the point. COMPLETE is the exception: that is the last warning before a kill, and a
-   * kill costs more than a re-decode.
+   * So only a genuine emergency releases: RUNNING_CRITICAL (the app is in use and the system
+   * is about to kill it anyway) and COMPLETE (next in line to die, pre-Android 14). Hidden,
+   * BACKGROUND, MODERATE, RUNNING_LOW and RUNNING_MODERATE keep it.
    */
   @Override
   public void onTrimMemory(int level) {
@@ -121,30 +112,22 @@ public class MainActivity extends BridgeActivity {
   }
 
   /**
-   * Whether a trim at `level` should cost the engine its decoded-leaf cache.
+   * Whether a trim at `level` should cost the engine its caches (the spend index included).
    *
-   * Static and pure so it can be unit-tested on the JVM: the bug this replaces was
-   * nothing but a misreading of these constants' ordering, which compiles, lints and
-   * runs perfectly while doing the opposite of what it says.
+   * Static and pure so it can be unit-tested on the JVM: the trim constants are not ordered by
+   * severity (UI_HIDDEN 20 sits above RUNNING_CRITICAL 15), which is how an earlier
+   * `level >= ...` test came to treat every app switch as an emergency.
+   *
+   * `holdingSyncService` no longer changes the answer and is kept so the call site and the
+   * diagnostic record stay as they are.
    */
   static boolean shouldReleaseCache(int level, boolean holdingSyncService) {
-    // Not a memory signal — just "your UI is no longer visible".
-    if (level == TRIM_MEMORY_UI_HIDDEN) return false;
-    // Last warning before the process is killed; a kill costs more than a re-decode.
+    // Last warning before the process is killed (delivered before Android 14 only).
     if (level >= TRIM_MEMORY_COMPLETE) return true;
-    // Genuine pressure while the app is running and in use.
-    if (level == TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_RUNNING_CRITICAL) return true;
-    // MODERATE means the system is well into reclaiming, and the next step is us. Keeping
-    // the cache here is the trade that loses: being killed costs the scan progress since
-    // the last checkpoint AND the warm, while dropping the cache costs only the warm. So
-    // a sync in flight does not buy an exemption this far down.
-    if (level >= TRIM_MEMORY_MODERATE) return true;
-    // BACKGROUND is the routine "you are in the LRU" signal, which arrives moments after
-    // any tab-out on a loaded phone. Yield it — unless the foreground service is this
-    // app's open bid to stay alive and finish a sync, in which case gutting the cache
-    // underneath it defeats the point of holding the process at all.
-    if (level >= TRIM_MEMORY_BACKGROUND) return !holdingSyncService;
-    // RUNNING_MODERATE and anything lower: too routine to pay a re-decode for.
+    // The app is in use and the system is out of memory: the alternative is being killed
+    // with the user looking at it.
+    if (level == TRIM_MEMORY_RUNNING_CRITICAL) return true;
+    // Everything else, BACKGROUND included, is routine reclaim: keep the spend index.
     return false;
   }
 

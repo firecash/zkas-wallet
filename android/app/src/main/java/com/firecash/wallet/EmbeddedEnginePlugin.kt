@@ -65,6 +65,8 @@ class EmbeddedEnginePlugin : Plugin() {
             if (port == 0) {
                 call.reject("The on-device wallet engine could not start.")
             } else {
+                // The next launch starts it with these before the WebView is up.
+                EngineControl.rememberStart(context, node, socks)
                 // A freshly started engine is about to sync: hold the process until the app
                 // says the wallet is synced (see keepAlive).
                 EngineForegroundService.start(context)
@@ -103,6 +105,7 @@ class EmbeddedEnginePlugin : Plugin() {
     @PluginMethod
     fun wipe(call: PluginCall) {
         Thread {
+            EngineControl.forgetStart(context)
             EngineControl.stopEngine(context)
             val dir = File(context.filesDir, "wallets")
             var n = 0
@@ -115,6 +118,13 @@ class EmbeddedEnginePlugin : Plugin() {
             DiagStore.emit("engine", "native_wipe", "info", mapOf("files" to n))
             call.resolve(JSObject().put("files", n))
         }.start()
+    }
+
+    /** Phone mode was left: stop starting the engine at process start (see EngineControl.earlyStart). */
+    @PluginMethod
+    fun forgetStart(call: PluginCall) {
+        EngineControl.forgetStart(context)
+        call.resolve()
     }
 
     /** Hold (or release) the foreground service that keeps the engine alive in the
