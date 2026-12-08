@@ -73,7 +73,8 @@
     "votesCount_other": "Pemungutan suara · {{count}}",
     "showEverything": "Tampilkan semua",
     "waitsForConnection": "Riwayat tampil di sini saat dompet terhubung kembali.",
-    "arrivingRowBehind": "Masuk · {{amount}} ZKAS. Muncul di sini setelah dompet selesai menyusul"
+    "arrivingRowBehind": "Masuk · {{amount}} ZKAS. Muncul di sini setelah dompet selesai menyusul",
+    "returned": "tidak berhasil · koin kembali"
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",
@@ -203,7 +204,14 @@
     "checkHistory": "Cek Riwayat",
     "notTwice": "Tidak bisa terbayar dua kali.",
     "waitOffline": "Mengirim butuh koneksi.",
-    "viewOnlyCannot": "Ini dompet hanya-lihat: tidak dapat mengirim dari perangkat ini."
+    "viewOnlyCannot": "Ini dompet hanya-lihat: tidak dapat mengirim dari perangkat ini.",
+    "returnedTitle": "Pembayaran tidak berhasil",
+    "returnedBody": "Jaringan tidak pernah menerima pembayaran ini. {{amount}} ZKAS sudah kembali ke dompet Anda.",
+    "phaseConfirming": "Sedang dikonfirmasi di jaringan…",
+    "phaseConfirmed": "Terkonfirmasi",
+    "settling": "{{amount}} ZKAS masih diselesaikan dan belum bisa dikirim.",
+    "settlingEta": "{{amount}} ZKAS masih diselesaikan · bisa dikirim dalam {{eta}}",
+    "maturingHintEta": "Saat ini hanya {{spendable}} ZKAS yang bisa dikirim. {{maturing}} ZKAS masih diselesaikan dan bisa dikirim dalam {{eta}}."
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -250,7 +258,9 @@
     "noLogs": "Belum ada log. Engine mungkin tidak berjalan.",
     "sumStalled": "macet",
     "sumUpToDate": "terkini",
-    "sumBehind": "tertinggal {{lag}} · {{rate}}"
+    "sumBehind": "tertinggal {{lag}} · {{rate}}",
+    "transportHidden": "… {{n}} baris transport jaringan disembunyikan",
+    "showAllLines": "Tampilkan semua baris ({{n}} baris transport disembunyikan)"
   },
   "networkPrivacyCard": {
     "title": "Privasi jaringan",
@@ -662,7 +672,7 @@
     "confs_one": "{{count}} konfirmasi",
     "confs_other": "{{count}} konfirmasi",
     "confNotSeen": "tidak terlihat di jaringan",
-    "confSending": "mengirim…"
+    "confSending": "dikonfirmasi…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS diterima",
@@ -698,7 +708,10 @@
     "notesManage_many": "{{count}} koin · kelola",
     "notesManage_other": "{{count}} koin · kelola",
     "chatSetUp": "Mati · siapkan",
-    "chatUnreadAria": "Obrolan, {{n}} baru"
+    "chatUnreadAria": "Obrolan, {{n}} baru",
+    "arrivingNotifTitle": "ZKAS sedang tiba",
+    "arrivingNotifBody": "+{{amount}} ZKAS sedang dalam perjalanan ke dompet Anda.",
+    "arrivingToast": "{{amount}} ZKAS sedang tiba"
   },
   "hostedNotice": {
     "browserWallet": "Dompet browser. <b><a>Dapatkan aplikasinya</a></b>."
@@ -914,7 +927,8 @@
     "arrivingIncluded": "Termasuk {{amount}} ZKAS yang masuk. Terkonfirmasi, sedang masuk ke dompet Anda",
     "maturingEta": "<em>{{maturing}} matang</em> · bisa dipakai dalam {{eta}} · {{spendable}} siap sekarang",
     "soFar": "sejauh ini",
-    "asOf": "per {{time}}"
+    "asOf": "per {{time}}",
+    "changeReturningEta": "Kembalian sedang kembali: {{amount}} ZKAS · bisa dipakai dalam {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Dompet ini tidak punya frasa pemulihan, jadi akun tidak bisa diturunkan darinya. Gunakan “Tambah dompet terpisah”: dompet itu mendapat frasa pemulihan sendiri, yang harus Anda cadangkan.",
@@ -2964,7 +2978,6 @@
     "left": "{{time}} lagi",
     "leaves": "daun dilipat",
     "notes": "catatan",
-    "watchOnly": "hanya lihat",
     "missingHistory": "riwayat hilang",
     "missingHistoryValue": "ya — layanan punya riwayat sejak DAA {{daa}}",
     "network": "jaringan",
@@ -2985,7 +2998,10 @@
     "no": "tidak",
     "notReported": "tidak dilaporkan",
     "noEngineLog": "(log mesin tidak ditampilkan atau tidak dipakai)",
-    "networkTest": "Jaringan uji"
+    "networkTest": "Jaringan uji",
+    "engineHolds": "mesin menyimpan",
+    "engineHoldsViewKey": "hanya kunci lihat (kunci belanja tetap di aplikasi ini)",
+    "engineHoldsViewOnly": "hanya kunci lihat (tidak ada kunci belanja di perangkat ini)"
   },
   "syncUnits": {
     "secs": "{{s}} dtk",

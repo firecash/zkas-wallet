@@ -127,7 +127,14 @@
     "checkHistory": "Sprawdź Historię",
     "notTwice": "Nie można zapłacić dwa razy.",
     "waitOffline": "Wysyłanie wymaga połączenia.",
-    "viewOnlyCannot": "To portfel tylko do podglądu: nie może wysyłać z tego urządzenia."
+    "viewOnlyCannot": "To portfel tylko do podglądu: nie może wysyłać z tego urządzenia.",
+    "returnedTitle": "Płatność nie przeszła",
+    "returnedBody": "Sieć nigdy nie przyjęła tej płatności. {{amount}} ZKAS wróciło do Twojego portfela.",
+    "phaseConfirming": "Potwierdzanie w sieci…",
+    "phaseConfirmed": "Potwierdzono",
+    "settling": "{{amount}} ZKAS jeszcze się rozlicza i nie można go jeszcze wysłać.",
+    "settlingEta": "{{amount}} ZKAS jeszcze się rozlicza · do wysłania za {{eta}}",
+    "maturingHintEta": "Teraz można wysłać tylko {{spendable}} ZKAS. {{maturing}} ZKAS jeszcze się rozlicza i będzie do wysłania za {{eta}}."
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -219,7 +226,8 @@
     "votesCount_other": "Głosowanie · {{count}}",
     "showEverything": "Pokaż wszystko",
     "waitsForConnection": "Historia pojawi się tutaj, gdy portfel połączy się ponownie.",
-    "arrivingRowBehind": "W drodze · {{amount}} ZKAS. Pojawi się tu, gdy portfel nadrobi zaległości"
+    "arrivingRowBehind": "W drodze · {{amount}} ZKAS. Pojawi się tu, gdy portfel nadrobi zaległości",
+    "returned": "nie przeszła · monety wróciły"
   },
   "vaultSetting": {
     "title": "Bezpieczeństwo i kopia",
@@ -255,7 +263,9 @@
     "noLogs": "Brak logów. Silnik może nie działać.",
     "sumStalled": "wstrzymane",
     "sumUpToDate": "aktualne",
-    "sumBehind": "{{lag}} w tyle · {{rate}}"
+    "sumBehind": "{{lag}} w tyle · {{rate}}",
+    "transportHidden": "… ukryto {{n}} wierszy transportu sieciowego",
+    "showAllLines": "Pokaż wszystkie wiersze (ukryto {{n}} wierszy transportu)"
   },
   "networkPrivacyCard": {
     "title": "Prywatność sieci",
@@ -714,7 +724,7 @@
     "confs_one": "{{count}} potw.",
     "confs_other": "{{count}} potw.",
     "confNotSeen": "niewidoczne w sieci",
-    "confSending": "wysyłanie…",
+    "confSending": "potwierdzanie…",
     "confs_few": "{{count}} potw.",
     "confs_many": "{{count}} potw."
   },
@@ -752,7 +762,10 @@
     "notesManage_many": "{{count}} monet · zarządzaj",
     "notesManage_other": "{{count}} monety · zarządzaj",
     "chatSetUp": "Wył. · skonfiguruj",
-    "chatUnreadAria": "Czat, nowe: {{n}}"
+    "chatUnreadAria": "Czat, nowe: {{n}}",
+    "arrivingNotifTitle": "ZKAS w drodze",
+    "arrivingNotifBody": "+{{amount}} ZKAS jest w drodze do Twojego portfela.",
+    "arrivingToast": "{{amount}} ZKAS w drodze"
   },
   "hostedNotice": {
     "browserWallet": "Portfel w przeglądarce. <b><a>Pobierz aplikację</a></b>."
@@ -893,7 +906,8 @@
     "arrivingIncluded": "W tym {{amount}} ZKAS w drodze. Potwierdzone, trafia do portfela",
     "maturingEta": "<em>{{maturing}} dojrzewa</em> · do wydania za {{eta}} · {{spendable}} gotowe teraz",
     "soFar": "do tej pory",
-    "asOf": "stan na {{time}}"
+    "asOf": "stan na {{time}}",
+    "changeReturningEta": "Reszta wraca: {{amount}} ZKAS · dostępne za {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Ten portfel nie ma frazy odzyskiwania, więc nie można z niego wyprowadzić konta. Użyj „Dodaj osobny portfel”: dostanie własną frazę odzyskiwania, której kopię musisz zachować.",
@@ -3027,7 +3041,6 @@
     "left": "zostało {{time}}",
     "leaves": "złożone liście",
     "notes": "notatki",
-    "watchOnly": "tylko podgląd",
     "missingHistory": "brakująca historia",
     "missingHistoryValue": "tak — usługa ma historię od DAA {{daa}}",
     "network": "sieć",
@@ -3048,7 +3061,10 @@
     "no": "nie",
     "notReported": "nie zgłoszono",
     "noEngineLog": "(dziennik silnika nie pokazany lub nieużywany)",
-    "networkTest": "Sieć testowa"
+    "networkTest": "Sieć testowa",
+    "engineHolds": "silnik przechowuje",
+    "engineHoldsViewKey": "tylko klucz podglądu (klucz wydawania zostaje w tej aplikacji)",
+    "engineHoldsViewOnly": "tylko klucz podglądu (brak klucza wydawania na tym urządzeniu)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

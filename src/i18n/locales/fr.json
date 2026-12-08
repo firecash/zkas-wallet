@@ -76,7 +76,8 @@
     "votesCount_other": "Vote · {{count}}",
     "showEverything": "Tout afficher",
     "waitsForConnection": "L'historique s'affiche ici quand le portefeuille se reconnecte.",
-    "arrivingRowBehind": "En arrivée · {{amount}} ZKAS. Listé ici quand le portefeuille aura rattrapé son retard"
+    "arrivingRowBehind": "En arrivée · {{amount}} ZKAS. Listé ici quand le portefeuille aura rattrapé son retard",
+    "returned": "pas passé · pièces rendues"
   },
   "send": {
     "scanAria": "Scanner un QR",
@@ -206,7 +207,14 @@
     "checkHistory": "Voir l'Historique",
     "notTwice": "Il ne peut pas être payé deux fois.",
     "waitOffline": "L'envoi nécessite une connexion.",
-    "viewOnlyCannot": "Ce portefeuille est en lecture seule : il ne peut pas envoyer depuis cet appareil."
+    "viewOnlyCannot": "Ce portefeuille est en lecture seule : il ne peut pas envoyer depuis cet appareil.",
+    "returnedTitle": "Le paiement n'est pas passé",
+    "returnedBody": "Le réseau n'a jamais pris ce paiement. {{amount}} ZKAS sont de retour dans votre portefeuille.",
+    "phaseConfirming": "Confirmation sur le réseau…",
+    "phaseConfirmed": "Confirmé",
+    "settling": "{{amount}} ZKAS sont encore en cours de règlement et ne peuvent pas encore être envoyés.",
+    "settlingEta": "{{amount}} ZKAS encore en cours de règlement · envoyables dans {{eta}}",
+    "maturingHintEta": "Seuls {{spendable}} ZKAS peuvent être envoyés maintenant. {{maturing}} ZKAS sont encore en cours de règlement et seront envoyables dans {{eta}}."
   },
   "sign": {
     "title": "Signer un message",
@@ -243,7 +251,9 @@
     "noLogs": "Aucun journal pour l'instant. Le moteur ne tourne peut-être pas.",
     "sumStalled": "bloqué",
     "sumUpToDate": "à jour",
-    "sumBehind": "{{lag}} de retard · {{rate}}"
+    "sumBehind": "{{lag}} de retard · {{rate}}",
+    "transportHidden": "… {{n}} lignes de transport réseau masquées",
+    "showAllLines": "Afficher toutes les lignes ({{n}} lignes de transport masquées)"
   },
   "networkPrivacyCard": {
     "title": "Confidentialité réseau",
@@ -667,7 +677,7 @@
     "confs_one": "{{count}} conf",
     "confs_other": "{{count}} confs",
     "confNotSeen": "non vu sur le réseau",
-    "confSending": "envoi…",
+    "confSending": "confirmation…",
     "confs_many": "{{count}} confs"
   },
   "app": {
@@ -704,7 +714,10 @@
     "notesManage_many": "{{count}} pièces · gérer",
     "notesManage_other": "{{count}} pièces · gérer",
     "chatSetUp": "Désactivé · configurer",
-    "chatUnreadAria": "Discussion, {{n}} nouveaux"
+    "chatUnreadAria": "Discussion, {{n}} nouveaux",
+    "arrivingNotifTitle": "ZKAS en route",
+    "arrivingNotifBody": "+{{amount}} ZKAS sont en route vers votre portefeuille.",
+    "arrivingToast": "{{amount}} ZKAS en route"
   },
   "hostedNotice": {
     "browserWallet": "Portefeuille navigateur. <b><a>Obtenez l'app</a></b>."
@@ -923,7 +936,8 @@
     "arrivingIncluded": "Dont {{amount}} ZKAS en arrivée. Confirmé, en cours de crédit sur votre portefeuille",
     "maturingEta": "<em>{{maturing}} en maturation</em> · dépensable dans {{eta}} · {{spendable}} prêt",
     "soFar": "à ce jour",
-    "asOf": "à {{time}}"
+    "asOf": "à {{time}}",
+    "changeReturningEta": "Monnaie en retour : {{amount}} ZKAS · disponible dans {{eta}}"
   },
   "recoverWallet": {
     "watchIntro": "Affiche le solde et l'historique sans phrase de récupération. Impossible d'envoyer : une clé de lecture seule n'autorise aucune dépense.",
@@ -3001,7 +3015,6 @@
     "left": "encore {{time}}",
     "leaves": "feuilles intégrées",
     "notes": "notes",
-    "watchOnly": "lecture seule",
     "missingHistory": "historique manquant",
     "missingHistoryValue": "oui — le service a l’historique depuis DAA {{daa}}",
     "network": "réseau",
@@ -3022,7 +3035,10 @@
     "no": "non",
     "notReported": "non communiqué",
     "noEngineLog": "(journal du moteur non affiché ou non utilisé)",
-    "networkTest": "Réseau de test"
+    "networkTest": "Réseau de test",
+    "engineHolds": "le moteur détient",
+    "engineHoldsViewKey": "la clé de visualisation seulement (la clé de dépense reste dans cette app)",
+    "engineHoldsViewOnly": "la clé de visualisation seulement (aucune clé de dépense sur cet appareil)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

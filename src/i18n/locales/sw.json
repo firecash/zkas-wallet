@@ -74,7 +74,8 @@
     "votesCount_other": "Upigaji kura · {{count}}",
     "showEverything": "Onyesha yote",
     "waitsForConnection": "Historia itaonekana hapa pochi ikiunganishwa tena.",
-    "arrivingRowBehind": "Zinawasili · {{amount}} ZKAS. Zitaonekana hapa pochi ikishafikia mtandao"
+    "arrivingRowBehind": "Zinawasili · {{amount}} ZKAS. Zitaonekana hapa pochi ikishafikia mtandao",
+    "returned": "hayakufanikiwa · sarafu zimerudi"
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",
@@ -204,7 +205,14 @@
     "checkHistory": "Angalia Historia",
     "notTwice": "Hayawezi kulipwa mara mbili.",
     "waitOffline": "Kutuma kunahitaji muunganisho.",
-    "viewOnlyCannot": "Hii ni pochi ya kutazama tu: haiwezi kutuma kutoka kifaa hiki."
+    "viewOnlyCannot": "Hii ni pochi ya kutazama tu: haiwezi kutuma kutoka kifaa hiki.",
+    "returnedTitle": "Malipo hayakufanikiwa",
+    "returnedBody": "Mtandao haukuwahi kupokea malipo haya. {{amount}} ZKAS zimerudi kwenye pochi yako.",
+    "phaseConfirming": "Inathibitishwa kwenye mtandao…",
+    "phaseConfirmed": "Imethibitishwa",
+    "settling": "{{amount}} ZKAS bado zinakamilishwa na haziwezi kutumwa bado.",
+    "settlingEta": "{{amount}} ZKAS bado zinakamilishwa · zinaweza kutumwa baada ya {{eta}}",
+    "maturingHintEta": "Kwa sasa ni {{spendable}} ZKAS tu zinazoweza kutumwa. {{maturing}} ZKAS bado zinakamilishwa na zitaweza kutumwa baada ya {{eta}}."
   },
   "sign": {
     "title": "Saini ujumbe",
@@ -321,7 +329,9 @@
     "noLogs": "Hakuna kumbukumbu bado. Huenda injini haifanyi kazi.",
     "sumStalled": "imekwama",
     "sumUpToDate": "imesasishwa",
-    "sumBehind": "nyuma {{lag}} · {{rate}}"
+    "sumBehind": "nyuma {{lag}} · {{rate}}",
+    "transportHidden": "… mistari {{n}} ya usafirishaji wa mtandao imefichwa",
+    "showAllLines": "Onyesha mistari yote (mistari {{n}} ya usafirishaji imefichwa)"
   },
   "networkPrivacyCard": {
     "title": "Faragha ya mtandao",
@@ -663,7 +673,7 @@
     "confs_one": "{{count}} uthibitisho",
     "confs_other": "{{count}} uthibitisho",
     "confNotSeen": "haijaonekana kwenye mtandao",
-    "confSending": "inatuma…"
+    "confSending": "inathibitishwa…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS imepokelewa",
@@ -699,7 +709,10 @@
     "notesManage_many": "sarafu {{count}} · dhibiti",
     "notesManage_other": "sarafu {{count}} · dhibiti",
     "chatSetUp": "Imezimwa · weka",
-    "chatUnreadAria": "Soga, mpya {{n}}"
+    "chatUnreadAria": "Soga, mpya {{n}}",
+    "arrivingNotifTitle": "ZKAS zinakuja",
+    "arrivingNotifBody": "+{{amount}} ZKAS ziko njiani kuja kwenye pochi yako.",
+    "arrivingToast": "{{amount}} ZKAS zinakuja"
   },
   "hostedNotice": {
     "browserWallet": "Pochi ya kivinjari. <b><a>Pata programu</a></b>."
@@ -907,7 +920,8 @@
     "arrivingIncluded": "Inajumuisha {{amount}} ZKAS zinazowasili. Zimethibitishwa, zinaingia kwenye pochi yako",
     "maturingEta": "<em>{{maturing}} zinakomaa</em> · zitatumika baada ya {{eta}} · {{spendable}} tayari sasa",
     "soFar": "kufikia sasa",
-    "asOf": "kufikia {{time}}"
+    "asOf": "kufikia {{time}}",
+    "changeReturningEta": "Chenji inarudi: {{amount}} ZKAS · inatumika baada ya {{eta}}"
   },
   "iosInstallNotice": {
     "installedCopy": "Nakala hii iliyosakinishwa huanza tupu. Rejesha pochi yako kwa maneno yake ya kurejesha.",
@@ -2975,7 +2989,6 @@
     "left": "zimebaki {{time}}",
     "leaves": "majani yaliyokunjwa",
     "notes": "noti",
-    "watchOnly": "kutazama tu",
     "missingHistory": "historia inayokosekana",
     "missingHistoryValue": "ndiyo — huduma ina historia tangu DAA {{daa}}",
     "network": "mtandao",
@@ -2996,7 +3009,10 @@
     "no": "hapana",
     "notReported": "haijaripotiwa",
     "noEngineLog": "(kumbukumbu za injini hazijaonyeshwa au hazitumiki)",
-    "networkTest": "Mtandao wa majaribio"
+    "networkTest": "Mtandao wa majaribio",
+    "engineHolds": "injini inashikilia",
+    "engineHoldsViewKey": "ufunguo wa kutazama tu (ufunguo wa kutumia unabaki kwenye programu hii)",
+    "engineHoldsViewOnly": "ufunguo wa kutazama tu (hakuna ufunguo wa kutumia kwenye kifaa hiki)"
   },
   "syncUnits": {
     "secs": "sekunde {{s}}",

@@ -88,6 +88,9 @@ export interface SendResult {
   txids: string[];
   /// The same transactions with their individual amounts and fees.
   parts: SendPart[];
+  /// The request id the payment went out under: walletd answers `GET /api/wallet/requests/{id}`
+  /// with what became of it (the app asks when the chain never confirms it).
+  rid?: string;
 }
 
 /// Sompi per ZKAS, for converting a remaining balance back to the FC-denominated
@@ -178,6 +181,28 @@ const INDEX_POLL_MS = 2_000;
 /// many times a minute, and one that has not for ten minutes is not going to.
 const INDEX_STALL_MS = 10 * 60_000;
 
+/// What the app's own status poll last saw of a spend-index build, and when. The send path asked
+/// `/api/status` once more before every /prepare just to learn whether a build was running; on a
+/// phone whose engine is busy that one request can take seconds, and the 1 s poll had answered
+/// the same question a moment earlier. Fed by App's poll (`noteStatusSeen`).
+let seenIndex: { at: number; building: boolean } | null = null;
+const SEEN_FRESH_MS = 3_000;
+
+export function noteStatusSeen(s: { warming_pct?: number } | null | undefined, now = Date.now()): void {
+  if (!s) return;
+  seenIndex = { at: now, building: typeof s.warming_pct === "number" };
+}
+
+/// A build is running (true), is not (false), or the poll has not said recently (null).
+function recentIndexState(now = Date.now()): boolean | null {
+  return seenIndex && now - seenIndex.at >= 0 && now - seenIndex.at < SEEN_FRESH_MS ? seenIndex.building : null;
+}
+
+/// Test hook.
+export function _resetStatusSeen(): void {
+  seenIndex = null;
+}
+
 /// The daemon's spend-index build for this wallet, if one is running right now.
 async function indexProgress(): Promise<IndexProgress | null> {
   try {
@@ -267,7 +292,9 @@ async function prepareWaitingForIndex<T>(
     onProving();
     return finished;
   };
-  if (await indexProgress()) await settle();
+  // The poll's answer when it is fresh; a request of its own only when it is not.
+  const known = recentIndexState();
+  if (known === null ? await indexProgress() : known) await settle();
   let busySince: number | null = null;
   for (let attempt = 0; ; ) {
     // Side poll: a build the daemon starts FOR this prepare shows up here, so the
@@ -372,6 +399,9 @@ export interface PreparedAhead {
   /// records a broadcast under the id of the prepare that built it.
   rid: string;
   retry: boolean;
+  /// The viewing key derived for this prepare, reused by the send that adopts it. Optional so a
+  /// record built elsewhere (tests, older callers) still works: the send derives it then.
+  fvk?: Promise<string>;
 }
 
 /// Answered longer ago than this, a prepared session is too close to the daemon's
@@ -538,15 +568,18 @@ export function prepareAhead(
 ): PreparedAhead {
   const owed = amountToSompi(amountFc);
   const { rid, retry } = requestIdFor(prepareKey(to, owed, fee, memo, allowMultipleTransactions));
+  const fvkP = fvkHex(seedHex);
+  // Not an error for anyone if the user backs out; the send that adopts it awaits it again.
+  fvkP.catch(() => undefined);
   const promise = (async () => {
-    const fvk = await fvkHex(seedHex);
+    const fvk = await fvkP;
     return prepareWaitingForIndex(
       () => api.prepare(fvk, to, owed, fee, memo, allowMultipleTransactions, rid),
       () => undefined,
       () => undefined,
     );
   })();
-  const ahead: PreparedAhead = { key: prepareKey(to, owed, fee, memo, allowMultipleTransactions), startedAt: Date.now(), finishedAt: null, promise, rid, retry };
+  const ahead: PreparedAhead = { key: prepareKey(to, owed, fee, memo, allowMultipleTransactions), startedAt: Date.now(), finishedAt: null, promise, rid, retry, fvk: fvkP };
   // Nobody may be listening if the user backs out; an unhandled rejection is not
   // an error here. The send that adopts the promise re-awaits it and gets it.
   promise.then(
@@ -589,9 +622,13 @@ export async function sendNonCustodial(
   let spendsTotal = 0;
   let proveMsTotal = 0;
   diagEvent("send", "start", { kind: "noncustodial", multi: allowMultipleTransactions, amount_zkas: amountFc, adopted_ahead: !!ahead });
+  // The viewing key the early prepare already derived for this payment, when it is adopted: a
+  // phrase costs a PBKDF2 run per derivation (~35 ms on a server core, several times that on a
+  // phone), and the send then derives the spending key once more to sign.
   const fvkSpan = diagSpan("signer", "op", { op: "fvk" });
-  const fvk = await fvkHex(seedHex);
-  fvkSpan.end();
+  const aheadFvk = ahead?.fvk && ahead && prepareAheadUsable(ahead, to, amountFc, fee, memo, allowMultipleTransactions) ? await ahead.fvk.catch(() => null) : null;
+  const fvk = aheadFvk ?? (await fvkHex(seedHex));
+  fvkSpan.end({ from_ahead: !!aheadFvk });
   const sentParts: SendPart[] = [];
   const txids: string[] = [];
   let sent = 0n;
@@ -859,7 +896,7 @@ export async function sendNonCustodial(
 
   whole.end({ parts: txids.length, spends: spendsTotal, prove_ms_per_spend: spendsTotal ? Math.round(proveMsTotal / spendsTotal) : undefined, fee_sompi: Number(fees) });
   forgetUnknownSubmit(intent);
-  return { txid: txids[0], amount_sompi: Number(sent), fee_sompi: Number(fees), txids, parts: sentParts };
+  return { txid: txids[0], amount_sompi: Number(sent), fee_sompi: Number(fees), txids, parts: sentParts, rid };
 }
 
 export interface ConsolidationResult {

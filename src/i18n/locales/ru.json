@@ -78,7 +78,8 @@
     "votesCount_other": "Голосование · {{count}}",
     "showEverything": "Показать всё",
     "waitsForConnection": "История появится здесь, когда кошелёк снова подключится.",
-    "arrivingRowBehind": "В пути · {{amount}} ZKAS. Появится здесь, когда кошелёк догонит сеть"
+    "arrivingRowBehind": "В пути · {{amount}} ZKAS. Появится здесь, когда кошелёк догонит сеть",
+    "returned": "не прошёл · монеты возвращены"
   },
   "send": {
     "scanAria": "Сканировать QR",
@@ -208,7 +209,14 @@
     "checkHistory": "Открыть Историю",
     "notTwice": "Дважды оплатить нельзя.",
     "waitOffline": "Для отправки нужна связь.",
-    "viewOnlyCannot": "Это кошелёк только для просмотра: с этого устройства он не может отправлять."
+    "viewOnlyCannot": "Это кошелёк только для просмотра: с этого устройства он не может отправлять.",
+    "returnedTitle": "Платёж не прошёл",
+    "returnedBody": "Сеть так и не приняла этот платёж. {{amount}} ZKAS вернулись в ваш кошелёк.",
+    "phaseConfirming": "Подтверждается в сети…",
+    "phaseConfirmed": "Подтверждено",
+    "settling": "{{amount}} ZKAS ещё зачисляются, отправить их пока нельзя.",
+    "settlingEta": "{{amount}} ZKAS ещё зачисляются · можно отправить через {{eta}}",
+    "maturingHintEta": "Сейчас можно отправить только {{spendable}} ZKAS. {{maturing}} ZKAS ещё зачисляются, их можно будет отправить через {{eta}}."
   },
   "sign": {
     "title": "Подписать сообщение",
@@ -245,7 +253,9 @@
     "noLogs": "Логов пока нет. Возможно, движок не запущен.",
     "sumStalled": "остановлено",
     "sumUpToDate": "актуально",
-    "sumBehind": "отстаёт на {{lag}} · {{rate}}"
+    "sumBehind": "отстаёт на {{lag}} · {{rate}}",
+    "transportHidden": "… скрыто строк сетевого транспорта: {{n}}",
+    "showAllLines": "Показать все строки (скрыто строк транспорта: {{n}})"
   },
   "networkPrivacyCard": {
     "title": "Приватность сети",
@@ -671,7 +681,7 @@
     "confs_one": "{{count}} подтв.",
     "confs_other": "{{count}} подтв.",
     "confNotSeen": "не видна в сети",
-    "confSending": "отправка…",
+    "confSending": "подтверждается…",
     "confs_few": "{{count}} подтв.",
     "confs_many": "{{count}} подтв."
   },
@@ -709,7 +719,10 @@
     "notesManage_many": "{{count}} монет · управление",
     "notesManage_other": "{{count}} монеты · управление",
     "chatSetUp": "Выкл. · настроить",
-    "chatUnreadAria": "Чат, новых: {{n}}"
+    "chatUnreadAria": "Чат, новых: {{n}}",
+    "arrivingNotifTitle": "ZKAS в пути",
+    "arrivingNotifBody": "+{{amount}} ZKAS уже в пути к вашему кошельку.",
+    "arrivingToast": "{{amount}} ZKAS в пути"
   },
   "hostedNotice": {
     "browserWallet": "Браузерный кошелёк. <b><a>Установить приложение</a></b>."
@@ -931,7 +944,8 @@
     "arrivingIncluded": "Включая {{amount}} ZKAS в пути. Подтверждено, зачисляется",
     "maturingEta": "<em>{{maturing}} созревает</em> · можно тратить через {{eta}} · {{spendable}} доступно сейчас",
     "soFar": "уже найдено",
-    "asOf": "на {{time}}"
+    "asOf": "на {{time}}",
+    "changeReturningEta": "Возвращается сдача: {{amount}} ZKAS · доступно через {{eta}}"
   },
   "recoverWallet": {
     "watchIntro": "Показывает баланс и историю без секретной фразы. Отправлять нельзя: ключ просмотра не даёт права тратить.",
@@ -3027,7 +3041,6 @@
     "left": "осталось {{time}}",
     "leaves": "свёрнуто листьев",
     "notes": "ноты",
-    "watchOnly": "только просмотр",
     "missingHistory": "нет истории",
     "missingHistoryValue": "да — у сервиса история с DAA {{daa}}",
     "network": "сеть",
@@ -3048,7 +3061,10 @@
     "no": "нет",
     "notReported": "нет данных",
     "noEngineLog": "(журнал движка не показан или не используется)",
-    "networkTest": "Тестовая сеть"
+    "networkTest": "Тестовая сеть",
+    "engineHolds": "движок хранит",
+    "engineHoldsViewKey": "только ключ просмотра (ключ расходования остаётся в этом приложении)",
+    "engineHoldsViewOnly": "только ключ просмотра (на этом устройстве нет ключа расходования)"
   },
   "syncUnits": {
     "secs": "{{s}} с",

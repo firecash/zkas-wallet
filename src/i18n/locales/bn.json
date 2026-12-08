@@ -74,7 +74,8 @@
     "votesCount_other": "ভোটদান · {{count}}",
     "showEverything": "সব দেখান",
     "waitsForConnection": "ওয়ালেট আবার সংযুক্ত হলে ইতিহাস এখানে দেখাবে।",
-    "arrivingRowBehind": "আসছে · {{amount}} ZKAS। ওয়ালেট হালনাগাদ হলে এখানে দেখাবে"
+    "arrivingRowBehind": "আসছে · {{amount}} ZKAS। ওয়ালেট হালনাগাদ হলে এখানে দেখাবে",
+    "returned": "সম্পন্ন হয়নি · কয়েন ফেরত"
   },
   "send": {
     "needSeed": "এই ডিভাইসে এখনও এই ওয়ালেটের কী নেই। এখান থেকে পাঠানো আনলক করতে একবার রিকভারি ফ্রেজ দিন।",
@@ -204,7 +205,14 @@
     "checkHistory": "ইতিহাস দেখুন",
     "notTwice": "এটি দুবার পরিশোধ হতে পারে না।",
     "waitOffline": "পাঠাতে সংযোগ লাগে।",
-    "viewOnlyCannot": "এটি শুধু-দেখার ওয়ালেট: এই ডিভাইস থেকে পাঠাতে পারে না।"
+    "viewOnlyCannot": "এটি শুধু-দেখার ওয়ালেট: এই ডিভাইস থেকে পাঠাতে পারে না।",
+    "returnedTitle": "পেমেন্ট সম্পন্ন হয়নি",
+    "returnedBody": "নেটওয়ার্ক কখনো এই পেমেন্ট নেয়নি। {{amount}} ZKAS আপনার ওয়ালেটে ফিরে এসেছে।",
+    "phaseConfirming": "নেটওয়ার্কে নিশ্চিত হচ্ছে…",
+    "phaseConfirmed": "নিশ্চিত",
+    "settling": "{{amount}} ZKAS এখনো নিষ্পত্তি হচ্ছে এবং এখনো পাঠানো যাবে না।",
+    "settlingEta": "{{amount}} ZKAS এখনো নিষ্পত্তি হচ্ছে · {{eta}} পরে পাঠানো যাবে",
+    "maturingHintEta": "এখন কেবল {{spendable}} ZKAS পাঠানো যাবে। {{maturing}} ZKAS এখনো নিষ্পত্তি হচ্ছে এবং {{eta}} পরে পাঠানো যাবে।"
   },
   "sign": {
     "title": "মেসেজ সাইন করুন",
@@ -251,7 +259,9 @@
     "noLogs": "এখনো কোনো লগ নেই। ইঞ্জিন হয়তো চলছে না।",
     "sumStalled": "থেমে আছে",
     "sumUpToDate": "হালনাগাদ",
-    "sumBehind": "{{lag}} পিছিয়ে · {{rate}}"
+    "sumBehind": "{{lag}} পিছিয়ে · {{rate}}",
+    "transportHidden": "… নেটওয়ার্ক ট্রান্সপোর্টের {{n}}টি লাইন লুকানো হয়েছে",
+    "showAllLines": "সব লাইন দেখান ({{n}}টি ট্রান্সপোর্ট লাইন লুকানো)"
   },
   "networkPrivacyCard": {
     "title": "নেটওয়ার্ক গোপনীয়তা",
@@ -706,7 +716,7 @@
     "confs_one": "{{count}} কনফার্মেশন",
     "confs_other": "{{count}} কনফার্মেশন",
     "confNotSeen": "নেটওয়ার্কে দেখা যায়নি",
-    "confSending": "পাঠানো হচ্ছে…"
+    "confSending": "নিশ্চিত হচ্ছে…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS গৃহীত",
@@ -742,7 +752,10 @@
     "notesManage_many": "{{count}}টি কয়েন · ব্যবস্থাপনা",
     "notesManage_other": "{{count}}টি কয়েন · ব্যবস্থাপনা",
     "chatSetUp": "বন্ধ · সেট আপ করুন",
-    "chatUnreadAria": "চ্যাট, {{n}}টি নতুন"
+    "chatUnreadAria": "চ্যাট, {{n}}টি নতুন",
+    "arrivingNotifTitle": "ZKAS আসছে",
+    "arrivingNotifBody": "+{{amount}} ZKAS আপনার ওয়ালেটে আসছে।",
+    "arrivingToast": "{{amount}} ZKAS আসছে"
   },
   "hostedNotice": {
     "browserWallet": "ব্রাউজার ওয়ালেট। <b><a>অ্যাপটি নিন</a></b>।"
@@ -915,7 +928,8 @@
     "arrivingIncluded": "আসছে এমন {{amount}} ZKAS সহ। নিশ্চিত, আপনার ওয়ালেটে জমা হচ্ছে",
     "maturingEta": "<em>{{maturing}} পরিপক্ব হচ্ছে</em> · {{eta}} পরে খরচযোগ্য · {{spendable}} এখন প্রস্তুত",
     "soFar": "এ পর্যন্ত",
-    "asOf": "{{time}} পর্যন্ত"
+    "asOf": "{{time}} পর্যন্ত",
+    "changeReturningEta": "ফেরত অংশ ফিরছে: {{amount}} ZKAS · {{eta}} পরে খরচযোগ্য"
   },
   "addAccountWallet": {
     "noPhrase": "এই ওয়ালেটের কোনো পুনরুদ্ধার বাক্যাংশ নেই, তাই এটি থেকে অ্যাকাউন্ট তৈরি করা যায় না। “পৃথক ওয়ালেট যোগ করুন” ব্যবহার করুন: এটি নিজস্ব পুনরুদ্ধার বাক্যাংশ পাবে, যার ব্যাকআপ আপনাকে নিতে হবে।",
@@ -2975,7 +2989,6 @@
     "left": "{{time}} বাকি",
     "leaves": "ভাঁজ করা লিফ",
     "notes": "নোট",
-    "watchOnly": "শুধু দেখা",
     "missingHistory": "হারানো ইতিহাস",
     "missingHistoryValue": "হ্যাঁ — সার্ভিসের ইতিহাস DAA {{daa}} থেকে",
     "network": "নেটওয়ার্ক",
@@ -2996,7 +3009,10 @@
     "no": "না",
     "notReported": "জানানো হয়নি",
     "noEngineLog": "(ইঞ্জিন লগ দেখানো হয়নি বা ব্যবহৃত নয়)",
-    "networkTest": "টেস্ট নেটওয়ার্ক"
+    "networkTest": "টেস্ট নেটওয়ার্ক",
+    "engineHolds": "ইঞ্জিনের কাছে আছে",
+    "engineHoldsViewKey": "কেবল দেখার কী (খরচের কী এই অ্যাপেই থাকে)",
+    "engineHoldsViewOnly": "কেবল দেখার কী (এই ডিভাইসে খরচের কী নেই)"
   },
   "syncUnits": {
     "secs": "{{s}} সে.",

@@ -127,7 +127,14 @@
     "checkHistory": "查看歷史記錄",
     "notTwice": "不會重複付款。",
     "waitOffline": "發送需要網路連線。",
-    "viewOnlyCannot": "這是僅檢視錢包：無法從此裝置傳送。"
+    "viewOnlyCannot": "這是僅檢視錢包：無法從此裝置傳送。",
+    "returnedTitle": "付款未成功",
+    "returnedBody": "網路始終沒有接收這筆付款。{{amount}} ZKAS 已退回你的錢包。",
+    "phaseConfirming": "正在網路上確認…",
+    "phaseConfirmed": "已確認",
+    "settling": "{{amount}} ZKAS 仍在結算中，暫時無法傳送。",
+    "settlingEta": "{{amount}} ZKAS 仍在結算中 · {{eta}}後可傳送",
+    "maturingHintEta": "目前只能傳送 {{spendable}} ZKAS。{{maturing}} ZKAS 仍在結算中，{{eta}}後可傳送。"
   },
   "verify": {
     "messagePlaceholder": "已簽名的訊息…",
@@ -203,7 +210,8 @@
     "votesCount_other": "投票 · {{count}}",
     "showEverything": "顯示全部",
     "waitsForConnection": "錢包重新連線後，歷史記錄會顯示在這裡。",
-    "arrivingRowBehind": "到帳中 · {{amount}} ZKAS。錢包追上進度後顯示於此"
+    "arrivingRowBehind": "到帳中 · {{amount}} ZKAS。錢包追上進度後顯示於此",
+    "returned": "未成功 · 幣已退回"
   },
   "sign": {
     "title": "簽署訊息",
@@ -364,7 +372,9 @@
     "noLogs": "尚無紀錄。引擎可能未執行。",
     "sumStalled": "已停滯",
     "sumUpToDate": "已是最新",
-    "sumBehind": "落後 {{lag}} · {{rate}}"
+    "sumBehind": "落後 {{lag}} · {{rate}}",
+    "transportHidden": "… 已隱藏 {{n}} 行網路傳輸記錄",
+    "showAllLines": "顯示所有行（已隱藏 {{n}} 行傳輸記錄）"
   },
   "networkPrivacyCard": {
     "title": "網路隱私",
@@ -662,7 +672,7 @@
     "confs_one": "{{count}} 次確認",
     "confs_other": "{{count}} 次確認",
     "confNotSeen": "網路上未見",
-    "confSending": "發送中…"
+    "confSending": "確認中…"
   },
   "app": {
     "receivedNotifTitle": "已接收 ZKAS",
@@ -698,7 +708,10 @@
     "notesManage_many": "{{count}} 枚幣 · 管理",
     "notesManage_other": "{{count}} 枚幣 · 管理",
     "chatSetUp": "關 · 前往設定",
-    "chatUnreadAria": "聊天，{{n}} 則新訊息"
+    "chatUnreadAria": "聊天，{{n}} 則新訊息",
+    "arrivingNotifTitle": "ZKAS 入帳中",
+    "arrivingNotifBody": "+{{amount}} ZKAS 正在轉入你的錢包。",
+    "arrivingToast": "{{amount}} ZKAS 入帳中"
   },
   "hostedNotice": {
     "browserWallet": "瀏覽器錢包。<b><a>取得應用程式</a></b>。"
@@ -906,7 +919,8 @@
     "arrivingIncluded": "含 {{amount}} ZKAS 到帳中。已確認，正在入帳",
     "maturingEta": "<em>{{maturing}} 成熟中</em> · {{eta}}後可用 · {{spendable}} 現可用",
     "soFar": "目前",
-    "asOf": "截至 {{time}}"
+    "asOf": "截至 {{time}}",
+    "changeReturningEta": "找零正在返回：{{amount}} ZKAS · {{eta}}後可用"
   },
   "iosInstallNotice": {
     "installedCopy": "這個已安裝的副本是空的。請用助記詞還原你的錢包。",
@@ -2964,7 +2978,6 @@
     "left": "還需 {{time}}",
     "leaves": "已摺疊葉子",
     "notes": "票據",
-    "watchOnly": "僅檢視",
     "missingHistory": "缺少歷史",
     "missingHistoryValue": "是 — 服務的歷史從 DAA {{daa}} 開始",
     "network": "網路",
@@ -2985,7 +2998,10 @@
     "no": "否",
     "notReported": "未回報",
     "noEngineLog": "（引擎記錄未顯示或未使用）",
-    "networkTest": "測試網路"
+    "networkTest": "測試網路",
+    "engineHolds": "引擎持有",
+    "engineHoldsViewKey": "僅查看密鑰（支出密鑰留在本應用程式中）",
+    "engineHoldsViewOnly": "僅查看密鑰（本裝置上沒有支出密鑰）"
   },
   "syncUnits": {
     "secs": "{{s}} 秒",

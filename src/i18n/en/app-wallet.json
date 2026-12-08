@@ -101,7 +101,8 @@
     "arrivingIncluded": "Includes {{amount}} ZKAS arriving. Confirmed, settling into your wallet",
     "maturingEta": "<em>{{maturing}} maturing</em> · spendable in {{eta}} · {{spendable}} ready now",
     "soFar": "so far",
-    "asOf": "as of {{time}}"
+    "asOf": "as of {{time}}",
+    "changeReturningEta": "Change returning: {{amount}} ZKAS · spendable in {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "This wallet has no recovery phrase, so an account cannot be derived from it. Use “Add separate wallet”: it gets its own recovery phrase, which you must back up.",

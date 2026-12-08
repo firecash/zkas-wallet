@@ -127,3 +127,53 @@ export function filterEngineText(text: string): string {
   }
   return out.join("\n");
 }
+
+// ---- the log VIEW: transport noise collapsed ----------------------------------------------
+//
+// With verbose engine logs on, the HTTP/2 and gRPC crates under the node link (h2, hyper,
+// tonic, tower, rustls…) write a DEBUG line per frame: thousands of them between two lines the
+// reader came for. The view collapses each run of them into one marker line; "Show all" brings
+// them back. Their warnings and errors are never collapsed.
+
+const TRANSPORT_TARGET_RE = /^(h2|hyper|hyper_util|tonic|tower|tower_http|rustls|tokio_rustls|reqwest|mio|want|tokio_util|tungstenite|tokio_tungstenite)(::|$)/;
+
+/// Level and target of an engine log line in either layout `filterEngineText` reads, or null.
+function levelAndTarget(raw: string): { level: string; target: string } | null {
+  let m = /^(?:[\d:]+ )?\d+ \[(\w+)\] (\S+?): /.exec(raw);
+  if (m) return { level: m[1], target: m[2] };
+  m = /^(?:[\d:]+ )?(?:\d+ )?\[(\w+) ([^\]\s]+)\] /.exec(raw);
+  if (m) return { level: m[1], target: m[2] };
+  m = /^(?:\S+ )?(TRACE|DEBUG|INFO|WARN|ERROR)\s+([\w:]+)[:\]]/.exec(raw);
+  if (m) return { level: m[1], target: m[2] };
+  return null;
+}
+
+/// A DEBUG/TRACE line from a transport crate.
+export function isTransportNoise(raw: string): boolean {
+  const lt = levelAndTarget(raw);
+  return !!lt && /^(DEBUG|TRACE)$/i.test(lt.level) && TRANSPORT_TARGET_RE.test(lt.target);
+}
+
+/// The log text with every run of transport noise replaced by one `marker(n)` line, and how
+/// many lines were hidden in all.
+export function collapseTransportNoise(text: string, marker: (n: number) => string): { text: string; hidden: number } {
+  if (!text) return { text, hidden: 0 };
+  const out: string[] = [];
+  let run = 0;
+  let hidden = 0;
+  const close = () => {
+    if (run) out.push(marker(run));
+    run = 0;
+  };
+  for (const raw of text.split("\n")) {
+    if (isTransportNoise(raw)) {
+      run++;
+      hidden++;
+      continue;
+    }
+    close();
+    out.push(raw);
+  }
+  close();
+  return { text: out.join("\n"), hidden };
+}

@@ -74,7 +74,8 @@
     "votesCount_other": "Stemmen · {{count}}",
     "showEverything": "Alles tonen",
     "waitsForConnection": "De geschiedenis verschijnt hier zodra de wallet weer verbonden is.",
-    "arrivingRowBehind": "Onderweg · {{amount}} ZKAS. Staat hier zodra de wallet is bijgewerkt"
+    "arrivingRowBehind": "Onderweg · {{amount}} ZKAS. Staat hier zodra de wallet is bijgewerkt",
+    "returned": "niet doorgegaan · munten terug"
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",
@@ -204,7 +205,14 @@
     "checkHistory": "Bekijk Geschiedenis",
     "notTwice": "Er kan niet twee keer worden betaald.",
     "waitOffline": "Verzenden vereist een verbinding.",
-    "viewOnlyCannot": "Dit is een alleen-lezen-wallet: hij kan vanaf dit apparaat niet verzenden."
+    "viewOnlyCannot": "Dit is een alleen-lezen-wallet: hij kan vanaf dit apparaat niet verzenden.",
+    "returnedTitle": "Betaling is niet doorgegaan",
+    "returnedBody": "Het netwerk heeft deze betaling nooit opgenomen. {{amount}} ZKAS staat weer in je wallet.",
+    "phaseConfirming": "Bevestigen op het netwerk…",
+    "phaseConfirmed": "Bevestigd",
+    "settling": "{{amount}} ZKAS wordt nog verwerkt en kan nog niet worden verstuurd.",
+    "settlingEta": "{{amount}} ZKAS wordt nog verwerkt · verstuurbaar over {{eta}}",
+    "maturingHintEta": "Nu kan alleen {{spendable}} ZKAS worden verstuurd. {{maturing}} ZKAS wordt nog verwerkt en is verstuurbaar over {{eta}}."
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -251,7 +259,9 @@
     "noLogs": "Nog geen logs. De engine draait misschien niet.",
     "sumStalled": "vastgelopen",
     "sumUpToDate": "bijgewerkt",
-    "sumBehind": "{{lag}} achter · {{rate}}"
+    "sumBehind": "{{lag}} achter · {{rate}}",
+    "transportHidden": "… {{n}} netwerktransportregels verborgen",
+    "showAllLines": "Alle regels tonen ({{n}} transportregels verborgen)"
   },
   "networkPrivacyCard": {
     "title": "Netwerkprivacy",
@@ -663,7 +673,7 @@
     "confs_one": "{{count}} bevestiging",
     "confs_other": "{{count}} bevestigingen",
     "confNotSeen": "niet gezien op het netwerk",
-    "confSending": "verzenden…"
+    "confSending": "bevestigen…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS ontvangen",
@@ -699,7 +709,10 @@
     "notesManage_many": "{{count}} munten · beheren",
     "notesManage_other": "{{count}} munten · beheren",
     "chatSetUp": "Uit · instellen",
-    "chatUnreadAria": "Chat, {{n}} nieuw"
+    "chatUnreadAria": "Chat, {{n}} nieuw",
+    "arrivingNotifTitle": "ZKAS onderweg",
+    "arrivingNotifBody": "+{{amount}} ZKAS is onderweg naar je wallet.",
+    "arrivingToast": "{{amount}} ZKAS onderweg"
   },
   "hostedNotice": {
     "browserWallet": "Browserwallet. <b><a>Download de app</a></b>."
@@ -915,7 +928,8 @@
     "arrivingIncluded": "Inclusief {{amount}} ZKAS onderweg. Bevestigd, wordt bijgeschreven",
     "maturingEta": "<em>{{maturing}} rijpt</em> · uitgeefbaar over {{eta}} · {{spendable}} nu klaar",
     "soFar": "tot nu toe",
-    "asOf": "stand van {{time}}"
+    "asOf": "stand van {{time}}",
+    "changeReturningEta": "Wisselgeld komt terug: {{amount}} ZKAS · beschikbaar over {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Deze wallet heeft geen herstelzin, dus er kan geen account van worden afgeleid. Gebruik ‘Aparte wallet toevoegen’: die krijgt een eigen herstelzin, waarvan je een back-up moet maken.",
@@ -2975,7 +2989,6 @@
     "left": "nog {{time}}",
     "leaves": "bladeren verwerkt",
     "notes": "notes",
-    "watchOnly": "alleen bekijken",
     "missingHistory": "ontbrekende geschiedenis",
     "missingHistoryValue": "ja — de dienst heeft geschiedenis vanaf DAA {{daa}}",
     "network": "netwerk",
@@ -2996,7 +3009,10 @@
     "no": "nee",
     "notReported": "niet gemeld",
     "noEngineLog": "(engine-log niet getoond of niet gebruikt)",
-    "networkTest": "Testnetwerk"
+    "networkTest": "Testnetwerk",
+    "engineHolds": "engine bewaart",
+    "engineHoldsViewKey": "alleen de kijksleutel (de bestedingssleutel blijft in deze app)",
+    "engineHoldsViewOnly": "alleen de kijksleutel (geen bestedingssleutel op dit apparaat)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

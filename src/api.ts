@@ -535,6 +535,10 @@ export interface Status {
   // send is mined and settles. Older daemons omit it — absent means "none".
   pending_change_fc?: string;
   pending_change_sompi?: string;
+  /// Seconds until the next coin that is not spendable yet (change from a payment included)
+  /// turns spendable: the engine's own figure. Absent from engines that predate it; the app
+  /// then estimates from its newest send (sendstate.ts `settlingEtaSecs`).
+  next_spendable_eta_secs?: number | null;
   note_count: number;
   updated_unix: number;
   error: string | null;

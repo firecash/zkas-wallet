@@ -127,7 +127,14 @@
     "checkHistory": "इतिहास देखें",
     "notTwice": "इसका भुगतान दो बार नहीं हो सकता।",
     "waitOffline": "भेजने के लिए कनेक्शन चाहिए।",
-    "viewOnlyCannot": "यह केवल देखने वाला वॉलेट है: यह इस डिवाइस से भेज नहीं सकता।"
+    "viewOnlyCannot": "यह केवल देखने वाला वॉलेट है: यह इस डिवाइस से भेज नहीं सकता।",
+    "returnedTitle": "भुगतान पूरा नहीं हुआ",
+    "returnedBody": "नेटवर्क ने यह भुगतान कभी स्वीकार नहीं किया। {{amount}} ZKAS आपके वॉलेट में वापस आ गए हैं।",
+    "phaseConfirming": "नेटवर्क पर पुष्टि हो रही है…",
+    "phaseConfirmed": "पुष्टि हो गई",
+    "settling": "{{amount}} ZKAS अभी सेटल हो रहे हैं और अभी भेजे नहीं जा सकते।",
+    "settlingEta": "{{amount}} ZKAS अभी सेटल हो रहे हैं · {{eta}} में भेजे जा सकेंगे",
+    "maturingHintEta": "अभी केवल {{spendable}} ZKAS भेजे जा सकते हैं। {{maturing}} ZKAS अभी सेटल हो रहे हैं और {{eta}} में भेजे जा सकेंगे।"
   },
   "sign": {
     "title": "संदेश पर हस्ताक्षर करें",
@@ -215,7 +222,8 @@
     "votesCount_other": "मतदान · {{count}}",
     "showEverything": "सब कुछ दिखाएँ",
     "waitsForConnection": "वॉलेट के दोबारा कनेक्ट होने पर इतिहास यहाँ दिखेगा।",
-    "arrivingRowBehind": "आ रहा है · {{amount}} ZKAS। वॉलेट के अपडेट होने पर यहाँ दिखेगा"
+    "arrivingRowBehind": "आ रहा है · {{amount}} ZKAS। वॉलेट के अपडेट होने पर यहाँ दिखेगा",
+    "returned": "पूरा नहीं हुआ · सिक्के वापस"
   },
   "vaultSetting": {
     "title": "सुरक्षा और बैकअप",
@@ -251,7 +259,9 @@
     "noLogs": "अभी कोई लॉग नहीं। हो सकता है इंजन नहीं चल रहा हो।",
     "sumStalled": "रुका हुआ",
     "sumUpToDate": "अद्यतन",
-    "sumBehind": "{{lag}} पीछे · {{rate}}"
+    "sumBehind": "{{lag}} पीछे · {{rate}}",
+    "transportHidden": "… नेटवर्क ट्रांसपोर्ट की {{n}} पंक्तियाँ छिपाई गईं",
+    "showAllLines": "सभी पंक्तियाँ दिखाएँ ({{n}} ट्रांसपोर्ट पंक्तियाँ छिपी हैं)"
   },
   "networkPrivacyCard": {
     "title": "नेटवर्क गोपनीयता",
@@ -706,7 +716,7 @@
     "confs_one": "{{count}} कन्फ़र्मेशन",
     "confs_other": "{{count}} कन्फ़र्मेशन",
     "confNotSeen": "नेटवर्क पर नहीं देखा गया",
-    "confSending": "भेजा जा रहा है…"
+    "confSending": "पुष्टि हो रही है…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS प्राप्त हुआ",
@@ -742,7 +752,10 @@
     "notesManage_many": "{{count}} सिक्के · प्रबंधित करें",
     "notesManage_other": "{{count}} सिक्के · प्रबंधित करें",
     "chatSetUp": "बंद · सेट अप करें",
-    "chatUnreadAria": "चैट, {{n}} नए"
+    "chatUnreadAria": "चैट, {{n}} नए",
+    "arrivingNotifTitle": "ZKAS आ रहे हैं",
+    "arrivingNotifBody": "+{{amount}} ZKAS आपके वॉलेट की ओर आ रहे हैं।",
+    "arrivingToast": "{{amount}} ZKAS आ रहे हैं"
   },
   "hostedNotice": {
     "browserWallet": "ब्राउज़र वॉलेट। <b><a>ऐप पाएँ</a></b>।"
@@ -915,7 +928,8 @@
     "arrivingIncluded": "इसमें आ रहे {{amount}} ZKAS शामिल हैं। पुष्टि हुई, आपके वॉलेट में जुड़ रहा है",
     "maturingEta": "<em>{{maturing}} परिपक्व हो रहे</em> · {{eta}} में खर्च योग्य · {{spendable}} अभी तैयार",
     "soFar": "अब तक",
-    "asOf": "{{time}} तक"
+    "asOf": "{{time}} तक",
+    "changeReturningEta": "बचे पैसे लौट रहे हैं: {{amount}} ZKAS · {{eta}} में खर्च योग्य"
   },
   "addAccountWallet": {
     "noPhrase": "इस वॉलेट की कोई रिकवरी फ़्रेज़ नहीं है, इसलिए इससे खाता नहीं बनाया जा सकता। “अलग वॉलेट जोड़ें” का उपयोग करें: उसकी अपनी रिकवरी फ़्रेज़ होगी, जिसका बैकअप आपको लेना होगा।",
@@ -2975,7 +2989,6 @@
     "left": "{{time}} बाकी",
     "leaves": "मोड़ी गई लीव्स",
     "notes": "नोट्स",
-    "watchOnly": "सिर्फ़ देखने के लिए",
     "missingHistory": "गायब इतिहास",
     "missingHistoryValue": "हाँ — सेवा के पास DAA {{daa}} से इतिहास है",
     "network": "नेटवर्क",
@@ -2996,7 +3009,10 @@
     "no": "नहीं",
     "notReported": "नहीं बताया",
     "noEngineLog": "(इंजन लॉग नहीं दिखाया या इस्तेमाल नहीं)",
-    "networkTest": "टेस्ट नेटवर्क"
+    "networkTest": "टेस्ट नेटवर्क",
+    "engineHolds": "इंजन के पास",
+    "engineHoldsViewKey": "केवल व्यूइंग की (खर्च की कुंजी इसी ऐप में रहती है)",
+    "engineHoldsViewOnly": "केवल व्यूइंग की (इस डिवाइस पर खर्च की कुंजी नहीं)"
   },
   "syncUnits": {
     "secs": "{{s}} से.",

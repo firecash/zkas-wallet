@@ -96,7 +96,6 @@
     "left": "{{time}} left",
     "leaves": "leaves folded",
     "notes": "notes",
-    "watchOnly": "watch only",
     "missingHistory": "missing history",
     "missingHistoryValue": "yes — the service has history from DAA {{daa}}",
     "network": "network",
@@ -117,7 +116,10 @@
     "no": "no",
     "notReported": "not reported",
     "noEngineLog": "(engine log not shown or not used)",
-    "networkTest": "Test network"
+    "networkTest": "Test network",
+    "engineHolds": "engine holds",
+    "engineHoldsViewKey": "viewing key only (the spending key stays in this app)",
+    "engineHoldsViewOnly": "viewing key only (no spending key on this device)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

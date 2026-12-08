@@ -76,7 +76,8 @@
     "votesCount_other": "Votazioni · {{count}}",
     "showEverything": "Mostra tutto",
     "waitsForConnection": "La cronologia appare qui quando il portafoglio si riconnette.",
-    "arrivingRowBehind": "In arrivo · {{amount}} ZKAS. Elencati qui quando il wallet si sarà aggiornato"
+    "arrivingRowBehind": "In arrivo · {{amount}} ZKAS. Elencati qui quando il wallet si sarà aggiornato",
+    "returned": "non andato a buon fine · monete restituite"
   },
   "send": {
     "needSeed": "Questo dispositivo non ha ancora la chiave del portafoglio. Inserisci la frase di recupero per abilitare l'invio.",
@@ -206,7 +207,14 @@
     "checkHistory": "Vedi Cronologia",
     "notTwice": "Non può essere pagato due volte.",
     "waitOffline": "Per inviare serve una connessione.",
-    "viewOnlyCannot": "Questo è un wallet di sola visualizzazione: non può inviare da questo dispositivo."
+    "viewOnlyCannot": "Questo è un wallet di sola visualizzazione: non può inviare da questo dispositivo.",
+    "returnedTitle": "Il pagamento non è andato a buon fine",
+    "returnedBody": "La rete non ha mai accettato questo pagamento. {{amount}} ZKAS sono tornati nel tuo portafoglio.",
+    "phaseConfirming": "Conferma sulla rete in corso…",
+    "phaseConfirmed": "Confermato",
+    "settling": "{{amount}} ZKAS sono ancora in assestamento e non si possono ancora inviare.",
+    "settlingEta": "{{amount}} ZKAS ancora in assestamento · inviabili tra {{eta}}",
+    "maturingHintEta": "Ora si possono inviare solo {{spendable}} ZKAS. {{maturing}} ZKAS sono ancora in assestamento e saranno inviabili tra {{eta}}."
   },
   "sign": {
     "title": "Firma messaggio",
@@ -253,7 +261,9 @@
     "noLogs": "Ancora nessun log. Il motore potrebbe non essere in esecuzione.",
     "sumStalled": "bloccato",
     "sumUpToDate": "aggiornato",
-    "sumBehind": "{{lag}} indietro · {{rate}}"
+    "sumBehind": "{{lag}} indietro · {{rate}}",
+    "transportHidden": "… {{n}} righe di trasporto di rete nascoste",
+    "showAllLines": "Mostra tutte le righe ({{n}} righe di trasporto nascoste)"
   },
   "networkPrivacyCard": {
     "title": "Privacy di rete",
@@ -667,7 +677,7 @@
     "confs_one": "{{count}} conf",
     "confs_other": "{{count}} conf",
     "confNotSeen": "non visto sulla rete",
-    "confSending": "invio…",
+    "confSending": "in conferma…",
     "confs_many": "{{count}} conf"
   },
   "app": {
@@ -704,7 +714,10 @@
     "notesManage_many": "{{count}} monete · gestisci",
     "notesManage_other": "{{count}} monete · gestisci",
     "chatSetUp": "Off · configura",
-    "chatUnreadAria": "Chat, {{n}} nuovi"
+    "chatUnreadAria": "Chat, {{n}} nuovi",
+    "arrivingNotifTitle": "ZKAS in arrivo",
+    "arrivingNotifBody": "+{{amount}} ZKAS stanno arrivando nel tuo portafoglio.",
+    "arrivingToast": "{{amount}} ZKAS in arrivo"
   },
   "hostedNotice": {
     "browserWallet": "Portafoglio browser. <b><a>Scarica l'app</a></b>."
@@ -923,7 +936,8 @@
     "arrivingIncluded": "Include {{amount}} ZKAS in arrivo. Confermati, in accredito sul tuo portafoglio",
     "maturingEta": "<em>{{maturing}} in maturazione</em> · spendibili tra {{eta}} · {{spendable}} pronti ora",
     "soFar": "finora",
-    "asOf": "alle {{time}}"
+    "asOf": "alle {{time}}",
+    "changeReturningEta": "Resto in rientro: {{amount}} ZKAS · disponibile tra {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Questo portafoglio non ha una frase di recupero, quindi non si può derivare un account. Usa “Aggiungi portafoglio separato”: ha la sua frase di recupero, di cui devi fare il backup.",
@@ -3001,7 +3015,6 @@
     "left": "mancano {{time}}",
     "leaves": "foglie integrate",
     "notes": "note",
-    "watchOnly": "solo visione",
     "missingHistory": "cronologia mancante",
     "missingHistoryValue": "sì — il servizio ha la cronologia da DAA {{daa}}",
     "network": "rete",
@@ -3022,7 +3035,10 @@
     "no": "no",
     "notReported": "non indicato",
     "noEngineLog": "(log del motore non mostrato o non usato)",
-    "networkTest": "Rete di test"
+    "networkTest": "Rete di test",
+    "engineHolds": "il motore detiene",
+    "engineHoldsViewKey": "solo la chiave di sola lettura (la chiave di spesa resta in questa app)",
+    "engineHoldsViewOnly": "solo la chiave di sola lettura (nessuna chiave di spesa su questo dispositivo)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

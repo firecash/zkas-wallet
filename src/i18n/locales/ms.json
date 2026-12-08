@@ -73,7 +73,8 @@
     "votesCount_other": "Pengundian · {{count}}",
     "showEverything": "Tunjuk semua",
     "waitsForConnection": "Sejarah dipaparkan di sini apabila dompet bersambung semula.",
-    "arrivingRowBehind": "Sedang masuk · {{amount}} ZKAS. Dipaparkan di sini selepas dompet selesai mengejar"
+    "arrivingRowBehind": "Sedang masuk · {{amount}} ZKAS. Dipaparkan di sini selepas dompet selesai mengejar",
+    "returned": "tidak berjaya · syiling dipulangkan"
   },
   "vaultSetting": {
     "title": "Keselamatan & sandaran",
@@ -220,7 +221,14 @@
     "checkHistory": "Semak Sejarah",
     "notTwice": "Ia tidak boleh dibayar dua kali.",
     "waitOffline": "Menghantar memerlukan sambungan.",
-    "viewOnlyCannot": "Ini dompet lihat sahaja: ia tidak boleh menghantar dari peranti ini."
+    "viewOnlyCannot": "Ini dompet lihat sahaja: ia tidak boleh menghantar dari peranti ini.",
+    "returnedTitle": "Pembayaran tidak berjaya",
+    "returnedBody": "Rangkaian tidak pernah menerima pembayaran ini. {{amount}} ZKAS telah kembali ke dompet anda.",
+    "phaseConfirming": "Sedang disahkan dalam rangkaian…",
+    "phaseConfirmed": "Disahkan",
+    "settling": "{{amount}} ZKAS masih diselesaikan dan belum boleh dihantar.",
+    "settlingEta": "{{amount}} ZKAS masih diselesaikan · boleh dihantar dalam {{eta}}",
+    "maturingHintEta": "Buat masa ini hanya {{spendable}} ZKAS boleh dihantar. {{maturing}} ZKAS masih diselesaikan dan boleh dihantar dalam {{eta}}."
   },
   "sign": {
     "title": "Tandatangan mesej",
@@ -250,7 +258,9 @@
     "noLogs": "Tiada log lagi. Enjin mungkin tidak berjalan.",
     "sumStalled": "tersekat",
     "sumUpToDate": "terkini",
-    "sumBehind": "ketinggalan {{lag}} · {{rate}}"
+    "sumBehind": "ketinggalan {{lag}} · {{rate}}",
+    "transportHidden": "… {{n}} baris pengangkutan rangkaian disembunyikan",
+    "showAllLines": "Tunjukkan semua baris ({{n}} baris pengangkutan disembunyikan)"
   },
   "networkPrivacyCard": {
     "title": "Privasi rangkaian",
@@ -705,7 +715,7 @@
     "confs_one": "{{count}} konf",
     "confs_other": "{{count}} konf",
     "confNotSeen": "tidak kelihatan dalam rangkaian",
-    "confSending": "menghantar…"
+    "confSending": "sedang disahkan…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS diterima",
@@ -741,7 +751,10 @@
     "notesManage_many": "{{count}} syiling · urus",
     "notesManage_other": "{{count}} syiling · urus",
     "chatSetUp": "Mati · sediakan",
-    "chatUnreadAria": "Sembang, {{n}} baharu"
+    "chatUnreadAria": "Sembang, {{n}} baharu",
+    "arrivingNotifTitle": "ZKAS sedang tiba",
+    "arrivingNotifBody": "+{{amount}} ZKAS sedang dalam perjalanan ke dompet anda.",
+    "arrivingToast": "{{amount}} ZKAS sedang tiba"
   },
   "hostedNotice": {
     "browserWallet": "Dompet pelayar. <b><a>Dapatkan aplikasi</a></b>."
@@ -906,7 +919,8 @@
     "arrivingIncluded": "Termasuk {{amount}} ZKAS yang sedang masuk. Disahkan, sedang masuk ke dompet anda",
     "maturingEta": "<em>{{maturing}} sedang matang</em> · boleh dibelanjakan dalam {{eta}} · {{spendable}} sedia sekarang",
     "soFar": "setakat ini",
-    "asOf": "setakat {{time}}"
+    "asOf": "setakat {{time}}",
+    "changeReturningEta": "Baki sedang kembali: {{amount}} ZKAS · boleh dibelanjakan dalam {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Dompet ini tiada frasa pemulihan, jadi akaun tidak boleh diterbitkan daripadanya. Guna “Tambah dompet berasingan”: ia mendapat frasa pemulihan sendiri, yang mesti anda sandarkan.",
@@ -2964,7 +2978,6 @@
     "left": "{{time}} lagi",
     "leaves": "daun dilipat",
     "notes": "nota",
-    "watchOnly": "lihat sahaja",
     "missingHistory": "sejarah hilang",
     "missingHistoryValue": "ya — perkhidmatan ada sejarah sejak DAA {{daa}}",
     "network": "rangkaian",
@@ -2985,7 +2998,10 @@
     "no": "tidak",
     "notReported": "tidak dilaporkan",
     "noEngineLog": "(log enjin tidak ditunjukkan atau tidak digunakan)",
-    "networkTest": "Rangkaian ujian"
+    "networkTest": "Rangkaian ujian",
+    "engineHolds": "enjin menyimpan",
+    "engineHoldsViewKey": "kunci lihat sahaja (kunci belanja kekal dalam aplikasi ini)",
+    "engineHoldsViewOnly": "kunci lihat sahaja (tiada kunci belanja pada peranti ini)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

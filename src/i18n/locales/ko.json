@@ -73,7 +73,8 @@
     "votesCount_other": "투표 · {{count}}",
     "showEverything": "모두 보기",
     "waitsForConnection": "지갑이 다시 연결되면 거래 내역이 여기에 표시됩니다.",
-    "arrivingRowBehind": "입금 중 · {{amount}} ZKAS. 지갑이 따라잡으면 여기에 표시"
+    "arrivingRowBehind": "입금 중 · {{amount}} ZKAS. 지갑이 따라잡으면 여기에 표시",
+    "returned": "완료되지 않음 · 코인 반환됨"
   },
   "send": {
     "scanAria": "QR 스캔",
@@ -203,7 +204,14 @@
     "checkHistory": "거래 내역 확인",
     "notTwice": "두 번 결제되지 않습니다.",
     "waitOffline": "보내려면 연결이 필요합니다.",
-    "viewOnlyCannot": "보기 전용 지갑입니다. 이 기기에서 보낼 수 없습니다."
+    "viewOnlyCannot": "보기 전용 지갑입니다. 이 기기에서 보낼 수 없습니다.",
+    "returnedTitle": "결제가 완료되지 않았습니다",
+    "returnedBody": "네트워크가 이 결제를 받지 않았습니다. {{amount}} ZKAS가 지갑으로 돌아왔습니다.",
+    "phaseConfirming": "네트워크에서 확인 중…",
+    "phaseConfirmed": "확인됨",
+    "settling": "{{amount}} ZKAS는 아직 정산 중이라 아직 보낼 수 없습니다.",
+    "settlingEta": "{{amount}} ZKAS 정산 중 · {{eta}} 후 송금 가능",
+    "maturingHintEta": "지금은 {{spendable}} ZKAS만 보낼 수 있습니다. {{maturing}} ZKAS는 아직 정산 중이며 {{eta}} 후에 보낼 수 있습니다."
   },
   "sign": {
     "title": "메시지 서명",
@@ -250,7 +258,9 @@
     "noLogs": "아직 로그가 없습니다. 엔진이 실행 중이 아닐 수 있습니다.",
     "sumStalled": "멈춤",
     "sumUpToDate": "최신",
-    "sumBehind": "{{lag}} 뒤처짐 · {{rate}}"
+    "sumBehind": "{{lag}} 뒤처짐 · {{rate}}",
+    "transportHidden": "… 네트워크 전송 줄 {{n}}개 숨김",
+    "showAllLines": "모든 줄 보기 (전송 줄 {{n}}개 숨김)"
   },
   "networkPrivacyCard": {
     "title": "네트워크 프라이버시",
@@ -662,7 +672,7 @@
     "confs_one": "{{count}} 확인",
     "confs_other": "{{count}} 확인",
     "confNotSeen": "네트워크에서 확인 안 됨",
-    "confSending": "전송 중…"
+    "confSending": "확인 중…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS 수신됨",
@@ -698,7 +708,10 @@
     "notesManage_many": "코인 {{count}}개 · 관리",
     "notesManage_other": "코인 {{count}}개 · 관리",
     "chatSetUp": "꺼짐 · 설정하기",
-    "chatUnreadAria": "채팅, 새 메시지 {{n}}개"
+    "chatUnreadAria": "채팅, 새 메시지 {{n}}개",
+    "arrivingNotifTitle": "ZKAS 도착 중",
+    "arrivingNotifBody": "+{{amount}} ZKAS가 지갑으로 오고 있습니다.",
+    "arrivingToast": "{{amount}} ZKAS 도착 중"
   },
   "hostedNotice": {
     "browserWallet": "브라우저 지갑입니다. <b><a>앱 받기</a></b>."
@@ -914,7 +927,8 @@
     "arrivingIncluded": "도착 중인 {{amount}} ZKAS 포함. 확인됨, 지갑에 반영 중",
     "maturingEta": "<em>{{maturing}} 성숙 중</em> · {{eta}} 후 사용 가능 · {{spendable}} 지금 사용 가능",
     "soFar": "지금까지",
-    "asOf": "{{time}} 기준"
+    "asOf": "{{time}} 기준",
+    "changeReturningEta": "거스름돈 반환 중: {{amount}} ZKAS · {{eta}} 후 사용 가능"
   },
   "addAccountWallet": {
     "noPhrase": "이 지갑에는 복구 구문이 없어 계정을 파생할 수 없습니다. “별도 지갑 추가”를 사용하세요: 자체 복구 구문이 생기며, 반드시 백업해야 합니다.",
@@ -2964,7 +2978,6 @@
     "left": "{{time}} 남음",
     "leaves": "접힌 리프",
     "notes": "노트",
-    "watchOnly": "보기 전용",
     "missingHistory": "누락된 기록",
     "missingHistoryValue": "예 — 서비스 기록은 DAA {{daa}}부터",
     "network": "네트워크",
@@ -2985,7 +2998,10 @@
     "no": "아니요",
     "notReported": "보고 없음",
     "noEngineLog": "(엔진 로그를 표시하지 않거나 사용하지 않음)",
-    "networkTest": "테스트 네트워크"
+    "networkTest": "테스트 네트워크",
+    "engineHolds": "엔진 보유 키",
+    "engineHoldsViewKey": "보기 키만 (지출 키는 이 앱에 남아 있음)",
+    "engineHoldsViewOnly": "보기 키만 (이 기기에는 지출 키 없음)"
   },
   "syncUnits": {
     "secs": "{{s}}초",

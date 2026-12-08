@@ -74,7 +74,8 @@
     "votesCount_other": "Oylama · {{count}}",
     "showEverything": "Tümünü göster",
     "waitsForConnection": "Cüzdan yeniden bağlandığında geçmiş burada görünür.",
-    "arrivingRowBehind": "Geliyor · {{amount}} ZKAS. Cüzdan yetiştiğinde burada listelenir"
+    "arrivingRowBehind": "Geliyor · {{amount}} ZKAS. Cüzdan yetiştiğinde burada listelenir",
+    "returned": "gerçekleşmedi · coinler geri döndü"
   },
   "send": {
     "scanAria": "QR Tara",
@@ -204,7 +205,14 @@
     "checkHistory": "Geçmiş'e bak",
     "notTwice": "İki kez ödenemez.",
     "waitOffline": "Göndermek için bağlantı gerekir.",
-    "viewOnlyCannot": "Bu yalnızca görüntüleme cüzdanı: bu cihazdan gönderemez."
+    "viewOnlyCannot": "Bu yalnızca görüntüleme cüzdanı: bu cihazdan gönderemez.",
+    "returnedTitle": "Ödeme gerçekleşmedi",
+    "returnedBody": "Ağ bu ödemeyi hiç almadı. {{amount}} ZKAS cüzdanınıza geri döndü.",
+    "phaseConfirming": "Ağda onaylanıyor…",
+    "phaseConfirmed": "Onaylandı",
+    "settling": "{{amount}} ZKAS hâlâ yerleşiyor ve henüz gönderilemez.",
+    "settlingEta": "{{amount}} ZKAS hâlâ yerleşiyor · {{eta}} içinde gönderilebilir",
+    "maturingHintEta": "Şu anda yalnızca {{spendable}} ZKAS gönderilebilir. {{maturing}} ZKAS hâlâ yerleşiyor ve {{eta}} içinde gönderilebilir olacak."
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -241,7 +249,9 @@
     "noLogs": "Henüz günlük yok. Motor çalışmıyor olabilir.",
     "sumStalled": "durdu",
     "sumUpToDate": "güncel",
-    "sumBehind": "{{lag}} geride · {{rate}}"
+    "sumBehind": "{{lag}} geride · {{rate}}",
+    "transportHidden": "… {{n}} ağ taşıma satırı gizlendi",
+    "showAllLines": "Tüm satırları göster ({{n}} taşıma satırı gizlendi)"
   },
   "networkPrivacyCard": {
     "title": "Ağ gizliliği",
@@ -706,7 +716,7 @@
     "confs_one": "{{count}} onay",
     "confs_other": "{{count}} onay",
     "confNotSeen": "ağda görülmedi",
-    "confSending": "gönderiliyor…"
+    "confSending": "onaylanıyor…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS alındı",
@@ -742,7 +752,10 @@
     "notesManage_many": "{{count}} coin · yönet",
     "notesManage_other": "{{count}} coin · yönet",
     "chatSetUp": "Kapalı · kur",
-    "chatUnreadAria": "Sohbet, {{n}} yeni"
+    "chatUnreadAria": "Sohbet, {{n}} yeni",
+    "arrivingNotifTitle": "ZKAS yolda",
+    "arrivingNotifBody": "+{{amount}} ZKAS cüzdanınıza doğru yolda.",
+    "arrivingToast": "{{amount}} ZKAS yolda"
   },
   "hostedNotice": {
     "browserWallet": "Tarayıcı cüzdanı. <b><a>Uygulamayı edinin</a></b>."
@@ -881,7 +894,8 @@
     "arrivingIncluded": "Gelmekte olan {{amount}} ZKAS dahil. Onaylandı, cüzdanınıza yerleşiyor",
     "maturingEta": "<em>{{maturing}} olgunlaşıyor</em> · {{eta}} içinde harcanabilir · {{spendable}} şimdi hazır",
     "soFar": "şu ana kadar",
-    "asOf": "{{time}} itibarıyla"
+    "asOf": "{{time}} itibarıyla",
+    "changeReturningEta": "Para üstü dönüyor: {{amount}} ZKAS · {{eta}} içinde kullanılabilir"
   },
   "addAccountWallet": {
     "noPhrase": "Bu cüzdanın kurtarma ifadesi yok, bu nedenle ondan bir hesap türetilemez. “Ayrı cüzdan ekle”yi kullanın: kendi kurtarma ifadesini alır ve onu yedeklemeniz gerekir.",
@@ -2975,7 +2989,6 @@
     "left": "{{time}} kaldı",
     "leaves": "katlanan yapraklar",
     "notes": "notlar",
-    "watchOnly": "yalnızca izleme",
     "missingHistory": "eksik geçmiş",
     "missingHistoryValue": "evet — hizmetin geçmişi DAA {{daa}} itibarıyla",
     "network": "ağ",
@@ -2996,7 +3009,10 @@
     "no": "hayır",
     "notReported": "bildirilmedi",
     "noEngineLog": "(motor günlüğü gösterilmedi veya kullanılmıyor)",
-    "networkTest": "Test ağı"
+    "networkTest": "Test ağı",
+    "engineHolds": "motorun tuttuğu",
+    "engineHoldsViewKey": "yalnızca görüntüleme anahtarı (harcama anahtarı bu uygulamada kalır)",
+    "engineHoldsViewOnly": "yalnızca görüntüleme anahtarı (bu cihazda harcama anahtarı yok)"
   },
   "syncUnits": {
     "secs": "{{s}} sn",

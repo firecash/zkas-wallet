@@ -74,7 +74,8 @@
     "votesCount_other": "Abstimmen · {{count}}",
     "showEverything": "Alles zeigen",
     "waitsForConnection": "Der Verlauf erscheint hier, sobald das Wallet wieder verbunden ist.",
-    "arrivingRowBehind": "Im Eingang · {{amount}} ZKAS. Erscheint hier, sobald das Wallet aufgeholt hat"
+    "arrivingRowBehind": "Im Eingang · {{amount}} ZKAS. Erscheint hier, sobald das Wallet aufgeholt hat",
+    "returned": "nicht durchgegangen · Münzen zurück"
   },
   "send": {
     "scanAria": "QR scannen",
@@ -204,7 +205,14 @@
     "checkHistory": "Verlauf prüfen",
     "notTwice": "Sie kann nicht doppelt bezahlt werden.",
     "waitOffline": "Zum Senden brauchst du eine Verbindung.",
-    "viewOnlyCannot": "Dies ist eine Nur-Ansicht-Wallet: Sie kann von diesem Gerät nicht senden."
+    "viewOnlyCannot": "Dies ist eine Nur-Ansicht-Wallet: Sie kann von diesem Gerät nicht senden.",
+    "returnedTitle": "Zahlung nicht durchgegangen",
+    "returnedBody": "Das Netzwerk hat diese Zahlung nie angenommen. {{amount}} ZKAS sind wieder in deinem Wallet.",
+    "phaseConfirming": "Wird im Netzwerk bestätigt…",
+    "phaseConfirmed": "Bestätigt",
+    "settling": "{{amount}} ZKAS werden noch abgewickelt und können noch nicht gesendet werden.",
+    "settlingEta": "{{amount}} ZKAS werden noch abgewickelt · sendbar in {{eta}}",
+    "maturingHintEta": "Gerade können nur {{spendable}} ZKAS gesendet werden. {{maturing}} ZKAS werden noch abgewickelt und sind in {{eta}} sendbar."
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -251,7 +259,9 @@
     "noLogs": "Noch keine Logs. Die Engine läuft vielleicht nicht.",
     "sumStalled": "hängt",
     "sumUpToDate": "aktuell",
-    "sumBehind": "{{lag}} zurück · {{rate}}"
+    "sumBehind": "{{lag}} zurück · {{rate}}",
+    "transportHidden": "… {{n}} Netzwerk-Transportzeilen ausgeblendet",
+    "showAllLines": "Alle Zeilen zeigen ({{n}} Transportzeilen ausgeblendet)"
   },
   "networkPrivacyCard": {
     "title": "Netzwerk-Privatsphäre",
@@ -623,7 +633,7 @@
     "confs_one": "{{count}} Bestätigung",
     "confs_other": "{{count}} Bestätigungen",
     "confNotSeen": "nicht im Netzwerk gesehen",
-    "confSending": "senden…"
+    "confSending": "wird bestätigt…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS erhalten",
@@ -659,7 +669,10 @@
     "notesManage_many": "{{count}} Münzen · verwalten",
     "notesManage_other": "{{count}} Münzen · verwalten",
     "chatSetUp": "Aus · einrichten",
-    "chatUnreadAria": "Chat, {{n}} neu"
+    "chatUnreadAria": "Chat, {{n}} neu",
+    "arrivingNotifTitle": "ZKAS unterwegs",
+    "arrivingNotifBody": "+{{amount}} ZKAS sind auf dem Weg in dein Wallet.",
+    "arrivingToast": "{{amount}} ZKAS unterwegs"
   },
   "hostedNotice": {
     "browserWallet": "Browser-Wallet. <b><a>Hol dir die App</a></b>."
@@ -861,7 +874,8 @@
     "arrivingIncluded": "Enthält {{amount}} ZKAS im Eingang. Bestätigt, wird gutgeschrieben",
     "maturingEta": "<em>{{maturing}} reifen</em> · ausgebbar in {{eta}} · {{spendable}} jetzt bereit",
     "soFar": "bisher",
-    "asOf": "Stand {{time}}"
+    "asOf": "Stand {{time}}",
+    "changeReturningEta": "Wechselgeld kommt zurück: {{amount}} ZKAS · verfügbar in {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Dieses Wallet hat keine Wiederherstellungsphrase, daher lässt sich kein Konto davon ableiten. Nutze „Separates Wallet hinzufügen“: Es bekommt eine eigene Wiederherstellungsphrase, die du sichern musst.",
@@ -2975,7 +2989,6 @@
     "left": "noch {{time}}",
     "leaves": "gefaltete Blätter",
     "notes": "Notes",
-    "watchOnly": "nur ansehen",
     "missingHistory": "fehlender Verlauf",
     "missingHistoryValue": "ja — der Dienst hat Verlauf ab DAA {{daa}}",
     "network": "Netzwerk",
@@ -2996,7 +3009,10 @@
     "no": "nein",
     "notReported": "nicht gemeldet",
     "noEngineLog": "(Engine-Log nicht angezeigt oder nicht genutzt)",
-    "networkTest": "Testnetz"
+    "networkTest": "Testnetz",
+    "engineHolds": "Engine hält",
+    "engineHoldsViewKey": "nur den Betrachtungsschlüssel (der Ausgabeschlüssel bleibt in dieser App)",
+    "engineHoldsViewOnly": "nur den Betrachtungsschlüssel (kein Ausgabeschlüssel auf diesem Gerät)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

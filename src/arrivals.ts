@@ -34,6 +34,12 @@ export interface OutgoingRecord {
   ts: number;
   /// True until the DAEMON's balance reflects the spend.
   pending: boolean;
+  /// Chain confirmations, when the chain has answered for this payment.
+  confs?: number;
+  /// Unanswered chain lookups so far.
+  confTries?: number;
+  /// When the payment was found to have come back (localtx `markReturned`).
+  returnedAt?: number;
 }
 
 /**
@@ -100,6 +106,9 @@ export function ownActivityExplainsRise(sends: OutgoingRecord[], now = Date.now(
 /// usual direction deliberately.
 function stillSettling(s: OutgoingRecord, now: number, windowMs: number): boolean {
   if (s.pending) return true;
+  // Coins of a payment that came back return to the balance around the moment that is learned
+  // (the service reclaims them about an hour after the broadcast): that rise is ours too.
+  if (s.returnedAt && Number.isFinite(s.returnedAt) && elapsedSince(s.returnedAt, now) <= windowMs) return true;
   // A record with no usable timestamp is NOT a clock step — it carries no information at all,
   // and must not silence every notification for as long as it is in the list. `elapsedSince`
   // answers `Infinity` for both cases, so they are told apart here rather than by sniffing it.
@@ -108,6 +117,11 @@ function stillSettling(s: OutgoingRecord, now: number, windowMs: number): boolea
   // unknowable means still settling. The 1s tolerance matches `elapsedSince`, so two reads of
   // `Date.now()` disagreeing by a millisecond does not hold the window open.
   if (now - s.ts < -1_000) return true;
+  // A payment the chain was asked about and has never answered for may be one the network
+  // never took. `pending` (the optimistic subtraction) is cleared as soon as the service parks
+  // the spent coins, seconds after the broadcast, so it cannot cover the reclaim an hour later;
+  // this does, for as long as a pending send keeps the worker quiet.
+  if (s.confs == null && (s.confTries ?? 0) > 0) return elapsedSince(s.ts, now) <= Math.max(windowMs, PENDING_WINDOW_MS);
   return elapsedSince(s.ts, now) <= windowMs;
 }
 

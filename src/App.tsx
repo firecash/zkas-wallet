@@ -32,16 +32,18 @@ import {
   bumpConfTry,
   pendingTotal,
   applyChainStatus,
+  markReturned,
   saveSnapshot,
   loadSnapshot,
   type LocalTx,
 } from "./localtx";
 import { ensureSigner, fvkHex, generateMnemonicWallet, accountSeedHex, isValidMnemonic, signLocal, verifyLocal, type Network } from "./signer";
 import { ReservedCoinsError, reservations } from "./reserve";
-import { answerSamePayment, paymentIntent, retryStanding, consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
+import { noteStatusSeen, answerSamePayment, paymentIntent, retryStanding, consolidateNonCustodial, FragmentedWalletError, sendNonCustodial, prepareAhead, prepareAheadUsable, PartialSendError, SubmitUnknownError, MAX_CONSOLIDATION_ROUNDS, MAX_NOTES_PER_TX, MIN_NOTES_PER_MERGE, type PreparedAhead, type SendPart, type SendStage, type SendProgress } from "./noncustodial";
 import { scanFraction, signerCanSign, walletCanSpend, walletStatus, formatDuration, daemonNoteIsProblem, isSlowNodeNote, arrivingRowKeys } from "./status";
 import { useZkasPrice, fmtFiat, fiatValue, withApprox, type ZkasPrice } from "./price";
 import { arrivalAmount, ownActivityExplainsRise, quietUntil } from "./arrivals";
+import { RETURN_CHECK_EVERY_MS, requestSaysReturned, sentPhase, settlingEtaSecs, settlingFc, wantsReturnCheck } from "./sendstate";
 import { feeReserveSompi } from "./fees";
 import { useMaintenance, mergeInFlight, exclusiveMerge } from "./useMaintenance";
 import { isMaintenanceEnabled, setMaintenanceEnabled } from "./maintenance";
@@ -126,7 +128,7 @@ import { startPrewarm, stopPrewarm } from "./prewarm";
 import { getTxLabel, setTxLabel } from "./txlabels";
 import { takePaymentLink } from "./paymentlinks";
 import { HOSTED_WALLETD_URL } from "./lib/relay";
-import { LOG_PARTS, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
+import { LOG_PARTS, collapseTransportNoise, partEnabled, setPartEnabled, type LogPart } from "./diag/parts";
 import { walletScreenShown } from "./lifecycle";
 import { embeddedFastSync, embeddedAvailable, embeddedChosen, setEmbeddedChosen, ensureEmbedded, stopEmbedded, engineLogs, setEngineDebugLogs, embeddedDebugChosen, setEmbeddedDebug, engineBusy, setEngineBusy, engineKeepAlive } from "./embedded";
 import { adoptScanReceipt, haveScanReceipt } from "./scanreceipt";
@@ -335,7 +337,7 @@ function sameTxs(a: LocalTx[], b: LocalTx[]): boolean {
   // acknowledged displayed "Sending…" for the rest of the session. It only moves
   // on a genuinely unanswered lookup, so including it costs nothing at rest.
   return a.every(
-    (x, i) => x.txid === b[i].txid && x.confs === b[i].confs && x.pending === b[i].pending && x.confTries === b[i].confTries,
+    (x, i) => x.txid === b[i].txid && x.confs === b[i].confs && x.pending === b[i].pending && x.confTries === b[i].confTries && x.returned === b[i].returned,
   );
 }
 
@@ -418,6 +420,10 @@ const CONF_MAX_TRIES = 120;
 /// at `0-conf` after CONF_MAX_TRIES. Keep retrying recent rows; the cap remains for
 /// old/dead records so they cannot starve current payments.
 const CONF_RECENT_RETRY_MS = 60 * 60 * 1000;
+/// A wallet this close to the tip announces money arriving from `pending_in` even before it
+/// reads as synced: the preview covers the blocks above its cursor (walletd never ingests the
+/// newest ~200 until they settle, so a few hundred behind is the normal running state).
+const ARRIVING_NEAR_TIP_BLOCKS = 1_000;
 /// Status poll cadence while the page is hidden. Under the daemon's 90 s
 /// active-sync window, so a backgrounded wallet keeps syncing; far above the
 /// 1 s foreground cadence, so a background tab is no longer a request per second.
@@ -857,6 +863,10 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
   }, [toast, t]);
   const refreshInFlight = useRef(false);
   const confirmationNextAt = useRef(new Map<string, number>());
+  /// Return checks (see pollConfirmations): when each payment may next be asked about, and the
+  /// payments whose last answer already said "came back".
+  const returnCheckAt = useRef(new Map<string, number>());
+  const returnSeen = useRef(new Set<string>());
   const confirmationInFlight = useRef(new Set<string>());
 
   const pollConfirmations = useCallback(async (list: LocalTx[]) => {
@@ -866,7 +876,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         (tx) =>
           tx.pending ||
           now - tx.ts < CONF_RECENT_RETRY_MS ||
-          (tx.confs == null && (tx.confTries ?? 0) < CONF_MAX_TRIES),
+          (tx.confs == null && (tx.confTries ?? 0) < CONF_MAX_TRIES) ||
+          // Still worth asking whether it came back (walletd reclaims after about an hour).
+          wantsReturnCheck(tx, now),
       )
       .filter(
         (tx) =>
@@ -888,8 +900,33 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       confirmationNextAt.current.set(tx.txid, Date.now() + nextConfirmationPoll(tx, answer?.confirmations ?? null));
       updated = answer?.confirmations != null ? applyChainStatus(tx.txid, answer.confirmations) : bumpConfTry(tx.txid);
     }
+    // A payment the chain still has not answered for, minutes after it was sent: ask the service
+    // whether it gave the coins back (the network never took it). Said only after two answers a
+    // minute apart agree, so a scan that has just moved past it cannot be read as a return.
+    const unseen = new Set(answers.filter(([, a]) => a?.confirmations == null).map(([tx]) => tx.txid));
+    const back = new Set<string>();
+    await Promise.all(
+      updated
+        .filter((tx) => unseen.has(tx.txid) && wantsReturnCheck(tx) && !(returnCheckAt.current.get(tx.txid)! > Date.now()))
+        .map(async (tx) => {
+          returnCheckAt.current.set(tx.txid, Date.now() + RETURN_CHECK_EVERY_MS);
+          const said = await api.requestStatus(tx.rid!).catch(() => null);
+          if (!requestSaysReturned(said, tx.txid)) {
+            returnSeen.current.delete(tx.txid);
+            return;
+          }
+          if (returnSeen.current.has(tx.txid)) back.add(tx.txid);
+          else returnSeen.current.add(tx.txid);
+        }),
+    );
+    if (back.size) {
+      updated = markReturned(back);
+      const amount = updated.filter((tx) => back.has(tx.txid)).reduce((n, tx) => n + tx.amountFc, 0);
+      errorFeedback();
+      toast.show("bad", i18n.t("send.returnedTitle"), i18n.t("send.returnedBody", { amount: balancesHidden() ? MASK : formatAmount(amount) }));
+    }
     setTxs((previous) => (sameTxs(previous, updated) ? previous : updated));
-  }, []);
+  }, [toast]);
 
   // Hysteresis timers: the 1s poll can flip `synced` and `warming` for a beat
   // (a block lands, the background warm re-runs) and rendering every flip made the
@@ -956,6 +993,8 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // The diagnostic log's sync story (state changes, progress, stalls, time to synced),
       // from the same accepted, raw reading.
       observeStatus(s);
+      // The send path reads this instead of asking /api/status again before its /prepare.
+      noteStatusSeen(s);
       markInteractive(s.has_wallet ? "wallet_status" : "no_wallet_status");
       // Never let a transient poll un-render the wallet. While the daemon is reloading a
       // wallet (or a status call races a sync pass) it can answer has_wallet:false /
@@ -1272,14 +1311,25 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
       // mined, long before the balance it will join is final. Pinged then, the way a payment
       // app does, unless this wallet's own send explains the rise (its change lands there
       // too; see `arrivals.ts`). The toast still waits for the final balance below.
-      if (s.has_wallet && s.synced) {
+      // Near the tip is enough: `pending_in` previews the newest blocks (and the mempool) above
+      // the scan's cursor, so a wallet a few hundred blocks behind already sees a payment the
+      // moment it is mined. Waiting for `synced` held the sound back until the scan got there.
+      if (s.has_wallet && !s.loading && (s.synced || (typeof s.blocks_behind === "number" && s.blocks_behind <= ARRIVING_NEAR_TIP_BLOCKS))) {
         const pin = parseFloat(s.pending_in_fc || "0");
         const tok = getToken() ?? "";
         const prev = lastPendingIn.current?.token === tok ? lastPendingIn.current.value : null;
         lastPendingIn.current = { token: tok, value: pin };
         const change = parseFloat(s.pending_change_fc || "0");
         if (prev !== null && Number.isFinite(pin) && pin > prev + 1e-9 && !(change > 0) && !ownActivityExplainsRise(loadTxs())) {
-          announceArriving(tok, s.balance_fc ?? "", s.pending_in_fc ?? "", pin - prev, formatAmount(pin - prev));
+          const amount = formatAmount(pin - prev);
+          // The whole announcement happens HERE, at first sight: sound, haptic, the OS
+          // notification and the toast. When the same money turns final below, the moment is
+          // already spent (paymoment's cover) and nothing sounds or notifies again.
+          if (announceArriving(tok, s.balance_fc ?? "", s.pending_in_fc ?? "", pin - prev, amount)) {
+            const hideAmt = balancesHidden();
+            notifyOs(i18n.t("app.arrivingNotifTitle"), hideAmt ? i18n.t("app.receivedNotifBodyHidden") : i18n.t("app.arrivingNotifBody", { amount }));
+            toast.show("good", hideAmt ? i18n.t("app.receivedToastHidden") : i18n.t("app.arrivingToast", { amount }));
+          }
         }
       } else if (!s.has_wallet) {
         lastPendingIn.current = null;
@@ -1318,15 +1368,18 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
           // likely to be looking at the phone in public. Hidden means hidden: the
           // arrival is still announced, the amount is not.
           const hideAmt = balancesHidden();
-          if (!whileAway) {
-            notifyOs(
-              i18n.t("app.receivedNotifTitle"),
-              hideAmt ? i18n.t("app.receivedNotifBodyHidden") : i18n.t("app.receivedNotifBody", { amount }),
-            );
+          // Money already announced when it was seen arriving (pending_in) is not announced
+          // again now that it is final: no second sound, notification or toast. Only a rise
+          // nobody saw arriving (the app was closed, the preview missed it) is told here.
+          if (announceSettled(getToken() ?? "", gained, amount)) {
+            if (!whileAway) {
+              notifyOs(
+                i18n.t("app.receivedNotifTitle"),
+                hideAmt ? i18n.t("app.receivedNotifBodyHidden") : i18n.t("app.receivedNotifBody", { amount }),
+              );
+            }
+            toast.show("good", hideAmt ? i18n.t("app.receivedToastHidden") : i18n.t("app.receivedToast", { amount }));
           }
-          toast.show("good", hideAmt ? i18n.t("app.receivedToastHidden") : i18n.t("app.receivedToast", { amount }));
-          // Already pinged when it was seen arriving: the toast is enough now.
-          announceSettled(getToken() ?? "", gained, amount);
         }
         lastFinalBalance.current = now;
         saveBaseline(now);
@@ -3129,6 +3182,10 @@ function BalanceHero({
   // What the change / arriving line already names, so the maturing line does not repeat it.
   const explained = changeNotice.shown ? changeNotice.amount : inNotice.shown ? inNotice.amount : 0;
   const arrivingRest = Math.max(0, maturing - explained);
+  // When the next settling coin (the change from a payment, most often) can be spent: the
+  // engine's figure, or an estimate from this device's newest send (sendstate.ts). A balance
+  // that reads "0 ready" for ten minutes after a payment needs this said, not left to guess.
+  const settleEta = settlingEtaSecs(status, txs);
   // MUST be called before the `restoring` early return: a hook below it renders
   // only on some renders, and the moment "restoring" flips off React throws
   // #310 (more hooks than the previous render) and takes the whole UI down.
@@ -3228,8 +3285,24 @@ function BalanceHero({
             ? t("balanceHero.sentOnWayMany", { amount: noticeAmt(outNotice.amount), n: pendingCount })
             : t("balanceHero.sentOnWay", { amount: noticeAmt(outNotice.amount) }),
       };
-    if (changeNotice.shown) return { tone: "ok", text: ownActivityExplainsRise(txs) ? t("balanceHero.changeFromPayment", { amount: noticeAmt(changeNotice.amount) }) : t("balanceHero.changeOwnTx", { amount: noticeAmt(changeNotice.amount) }) };
-    if (inNotice.shown && ownActivityExplainsRise(txs)) return { tone: "ok", text: t("balanceHero.changeFromPayment", { amount: noticeAmt(inNotice.amount) }) };
+    if (changeNotice.shown)
+      return {
+        tone: "ok",
+        text: settleEta != null
+          ? t("balanceHero.changeReturningEta", { amount: noticeAmt(changeNotice.amount), eta: formatDuration(settleEta) })
+          : ownActivityExplainsRise(txs) ? t("balanceHero.changeFromPayment", { amount: noticeAmt(changeNotice.amount) }) : t("balanceHero.changeOwnTx", { amount: noticeAmt(changeNotice.amount) }),
+      };
+    if (inNotice.shown && ownActivityExplainsRise(txs))
+      return { tone: "ok", text: settleEta != null ? t("balanceHero.changeReturningEta", { amount: noticeAmt(inNotice.amount), eta: formatDuration(settleEta) }) : t("balanceHero.changeFromPayment", { amount: noticeAmt(inNotice.amount) }) };
+    // The change of our own payment, mined and maturing: it is in the balance but not in
+    // "ready", and nothing above names it. Said with the wait, so "0 ready" is not a mystery.
+    if (arrivingRest > 0.00000001 && ownActivityExplainsRise(txs))
+      return {
+        tone: "ok",
+        text: settleEta != null
+          ? t("balanceHero.changeReturningEta", { amount: noticeAmt(arrivingRest), eta: formatDuration(settleEta) })
+          : t("balanceHero.changeFromPayment", { amount: noticeAmt(arrivingRest) }),
+      };
     if (arrivingAmt > 0)
       return {
         tone: "ok",
@@ -3360,7 +3433,7 @@ function BalanceHero({
               <div className="detail-row">
                 <dt>
                   {t("status.rowArriving")}
-                  <small>{status.maturing_eta_secs ? formatDuration(status.maturing_eta_secs) : !status.synced && pendingIn > 0 ? t("status.rowArrivingBehind") : t("status.rowArrivingHint")}</small>
+                  <small>{settleEta != null ? formatDuration(settleEta) : !status.synced && pendingIn > 0 ? t("status.rowArrivingBehind") : t("status.rowArrivingHint")}</small>
                 </dt>
                 <dd className="mono">{t("send.zkasAmount", { amount: noticeAmt(maturing) })}</dd>
               </div>
@@ -7462,6 +7535,30 @@ function useKeyboardInset() {
   }, []);
 }
 
+/// The Done view's live line: the payment is sent the moment the service took it, and this says
+/// what the network is doing with it — confirming, then confirmed — or, in the rare case the
+/// network never took it, that the coins came back. Read from this device's record, which the
+/// App's poll keeps current; checked once a second while the view is up.
+export function SentProgress({ txid }: { txid: string }) {
+  const { t } = useTranslation();
+  const read = useCallback(() => {
+    const tx = loadTxs().find((x) => x.txid === txid);
+    return tx ? sentPhase(tx) : "confirming";
+  }, [txid]);
+  const [phase, setPhase] = useState(read);
+  useEffect(() => {
+    setPhase(read());
+    const id = window.setInterval(() => setPhase(read()), 1000);
+    return () => window.clearInterval(id);
+  }, [read]);
+  return (
+    <p className={"send-phase " + phase} role="status" data-phase={phase}>
+      <span className={"status-dot" + (phase === "confirming" ? " busy" : phase === "returned" ? " warn" : "")} aria-hidden="true" />{" "}
+      {phase === "returned" ? t("send.returnedTitle") : phase === "confirmed" ? t("send.phaseConfirmed") : t("send.phaseConfirming")}
+    </p>
+  );
+}
+
 export function Send({
   status,
   onSent,
@@ -7702,6 +7799,10 @@ export function Send({
   // rejected with a raw insufficient-funds error.
   const spendable = spendableFc(status) - outflow;
   const maturing = maturingFc(status);
+  // Part of the balance still settling (change from a payment, coins just received): how much
+  // and for how long, so the form can say exactly what is sendable now.
+  const settling = settlingFc(status);
+  const settleEta = settlingEtaSecs(status, loadTxs());
   // The field holds what was typed; the value is read from the whole text, strictly
   // (parseAmountText): an ambiguous or malformed amount is refused, never guessed at.
   const amountRead = parseAmountText(amount, decMark);
@@ -7930,7 +8031,7 @@ export function Send({
     // below), all stamped with the payment's shared preFc and a payId, so
     // `reconcile` releases their subtractions CUMULATIVELY — the first chunk's
     // balance drop must not release every chunk's subtraction at once.
-    const buildRows = (parts: SendPart[], toAddr: string): Omit<LocalTx, "pending">[] => {
+    const buildRows = (parts: SendPart[], toAddr: string, rid?: string): Omit<LocalTx, "pending">[] => {
       const now = Date.now();
       // `preFc` is the pre-send balance the optimistic subtraction is measured
       // against, so it belongs to the payment as a whole, not to each part.
@@ -7948,6 +8049,7 @@ export function Send({
           preFc: pre,
           spentFc: partAmt + partFee,
           payId,
+          ...(rid ? { rid } : {}),
           ...(memo.trim() ? { memo: memo.trim() } : {}),
         };
       });
@@ -8068,7 +8170,7 @@ export function Send({
       // "Run in this browser": the payment is proven in the page and submitted through the chain
       // gateway; no wallet service takes part. Same result shape, so everything below is shared.
       if (browserModeChosen()) stageBoth("proving");
-      const r: { txid: string; fee_sompi?: number; parts?: { txid: string; amount_sompi: number; fee_sompi: number }[] } = browserModeChosen()
+      const r: { txid: string; fee_sompi?: number; parts?: { txid: string; amount_sompi: number; fee_sompi: number }[]; rid?: string } = browserModeChosen()
         ? await browserSend(seed.trim(), to.trim(), amt, memo, spendReserved)
         : await sendNonCustodial(
             seed.trim(),
@@ -8115,7 +8217,7 @@ export function Send({
       // Through the job store, not the prop: if this screen was torn down mid-payment, the
       // prop belongs to an App that no longer exists and the record would be lost.
       // The sheet is still up: it shows Done itself. Left: the home screen says it was sent.
-      deliverSent(buildRows(parts, toAddr), alive.current ? { shown: true } : undefined);
+      deliverSent(buildRows(parts, toAddr, r.rid), alive.current ? { shown: true } : undefined);
       setResult({ kind: "done", amountFc: parts.reduce((n, part) => n + part.amount_sompi, 0) / 1e8, to: toAddr, txid: parts[0].txid });
     } catch (e) {
       errorFeedback();
@@ -8266,6 +8368,7 @@ export function Send({
         <ResultMark kind="ok" />
         <h2 className="result-title">{t("txDetail.kindSent")}</h2>
         <p className="send-sum">{sumLine(result.amountFc, result.to)}</p>
+        <SentProgress txid={result.txid} />
         <p className="send-reason">{t("send.sentNext")}</p>
         <div className="send-foot">
           <button className="btn" onClick={onLeave}>
@@ -8484,7 +8587,9 @@ export function Send({
   const amountError = amountBad
     ? t("send.checkAmount")
     : overspend && blockedByMaturing
-      ? t("send.maturingHint", { spendable: formatAmount(spendable), maturing: formatAmount(maturing) })
+      ? settleEta != null
+        ? t("send.maturingHintEta", { spendable: formatAmount(Math.max(0, spendable)), maturing: formatAmount(maturing), eta: formatDuration(settleEta) })
+        : t("send.maturingHint", { spendable: formatAmount(spendable), maturing: formatAmount(maturing) })
       : overspend
         ? t("send.notEnough", { spendable: formatAmount(spendable), need: formatAmount(amt + feeReserve), maxFee: formatAmount(feeReserve) })
         : "";
@@ -8505,6 +8610,15 @@ export function Send({
           {!hide && fmtFiat(spendable, price) ? ` · ${withApprox(fmtFiat(spendable, price)!)}` : ""}
         </span>
       </div>
+      {/* Part of the balance not spendable yet: said with the amount and the wait, so the
+          figure above is not read as the whole wallet. */}
+      {settling > 0.00000001 && !hide && (
+        <p className="muted small send-settling" style={{ marginTop: 4 }}>
+          {settleEta != null
+            ? t("send.settlingEta", { amount: formatAmount(settling), eta: formatDuration(settleEta) })
+            : t("send.settling", { amount: formatAmount(settling) })}
+        </p>
+      )}
       {/* The spendable figure includes coins kept for votes (src/reserve.ts): said here, so the
           refusal at Confirm is not a surprise. */}
       {!!status?.address && reservations(status.address).length > 0 && <p className="muted small" style={{ marginTop: 4 }}>{t("send.keptForVotes")}</p>}
@@ -9715,7 +9829,7 @@ function networkPrivacyLabel(): string {
 /// One `label: value` row of the diagnostics table. Kept out of the component so the same
 /// rows render on screen and serialise into the Copy text from one definition — a debug panel
 /// whose copied text differs from what the reporter is looking at wastes everyone's time.
-function diagRows(status: Status | null): [string, string][] {
+export function diagRows(status: Status | null): [string, string][] {
   const r = syncRate();
   const rows: [string, string][] = [];
   // Labels and values from diagRow.* (keys built here, so i18n-audit does not see them used).
@@ -9749,8 +9863,14 @@ function diagRows(status: Status | null): [string, string][] {
         rows.push([`  ${say("leaves")}`, `${fmtCount(status.warming_done_leaves)} / ${fmtCount(status.warming_total_leaves)}`]);
       }
     }
-    if (status.note_count !== undefined) rows.push([say("notes"), fmtCount(status.note_count)]);
-    if (status.watch_only) rows.push([say("watchOnly"), say("yes")]);
+    // Coins (notes) the wallet holds. Some engines report 0 here while the balance is not 0
+    // (the count is not kept in that mode); "0" beside a balance reads as "my coins are gone",
+    // so the row is left out rather than shown wrong.
+    const bal = parseFloat(status.balance_fc || "0");
+    if (status.note_count !== undefined && (status.note_count > 0 || !(bal > 0))) rows.push([say("notes"), fmtCount(status.note_count)]);
+    // The engine is always handed the VIEWING key only: that is the design, not a fault. What
+    // matters to the owner is where the spending key is, so the row says both.
+    if (status.watch_only) rows.push([say("engineHolds"), isWatchOnly() ? say("engineHoldsViewOnly") : say("engineHoldsViewKey")]);
     if (status.missing_history) {
       rows.push([say("missingHistory"), say("missingHistoryValue", { daa: status.history_from_daa !== undefined ? fmtCount(status.history_from_daa) : "?" })]);
     }
@@ -9882,7 +10002,7 @@ function LogPartsSection({ engine }: { engine: boolean }) {
 /// The on-device engine half — only mounted when there IS an engine. Split out so the
 /// diagnostics above render for every user, which is the whole point of the change: a desktop
 /// or web wallet against a hosted daemon has no engine, and used to get an empty card.
-function DebugLogsEngineSection(props: {
+export function DebugLogsEngineSection(props: {
   on: boolean;
   toggle: (v: boolean) => Promise<void>;
   show: () => Promise<void>;
@@ -9891,6 +10011,10 @@ function DebugLogsEngineSection(props: {
 }) {
   const { t } = useTranslation();
   const { on, toggle, show, shown, text } = props;
+  // Transport noise (h2/hyper/tonic DEBUG frames) collapsed by default; "Show all" restores it.
+  const [showAll, setShowAll] = useState(false);
+  const collapsed = useMemo(() => collapseTransportNoise(text, (n) => t("debugLogsCard.transportHidden", { n: fmtCount(n) })), [text, t]);
+  const viewText = showAll ? text : collapsed.text;
   return (
     <div className="stack" style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
       <label className="row" style={{ gap: 10, alignItems: "flex-start", cursor: "pointer" }}>
@@ -9899,10 +10023,16 @@ function DebugLogsEngineSection(props: {
       </label>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button className="btn small" onClick={() => void show()}>{t("debugLogsCard.showLogs")}</button>
-        {text && <button className="btn ghost small" onClick={() => void copyText(text)}>{t("debugLogsCard.copy")}</button>}
+        {text && <button className="btn ghost small" onClick={() => void copyText(viewText)}>{t("debugLogsCard.copy")}</button>}
       </div>
+      {shown && collapsed.hidden > 0 && (
+        <label className="row small" style={{ gap: 6, cursor: "pointer" }}>
+          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+          {t("debugLogsCard.showAllLines", { n: fmtCount(collapsed.hidden) })}
+        </label>
+      )}
       {shown && (
-        <pre className="mono small" style={{ maxHeight: 320, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", padding: 8, borderRadius: 8, border: "1px solid var(--border)" }}>{text || t("debugLogsCard.noLogs")}</pre>
+        <pre className="mono small" data-testid="engine-log" style={{ maxHeight: 320, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", padding: 8, borderRadius: 8, border: "1px solid var(--border)" }}>{viewText || t("debugLogsCard.noLogs")}</pre>
       )}
     </div>
   );

@@ -127,7 +127,14 @@
     "checkHistory": "查看历史记录",
     "notTwice": "不会重复支付。",
     "waitOffline": "发送需要网络连接。",
-    "viewOnlyCannot": "这是仅查看钱包：无法从此设备发送。"
+    "viewOnlyCannot": "这是仅查看钱包：无法从此设备发送。",
+    "returnedTitle": "付款未成功",
+    "returnedBody": "网络始终没有接收这笔付款。{{amount}} ZKAS 已退回你的钱包。",
+    "phaseConfirming": "正在网络上确认…",
+    "phaseConfirmed": "已确认",
+    "settling": "{{amount}} ZKAS 仍在结算中，暂时无法发送。",
+    "settlingEta": "{{amount}} ZKAS 仍在结算中 · {{eta}}后可发送",
+    "maturingHintEta": "目前只能发送 {{spendable}} ZKAS。{{maturing}} ZKAS 仍在结算中，{{eta}}后可发送。"
   },
   "sign": {
     "title": "签名消息",
@@ -214,7 +221,8 @@
     "votesCount_other": "投票 · {{count}}",
     "showEverything": "显示全部",
     "waitsForConnection": "钱包重新连接后，历史记录将显示在这里。",
-    "arrivingRowBehind": "到账中 · {{amount}} ZKAS。钱包追上进度后显示在此"
+    "arrivingRowBehind": "到账中 · {{amount}} ZKAS。钱包追上进度后显示在此",
+    "returned": "未成功 · 币已退回"
   },
   "vaultSetting": {
     "title": "安全与备份",
@@ -320,7 +328,9 @@
     "noLogs": "暂无日志。引擎可能未运行。",
     "sumStalled": "已停滞",
     "sumUpToDate": "已是最新",
-    "sumBehind": "落后 {{lag}} · {{rate}}"
+    "sumBehind": "落后 {{lag}} · {{rate}}",
+    "transportHidden": "… 已隐藏 {{n}} 行网络传输日志",
+    "showAllLines": "显示所有行（已隐藏 {{n}} 行传输日志）"
   },
   "networkPrivacyCard": {
     "title": "网络隐私",
@@ -705,7 +715,7 @@
     "confs_one": "{{count}} 次确认",
     "confs_other": "{{count}} 次确认",
     "confNotSeen": "网络上未查到",
-    "confSending": "发送中…"
+    "confSending": "确认中…"
   },
   "app": {
     "receivedNotifTitle": "收到 ZKAS",
@@ -741,7 +751,10 @@
     "notesManage_many": "{{count}} 枚币 · 管理",
     "notesManage_other": "{{count}} 枚币 · 管理",
     "chatSetUp": "关 · 去设置",
-    "chatUnreadAria": "聊天，{{n}} 条新消息"
+    "chatUnreadAria": "聊天，{{n}} 条新消息",
+    "arrivingNotifTitle": "ZKAS 到账中",
+    "arrivingNotifBody": "+{{amount}} ZKAS 正在转入你的钱包。",
+    "arrivingToast": "{{amount}} ZKAS 到账中"
   },
   "hostedNotice": {
     "browserWallet": "浏览器钱包。<b><a>获取应用</a></b>。"
@@ -880,7 +893,8 @@
     "arrivingIncluded": "含 {{amount}} ZKAS 到账中。已确认，正在入账",
     "maturingEta": "<em>{{maturing}} 成熟中</em> · {{eta}}后可用 · {{spendable}} 现可用",
     "soFar": "目前",
-    "asOf": "截至 {{time}}"
+    "asOf": "截至 {{time}}",
+    "changeReturningEta": "找零正在返回：{{amount}} ZKAS · {{eta}}后可用"
   },
   "addAccountWallet": {
     "noPhrase": "此钱包没有助记词，无法派生账户。请使用“添加独立钱包”：它会生成自己的助记词，你必须备份。",
@@ -2964,7 +2978,6 @@
     "left": "还需 {{time}}",
     "leaves": "已折叠叶子",
     "notes": "票据",
-    "watchOnly": "仅查看",
     "missingHistory": "缺少历史",
     "missingHistoryValue": "是 — 服务的历史从 DAA {{daa}} 开始",
     "network": "网络",
@@ -2985,7 +2998,10 @@
     "no": "否",
     "notReported": "未报告",
     "noEngineLog": "（引擎日志未显示或未使用）",
-    "networkTest": "测试网络"
+    "networkTest": "测试网络",
+    "engineHolds": "引擎持有",
+    "engineHoldsViewKey": "仅查看密钥（支出密钥留在本应用中）",
+    "engineHoldsViewOnly": "仅查看密钥（本设备上没有支出密钥）"
   },
   "syncUnits": {
     "secs": "{{s}} 秒",

@@ -43,6 +43,15 @@ export type LocalTx = {
   // dead rows ate the whole lookup budget and starved the row the user was
   // actually watching. Reset whenever the chain does answer.
   confTries?: number;
+  /// The request id the payment was sent under (noncustodial.ts), so the service can be asked
+  /// what became of it (`GET /api/wallet/requests/{id}`). Absent on older records and on
+  /// payments sent without one (browser mode).
+  rid?: string;
+  /// The network never took this payment and its coins came back (see `markReturned`). The row
+  /// stays in History saying so; it no longer counts against the balance.
+  returned?: boolean;
+  /// When `returned` was learned.
+  returnedAt?: number;
 };
 
 const MAX = 200;
@@ -240,9 +249,18 @@ export function applyPendingCleared(clear: Set<string>): LocalTx[] {
   return mutate((cur) => cur.map((t) => (t.pending && clear.has(t.txid) ? { ...t, pending: false } : t)));
 }
 
+/**
+ * The network never took these payments: their coins are back in the wallet. The rows stop
+ * counting against the balance at once (`pending` off) and say what happened; nothing else
+ * about them changes, so the record of the attempt stays.
+ */
+export function markReturned(txids: Set<string>, now = Date.now()): LocalTx[] {
+  return mutate((cur) => cur.map((t) => (txids.has(t.txid) && !t.returned ? { ...t, pending: false, returned: true, returnedAt: now } : t)));
+}
+
 /** Total still-pending outflow — the amount to subtract from the daemon balance. */
 export function pendingTotal(txs: LocalTx[]): number {
-  return txs.reduce((s, t) => (t.pending ? s + t.spentFc : s), 0);
+  return txs.reduce((s, t) => (t.pending && !t.returned ? s + t.spentFc : s), 0);
 }
 
 // ---------------------------------------------------------------------------

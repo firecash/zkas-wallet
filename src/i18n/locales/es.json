@@ -76,7 +76,8 @@
     "votesCount_other": "Votación · {{count}}",
     "showEverything": "Mostrar todo",
     "waitsForConnection": "El historial aparece aquí cuando la billetera se reconecta.",
-    "arrivingRowBehind": "Entrante · {{amount}} ZKAS. Aparecerá aquí cuando la billetera se ponga al día"
+    "arrivingRowBehind": "Entrante · {{amount}} ZKAS. Aparecerá aquí cuando la billetera se ponga al día",
+    "returned": "no se completó · monedas devueltas"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -206,7 +207,14 @@
     "checkHistory": "Ver Historial",
     "notTwice": "No se puede pagar dos veces.",
     "waitOffline": "Enviar requiere conexión.",
-    "viewOnlyCannot": "Esta es una billetera de solo lectura: no puede enviar desde este dispositivo."
+    "viewOnlyCannot": "Esta es una billetera de solo lectura: no puede enviar desde este dispositivo.",
+    "returnedTitle": "El pago no se completó",
+    "returnedBody": "La red nunca aceptó este pago. {{amount}} ZKAS han vuelto a tu billetera.",
+    "phaseConfirming": "Confirmando en la red…",
+    "phaseConfirmed": "Confirmado",
+    "settling": "{{amount}} ZKAS aún se están asentando y todavía no se pueden enviar.",
+    "settlingEta": "{{amount}} ZKAS aún se están asentando · enviables en {{eta}}",
+    "maturingHintEta": "Ahora mismo solo se pueden enviar {{spendable}} ZKAS. {{maturing}} ZKAS aún se están asentando y se podrán enviar en {{eta}}."
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -410,7 +418,9 @@
     "noLogs": "Aún sin registros. El motor puede no estar funcionando.",
     "sumStalled": "detenido",
     "sumUpToDate": "al día",
-    "sumBehind": "{{lag}} por detrás · {{rate}}"
+    "sumBehind": "{{lag}} por detrás · {{rate}}",
+    "transportHidden": "… {{n}} líneas de transporte de red ocultas",
+    "showAllLines": "Mostrar todas las líneas ({{n}} líneas de transporte ocultas)"
   },
   "networkPrivacyCard": {
     "title": "Privacidad de red",
@@ -667,7 +677,7 @@
     "confs_one": "{{count}} conf",
     "confs_other": "{{count}} confs",
     "confNotSeen": "no visto en la red",
-    "confSending": "enviando…",
+    "confSending": "confirmando…",
     "confs_many": "{{count}} confs"
   },
   "app": {
@@ -704,7 +714,10 @@
     "notesManage_many": "{{count}} monedas · administrar",
     "notesManage_other": "{{count}} monedas · administrar",
     "chatSetUp": "Inactivo · configurar",
-    "chatUnreadAria": "Chat, {{n}} nuevos"
+    "chatUnreadAria": "Chat, {{n}} nuevos",
+    "arrivingNotifTitle": "ZKAS en camino",
+    "arrivingNotifBody": "+{{amount}} ZKAS van de camino a tu billetera.",
+    "arrivingToast": "{{amount}} ZKAS en camino"
   },
   "hostedNotice": {
     "browserWallet": "Billetera web. <b><a>Consigue la app</a></b>."
@@ -923,7 +936,8 @@
     "arrivingIncluded": "Incluye {{amount}} ZKAS entrantes. Confirmado, acreditándose en tu billetera",
     "maturingEta": "<em>{{maturing}} madurando</em> · gastable en {{eta}} · {{spendable}} listo ahora",
     "soFar": "hasta ahora",
-    "asOf": "a las {{time}}"
+    "asOf": "a las {{time}}",
+    "changeReturningEta": "Cambio volviendo: {{amount}} ZKAS · disponible en {{eta}}"
   },
   "onboard": {
     "pastedFromClipboard": "pegado del portapapeles",
@@ -3001,7 +3015,6 @@
     "left": "quedan {{time}}",
     "leaves": "hojas plegadas",
     "notes": "notas",
-    "watchOnly": "solo lectura",
     "missingHistory": "historial faltante",
     "missingHistoryValue": "sí — el servicio tiene historial desde DAA {{daa}}",
     "network": "red",
@@ -3022,7 +3035,10 @@
     "no": "no",
     "notReported": "no informado",
     "noEngineLog": "(registro del motor no mostrado o no usado)",
-    "networkTest": "Red de prueba"
+    "networkTest": "Red de prueba",
+    "engineHolds": "el motor guarda",
+    "engineHoldsViewKey": "solo la clave de visualización (la clave de gasto se queda en esta app)",
+    "engineHoldsViewOnly": "solo la clave de visualización (no hay clave de gasto en este dispositivo)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

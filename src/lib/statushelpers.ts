@@ -46,7 +46,7 @@ export function sameTxs(a: LocalTx[], b: LocalTx[]): boolean {
   // acknowledged displayed "Sending…" for the rest of the session. It only moves
   // on a genuinely unanswered lookup, so including it costs nothing at rest.
   return a.every(
-    (x, i) => x.txid === b[i].txid && x.confs === b[i].confs && x.pending === b[i].pending && x.confTries === b[i].confTries,
+    (x, i) => x.txid === b[i].txid && x.confs === b[i].confs && x.pending === b[i].pending && x.confTries === b[i].confTries && x.returned === b[i].returned,
   );
 }
 

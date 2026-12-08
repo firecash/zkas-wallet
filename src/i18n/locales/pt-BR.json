@@ -76,7 +76,8 @@
     "votesCount_other": "Votação · {{count}}",
     "showEverything": "Mostrar tudo",
     "waitsForConnection": "O histórico aparece aqui quando a carteira se reconecta.",
-    "arrivingRowBehind": "Chegando · {{amount}} ZKAS. Aparece aqui quando a carteira se atualizar"
+    "arrivingRowBehind": "Chegando · {{amount}} ZKAS. Aparece aqui quando a carteira se atualizar",
+    "returned": "não concluído · moedas devolvidas"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -206,7 +207,14 @@
     "checkHistory": "Ver Histórico",
     "notTwice": "Não pode ser pago duas vezes.",
     "waitOffline": "Enviar precisa de conexão.",
-    "viewOnlyCannot": "Esta é uma carteira somente de visualização: ela não pode enviar deste dispositivo."
+    "viewOnlyCannot": "Esta é uma carteira somente de visualização: ela não pode enviar deste dispositivo.",
+    "returnedTitle": "O pagamento não foi concluído",
+    "returnedBody": "A rede nunca aceitou este pagamento. {{amount}} ZKAS voltou para sua carteira.",
+    "phaseConfirming": "Confirmando na rede…",
+    "phaseConfirmed": "Confirmado",
+    "settling": "{{amount}} ZKAS ainda está sendo liquidado e ainda não pode ser enviado.",
+    "settlingEta": "{{amount}} ZKAS ainda está sendo liquidado · enviável em {{eta}}",
+    "maturingHintEta": "Agora só é possível enviar {{spendable}} ZKAS. {{maturing}} ZKAS ainda está sendo liquidado e poderá ser enviado em {{eta}}."
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -253,7 +261,9 @@
     "noLogs": "Ainda sem logs. O motor pode não estar rodando.",
     "sumStalled": "parado",
     "sumUpToDate": "em dia",
-    "sumBehind": "{{lag}} atrás · {{rate}}"
+    "sumBehind": "{{lag}} atrás · {{rate}}",
+    "transportHidden": "… {{n}} linhas de transporte de rede ocultas",
+    "showAllLines": "Mostrar todas as linhas ({{n}} linhas de transporte ocultas)"
   },
   "networkPrivacyCard": {
     "title": "Privacidade da rede",
@@ -667,7 +677,7 @@
     "confs_one": "{{count}} conf",
     "confs_other": "{{count}} confs",
     "confNotSeen": "não visto na rede",
-    "confSending": "enviando…",
+    "confSending": "confirmando…",
     "confs_many": "{{count}} confs"
   },
   "app": {
@@ -704,7 +714,10 @@
     "notesManage_many": "{{count}} moedas · gerenciar",
     "notesManage_other": "{{count}} moedas · gerenciar",
     "chatSetUp": "Desligado · configurar",
-    "chatUnreadAria": "Chat, {{n}} novas"
+    "chatUnreadAria": "Chat, {{n}} novas",
+    "arrivingNotifTitle": "ZKAS a caminho",
+    "arrivingNotifBody": "+{{amount}} ZKAS está a caminho da sua carteira.",
+    "arrivingToast": "{{amount}} ZKAS a caminho"
   },
   "hostedNotice": {
     "browserWallet": "Carteira no navegador. <b><a>Baixe o app</a></b>."
@@ -915,7 +928,8 @@
     "arrivingIncluded": "Inclui {{amount}} ZKAS chegando. Confirmado, entrando na sua carteira",
     "maturingEta": "<em>{{maturing}} amadurecendo</em> · disponível em {{eta}} · {{spendable}} pronto agora",
     "soFar": "até agora",
-    "asOf": "às {{time}}"
+    "asOf": "às {{time}}",
+    "changeReturningEta": "Troco voltando: {{amount}} ZKAS · disponível em {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Esta carteira não tem frase de recuperação, então não é possível derivar uma conta dela. Use “Adicionar carteira separada”: ela recebe sua própria frase de recuperação, da qual você precisa fazer backup.",
@@ -3001,7 +3015,6 @@
     "left": "faltam {{time}}",
     "leaves": "folhas integradas",
     "notes": "notas",
-    "watchOnly": "só visualização",
     "missingHistory": "histórico faltando",
     "missingHistoryValue": "sim — o serviço tem histórico desde DAA {{daa}}",
     "network": "rede",
@@ -3022,7 +3035,10 @@
     "no": "não",
     "notReported": "não informado",
     "noEngineLog": "(log do motor não exibido ou não usado)",
-    "networkTest": "Rede de teste"
+    "networkTest": "Rede de teste",
+    "engineHolds": "o motor guarda",
+    "engineHoldsViewKey": "só a chave de visualização (a chave de gasto fica neste app)",
+    "engineHoldsViewOnly": "só a chave de visualização (nenhuma chave de gasto neste dispositivo)"
   },
   "syncUnits": {
     "secs": "{{s}} s",

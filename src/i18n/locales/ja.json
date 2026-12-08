@@ -93,7 +93,9 @@
     "noLogs": "ログがありません。エンジンが起動していない可能性があります。",
     "sumStalled": "停止中",
     "sumUpToDate": "最新",
-    "sumBehind": "{{lag}}遅れ · {{rate}}"
+    "sumBehind": "{{lag}}遅れ · {{rate}}",
+    "transportHidden": "… ネットワーク転送の行 {{n}} 件を非表示",
+    "showAllLines": "すべての行を表示(転送の行 {{n}} 件を非表示中)"
   },
   "networkPrivacyCard": {
     "title": "ネットワークプライバシー",
@@ -181,7 +183,8 @@
     "votesCount_other": "投票 · {{count}}",
     "showEverything": "すべて表示",
     "waitsForConnection": "ウォレットが再接続すると、ここに履歴が表示されます。",
-    "arrivingRowBehind": "着金中 · {{amount}} ZKAS。ウォレットが追いつくとここに表示されます"
+    "arrivingRowBehind": "着金中 · {{amount}} ZKAS。ウォレットが追いつくとここに表示されます",
+    "returned": "完了せず · コインは返却済み"
   },
   "vaultSetting": {
     "title": "セキュリティとバックアップ",
@@ -507,7 +510,7 @@
     "confs_one": "{{count}} 承認",
     "confs_other": "{{count}} 承認",
     "confNotSeen": "ネットワーク上で未確認",
-    "confSending": "送信中…"
+    "confSending": "承認中…"
   },
   "app": {
     "receivedNotifTitle": "ZKASを受信しました",
@@ -543,7 +546,10 @@
     "notesManage_many": "コイン {{count}} 枚 · 管理",
     "notesManage_other": "コイン {{count}} 枚 · 管理",
     "chatSetUp": "オフ · 設定する",
-    "chatUnreadAria": "チャット、新着 {{n}} 件"
+    "chatUnreadAria": "チャット、新着 {{n}} 件",
+    "arrivingNotifTitle": "ZKAS 着金中",
+    "arrivingNotifBody": "+{{amount}} ZKAS がウォレットに向かっています。",
+    "arrivingToast": "{{amount}} ZKAS 着金中"
   },
   "hostedNotice": {
     "browserWallet": "ブラウザウォレットです。<b><a>アプリを入手</a></b>。"
@@ -759,7 +765,8 @@
     "arrivingIncluded": "うち{{amount}} ZKASが着金中。確認済み、ウォレットに反映中",
     "maturingEta": "<em>{{maturing}} 熟成中</em> · {{eta}}後に使用可 · {{spendable}} 使用可能",
     "soFar": "これまで",
-    "asOf": "{{time}} 時点"
+    "asOf": "{{time}} 時点",
+    "changeReturningEta": "おつりが戻っています: {{amount}} ZKAS · {{eta}}後に使用可能"
   },
   "recoverWallet": {
     "watchIntro": "リカバリーフレーズなしで残高と履歴を表示します。送金はできません。閲覧専用キーには送金権限がありません。",
@@ -1930,7 +1937,14 @@
     "checkHistory": "履歴を確認",
     "notTwice": "二重に支払われることはありません。",
     "waitOffline": "送信には接続が必要です。",
-    "viewOnlyCannot": "これは閲覧専用ウォレットです。この端末から送金できません。"
+    "viewOnlyCannot": "これは閲覧専用ウォレットです。この端末から送金できません。",
+    "returnedTitle": "支払いは完了しませんでした",
+    "returnedBody": "ネットワークはこの支払いを受け付けませんでした。{{amount}} ZKAS はウォレットに戻りました。",
+    "phaseConfirming": "ネットワークで承認中…",
+    "phaseConfirmed": "承認済み",
+    "settling": "{{amount}} ZKAS はまだ確定処理中のため、まだ送金できません。",
+    "settlingEta": "{{amount}} ZKAS は確定処理中 · {{eta}}後に送金可能",
+    "maturingHintEta": "今送金できるのは {{spendable}} ZKAS だけです。{{maturing}} ZKAS は確定処理中で、{{eta}}後に送金できます。"
   },
   "sign": {
     "title": "メッセージに署名",
@@ -2964,7 +2978,6 @@
     "left": "残り {{time}}",
     "leaves": "畳み込んだリーフ",
     "notes": "ノート",
-    "watchOnly": "閲覧のみ",
     "missingHistory": "履歴の欠落",
     "missingHistoryValue": "あり — サービスの履歴は DAA {{daa}} から",
     "network": "ネットワーク",
@@ -2985,7 +2998,10 @@
     "no": "いいえ",
     "notReported": "報告なし",
     "noEngineLog": "（エンジンのログは表示されていないか未使用）",
-    "networkTest": "テストネットワーク"
+    "networkTest": "テストネットワーク",
+    "engineHolds": "エンジンが保持",
+    "engineHoldsViewKey": "閲覧キーのみ(支払いキーはこのアプリ内にあります)",
+    "engineHoldsViewOnly": "閲覧キーのみ(この端末に支払いキーはありません)"
   },
   "syncUnits": {
     "secs": "{{s}} 秒",

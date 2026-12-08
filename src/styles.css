@@ -4110,6 +4110,11 @@ html { overscroll-behavior-y: contain; }
 .send-progress .send-sum { margin-top: 20px; }
 .send-progress .sendscene { margin-top: 12px; }
 .send-reason { margin: 12px auto 0; max-width: 360px; font: 400 15px/22px var(--sans); color: var(--muted); overflow-wrap: anywhere; }
+.send-phase { display: inline-flex; align-items: center; gap: 6px; margin: 10px auto 0; font: 500 14px/20px var(--sans); color: var(--muted); }
+.send-phase.confirmed { color: var(--ink); }
+.send-phase.returned { color: var(--warn); }
+.send-settling { overflow-wrap: anywhere; }
+.txrow.returned .txrow-amt { text-decoration: line-through; opacity: 0.7; }
 .send-safe { margin: 8px auto 0; max-width: 360px; font: 600 15px/22px var(--sans); color: var(--ink); }
 .send-wait { min-height: 40px; margin: 10px auto 0; max-width: 360px; font: 400 13px/18px var(--sans); color: var(--muted); }
 .send-wait p { margin: 0 0 6px; }

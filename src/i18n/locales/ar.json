@@ -82,7 +82,8 @@
     "votesCount_other": "التصويت · {{count}}",
     "showEverything": "إظهار الكل",
     "waitsForConnection": "يظهر السجل هنا عند عودة اتصال المحفظة.",
-    "arrivingRowBehind": "قيد الوصول · {{amount}} ZKAS. تظهر هنا بعد أن تلحق المحفظة بالشبكة"
+    "arrivingRowBehind": "قيد الوصول · {{amount}} ZKAS. تظهر هنا بعد أن تلحق المحفظة بالشبكة",
+    "returned": "لم تتم · عادت العملات"
   },
   "send": {
     "needSeed": "هذا الجهاز لا يحمل مفتاح هذه المحفظة بعد. أدخل عبارة الاسترداد مرة واحدة لتفعيل الإرسال.",
@@ -212,7 +213,14 @@
     "checkHistory": "راجع السجل",
     "notTwice": "لا يمكن دفعها مرتين.",
     "waitOffline": "الإرسال يحتاج إلى اتصال.",
-    "viewOnlyCannot": "هذه محفظة للعرض فقط: لا يمكنها الإرسال من هذا الجهاز."
+    "viewOnlyCannot": "هذه محفظة للعرض فقط: لا يمكنها الإرسال من هذا الجهاز.",
+    "returnedTitle": "لم تتم الدفعة",
+    "returnedBody": "لم تقبل الشبكة هذه الدفعة أبدًا. عادت {{amount}} ZKAS إلى محفظتك.",
+    "phaseConfirming": "جارٍ التأكيد على الشبكة…",
+    "phaseConfirmed": "مؤكَّدة",
+    "settling": "{{amount}} ZKAS لا تزال قيد التسوية ولا يمكن إرسالها بعد.",
+    "settlingEta": "{{amount}} ZKAS لا تزال قيد التسوية · قابلة للإرسال خلال {{eta}}",
+    "maturingHintEta": "يمكن إرسال {{spendable}} ZKAS فقط الآن. {{maturing}} ZKAS لا تزال قيد التسوية وتصبح قابلة للإرسال خلال {{eta}}."
   },
   "sign": {
     "title": "توقيع رسالة",
@@ -249,7 +257,9 @@
     "noLogs": "لا توجد سجلات بعد. قد لا يكون المحرك قيد التشغيل.",
     "sumStalled": "متوقف",
     "sumUpToDate": "محدّث",
-    "sumBehind": "متأخر {{lag}} · {{rate}}"
+    "sumBehind": "متأخر {{lag}} · {{rate}}",
+    "transportHidden": "… تم إخفاء {{n}} من أسطر نقل الشبكة",
+    "showAllLines": "عرض كل الأسطر (تم إخفاء {{n}} من أسطر النقل)"
   },
   "networkPrivacyCard": {
     "title": "خصوصية الشبكة",
@@ -692,7 +702,7 @@
     "confs_one": "{{count}} تأكيد",
     "confs_other": "{{count}} تأكيد",
     "confNotSeen": "غير ظاهرة على الشبكة",
-    "confSending": "جارٍ الإرسال…",
+    "confSending": "جارٍ التأكيد…",
     "confs_zero": "{{count}} تأكيد",
     "confs_two": "{{count}} تأكيد",
     "confs_few": "{{count}} تأكيد",
@@ -732,7 +742,10 @@
     "notesManage_many": "{{count}} عملة · إدارة",
     "notesManage_other": "{{count}} عملة · إدارة",
     "chatSetUp": "إيقاف · إعداد",
-    "chatUnreadAria": "دردشة، {{n}} جديدة"
+    "chatUnreadAria": "دردشة، {{n}} جديدة",
+    "arrivingNotifTitle": "ZKAS في الطريق",
+    "arrivingNotifBody": "+{{amount}} ZKAS في طريقها إلى محفظتك.",
+    "arrivingToast": "{{amount}} ZKAS في الطريق"
   },
   "hostedNotice": {
     "browserWallet": "محفظة متصفح. <b><a>احصل على التطبيق</a></b>."
@@ -947,7 +960,8 @@
     "arrivingIncluded": "يشمل {{amount}} ZKAS قيد الوصول. مؤكدة، تستقر في محفظتك",
     "maturingEta": "<em>{{maturing}} قيد النضوج</em> · قابلة للإنفاق خلال {{eta}} · {{spendable}} جاهزة الآن",
     "soFar": "حتى الآن",
-    "asOf": "حتى {{time}}"
+    "asOf": "حتى {{time}}",
+    "changeReturningEta": "الباقي في طريق العودة: {{amount}} ZKAS · متاح خلال {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "لا توجد عبارة استرداد لهذه المحفظة، لذا لا يمكن اشتقاق حساب منها. استخدم “إضافة محفظة منفصلة”: ستحصل على عبارة استرداد خاصة بها، ويجب نسخها احتياطيًا.",
@@ -3079,7 +3093,6 @@
     "left": "متبقٍّ {{time}}",
     "leaves": "أوراق مطوية",
     "notes": "الملاحظات",
-    "watchOnly": "مشاهدة فقط",
     "missingHistory": "سجل ناقص",
     "missingHistoryValue": "نعم — لدى الخدمة سجل منذ DAA {{daa}}",
     "network": "الشبكة",
@@ -3100,7 +3113,10 @@
     "no": "لا",
     "notReported": "غير مُبلَّغ",
     "noEngineLog": "(سجل المحرك غير معروض أو غير مستخدم)",
-    "networkTest": "شبكة اختبار"
+    "networkTest": "شبكة اختبار",
+    "engineHolds": "يحتفظ المحرك بـ",
+    "engineHoldsViewKey": "مفتاح العرض فقط (يبقى مفتاح الإنفاق في هذا التطبيق)",
+    "engineHoldsViewOnly": "مفتاح العرض فقط (لا يوجد مفتاح إنفاق على هذا الجهاز)"
   },
   "syncUnits": {
     "secs": "{{s}} ث",

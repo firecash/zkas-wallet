@@ -129,9 +129,10 @@ export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups
     const tx = item.tx;
     const confs = tx.confs ?? 0;
     // "Confirming" until the network has settled it; a payment not yet in a block says so.
-    const state = confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : fmt.confBadge(tx);
+    // A payment the network never took says so, for as long as the row is listed.
+    const state = tx.returned ? t("history.returned") : confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : fmt.confBadge(tx);
     return (
-      <button type="button" className={"txrow" + (fresh ? " fresh" : "")} onClick={() => onOpen(fmt.localTxToRow(tx))}>
+      <button type="button" className={"txrow" + (fresh ? " fresh" : "") + (tx.returned ? " returned" : "")} onClick={() => onOpen(fmt.localTxToRow(tx))}>
         <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
         <span className="tx-body">
           <span className="tx-title"><SentTitle to={tx.to} lookups={lookups} t={t} /></span>

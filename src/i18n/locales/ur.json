@@ -74,7 +74,8 @@
     "votesCount_other": "ووٹنگ · {{count}}",
     "showEverything": "سب دکھائیں",
     "waitsForConnection": "والٹ دوبارہ کنیکٹ ہونے پر تاریخچہ یہاں نظر آئے گا۔",
-    "arrivingRowBehind": "آ رہے ہیں · {{amount}} ZKAS۔ والیٹ کے اپ ڈیٹ ہونے پر یہاں دکھائی دیں گے"
+    "arrivingRowBehind": "آ رہے ہیں · {{amount}} ZKAS۔ والیٹ کے اپ ڈیٹ ہونے پر یہاں دکھائی دیں گے",
+    "returned": "مکمل نہیں ہوئی · سکے واپس"
   },
   "send": {
     "scanAria": "QR اسکین کریں",
@@ -204,7 +205,14 @@
     "checkHistory": "تاریخچہ دیکھیں",
     "notTwice": "یہ دو بار ادا نہیں ہو سکتی۔",
     "waitOffline": "بھیجنے کے لیے کنکشن چاہیے۔",
-    "viewOnlyCannot": "یہ صرف دیکھنے والا والیٹ ہے: یہ اس ڈیوائس سے نہیں بھیج سکتا۔"
+    "viewOnlyCannot": "یہ صرف دیکھنے والا والیٹ ہے: یہ اس ڈیوائس سے نہیں بھیج سکتا۔",
+    "returnedTitle": "ادائیگی مکمل نہیں ہوئی",
+    "returnedBody": "نیٹ ورک نے یہ ادائیگی کبھی قبول نہیں کی۔ {{amount}} ZKAS آپ کے والیٹ میں واپس آ گئے ہیں۔",
+    "phaseConfirming": "نیٹ ورک پر تصدیق ہو رہی ہے…",
+    "phaseConfirmed": "تصدیق شدہ",
+    "settling": "{{amount}} ZKAS ابھی طے ہو رہے ہیں اور ابھی بھیجے نہیں جا سکتے۔",
+    "settlingEta": "{{amount}} ZKAS ابھی طے ہو رہے ہیں · {{eta}} میں بھیجے جا سکیں گے",
+    "maturingHintEta": "اس وقت صرف {{spendable}} ZKAS بھیجے جا سکتے ہیں۔ {{maturing}} ZKAS ابھی طے ہو رہے ہیں اور {{eta}} میں بھیجے جا سکیں گے۔"
   },
   "sign": {
     "title": "پیغام پر دستخط",
@@ -241,7 +249,9 @@
     "noLogs": "ابھی کوئی لاگ نہیں۔ شاید انجن نہیں چل رہا۔",
     "sumStalled": "رکا ہوا",
     "sumUpToDate": "تازہ",
-    "sumBehind": "{{lag}} پیچھے · {{rate}}"
+    "sumBehind": "{{lag}} پیچھے · {{rate}}",
+    "transportHidden": "… نیٹ ورک ٹرانسپورٹ کی {{n}} لائنیں چھپائی گئیں",
+    "showAllLines": "تمام لائنیں دکھائیں ({{n}} ٹرانسپورٹ لائنیں چھپی ہیں)"
   },
   "networkPrivacyCard": {
     "title": "نیٹ ورک پرائیویسی",
@@ -663,7 +673,7 @@
     "confs_one": "{{count}} تصدیق",
     "confs_other": "{{count}} تصدیقات",
     "confNotSeen": "نیٹ ورک پر نظر نہیں آیا",
-    "confSending": "بھیج رہا ہے…"
+    "confSending": "تصدیق ہو رہی ہے…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS موصول ہوا",
@@ -699,7 +709,10 @@
     "notesManage_many": "{{count}} سکے · منظم کریں",
     "notesManage_other": "{{count}} سکے · منظم کریں",
     "chatSetUp": "بند · سیٹ اپ کریں",
-    "chatUnreadAria": "چیٹ، {{n}} نئے"
+    "chatUnreadAria": "چیٹ، {{n}} نئے",
+    "arrivingNotifTitle": "ZKAS آ رہے ہیں",
+    "arrivingNotifBody": "+{{amount}} ZKAS آپ کے والیٹ کی طرف آ رہے ہیں۔",
+    "arrivingToast": "{{amount}} ZKAS آ رہے ہیں"
   },
   "hostedNotice": {
     "browserWallet": "براؤزر والٹ۔ <b><a>ایپ حاصل کریں</a></b>۔"
@@ -877,7 +890,8 @@
     "arrivingIncluded": "بشمول {{amount}} ZKAS جو آ رہے ہیں۔ تصدیق شدہ، آپ کے والٹ میں شامل ہو رہے ہیں",
     "maturingEta": "<em>{{maturing}} پک رہے ہیں</em> · {{eta}} میں خرچ کے قابل · {{spendable}} ابھی تیار",
     "soFar": "اب تک",
-    "asOf": "{{time}} تک"
+    "asOf": "{{time}} تک",
+    "changeReturningEta": "ریزگاری واپس آ رہی ہے: {{amount}} ZKAS · {{eta}} میں قابلِ خرچ"
   },
   "walletSwitcher": {
     "defaultLabel": "والٹ 1",
@@ -2975,7 +2989,6 @@
     "left": "{{time}} باقی",
     "leaves": "تہہ شدہ پتے",
     "notes": "نوٹس",
-    "watchOnly": "صرف دیکھنے کے لیے",
     "missingHistory": "غائب تاریخ",
     "missingHistoryValue": "ہاں — سروس کے پاس DAA {{daa}} سے تاریخ ہے",
     "network": "نیٹ ورک",
@@ -2996,7 +3009,10 @@
     "no": "نہیں",
     "notReported": "اطلاع نہیں دی",
     "noEngineLog": "(انجن لاگ نہیں دکھایا یا استعمال نہیں)",
-    "networkTest": "ٹیسٹ نیٹ ورک"
+    "networkTest": "ٹیسٹ نیٹ ورک",
+    "engineHolds": "انجن کے پاس",
+    "engineHoldsViewKey": "صرف دیکھنے کی کلید (خرچ کی کلید اسی ایپ میں رہتی ہے)",
+    "engineHoldsViewOnly": "صرف دیکھنے کی کلید (اس ڈیوائس پر خرچ کی کلید نہیں)"
   },
   "syncUnits": {
     "secs": "{{s}} سیکنڈ",

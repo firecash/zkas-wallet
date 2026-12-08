@@ -10,7 +10,7 @@
     "confs_one": "{{count}} conf",
     "confs_other": "{{count}} confs",
     "confNotSeen": "not seen on the network",
-    "confSending": "sending…"
+    "confSending": "confirming…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS received",
@@ -38,7 +38,10 @@
     "receivedToastHidden": "A payment arrived",
     "receivedNotifBodyHidden": "A payment arrived in your wallet.",
     "notesManage_one": "{{count}} note · manage",
-    "notesManage_other": "{{count}} notes · manage"
+    "notesManage_other": "{{count}} notes · manage",
+    "arrivingNotifTitle": "ZKAS arriving",
+    "arrivingNotifBody": "+{{amount}} ZKAS is on its way to your wallet.",
+    "arrivingToast": "{{amount}} ZKAS arriving"
   },
   "hostedNotice": {
     "browserWallet": "Browser wallet. <b><a>Get the app</a></b>."

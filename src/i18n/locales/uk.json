@@ -78,7 +78,8 @@
     "votesCount_other": "Голосування · {{count}}",
     "showEverything": "Показати все",
     "waitsForConnection": "Історія з'явиться тут, коли гаманець знову під'єднається.",
-    "arrivingRowBehind": "У дорозі · {{amount}} ZKAS. З'явиться тут, коли гаманець наздожене мережу"
+    "arrivingRowBehind": "У дорозі · {{amount}} ZKAS. З'явиться тут, коли гаманець наздожене мережу",
+    "returned": "не пройшов · монети повернуто"
   },
   "send": {
     "scanAria": "Сканувати QR",
@@ -208,7 +209,14 @@
     "checkHistory": "Переглянути історію",
     "notTwice": "Двічі сплатити неможливо.",
     "waitOffline": "Для надсилання потрібне з'єднання.",
-    "viewOnlyCannot": "Це гаманець лише для перегляду: з цього пристрою він не може надсилати."
+    "viewOnlyCannot": "Це гаманець лише для перегляду: з цього пристрою він не може надсилати.",
+    "returnedTitle": "Платіж не пройшов",
+    "returnedBody": "Мережа так і не прийняла цей платіж. {{amount}} ZKAS повернулися у ваш гаманець.",
+    "phaseConfirming": "Підтверджується в мережі…",
+    "phaseConfirmed": "Підтверджено",
+    "settling": "{{amount}} ZKAS ще зараховуються, надіслати їх поки не можна.",
+    "settlingEta": "{{amount}} ZKAS ще зараховуються · можна надіслати через {{eta}}",
+    "maturingHintEta": "Зараз можна надіслати лише {{spendable}} ZKAS. {{maturing}} ZKAS ще зараховуються, їх можна буде надіслати через {{eta}}."
   },
   "sign": {
     "title": "Підписати повідомлення",
@@ -255,7 +263,9 @@
     "noLogs": "Журналів ще немає. Можливо, рушій не запущено.",
     "sumStalled": "зупинено",
     "sumUpToDate": "актуально",
-    "sumBehind": "відстає на {{lag}} · {{rate}}"
+    "sumBehind": "відстає на {{lag}} · {{rate}}",
+    "transportHidden": "… приховано рядків мережевого транспорту: {{n}}",
+    "showAllLines": "Показати всі рядки (приховано рядків транспорту: {{n}})"
   },
   "networkPrivacyCard": {
     "title": "Приватність мережі",
@@ -631,7 +641,7 @@
     "confs_one": "{{count}} підтв.",
     "confs_other": "{{count}} підтв.",
     "confNotSeen": "не видно в мережі",
-    "confSending": "надсилання…",
+    "confSending": "підтверджується…",
     "confs_few": "{{count}} підтв.",
     "confs_many": "{{count}} підтв."
   },
@@ -669,7 +679,10 @@
     "notesManage_many": "{{count}} монет · керувати",
     "notesManage_other": "{{count}} монети · керувати",
     "chatSetUp": "Вимкнено · налаштувати",
-    "chatUnreadAria": "Чат, нових: {{n}}"
+    "chatUnreadAria": "Чат, нових: {{n}}",
+    "arrivingNotifTitle": "ZKAS у дорозі",
+    "arrivingNotifBody": "+{{amount}} ZKAS уже в дорозі до вашого гаманця.",
+    "arrivingToast": "{{amount}} ZKAS у дорозі"
   },
   "hostedNotice": {
     "browserWallet": "Браузерний гаманець. <b><a>Встановити додаток</a></b>."
@@ -891,7 +904,8 @@
     "arrivingIncluded": "Включно з {{amount}} ZKAS у дорозі. Підтверджено, зараховується",
     "maturingEta": "<em>{{maturing}} дозріває</em> · можна витрачати через {{eta}} · {{spendable}} доступно зараз",
     "soFar": "наразі",
-    "asOf": "станом на {{time}}"
+    "asOf": "станом на {{time}}",
+    "changeReturningEta": "Повертається решта: {{amount}} ZKAS · доступно через {{eta}}"
   },
   "walletSwitcher": {
     "defaultLabel": "Гаманець 1",
@@ -3027,7 +3041,6 @@
     "left": "залишилось {{time}}",
     "leaves": "згорнуто листків",
     "notes": "ноти",
-    "watchOnly": "лише перегляд",
     "missingHistory": "немає історії",
     "missingHistoryValue": "так — сервіс має історію з DAA {{daa}}",
     "network": "мережа",
@@ -3048,7 +3061,10 @@
     "no": "ні",
     "notReported": "немає даних",
     "noEngineLog": "(журнал рушія не показано або не використовується)",
-    "networkTest": "Тестова мережа"
+    "networkTest": "Тестова мережа",
+    "engineHolds": "рушій зберігає",
+    "engineHoldsViewKey": "лише ключ перегляду (ключ витрачання лишається в цьому застосунку)",
+    "engineHoldsViewOnly": "лише ключ перегляду (на цьому пристрої немає ключа витрачання)"
   },
   "syncUnits": {
     "secs": "{{s}} с",

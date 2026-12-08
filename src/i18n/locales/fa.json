@@ -74,7 +74,8 @@
     "votesCount_other": "رأی‌گیری · {{count}}",
     "showEverything": "نمایش همه",
     "waitsForConnection": "وقتی کیف پول دوباره وصل شود، تاریخچه اینجا نمایش داده می‌شود.",
-    "arrivingRowBehind": "در راه · {{amount}} ZKAS. وقتی کیف پول به‌روز شد اینجا نمایش داده می‌شود"
+    "arrivingRowBehind": "در راه · {{amount}} ZKAS. وقتی کیف پول به‌روز شد اینجا نمایش داده می‌شود",
+    "returned": "انجام نشد · کوین‌ها برگشتند"
   },
   "send": {
     "scanAria": "اسکن QR",
@@ -204,7 +205,14 @@
     "checkHistory": "بررسی تاریخچه",
     "notTwice": "دو بار پرداخت نمی‌شود.",
     "waitOffline": "ارسال به اتصال نیاز دارد.",
-    "viewOnlyCannot": "این کیف پول فقط‌مشاهده است: از این دستگاه نمی‌تواند ارسال کند."
+    "viewOnlyCannot": "این کیف پول فقط‌مشاهده است: از این دستگاه نمی‌تواند ارسال کند.",
+    "returnedTitle": "پرداخت انجام نشد",
+    "returnedBody": "شبکه هرگز این پرداخت را نپذیرفت. {{amount}} ZKAS به کیف پول شما برگشت.",
+    "phaseConfirming": "در حال تأیید در شبکه…",
+    "phaseConfirmed": "تأیید شد",
+    "settling": "{{amount}} ZKAS هنوز در حال تسویه است و فعلاً قابل ارسال نیست.",
+    "settlingEta": "{{amount}} ZKAS هنوز در حال تسویه است · قابل ارسال تا {{eta}} دیگر",
+    "maturingHintEta": "اکنون فقط {{spendable}} ZKAS قابل ارسال است. {{maturing}} ZKAS هنوز در حال تسویه است و تا {{eta}} دیگر قابل ارسال می‌شود."
   },
   "sign": {
     "title": "امضای پیام",
@@ -251,7 +259,9 @@
     "noLogs": "هنوز گزارشی نیست. ممکن است موتور در حال اجرا نباشد.",
     "sumStalled": "متوقف",
     "sumUpToDate": "به‌روز",
-    "sumBehind": "{{lag}} عقب · {{rate}}"
+    "sumBehind": "{{lag}} عقب · {{rate}}",
+    "transportHidden": "… {{n}} خط انتقال شبکه پنهان شد",
+    "showAllLines": "نمایش همه خطوط ({{n}} خط انتقال پنهان است)"
   },
   "networkPrivacyCard": {
     "title": "حریم خصوصی شبکه",
@@ -706,7 +716,7 @@
     "confs_one": "{{count}} تأیید",
     "confs_other": "{{count}} تأیید",
     "confNotSeen": "در شبکه دیده نشده",
-    "confSending": "در حال ارسال…"
+    "confSending": "در حال تأیید…"
   },
   "app": {
     "receivedNotifTitle": "ZKAS دریافت شد",
@@ -742,7 +752,10 @@
     "notesManage_many": "{{count}} سکه · مدیریت",
     "notesManage_other": "{{count}} سکه · مدیریت",
     "chatSetUp": "خاموش · راه‌اندازی",
-    "chatUnreadAria": "گفتگو، {{n}} تازه"
+    "chatUnreadAria": "گفتگو، {{n}} تازه",
+    "arrivingNotifTitle": "ZKAS در راه است",
+    "arrivingNotifBody": "+{{amount}} ZKAS در راه کیف پول شماست.",
+    "arrivingToast": "{{amount}} ZKAS در راه است"
   },
   "hostedNotice": {
     "browserWallet": "کیف پول مرورگر. <b><a>برنامه را دریافت کنید</a></b>."
@@ -915,7 +928,8 @@
     "arrivingIncluded": "شامل {{amount}} ZKAS در راه. تأییدشده، در حال نشستن در کیف پول شما",
     "maturingEta": "<em>{{maturing}} در حال بلوغ</em> · قابل خرج تا {{eta}} · {{spendable}} آماده",
     "soFar": "تاکنون",
-    "asOf": "تا {{time}}"
+    "asOf": "تا {{time}}",
+    "changeReturningEta": "باقی‌مانده در حال برگشت: {{amount}} ZKAS · قابل خرج تا {{eta}} دیگر"
   },
   "addAccountWallet": {
     "noPhrase": "این کیف پول عبارت بازیابی ندارد، بنابراین نمی‌توان حسابی از آن ساخت. از «افزودن کیف پول جداگانه» استفاده کنید: عبارت بازیابی خودش را می‌گیرد که باید از آن پشتیبان بگیرید.",
@@ -2975,7 +2989,6 @@
     "left": "{{time}} مانده",
     "leaves": "برگ‌های تاشده",
     "notes": "یادداشت‌ها",
-    "watchOnly": "فقط مشاهده",
     "missingHistory": "تاریخچهٔ ناقص",
     "missingHistoryValue": "بله — سرویس تاریخچه را از DAA {{daa}} دارد",
     "network": "شبکه",
@@ -2996,7 +3009,10 @@
     "no": "خیر",
     "notReported": "گزارش نشده",
     "noEngineLog": "(گزارش موتور نمایش داده نشده یا استفاده نمی‌شود)",
-    "networkTest": "شبکهٔ آزمایشی"
+    "networkTest": "شبکهٔ آزمایشی",
+    "engineHolds": "موتور نگه می‌دارد",
+    "engineHoldsViewKey": "فقط کلید مشاهده (کلید خرج در همین برنامه می‌ماند)",
+    "engineHoldsViewOnly": "فقط کلید مشاهده (روی این دستگاه کلید خرج نیست)"
   },
   "syncUnits": {
     "secs": "{{s}} ثانیه",

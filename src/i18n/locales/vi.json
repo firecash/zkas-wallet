@@ -73,7 +73,8 @@
     "votesCount_other": "Bỏ phiếu · {{count}}",
     "showEverything": "Hiện tất cả",
     "waitsForConnection": "Lịch sử sẽ hiện ở đây khi ví kết nối lại.",
-    "arrivingRowBehind": "Đang đến · {{amount}} ZKAS. Sẽ hiện ở đây khi ví bắt kịp"
+    "arrivingRowBehind": "Đang đến · {{amount}} ZKAS. Sẽ hiện ở đây khi ví bắt kịp",
+    "returned": "không thành công · coin đã trả lại"
   },
   "send": {
     "scanAria": "Quét mã QR",
@@ -203,7 +204,14 @@
     "checkHistory": "Xem Lịch sử",
     "notTwice": "Không thể bị trả hai lần.",
     "waitOffline": "Cần có kết nối để gửi.",
-    "viewOnlyCannot": "Đây là ví chỉ xem: không thể gửi từ thiết bị này."
+    "viewOnlyCannot": "Đây là ví chỉ xem: không thể gửi từ thiết bị này.",
+    "returnedTitle": "Thanh toán không thành công",
+    "returnedBody": "Mạng chưa bao giờ nhận thanh toán này. {{amount}} ZKAS đã trở lại ví của bạn.",
+    "phaseConfirming": "Đang xác nhận trên mạng…",
+    "phaseConfirmed": "Đã xác nhận",
+    "settling": "{{amount}} ZKAS vẫn đang được xử lý và chưa thể gửi.",
+    "settlingEta": "{{amount}} ZKAS vẫn đang được xử lý · có thể gửi sau {{eta}}",
+    "maturingHintEta": "Hiện chỉ có thể gửi {{spendable}} ZKAS. {{maturing}} ZKAS vẫn đang được xử lý và có thể gửi sau {{eta}}."
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -240,7 +248,9 @@
     "noLogs": "Chưa có nhật ký. Engine có thể chưa chạy.",
     "sumStalled": "đứng yên",
     "sumUpToDate": "đã cập nhật",
-    "sumBehind": "chậm {{lag}} · {{rate}}"
+    "sumBehind": "chậm {{lag}} · {{rate}}",
+    "transportHidden": "… đã ẩn {{n}} dòng truyền tải mạng",
+    "showAllLines": "Hiện tất cả các dòng (đã ẩn {{n}} dòng truyền tải)"
   },
   "networkPrivacyCard": {
     "title": "Quyền riêng tư mạng",
@@ -662,7 +672,7 @@
     "confs_one": "{{count}} xác nhận",
     "confs_other": "{{count}} xác nhận",
     "confNotSeen": "chưa thấy trên mạng",
-    "confSending": "đang gửi…"
+    "confSending": "đang xác nhận…"
   },
   "app": {
     "receivedNotifTitle": "Đã nhận ZKAS",
@@ -698,7 +708,10 @@
     "notesManage_many": "{{count}} đồng · quản lý",
     "notesManage_other": "{{count}} đồng · quản lý",
     "chatSetUp": "Tắt · thiết lập",
-    "chatUnreadAria": "Trò chuyện, {{n}} tin mới"
+    "chatUnreadAria": "Trò chuyện, {{n}} tin mới",
+    "arrivingNotifTitle": "ZKAS đang đến",
+    "arrivingNotifBody": "+{{amount}} ZKAS đang trên đường đến ví của bạn.",
+    "arrivingToast": "{{amount}} ZKAS đang đến"
   },
   "hostedNotice": {
     "browserWallet": "Ví trình duyệt. <b><a>Tải ứng dụng</a></b>."
@@ -906,7 +919,8 @@
     "arrivingIncluded": "Gồm {{amount}} ZKAS đang đến. Đã xác nhận, đang vào ví",
     "maturingEta": "<em>{{maturing}} đang chín</em> · chi tiêu được sau {{eta}} · {{spendable}} sẵn sàng",
     "soFar": "đến nay",
-    "asOf": "tính đến {{time}}"
+    "asOf": "tính đến {{time}}",
+    "changeReturningEta": "Tiền thối đang trở về: {{amount}} ZKAS · dùng được sau {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "Ví này không có cụm từ khôi phục, nên không thể tạo tài khoản từ nó. Dùng “Thêm ví riêng”: ví đó có cụm từ khôi phục riêng, và bạn phải sao lưu nó.",
@@ -2964,7 +2978,6 @@
     "left": "còn {{time}}",
     "leaves": "lá đã gộp",
     "notes": "ghi chú",
-    "watchOnly": "chỉ xem",
     "missingHistory": "thiếu lịch sử",
     "missingHistoryValue": "có — dịch vụ có lịch sử từ DAA {{daa}}",
     "network": "mạng",
@@ -2985,7 +2998,10 @@
     "no": "không",
     "notReported": "chưa báo",
     "noEngineLog": "(nhật ký động cơ không hiển thị hoặc không dùng)",
-    "networkTest": "Mạng thử nghiệm"
+    "networkTest": "Mạng thử nghiệm",
+    "engineHolds": "engine giữ",
+    "engineHoldsViewKey": "chỉ khóa xem (khóa chi tiêu vẫn ở trong ứng dụng này)",
+    "engineHoldsViewOnly": "chỉ khóa xem (không có khóa chi tiêu trên thiết bị này)"
   },
   "syncUnits": {
     "secs": "{{s}} giây",

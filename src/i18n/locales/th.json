@@ -73,7 +73,8 @@
     "votesCount_other": "การลงคะแนน · {{count}}",
     "showEverything": "แสดงทั้งหมด",
     "waitsForConnection": "ประวัติจะแสดงที่นี่เมื่อกระเป๋าเชื่อมต่ออีกครั้ง",
-    "arrivingRowBehind": "กำลังเข้า · {{amount}} ZKAS จะแสดงที่นี่เมื่อกระเป๋าเงินตามทัน"
+    "arrivingRowBehind": "กำลังเข้า · {{amount}} ZKAS จะแสดงที่นี่เมื่อกระเป๋าเงินตามทัน",
+    "returned": "ไม่สำเร็จ · เหรียญกลับมาแล้ว"
   },
   "send": {
     "scanAria": "สแกน QR",
@@ -203,7 +204,14 @@
     "checkHistory": "ดูประวัติ",
     "notTwice": "จะไม่ถูกจ่ายซ้ำ",
     "waitOffline": "การส่งต้องมีการเชื่อมต่อ",
-    "viewOnlyCannot": "นี่คือกระเป๋าแบบดูอย่างเดียว: ส่งจากอุปกรณ์นี้ไม่ได้"
+    "viewOnlyCannot": "นี่คือกระเป๋าแบบดูอย่างเดียว: ส่งจากอุปกรณ์นี้ไม่ได้",
+    "returnedTitle": "การชำระเงินไม่สำเร็จ",
+    "returnedBody": "เครือข่ายไม่เคยรับการชำระเงินนี้ {{amount}} ZKAS กลับเข้ากระเป๋าของคุณแล้ว",
+    "phaseConfirming": "กำลังยืนยันบนเครือข่าย…",
+    "phaseConfirmed": "ยืนยันแล้ว",
+    "settling": "{{amount}} ZKAS ยังอยู่ระหว่างการชำระและยังส่งไม่ได้",
+    "settlingEta": "{{amount}} ZKAS ยังอยู่ระหว่างการชำระ · ส่งได้ใน {{eta}}",
+    "maturingHintEta": "ตอนนี้ส่งได้เพียง {{spendable}} ZKAS อีก {{maturing}} ZKAS ยังอยู่ระหว่างการชำระและจะส่งได้ใน {{eta}}"
   },
   "sign": {
     "title": "ลงนามข้อความ",
@@ -250,7 +258,9 @@
     "noLogs": "ยังไม่มีบันทึก เอนจินอาจไม่ได้ทำงาน",
     "sumStalled": "หยุดชะงัก",
     "sumUpToDate": "เป็นปัจจุบัน",
-    "sumBehind": "ตามหลัง {{lag}} · {{rate}}"
+    "sumBehind": "ตามหลัง {{lag}} · {{rate}}",
+    "transportHidden": "… ซ่อนบรรทัดการรับส่งเครือข่าย {{n}} บรรทัด",
+    "showAllLines": "แสดงทุกบรรทัด (ซ่อนบรรทัดการรับส่ง {{n}} บรรทัด)"
   },
   "networkPrivacyCard": {
     "title": "ความเป็นส่วนตัวเครือข่าย",
@@ -671,7 +681,7 @@
     "confs_one": "{{count}} การยืนยัน",
     "confs_other": "{{count}} การยืนยัน",
     "confNotSeen": "ไม่พบบนเครือข่าย",
-    "confSending": "กำลังส่ง…"
+    "confSending": "กำลังยืนยัน…"
   },
   "app": {
     "receivedNotifTitle": "ได้รับ ZKAS แล้ว",
@@ -707,7 +717,10 @@
     "notesManage_many": "{{count}} เหรียญ · จัดการ",
     "notesManage_other": "{{count}} เหรียญ · จัดการ",
     "chatSetUp": "ปิด · ตั้งค่า",
-    "chatUnreadAria": "แชท ใหม่ {{n}}"
+    "chatUnreadAria": "แชท ใหม่ {{n}}",
+    "arrivingNotifTitle": "ZKAS กำลังมา",
+    "arrivingNotifBody": "+{{amount}} ZKAS กำลังเข้ากระเป๋าของคุณ",
+    "arrivingToast": "{{amount}} ZKAS กำลังมา"
   },
   "hostedNotice": {
     "browserWallet": "กระเป๋าเว็บ <b><a>ดาวน์โหลดแอป</a></b>"
@@ -914,7 +927,8 @@
     "arrivingIncluded": "รวม {{amount}} ZKAS ที่กำลังเข้า ยืนยันแล้ว กำลังเข้าสู่กระเป๋า",
     "maturingEta": "<em>{{maturing}} กำลังพร้อม</em> · ใช้ได้ในอีก {{eta}} · {{spendable}} พร้อมแล้ว",
     "soFar": "จนถึงตอนนี้",
-    "asOf": "ณ {{time}}"
+    "asOf": "ณ {{time}}",
+    "changeReturningEta": "เงินทอนกำลังกลับมา: {{amount}} ZKAS · ใช้ได้ใน {{eta}}"
   },
   "addAccountWallet": {
     "noPhrase": "กระเป๋านี้ไม่มีวลีกู้คืน จึงสร้างบัญชีจากกระเป๋านี้ไม่ได้ ใช้ “เพิ่มกระเป๋าแยก”: จะได้วลีกู้คืนของตัวเอง ซึ่งคุณต้องสำรองไว้",
@@ -2964,7 +2978,6 @@
     "left": "เหลือ {{time}}",
     "leaves": "ใบที่รวมแล้ว",
     "notes": "โน้ต",
-    "watchOnly": "ดูอย่างเดียว",
     "missingHistory": "ประวัติที่ขาดหาย",
     "missingHistoryValue": "ใช่ — บริการมีประวัติตั้งแต่ DAA {{daa}}",
     "network": "เครือข่าย",
@@ -2985,7 +2998,10 @@
     "no": "ไม่",
     "notReported": "ไม่ได้รายงาน",
     "noEngineLog": "(ไม่ได้แสดงหรือไม่ได้ใช้บันทึกของเอนจิน)",
-    "networkTest": "เครือข่ายทดสอบ"
+    "networkTest": "เครือข่ายทดสอบ",
+    "engineHolds": "เอนจินถือ",
+    "engineHoldsViewKey": "เฉพาะคีย์สำหรับดู (คีย์สำหรับใช้จ่ายอยู่ในแอปนี้)",
+    "engineHoldsViewOnly": "เฉพาะคีย์สำหรับดู (ไม่มีคีย์สำหรับใช้จ่ายบนอุปกรณ์นี้)"
   },
   "syncUnits": {
     "secs": "{{s}} วินาที",
