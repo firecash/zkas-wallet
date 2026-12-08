@@ -7,7 +7,7 @@ const PORT = +(process.argv[2] || 8810);
 let S = null;
 const FVK2ADDR = new Map(); const SECRETS = new Set();
 const WALLETS = new Map(); // token -> {address, birthday, fvk}
-const LOG = [];
+const LOG = []; let FAILWATCH = false;
 const TIP = 10792073;
 async function signer() { if (S) return S; S = await import(path.join(__dirname, "firecash_signer.js")); await S.default({ module_or_path: fs.readFileSync(path.join(__dirname, "firecash_signer_bg.wasm")) }); return S; }
 async function learn(secret) {
@@ -33,12 +33,14 @@ http.createServer((req, res) => {
     let j = {}; try { j = body ? JSON.parse(body) : {}; } catch (e) {}
     if (u.pathname === "/__secret") { const n = await learn(j.secret || ""); return J({ n, known: FVK2ADDR.size }); }
     if (u.pathname === "/__state") return J({ wallets: [...WALLETS.entries()].map(([t, w]) => ({ t: t.slice(0, 8), address: w.address, birthday: w.birthday })), known: FVK2ADDR.size });
+    if (u.pathname === "/__failwatch") { FAILWATCH = !!j.on; return J({ failwatch: FAILWATCH }); }
     if (u.pathname === "/__log") return J(LOG.splice(0));
     const p = u.pathname.replace(/^\/daemon/, "");
     LOG.push([Date.now(), req.method, p, token.slice(0, 8)]);
     if (p === "/health") return J({ ok: true });
     if (p === "/api/status") return J(status(token));
     if (p === "/api/wallet/watch") {
+      if (FAILWATCH) { await new Promise((r) => setTimeout(r, 3000)); return J({ error: "mock: service unavailable" }, 503); }
       const fvk = (j.fvk_hex || "").toLowerCase(); let addr = FVK2ADDR.get(fvk);
       for (let i = 0; !addr && i < 40; i++) { await new Promise((r) => setTimeout(r, 250)); addr = FVK2ADDR.get(fvk); }
       if (!addr) { LOG.push([Date.now(), "UNKNOWN-FVK", fvk.slice(0, 16)]); return J({ error: "mock: unknown viewing key (harness did not post its secret)" }, 500); }

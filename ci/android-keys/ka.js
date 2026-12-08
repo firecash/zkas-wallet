@@ -4,7 +4,7 @@
 const { execSync } = require("child_process"); const fs = require("fs"); const path = require("path");
 const ADB = "/root/zkas/android-sdk/platform-tools/adb -s emulator-5596";
 const MOCK = "http://127.0.0.1:8810";
-const APKS = { rc32: process.env.RC32 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc32-android.apk", rc33: process.env.RC33 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc33-android.apk", b2: process.env.B2 || "/root/zkas/rc34core/old-b2.apk", b3: process.env.B3 || "/root/zkas/keyaudit/apk/b3.apk", fix: process.env.FIXAPK || "/root/zkas/keyaudit/apk/fix.apk", rv: process.env.RVAPK || "/root/zkas/keyaudit/apk/review.apk" };
+const APKS = { rc32: process.env.RC32 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc32-android.apk", rc33: process.env.RC33 || "/root/zkas/keyaudit/apk/ZKas-Wallet-1.0.52-rc33-android.apk", b2: process.env.B2 || "/root/zkas/rc34core/old-b2.apk", b3: process.env.B3 || "/root/zkas/keyaudit/apk/b3.apk", fix: process.env.FIXAPK || "/root/zkas/keyaudit/apk/fix.apk", rv: process.env.RVAPK || "/root/zkas/keyaudit/apk/review.apk", b4: process.env.B4 || "/root/zkas/keyaudit/apk/b4.apk", b5: process.env.B5 || "/root/zkas/keyaudit/apk/b5.apk" };
 const OUT = process.env.OUT || (process.env.KA_DIR || "/root/zkas/keyaudit") + "/out/" + (process.env.TAG || "x"); fs.mkdirSync(OUT, { recursive: true });
 const sh = (c) => execSync(`${ADB} ${c}`, { encoding: "utf8", maxBuffer: 64 << 20 }).trim();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -153,6 +153,33 @@ async function step(s) {
   // kill:MS          start the app and kill it MS ms later (a start-up heal cut short)
   // expect:distinct  every wallet's registry address is the one the service holds for its token,
   //                  no two wallets share one, and a view-only wallet holds no key
+  // ---- key-origin matrix + leveldb survival (December 2026) -----------------------------------
+  // genhex:N        a fresh throwaway 64-hex key N (never printed)
+  // importFirst:N   onboarding: I already have a wallet -> Recovery phrase -> secret N (phrase or hex)
+  // ldb:N[/label]   pull the app's localStorage leveldb and count where secret N (and the sealed
+  //                 entries ever filed for it) still sits: per file, raw bytes only (counts, never values)
+  if (cmd === "genhex") { const b = globalThis.crypto.getRandomValues(new Uint8Array(32)); GEN[arg] = Buffer.from(b).toString("hex"); await postSecret(GEN[arg]); return; }
+  if (cmd === "importFirst") {
+    feeder(); let ok = await clickText(["I already have a wallet"], 20000); await wait(1200);
+    ok = ok && (await clickText(["Recovery phrase"])); await wait(1200);
+    await ev((v) => { const ta = [...document.querySelectorAll("textarea")].find((e) => e.getClientRects().length > 0); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; set.call(ta, v); ta.dispatchEvent(new Event("input", { bubbles: true })); }, GEN[arg]);
+    await wait(800); ok = ok && (await clickText(["Restore"]));
+    const h2 = await home(90000); cap("importFirst"); rec("import first wallet " + arg + ": home reached", ok && h2); return;
+  }
+  if (cmd === "ldb") {
+    const [n, label] = arg.split("/"); const dir = `${OUT}/ldb-${label || n}-${Date.now()}`; fs.mkdirSync(dir, { recursive: true });
+    execSync(`${ADB} exec-out "tar -C '/data/data/com.firecash.wallet/app_webview/Default/Local Storage' -cf - leveldb" > ${dir}/l.tar && tar -C ${dir} -xf ${dir}/l.tar && rm ${dir}/l.tar`);
+    const needle = Buffer.from(GEN[n] || "", "latin1"); const files = fs.readdirSync(`${dir}/leveldb`); const hits = {};
+    for (const f of files) { const b = fs.readFileSync(`${dir}/leveldb/${f}`); let c = 0, i = -1; while (needle.length && (i = b.indexOf(needle, i + 1)) >= 0) c++; hits[f] = { size: b.length, hits: c }; }
+    const total = Object.values(hits).reduce((a, h) => a + h.hits, 0);
+    console.log("STEP LDB", label || n, JSON.stringify({ total, hits, dir }));
+    fs.writeFileSync(`${dir}/which`, n); RES.push({ name: "ldb " + (label || n), ok: true, d: { total, hits } }); return;
+  }
+  // svcfail:1|0     the wallet service fails every /watch (1) or answers again (0)
+  if (cmd === "svcfail") { await fetch(MOCK + "/__failwatch", { method: "POST", body: JSON.stringify({ on: arg === "1" }) }); return; }
+  // churn:MB      write (and then remove) MB of junk localStorage values: months of status-cache writes in
+  //                a minute, to see when LevelDB compacts an overwritten value away
+  if (cmd === "churn") { const n = Math.round((+arg || 1) * 32); const tag = Date.now().toString(36); for (let i = 0; i < n; i++) { await ev((k) => { localStorage.setItem(k, k.padEnd(32768, "x")); }, `__churn_${tag}_${i}`); await wait(1500); } await wait(8000); await ev((t) => { for (const k of Object.keys(localStorage)) if (k.startsWith("__churn_" + t)) localStorage.removeItem(k); }, tag); await wait(8000); return; }
   if (cmd === "gen") { const sg = await signer(); const w = sg.new_wallet_mnemonic("mainnet"); GEN[arg] = w.mnemonic; await postSecret(w.mnemonic); return; }
   if (cmd === "restorePhrase" || cmd === "watchonly") {
     feeder(); await ev(() => { location.hash = "#/"; }); await wait(1000); await ev(() => document.querySelector(".walletbar")?.click()); await wait(1200);
