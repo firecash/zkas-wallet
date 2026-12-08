@@ -2197,7 +2197,17 @@
     "pause": "Pausar",
     "resume": "Retomar",
     "empty": "Nada registrado ainda.",
-    "offNote": "O registro de diagnóstico está desligado."
+    "offNote": "O registro de diagnóstico está desligado.",
+    "state": {
+      "no_wallet": "sem carteira",
+      "loading": "abrindo",
+      "node_down": "nó fora do ar",
+      "syncing": "atualizando",
+      "stalled": "parado",
+      "warming": "preparando para gastar",
+      "synced": "em dia",
+      "unreachable": "serviço inacessível"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Atualizar o software de mineração",

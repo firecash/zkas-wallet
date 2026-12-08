@@ -2180,7 +2180,17 @@
     "pause": "暫停",
     "resume": "繼續",
     "empty": "尚無記錄。",
-    "offNote": "診斷日誌已關閉。"
+    "offNote": "診斷日誌已關閉。",
+    "state": {
+      "no_wallet": "沒有錢包",
+      "loading": "正在開啟",
+      "node_down": "節點無法使用",
+      "syncing": "正在追趕",
+      "stalled": "停滯",
+      "warming": "準備支出",
+      "synced": "已是最新",
+      "unreachable": "服務無法連線"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "更新挖礦軟體",

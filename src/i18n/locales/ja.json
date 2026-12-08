@@ -2180,7 +2180,17 @@
     "pause": "一時停止",
     "resume": "再開",
     "empty": "まだ記録はありません。",
-    "offNote": "診断ログはオフです。"
+    "offNote": "診断ログはオフです。",
+    "state": {
+      "no_wallet": "ウォレットなし",
+      "loading": "開いています",
+      "node_down": "ノード停止",
+      "syncing": "追いつき中",
+      "stalled": "停止中",
+      "warming": "支出の準備中",
+      "synced": "最新",
+      "unreachable": "サービスに接続不可"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "マイニングソフトを更新",

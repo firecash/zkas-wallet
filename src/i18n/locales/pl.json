@@ -2213,7 +2213,17 @@
     "pause": "Wstrzymaj",
     "resume": "Wznów",
     "empty": "Jeszcze nic nie zapisano.",
-    "offNote": "Logi diagnostyczne są wyłączone."
+    "offNote": "Logi diagnostyczne są wyłączone.",
+    "state": {
+      "no_wallet": "brak portfela",
+      "loading": "otwieranie",
+      "node_down": "węzeł nie działa",
+      "syncing": "nadrabianie",
+      "stalled": "wstrzymane",
+      "warming": "przygotowanie do wydawania",
+      "synced": "aktualny",
+      "unreachable": "usługa niedostępna"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Zaktualizuj oprogramowanie do kopania",

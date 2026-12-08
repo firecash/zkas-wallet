@@ -2197,7 +2197,17 @@
     "pause": "Pausa",
     "resume": "Riprendi",
     "empty": "Ancora nulla registrato.",
-    "offNote": "Il registro diagnostico è disattivato."
+    "offNote": "Il registro diagnostico è disattivato.",
+    "state": {
+      "no_wallet": "nessun portafoglio",
+      "loading": "apertura",
+      "node_down": "nodo non attivo",
+      "syncing": "in recupero",
+      "stalled": "fermo",
+      "warming": "si prepara a spendere",
+      "synced": "aggiornato",
+      "unreachable": "servizio irraggiungibile"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Aggiorna il software di mining",

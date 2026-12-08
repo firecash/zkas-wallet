@@ -2180,7 +2180,17 @@
     "pause": "Tạm dừng",
     "resume": "Tiếp tục",
     "empty": "Chưa ghi lại gì.",
-    "offNote": "Nhật ký chẩn đoán đang tắt."
+    "offNote": "Nhật ký chẩn đoán đang tắt.",
+    "state": {
+      "no_wallet": "chưa có ví",
+      "loading": "đang mở",
+      "node_down": "nút ngừng",
+      "syncing": "đang bắt kịp",
+      "stalled": "đứng yên",
+      "warming": "chuẩn bị chi tiêu",
+      "synced": "đã cập nhật",
+      "unreachable": "không tới được dịch vụ"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Cập nhật phần mềm đào",

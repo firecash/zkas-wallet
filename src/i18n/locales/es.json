@@ -2197,7 +2197,17 @@
     "pause": "Pausar",
     "resume": "Reanudar",
     "empty": "Aún no hay nada registrado.",
-    "offNote": "El registro de diagnóstico está desactivado."
+    "offNote": "El registro de diagnóstico está desactivado.",
+    "state": {
+      "no_wallet": "sin billetera",
+      "loading": "abriendo",
+      "node_down": "nodo caído",
+      "syncing": "poniéndose al día",
+      "stalled": "detenido",
+      "warming": "preparándose para gastar",
+      "synced": "al día",
+      "unreachable": "servicio inalcanzable"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Actualizar el software de minería",

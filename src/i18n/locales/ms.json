@@ -2180,7 +2180,17 @@
     "pause": "Jeda",
     "resume": "Sambung",
     "empty": "Belum ada apa-apa direkodkan.",
-    "offNote": "Log diagnostik dimatikan."
+    "offNote": "Log diagnostik dimatikan.",
+    "state": {
+      "no_wallet": "tiada dompet",
+      "loading": "membuka",
+      "node_down": "nod mati",
+      "syncing": "mengejar",
+      "stalled": "tersekat",
+      "warming": "bersedia untuk berbelanja",
+      "synced": "terkini",
+      "unreachable": "perkhidmatan tidak dapat dicapai"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Kemas kini perisian perlombongan",

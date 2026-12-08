@@ -2181,7 +2181,17 @@
     "pause": "Duraklat",
     "resume": "Sürdür",
     "empty": "Henüz kaydedilen bir şey yok.",
-    "offNote": "Tanılama kaydı kapalı."
+    "offNote": "Tanılama kaydı kapalı.",
+    "state": {
+      "no_wallet": "cüzdan yok",
+      "loading": "açılıyor",
+      "node_down": "düğüm kapalı",
+      "syncing": "yetişiyor",
+      "stalled": "takıldı",
+      "warming": "harcamaya hazırlanıyor",
+      "synced": "güncel",
+      "unreachable": "hizmete ulaşılamıyor"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Madencilik yazılımını güncelle",

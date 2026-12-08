@@ -2180,7 +2180,17 @@
     "pause": "暂停",
     "resume": "继续",
     "empty": "尚无记录。",
-    "offNote": "诊断日志已关闭。"
+    "offNote": "诊断日志已关闭。",
+    "state": {
+      "no_wallet": "没有钱包",
+      "loading": "正在打开",
+      "node_down": "节点不可用",
+      "syncing": "正在追赶",
+      "stalled": "停滞",
+      "warming": "准备支出",
+      "synced": "已是最新",
+      "unreachable": "服务无法连接"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "更新挖矿软件",

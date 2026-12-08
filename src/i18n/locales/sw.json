@@ -2181,7 +2181,17 @@
     "pause": "Sitisha",
     "resume": "Endelea",
     "empty": "Bado hakuna kilichorekodiwa.",
-    "offNote": "Kumbukumbu za uchunguzi zimezimwa."
+    "offNote": "Kumbukumbu za uchunguzi zimezimwa.",
+    "state": {
+      "no_wallet": "hakuna pochi",
+      "loading": "inafungua",
+      "node_down": "nodi haipo hewani",
+      "syncing": "inafuatilia",
+      "stalled": "imekwama",
+      "warming": "inajiandaa kutumia",
+      "synced": "imesasishwa",
+      "unreachable": "huduma haifikiki"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Sasisha programu ya uchimbaji",

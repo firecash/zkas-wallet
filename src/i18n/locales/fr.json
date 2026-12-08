@@ -2197,7 +2197,17 @@
     "pause": "Pause",
     "resume": "Reprendre",
     "empty": "Rien d'enregistré pour l'instant.",
-    "offNote": "Le journal de diagnostic est désactivé."
+    "offNote": "Le journal de diagnostic est désactivé.",
+    "state": {
+      "no_wallet": "pas de portefeuille",
+      "loading": "ouverture",
+      "node_down": "nœud hors service",
+      "syncing": "rattrapage",
+      "stalled": "bloqué",
+      "warming": "prépare les dépenses",
+      "synced": "à jour",
+      "unreachable": "service injoignable"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Mettre à jour le logiciel de minage",

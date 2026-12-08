@@ -160,7 +160,7 @@ export function Diagnostics() {
         <h3 style={{ margin: 0 }}>{t("diagnostics.summary")}</h3>
         <table className="mono small" style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
-            <Row k={t("diagnostics.syncState")} v={summary.sync.state ?? "—"} />
+            <Row k={t("diagnostics.syncState")} v={summary.sync.state ? t(`diagnostics.state.${summary.sync.state}`, { defaultValue: summary.sync.state }) : "—"} />
             <Row k={t("diagnostics.syncSpeed")} v={summary.sync.bps !== undefined ? t("diagnostics.bps", { now: summary.sync.bps, avg: summary.sync.avgBps ?? "—" }) : "—"} />
             <Row k={t("diagnostics.behind")} v={summary.sync.behind !== undefined ? t("diagnostics.behindValue", { behind: summary.sync.behind, lag: summary.sync.lag ?? "—", margin: SETTLE_MARGIN }) : "—"} />
             <Row k={t("diagnostics.timeToSynced")} v={fmtMs(summary.sync.timeToSyncedMs)} />
@@ -174,7 +174,8 @@ export function Diagnostics() {
         {summary.screens.length > 0 && (
           <>
             <h4 style={{ margin: "8px 0 0" }}>{t("diagnostics.slowestScreens")}</h4>
-            <table className="mono small" style={{ width: "100%", borderCollapse: "collapse" }}>
+            {/* Screen ids, endpoints, categories and events are log data, the same in every language. */}
+            <table className="mono small" translate="no" style={{ width: "100%", borderCollapse: "collapse" }}>
               <tbody>
                 {summary.screens.map((s) => <Row key={s.screen} k={s.screen} v={`p50 ${s.p50} ms · p95 ${s.p95} ms · max ${s.max} ms · n=${s.n}`} />)}
               </tbody>
@@ -184,7 +185,7 @@ export function Diagnostics() {
         {summary.endpoints.length > 0 && (
           <>
             <h4 style={{ margin: "8px 0 0" }}>{t("diagnostics.slowestRequests")}</h4>
-            <table className="mono small" style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className="mono small" translate="no" style={{ width: "100%", borderCollapse: "collapse" }}>
               <tbody>
                 {summary.endpoints.map((s) => <Row key={s.key} k={s.key} v={`p50 ${s.p50} ms · p95 ${s.p95} ms · n=${s.n}${s.errors ? ` · ${s.errors} err` : ""}`} />)}
               </tbody>
@@ -194,7 +195,7 @@ export function Diagnostics() {
         {summary.lastErrors.length > 0 && (
           <>
             <h4 style={{ margin: "8px 0 0" }}>{t("diagnostics.lastErrors")}</h4>
-            <ul className="mono small" style={{ margin: 0, paddingLeft: 18 }}>
+            <ul className="mono small" translate="no" style={{ margin: 0, paddingLeft: 18 }}>
               {summary.lastErrors.map((e, i) => <li key={i} style={{ wordBreak: "break-all" }}>{e.t.slice(11, 19)} {e.cat}.{e.ev} {e.msg ?? ""}</li>)}
             </ul>
           </>
@@ -206,7 +207,7 @@ export function Diagnostics() {
           <h3 style={{ margin: 0, flex: "1 1 auto" }}>{t("diagnostics.live")}</h3>
           <select data-diag="diag-filter-cat" value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t("diagnostics.filterCategory")}>
             <option value="all">{t("diagnostics.allCategories")}</option>
-            {cats.map((c) => <option key={c} value={c}>{c}</option>)}
+            {cats.map((c) => <option key={c} value={c} translate="no">{c}</option>)}
           </select>
           <select data-diag="diag-filter-level" value={sev} onChange={(e) => setSev(e.target.value)} aria-label={t("diagnostics.filterLevel")}>
             <option value="all">{t("diagnostics.allLevels")}</option>
@@ -216,7 +217,7 @@ export function Diagnostics() {
           <input data-diag="diag-filter-text" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("diagnostics.search")} style={{ minWidth: 0, flex: "1 1 120px" }} />
           <button className="btn ghost small" data-diag="diag-pause" onClick={() => setPaused((p) => !p)}>{paused ? t("diagnostics.resume") : t("diagnostics.pause")}</button>
         </div>
-        <div className="mono small diag-tail" style={{ maxHeight: 480, overflow: "auto", border: "1px solid var(--border)", borderRadius: 8, padding: 8 }}>
+        <div className="mono small diag-tail" translate="no" style={{ maxHeight: 480, overflow: "auto", border: "1px solid var(--border)", borderRadius: 8, padding: 8 }}>
           {shown.length === 0 && <div className="muted">{level === "off" ? t("diagnostics.offNote") : t("diagnostics.empty")}</div>}
           {shown.map((e) => (
             <div key={`${e.src}-${e.sid}-${e.seq}`} style={{ padding: "2px 0", borderBottom: "1px solid var(--border)", wordBreak: "break-all", color: e.lvl === "error" ? "var(--bad, #ff6b6b)" : e.lvl === "warn" ? "var(--warn, #f5b74e)" : undefined }}>

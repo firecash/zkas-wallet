@@ -2180,7 +2180,17 @@
     "pause": "Jeda",
     "resume": "Lanjutkan",
     "empty": "Belum ada yang dicatat.",
-    "offNote": "Log diagnostik mati."
+    "offNote": "Log diagnostik mati.",
+    "state": {
+      "no_wallet": "tidak ada dompet",
+      "loading": "membuka",
+      "node_down": "node mati",
+      "syncing": "mengejar",
+      "stalled": "macet",
+      "warming": "bersiap membelanjakan",
+      "synced": "terbaru",
+      "unreachable": "layanan tak terjangkau"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Perbarui perangkat lunak penambangan",

@@ -2180,7 +2180,17 @@
     "pause": "일시 중지",
     "resume": "다시 시작",
     "empty": "아직 기록이 없습니다.",
-    "offNote": "진단 로그가 꺼져 있습니다."
+    "offNote": "진단 로그가 꺼져 있습니다.",
+    "state": {
+      "no_wallet": "지갑 없음",
+      "loading": "여는 중",
+      "node_down": "노드 중단",
+      "syncing": "따라잡는 중",
+      "stalled": "멈춤",
+      "warming": "지출 준비 중",
+      "synced": "최신",
+      "unreachable": "서비스 연결 불가"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "채굴 소프트웨어 업데이트",

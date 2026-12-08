@@ -55,7 +55,17 @@
     "pause": "Pause",
     "resume": "Resume",
     "empty": "Nothing recorded yet.",
-    "offNote": "Diagnostic logging is off."
+    "offNote": "Diagnostic logging is off.",
+    "state": {
+      "no_wallet": "no wallet",
+      "loading": "opening",
+      "node_down": "node down",
+      "syncing": "catching up",
+      "stalled": "stalled",
+      "warming": "getting ready to spend",
+      "synced": "up to date",
+      "unreachable": "service unreachable"
+    }
   },
   "diagRow": {
     "service": "service",

@@ -2181,7 +2181,17 @@
     "pause": "Pause",
     "resume": "Fortsetzen",
     "empty": "Noch nichts aufgezeichnet.",
-    "offNote": "Das Diagnoseprotokoll ist aus."
+    "offNote": "Das Diagnoseprotokoll ist aus.",
+    "state": {
+      "no_wallet": "kein Wallet",
+      "loading": "öffnet",
+      "node_down": "Node ausgefallen",
+      "syncing": "holt auf",
+      "stalled": "angehalten",
+      "warming": "bereitet Ausgaben vor",
+      "synced": "aktuell",
+      "unreachable": "Dienst nicht erreichbar"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Mining-Software aktualisieren",

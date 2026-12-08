@@ -2181,7 +2181,17 @@
     "pause": "Pauzeren",
     "resume": "Hervatten",
     "empty": "Nog niets vastgelegd.",
-    "offNote": "Het diagnoselogboek staat uit."
+    "offNote": "Het diagnoselogboek staat uit.",
+    "state": {
+      "no_wallet": "geen wallet",
+      "loading": "openen",
+      "node_down": "node offline",
+      "syncing": "haalt in",
+      "stalled": "vastgelopen",
+      "warming": "maakt uitgeven klaar",
+      "synced": "bijgewerkt",
+      "unreachable": "dienst onbereikbaar"
+    }
   },
   "bridgeUpdateNotice": {
     "title": "Mining-software bijwerken",
