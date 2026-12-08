@@ -133,6 +133,16 @@ const VOTE_ERRORS: [string, () => string][] = [
   ["pool records do not lead to the poll's pool root", () => i18n.t("voteError.poolMismatch")],
   ["asked for a larger fee than this wallet signs for a vote", () => i18n.t("voteError.feeTooHigh")],
   ["seed_required", () => i18n.t("voteError.noKey")],
+  // A vote this wallet posts itself pays its fee from a settled coin that is not voting.
+  ["only settled coins that cover it still have to vote", () => i18n.t("voteError.feeCoinVoting")],
+  // The wallet the vote was for is not the one the engine has open (switched, or still loading).
+  ["is not the key of the wallet this token addresses", () => i18n.t("voteError.otherWallet")],
+  ["no wallet loaded for this token", () => i18n.t("voteError.walletOpening")],
+  ["this key is not tracked by the daemon yet", () => i18n.t("voteError.walletOpening")],
+  ["has not synced past the poll's snapshot yet", () => i18n.t("voteError.notSyncedPast")],
+  ["already preparing a payment or a ballot", () => i18n.t("voteError.busy")],
+  ["another payment from this wallet is still being prepared", () => i18n.t("voteError.busy")],
+  ["too many ballots are waiting for their signatures", () => i18n.t("voteError.busy")],
 ];
 
 /// What the desktop shell (src-tauri/src/lib.rs) answers, in English, said in the person's

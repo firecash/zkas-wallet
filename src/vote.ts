@@ -681,6 +681,69 @@ interface Held {
   odd_left_out?: string;
   /** Private polls: a ballot offered here carries an odd-sized note, whose weight can point at its owner. */
   exposes?: boolean;
+  /** Settled coins newer than the tree the groups are taken at: they vote nothing here and can
+   *  pay a vote transaction's fee without costing a vote (smallest first). Absent from a wallet
+   *  service that predates them and from this browser's engine. */
+  payers?: Coin[];
+  /** The smallest coin of the groups that covers `carrier_fee_sompi`. */
+  fee_coin?: Coin | null;
+  /** The most one vote transaction's fee can be, sompi. */
+  carrier_fee_sompi?: string;
+  /** Coins too new to vote here (a payment's change included), sompi, and how many. */
+  later_sompi?: string;
+  later_notes?: number;
+  /** Polls that take later anchors: about when the newest of those coins can vote, seconds. */
+  later_ready_secs?: number | null;
+  /** The DAA score of the tree the groups are taken at (the snapshot, or a later checkpoint). */
+  at_daa?: number;
+}
+
+/** A coin as the wallet service names it. */
+interface Coin {
+  position: number;
+  value_sompi: string;
+}
+
+/**
+ * Who pays for posting this wallet's ballots, decided before anything is proven.
+ *
+ * - `relay`: the vote service posts them (or nothing is posted from here: a private poll).
+ * - `ownCoins`: the poll does not keep voted coins, so a coin that has voted pays.
+ * - `payers`: settled coins that are not voting pay, one per part (`parts` of them now).
+ * - `setAside`: every settled coin is voting and the poll keeps voted coins unspent, so the
+ *   smallest one that covers the fee stays out of this vote and pays (one part per press).
+ * - `noFeeCoin`: nothing can pay without taking a vote back (one coin, or none covers the fee).
+ * - `unknown`: this browser's engine or an older wallet service; the posting step decides.
+ */
+export type FeePlan =
+  | { kind: "relay" }
+  | { kind: "ownCoins" }
+  | { kind: "payers"; parts: number }
+  | { kind: "setAside"; position: number; sompi: bigint }
+  | { kind: "noFeeCoin" }
+  | { kind: "unknown" };
+
+export function feePlanFor(
+  poll: PollInfo,
+  selfPost: boolean,
+  browser: boolean,
+  h: { groups: { positions: number[] }[]; payers?: Coin[]; fee_coin?: Coin | null; carrier_fee_sompi?: string },
+  reserved: number[],
+): FeePlan {
+  if (!selfPost || poll.roll) return { kind: "relay" };
+  if ((poll.hold ?? "none") === "none") return { kind: "ownCoins" };
+  if (browser || !Array.isArray(h.payers)) return { kind: "unknown" };
+  const kept = new Set(reserved);
+  const fee = BigInt(h.carrier_fee_sompi ?? "0");
+  const usable = h.payers.filter((c) => !kept.has(c.position) && BigInt(c.value_sompi) >= fee);
+  if (usable.length) return { kind: "payers", parts: usable.length };
+  const coin = h.fee_coin;
+  // In a poll that takes a new vote over an earlier one, the smallest coin may be one that is
+  // kept for its earlier vote: the posting step then finds a coin, as before.
+  if (coin && kept.has(coin.position)) return { kind: "unknown" };
+  const voting = h.groups.reduce((n, g) => n + g.positions.length, 0);
+  if (coin && !kept.has(coin.position) && voting >= 2) return { kind: "setAside", position: coin.position, sompi: BigInt(coin.value_sompi) };
+  return { kind: "noFeeCoin" };
 }
 
 /** Ballots needed for every free coin: the wallet's own count when it gave one (it lists at most
@@ -761,10 +824,18 @@ export interface Standing {
   oddLeftOutSompi: bigint;
   /** Private polls: what is offered includes an odd-sized note (its weight can point at its owner). */
   exposes: boolean;
+  /** Coins too new to vote here (a payment's change included), sompi. */
+  laterSompi: bigint;
+  /** A poll that takes later anchors: about when those coins can vote, seconds (null: unknown). */
+  laterReadySecs: number | null;
+  /** The wallet votes at a checkpoint after the snapshot (a poll that takes later anchors). */
+  anchorLater: boolean;
+  /** Who pays for posting (see [`FeePlan`]). */
+  fee: FeePlan;
 }
 
 /** Where this wallet stands in a poll: what it can vote with and what it already voted. */
-export async function standing(address: string, poll: PollInfo, pollHex: string, oddToo = false): Promise<Standing> {
+export async function standing(address: string, poll: PollInfo, pollHex: string, oddToo = false, selfPost = false): Promise<Standing> {
   const record = castRecord(address, poll.id);
   // In a poll that allows voting again every coin stays free: a new ballot for another choice
   // replaces the earlier one. (Counting voted coins as taken left such a poll with nothing to
@@ -783,6 +854,10 @@ export async function standing(address: string, poll: PollInfo, pollHex: string,
     freeSompi: h.groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
     freeBallots: ballotCount(h),
     spentSinceSnapshot: !!h.spent_since_snapshot,
+    laterSompi: BigInt(h.later_sompi ?? "0"),
+    laterReadySecs: typeof h.later_ready_secs === "number" ? h.later_ready_secs : null,
+    anchorLater: typeof h.at_daa === "number" && h.at_daa > poll.snapshot_daa,
+    fee: feePlanFor(poll, selfPost, browserModeChosen(), h, reservedPositions(address)),
   };
 }
 
@@ -794,6 +869,12 @@ export interface VotePlan {
   weightSompi: bigint;
   /** Ballots left for a later press. */
   remaining: number;
+  /** A coin kept out of this vote to pay the posting fee ([`FeePlan`] `setAside`). */
+  feeCoin?: { position: number; sompi: bigint };
+  /** Nothing can pay the posting fee without taking a vote back: nothing is offered. */
+  feeBlocked?: boolean;
+  /** Fewer parts than are free go in this press: each needs its own settled fee coin. */
+  feeLimited?: boolean;
 }
 
 /** The record without ballots that were built for another choice and never left this device
@@ -814,11 +895,36 @@ const takenFor = (record: CastBallot[], choice: number, revote: boolean) =>
  * wallet spends a coin. Two ballots therefore never share a coin (the count would drop the later
  * one whole).
  */
-export async function planVote(address: string, poll: PollInfo, pollHex: string, choice: number, maxBallots = 8, oddToo = false): Promise<VotePlan> {
+export async function planVote(
+  address: string,
+  poll: PollInfo,
+  pollHex: string,
+  choice: number,
+  maxBallots = 8,
+  oddToo = false,
+  /** This wallet posts the ballots itself (no relay takes them): the plan then fits what can pay
+   *  the fees. Left out: as before, the posting step finds a coin. */
+  selfPost?: boolean,
+): Promise<VotePlan> {
   const record = recordFor(address, poll.id, choice);
   const pending: Group[] = record.filter((b) => !isDone(b) && !b.replaced && b.choice === choice).map((b) => ({ positions: b.positions, weight_sompi: b.weight_sompi }));
-  const h = await held(pollHex, takenFor(record, choice, !!poll.revote), ownCarriers(record), poll, address, oddToo);
+  const taken = takenFor(record, choice, !!poll.revote);
+  let h = await held(pollHex, taken, ownCarriers(record), poll, address, oddToo);
   if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
+  // Who pays: decided here, before anything is proven (the posting step used to find out, after
+  // a phone had spent minutes proving, that every coin that could pay was voting).
+  let feeCoin: VotePlan["feeCoin"];
+  let fits = Number.POSITIVE_INFINITY;
+  if (selfPost !== undefined) {
+    const fee = feePlanFor(poll, selfPost, browserModeChosen(), h, reservedPositions(address));
+    if (fee.kind === "noFeeCoin") return { pollId: poll.id, choice, groups: [], weightSompi: 0n, remaining: pending.length + ballotCount(h), feeBlocked: true };
+    if (fee.kind === "setAside") {
+      feeCoin = { position: fee.position, sompi: fee.sompi };
+      h = await held(pollHex, [...taken, fee.position], ownCarriers(record), poll, address, oddToo);
+      if (h.poll_id !== poll.id) throw new Error("the wallet answered for a different poll");
+      fits = 1;
+    } else if (fee.kind === "payers") fits = fee.parts;
+  }
   // Ballots holding a coin no other vote depends on go first: when this wallet posts its own
   // ballots, only such a coin may pay a fee, and only once it has voted. (A wallet whose first
   // ballot held nothing but kept coins could not pay for any of them.)
@@ -826,11 +932,19 @@ export async function planVote(address: string, poll: PollInfo, pollHex: string,
   const free = (g: Group) => g.positions.some((p) => !kept.has(p));
   const fresh = [...h.groups].sort((a, b) => Number(free(b)) - Number(free(a)));
   const all = [...pending, ...fresh];
-  const groups = all.slice(0, maxBallots);
+  const groups = all.slice(0, Math.min(maxBallots, fits));
   // Left for later presses: the wallet's real count, not the at most 256 groups it listed (a
   // wallet of 1,200 coins was told "248 more parts" after 8 of its 301 went out).
   const remaining = pending.length + ballotCount(h) - groups.length;
-  return { pollId: poll.id, choice, groups, weightSompi: groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n), remaining: Math.max(0, remaining) };
+  return {
+    pollId: poll.id,
+    choice,
+    groups,
+    weightSompi: groups.reduce((s, g) => s + BigInt(g.weight_sompi), 0n),
+    remaining: Math.max(0, remaining),
+    ...(feeCoin ? { feeCoin } : {}),
+    ...(groups.length < Math.min(maxBallots, all.length) ? { feeLimited: true } : {}),
+  };
 }
 
 export type VoteStage = "proving" | "signing" | "posting";
@@ -1091,8 +1205,10 @@ export async function castVote(
             // With a wallet service: it prepares the carrier, this device checks and signs it.
             // Never paid by a coin a vote depends on, nor by a snapshot coin that has yet to
             // vote here (spent first, it could no longer vote).
+            // The coin the confirmed plan kept out of the vote to pay is the exception.
             const unvoted = (await held(pollHex, voted, [], approved, address)).groups.flatMap((x) => x.positions);
-            sent = await servicePost(seed, network, "ballot", approved.id, ballotHex, [...new Set([...reservedPositions(keepKey), ...unvoted])]);
+            const avoid = [...new Set([...reservedPositions(keepKey), ...unvoted])].filter((p) => p !== plan.feeCoin?.position);
+            sent = await servicePost(seed, network, "ballot", approved.id, ballotHex, avoid);
           }
           entry.carrier = { txid: sent.txid, positions: sent.positions, at: Date.now() };
           saveRecord(address, approved.id, record);

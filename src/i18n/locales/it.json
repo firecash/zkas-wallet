@@ -2514,7 +2514,15 @@
     "stageProvingOne": "Preparazione del voto…",
     "stageSigningOne": "Firma del voto…",
     "stagePostingOne": "Invio del voto…",
-    "doneOne": "Il tuo voto con {{amount}} ZKAS è stato inviato."
+    "doneOne": "Il tuo voto con {{amount}} ZKAS è stato inviato.",
+    "feeCoinLater": "Una moneta ({{amount}} ZKAS) paga la commissione di rete per la pubblicazione, quindi resta fuori da questo voto. Ciò che ne rimane potrà votare di nuovo tra circa mezz'ora.",
+    "feeCoinSnapshot": "Una moneta ({{amount}} ZKAS) paga la commissione di rete per la pubblicazione, quindi resta fuori da questo voto e non conterà in questo sondaggio.",
+    "feeLimited": "Ogni parte ha bisogno di una propria moneta confermata per pagare la commissione. Le altre parti si potranno inviare circa 11 minuti dopo questa.",
+    "feeNoCoin": "In questo sondaggio un voto conta solo finché le sue monete restano non spese, e nessuno lo pubblica per te, quindi la commissione di rete deve venire da una moneta che non vota. Questo wallet non ne ha. Ricevi un piccolo importo (1 ZKAS basta) o inviane un po' a te stesso, poi vota.",
+    "feeWaitUntil": "La commissione per pubblicare il tuo voto deve venire da una moneta che non vota. La tua moneta più recente sarà confermata verso le {{time}}: potrai votare allora.",
+    "laterCoins": "{{amount}} ZKAS tuoi sono ancora troppo recenti per votare in questo sondaggio (arrivati, o tornati come resto, nell'ultima mezz'ora). Potranno votare da circa le {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS tuoi sono ancora troppo recenti per votare in questo sondaggio (arrivati, o tornati come resto, nell'ultima mezz'ora). Potranno votare tra circa mezz'ora.",
+    "spentSinceHold": "Le monete che hai speso dall'inizio di questo sondaggio non contano più."
   },
   "soundSetting": {
     "title": "Effetti sonori",
@@ -2980,7 +2988,12 @@
     "transferOther": "Il trasferimento del potere di voto è stato costruito per un'altra lista elettorale, quindi non è stato inviato nulla. Ricarica la pagina.",
     "poolMismatch": "I dati del servizio di voto per questa votazione privata non corrispondono alla votazione, quindi non viene mostrato nulla e non è stato firmato nulla. Ricarica la pagina o usa un altro servizio di voto.",
     "noKey": "Questo dispositivo non contiene la frase di recupero di questo portafoglio, quindi non può firmare. Ripristina il portafoglio con la sua frase per farlo.",
-    "feeTooHigh": "Il servizio del portafoglio ha chiesto una commissione più alta di quella ammessa per un voto. Non è stato firmato nulla."
+    "feeTooHigh": "Il servizio del portafoglio ha chiesto una commissione più alta di quella ammessa per un voto. Non è stato firmato nulla.",
+    "feeCoinVoting": "Ogni tua moneta che potrebbe pagare la commissione sta votando in questo sondaggio, e spenderla ritirerebbe il suo voto. Ricevi un piccolo importo o inviane un po' a te stesso, poi invia di nuovo il voto.",
+    "otherWallet": "Hai cambiato wallet mentre questo voto veniva inviato. Torna indietro e invialo di nuovo: il voto già preparato è conservato.",
+    "walletOpening": "Il tuo wallet si sta ancora aprendo. Riprova tra un momento.",
+    "notSyncedPast": "Il tuo wallet non è ancora aggiornato per questo sondaggio. Riprova quando è sincronizzato.",
+    "busy": "Questo wallet sta ancora preparando un altro pagamento o voto. Riprova quando ha finito."
   },
   "biometricPrompt": {
     "enableTitle": "Attiva lo sblocco con l'impronta",

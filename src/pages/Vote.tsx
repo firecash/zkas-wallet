@@ -97,6 +97,8 @@ function zkas(sompi: bigint, decimals = 2): string {
 
 /** A count inside a sentence ("412 votes counted"): grouped as the language writes numbers. */
 const num = (n: number) => isolate(formatAmount(String(n)));
+/** The clock time `secs` from now, in the reader's own format ("18:42", "6:42 PM"). */
+const clockIn = (secs: number) => isolate(formatDate(Date.now() + Math.max(0, secs) * 1000, { timeStyle: "short" }));
 
 /** The network fee of one registration on a voter roll, about (ZKAS): each is a payment of its
  *  own, like a ballot this wallet posts (they cost about 0.2). Shown before Register. */
@@ -723,7 +725,7 @@ export function Totals({ poll, inVote = false }: { poll: Poll; inVote?: boolean 
   );
 }
 
-function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; status: Status | null; onVoted: () => void; onShowsChoices?: (shows: boolean) => void }) {
+export function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; status: Status | null; onVoted: () => void; onShowsChoices?: (shows: boolean) => void }) {
   const { t } = useTranslation();
   const address = status?.address ?? "";
   const browser = browserModeChosen();
@@ -761,7 +763,21 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
   const [keepReveal, setKeepReveal] = useState(false);
   // Private polls: also vote the odd-sized remainder of a standard-size registration.
   const [oddToo, setOddToo] = useState(false);
+  // This wallet posts its own ballots (and pays their fees): no relay takes them, or the user
+  // keeps a sealed ballot's reveal here.
+  const selfPost = !poll.relay || (keepReveal && !!poll.info.sealed && !poll.info.roll);
+  // Planning reads the wallet (slow on a phone link): the button says so and takes no second tap.
+  const [reviewing, setReviewing] = useState(false);
+  // Seconds the current step has taken, shown beside it: a phone proving a part can take minutes.
+  const [elapsed, setElapsed] = useState(0);
   const busy = stage !== null;
+  useEffect(() => {
+    if (!busy) return;
+    const started = Date.now();
+    setElapsed(0);
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [busy, stage?.stage, stage?.n]);
   const synced = !!status?.synced && !!address;
   // Whether this card lists the answers to vote with, figures included (a public poll): the
   // totals above then leave them out instead of listing every answer twice.
@@ -776,7 +792,7 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
   const load = useCallback(async () => {
     if (!synced) return;
     try {
-      const s = await standing(address, poll.info, poll.poll_hex, oddToo);
+      const s = await standing(address, poll.info, poll.poll_hex, oddToo, selfPost);
       setNeedPin(false);
       setMine(s);
       if (!s.cast.some((b) => b.txid)) return;
@@ -784,7 +800,7 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
       if (!seen) return;
       setOutcomes(seen);
       // A ballot the count has seen is settled; one it should have seen by now is offered again.
-      if (settleRecord(address, poll.id, seen, poll.current === true)) setMine(await standing(address, poll.info, poll.poll_hex, oddToo));
+      if (settleRecord(address, poll.id, seen, poll.current === true)) setMine(await standing(address, poll.info, poll.poll_hex, oddToo, selfPost));
     } catch (e) {
       // Right after a page load the status can say "synced" (from the last session) before the
       // engine in this browser is running: not an error to show, asked again in a moment.
@@ -792,7 +808,7 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
       else if ((e as Error)?.message === PIN_REQUIRED) setNeedPin(true);
       else setError(failureText(e));
     }
-  }, [address, oddToo, poll.current, poll.id, poll.info, poll.poll_hex, synced]);
+  }, [address, oddToo, poll.current, poll.id, poll.info, poll.poll_hex, synced, selfPost]);
   // Not while ballots are being cast: the record then holds the ballot in flight as "handed in,
   // no answer yet", and the card would say so beside the progress line. Read again when done.
   useEffect(() => {
@@ -818,9 +834,10 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
   }, [busy]);
 
   const review = async () => {
-    if (choice === null) return;
+    if (choice === null || reviewing) return;
     setError("");
     setMessage("");
+    setReviewing(true);
     try {
       if (!voteLease.current) {
         try {
@@ -830,9 +847,9 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
           throw e;
         }
       }
-      const p = await planVote(address, poll.info, poll.poll_hex, choice, 8, oddToo);
+      const p = await planVote(address, poll.info, poll.poll_hex, choice, 8, oddToo, selfPost);
       if (p.groups.length === 0) {
-        setError(t("vote.nothingFree", { choice: poll.info.choices[choice] }));
+        setError(p.feeBlocked ? feeBlockedText() : t("vote.nothingFree", { choice: poll.info.choices[choice] }));
         voteLease.current?.release();
         voteLease.current = null;
       } else setPlan(p);
@@ -840,7 +857,15 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
       voteLease.current?.release();
       voteLease.current = null;
       setError(failureText(e));
+    } finally {
+      setReviewing(false);
     }
+  };
+
+  /** Why nothing can pay the posting fee now, and when it can. */
+  const feeBlockedText = () => {
+    const eta = status?.next_spendable_eta_secs;
+    return typeof eta === "number" && eta > 0 ? t("vote.feeWaitUntil", { time: clockIn(eta) }) : t("vote.feeNoCoin");
   };
 
   const cast = async () => {
@@ -911,7 +936,7 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
   // A ballot this wallet posts itself pays its fee from a settled coin. Without one, say so before
   // the vote is chosen and proven, not after (it failed only at the posting step).
   const spendable = parseFloat(status?.spendable_fc ?? status?.balance_fc ?? "0");
-  const feeWaits = !poll.relay && !(spendable > 0);
+  const feeWaits = mine.fee.kind === "unknown" ? !poll.relay && !(spendable > 0) : mine.fee.kind === "noFeeCoin" && mine.freeBallots > 0;
   // A wallet that delegated its weight on the poll's roll has nothing to vote with; said as that.
   const delegatedAway = poll.info.roll ? delegations(address, poll.info.roll).reduce((a, d) => a + BigInt(d.weight_sompi), 0n) : 0n;
   return (
@@ -952,8 +977,17 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
       {unsettled.map((u) => <div className="inline-warning" key={u.name}>{t("vote.unsettled", { choice: u.name, amount: zkas(u.weight, 8) })}</div>)}
       {/* "Held no coins" is wrong for a wallet whose snapshot coins were spent since: the line
           below says that instead, and the two together contradicted each other. */}
-      {mine.heldSompi === 0n && !mine.cast.length && !mine.spentSinceSnapshot && (delegatedAway > 0n ? <p className="subtle">{t("vote.delegateDone", { amount: zkas(delegatedAway, 8) })}</p> : <p className="subtle">{t(poll.info.roll ? "vote.rollNoWeight" : "vote.noCoins")}</p>)}
-      {mine.spentSinceSnapshot && <p className="subtle">{t("vote.spentSince")}</p>}
+      {mine.heldSompi === 0n && !mine.cast.length && !mine.spentSinceSnapshot && !(poll.info.any_anchor && mine.laterSompi > 0n) && (delegatedAway > 0n ? <p className="subtle">{t("vote.delegateDone", { amount: zkas(delegatedAway, 8) })}</p> : <p className="subtle">{t(poll.info.roll ? "vote.rollNoWeight" : "vote.noCoins")}</p>)}
+      {mine.spentSinceSnapshot && !(mine.anchorLater && mine.laterSompi > 0n) && <p className="subtle">{(poll.info.hold ?? "none") === "none" ? t("vote.spentSince") : t("vote.spentSinceHold")}</p>}
+      {/* A poll that takes later anchors votes at a checkpoint: coins newer than it (a payment's
+          change) wait for the next one. Said with when, instead of "held nothing". */}
+      {poll.info.any_anchor && mine.laterSompi > 0n && (
+        <p className="subtle">
+          {mine.laterReadySecs !== null
+            ? t("vote.laterCoins", { amount: zkas(mine.laterSompi, 8), time: clockIn(mine.laterReadySecs) })
+            : t("vote.laterCoinsSoon", { amount: zkas(mine.laterSompi, 8) })}
+        </p>
+      )}
       {canVote && (
         <>
           {mine.freeBallots > 0 && <p>{t("vote.yourWeight", { amount: zkas(mine.freeSompi, 8) })}{mine.freeBallots > 1 ? ` ${t("vote.ballotsNeeded", { count: mine.freeBallots, n: num(mine.freeBallots) })}` : ""}</p>}
@@ -979,7 +1013,7 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
           {/* What a private vote still gives away: its weight, when that is not a standard size. */}
           {poll.info.roll && mine.exposes && <p className="subtle">{t("vote.privateWeightNote")}{browser ? "" : ` ${t("vote.privateServiceNote")}`}</p>}
           {!poll.relay && <div className="inline-warning">{!poll.info.roll ? t("vote.selfPost") : t("vote.noRelay")}</div>}
-          {feeWaits && !poll.info.roll && <div className="inline-warning">{t("vote.feeWaits")}</div>}
+          {feeWaits && !poll.info.roll && <div className="inline-warning">{mine.fee.kind === "noFeeCoin" ? feeBlockedText() : t("vote.feeWaits")}</div>}
           {/* The relay that posts a sealed ballot holds its reveal, so it knows the choice early.
               A voter who would rather not: this wallet posts and reveals by itself. */}
           {poll.relay && poll.info.sealed && !poll.info.roll && (
@@ -1007,6 +1041,7 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
                 : stage.stage === "signing"
                   ? t("vote.stageSigning", { count: stage.total, n: num(stage.n), total: num(stage.total) })
                   : t("vote.stagePosting", { count: stage.total, n: num(stage.n), total: num(stage.total) })}
+            {elapsed >= 5 ? <span className="vote-elapsed"> · {isolate(`${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`)}</span> : null}
           </button>
           <p className="subtle">{t("vote.keepOpen")}</p>
         </div>
@@ -1015,9 +1050,13 @@ function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll; statu
           <button className="btn" onClick={() => void cast()}>{t("vote.confirm", { choice: poll.info.choices[plan.choice], amount: zkas(plan.weightSompi, 8) })}</button>
           <button className="btn ghost" onClick={() => setPlan(null)}>{t("vote.cancel")}</button>
           {plan.remaining > 0 && <p className="subtle">{t("vote.remaining", { count: plan.remaining, n: num(plan.remaining) })}</p>}
+          {plan.feeCoin && <p className="subtle">{poll.info.any_anchor ? t("vote.feeCoinLater", { amount: zkas(plan.feeCoin.sompi, 8) }) : t("vote.feeCoinSnapshot", { amount: zkas(plan.feeCoin.sompi, 8) })}</p>}
+          {plan.feeLimited && <p className="subtle">{t("vote.feeLimited")}</p>}
         </div>
       ) : (
-        <button className="btn" disabled={choice === null || !canPost || feeWaits} onClick={() => void review()}>{choice === null ? t("vote.choose") : t("vote.voteButton", { choice: poll.info.choices[choice] })}</button>
+        <button className="btn" disabled={choice === null || !canPost || feeWaits || reviewing} aria-busy={reviewing} onClick={() => void review()}>
+          {reviewing ? t("vote.checking") : choice === null ? t("vote.choose") : t("vote.voteButton", { choice: poll.info.choices[choice] })}
+        </button>
       ))}
     </div>
   );

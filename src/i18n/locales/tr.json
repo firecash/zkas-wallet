@@ -2490,7 +2490,15 @@
     "stageProvingOne": "Oyunuz hazırlanıyor…",
     "stageSigningOne": "Oyunuz imzalanıyor…",
     "stagePostingOne": "Oyunuz gönderiliyor…",
-    "doneOne": "{{amount}} ZKAS ile oyunuz gönderildi."
+    "doneOne": "{{amount}} ZKAS ile oyunuz gönderildi.",
+    "feeCoinLater": "Bir coin ({{amount}} ZKAS) yayınlamanın ağ ücretini ödüyor, bu yüzden bu oyun dışında kalıyor. Ondan kalan kısım yaklaşık yarım saat sonra yeniden oy verebilir.",
+    "feeCoinSnapshot": "Bir coin ({{amount}} ZKAS) yayınlamanın ağ ücretini ödüyor, bu yüzden bu oyun dışında kalıyor ve bu ankette sayılmayacak.",
+    "feeLimited": "Her parçanın ücretini ödemek için kendi onaylanmış coin'i gerekir. Diğer parçalar bundan yaklaşık 11 dakika sonra gönderilebilir.",
+    "feeNoCoin": "Bu ankette bir oy, coin'leri harcanmadıkça sayılır ve kimse onu sizin yerinize yayınlamaz; bu yüzden ağ ücreti oy vermeyen bir coin'den ödenmelidir. Bu cüzdanda böyle bir coin yok. Küçük bir miktar alın (1 ZKAS yeter) ya da kendinize biraz gönderin, sonra oy verin.",
+    "feeWaitUntil": "Oyunuzu yayınlama ücreti oy vermeyen bir coin'den ödenmelidir. En yeni coin'iniz yaklaşık {{time}} itibarıyla onaylanır: o zaman oy verebilirsiniz.",
+    "laterCoins": "{{amount}} ZKAS bakiyeniz bu ankette oy vermek için henüz çok yeni (son yarım saatte geldi ya da para üstü olarak döndü). Yaklaşık {{time}} itibarıyla oy verebilir.",
+    "laterCoinsSoon": "{{amount}} ZKAS bakiyeniz bu ankette oy vermek için henüz çok yeni (son yarım saatte geldi ya da para üstü olarak döndü). Yaklaşık yarım saat sonra oy verebilir.",
+    "spentSinceHold": "Bu anket başladığından beri harcadığınız coin'ler artık sayılmıyor."
   },
   "soundSetting": {
     "title": "Ses efektleri",
@@ -2954,7 +2962,12 @@
     "transferOther": "Oy gücü devri başka bir seçmen kütüğü için oluşturuldu, bu yüzden hiçbir şey gönderilmedi. Sayfayı yeniden yükleyin.",
     "poolMismatch": "Oylama hizmetinin bu özel oylamaya ait kayıtları oylamayla uyuşmuyor, bu yüzden hiçbir şey gösterilmiyor ve hiçbir şey imzalanmadı. Sayfayı yeniden yükleyin veya başka bir oylama hizmeti kullanın.",
     "noKey": "Bu cihazda bu cüzdanın kurtarma ifadesi yok, bu yüzden imzalayamaz. Bunu yapmak için cüzdanı kurtarma ifadesiyle geri yükleyin.",
-    "feeTooHigh": "Cüzdan hizmeti, bir oyun izin verilen ücretinden yüksek bir ücret istedi. Hiçbir şey imzalanmadı."
+    "feeTooHigh": "Cüzdan hizmeti, bir oyun izin verilen ücretinden yüksek bir ücret istedi. Hiçbir şey imzalanmadı.",
+    "feeCoinVoting": "Ücreti ödeyebilecek coin'lerinizin hepsi bu ankette oy veriyor ve harcanmaları oylarını geri alır. Küçük bir miktar alın ya da kendinize biraz gönderin, sonra oyunuzu yeniden gönderin.",
+    "otherWallet": "Bu oy gönderilirken cüzdan değiştirdiniz. Geri dönüp yeniden gönderin: hazırlanan oy saklanıyor.",
+    "walletOpening": "Cüzdanınız hâlâ açılıyor. Birazdan yeniden deneyin.",
+    "notSyncedPast": "Cüzdanınız bu ankete henüz yetişmedi. Eşitlendiğinde yeniden deneyin.",
+    "busy": "Bu cüzdan hâlâ başka bir ödeme ya da oy hazırlıyor. Bitince yeniden deneyin."
   },
   "biometricPrompt": {
     "enableTitle": "Parmak iziyle kilit açmayı aç",

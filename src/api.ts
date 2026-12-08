@@ -684,6 +684,17 @@ export interface VoteWeightResp {
   /// The wallet has sent since the snapshot: notes spent after it still count in the poll
   /// but are not in `weight_sompi`.
   spent_since_snapshot: boolean;
+  /// The tree the groups are taken at (the snapshot, or a later checkpoint).
+  at_daa?: number;
+  /// walletd vote-fix and later: settled coins that vote nothing here and can pay a vote
+  /// transaction's fee; the smallest voting coin that covers that fee; the most that fee can be.
+  payers?: { position: number; value_sompi: string }[];
+  fee_coin?: { position: number; value_sompi: string } | null;
+  carrier_fee_sompi?: string;
+  /// Coins too new to vote here, and (polls that take later anchors) about when they can.
+  later_sompi?: string;
+  later_notes?: number;
+  later_ready_secs?: number | null;
 }
 
 export interface VotePrepareResp {
@@ -971,6 +982,8 @@ async function reqInner<T>(method: string, path: string, body: unknown, timeoutM
       alreadySent: data.already_sent,
       // The payment needs coins the wallet's votes depend on (`avoid_positions`); nothing was built.
       reserved: data.reserved === true,
+      // walletd's own name for the refusal, where it gives one (vote transactions' fee coin).
+      walletdCode: typeof data.code === "string" ? data.code : undefined,
       // walletd could not tell whether a broadcast went out (the node's connection failed while
       // receiving it). The caller must treat it as in flight, never as a failure.
       outcomeUnknown: data.outcome_unknown === true,

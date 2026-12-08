@@ -2490,7 +2490,15 @@
     "stageProvingOne": "Je stem voorbereiden…",
     "stageSigningOne": "Je stem ondertekenen…",
     "stagePostingOne": "Je stem verzenden…",
-    "doneOne": "Je stem met {{amount}} ZKAS is verzonden."
+    "doneOne": "Je stem met {{amount}} ZKAS is verzonden.",
+    "feeCoinLater": "Eén munt ({{amount}} ZKAS) betaalt de netwerkkosten voor het plaatsen en blijft daarom buiten deze stem. Wat ervan overblijft, kan over ongeveer een half uur weer stemmen.",
+    "feeCoinSnapshot": "Eén munt ({{amount}} ZKAS) betaalt de netwerkkosten voor het plaatsen, blijft daarom buiten deze stem en telt niet mee in deze peiling.",
+    "feeLimited": "Elk deel heeft een eigen bevestigde munt nodig voor de kosten. De andere delen kunnen ongeveer 11 minuten na dit deel worden verstuurd.",
+    "feeNoCoin": "In deze peiling telt een stem alleen zolang de munten ervan onuitgegeven blijven, en niemand plaatst hem voor je, dus de netwerkkosten moeten komen van een munt die niet stemt. Deze wallet heeft er geen. Ontvang een klein bedrag (1 ZKAS is genoeg) of stuur jezelf iets, en stem dan.",
+    "feeWaitUntil": "De kosten voor het plaatsen van je stem moeten komen van een munt die niet stemt. Je nieuwste munt is rond {{time}} bevestigd: dan kun je stemmen.",
+    "laterCoins": "{{amount}} ZKAS van je is nog te nieuw om in deze peiling te stemmen (het kwam binnen, of kwam terug als wisselgeld, in het laatste half uur). Het kan stemmen vanaf ongeveer {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS van je is nog te nieuw om in deze peiling te stemmen (het kwam binnen, of kwam terug als wisselgeld, in het laatste half uur). Het kan over ongeveer een half uur stemmen.",
+    "spentSinceHold": "Munten die je sinds het begin van deze peiling hebt uitgegeven, tellen er niet meer in mee."
   },
   "soundSetting": {
     "title": "Geluidseffecten",
@@ -2954,7 +2962,12 @@
     "transferOther": "De overdracht van stemkracht is gemaakt voor een andere kiezerslijst, dus er is niets verzonden. Laad de pagina opnieuw.",
     "poolMismatch": "De gegevens van de stemdienst voor deze privéstemming komen niet overeen met de stemming, dus er wordt niets getoond en er is niets ondertekend. Laad de pagina opnieuw of gebruik een andere stemdienst.",
     "noKey": "Dit apparaat heeft de herstelzin van deze wallet niet en kan dus niet ondertekenen. Herstel de wallet met zijn zin om dit te doen.",
-    "feeTooHigh": "De walletdienst vroeg een hogere vergoeding dan een stem mag kosten. Er is niets ondertekend."
+    "feeTooHigh": "De walletdienst vroeg een hogere vergoeding dan een stem mag kosten. Er is niets ondertekend.",
+    "feeCoinVoting": "Elke munt van je die de kosten zou kunnen betalen, stemt in deze peiling, en hem uitgeven zou zijn stem terugnemen. Ontvang een klein bedrag of stuur jezelf iets, en verstuur je stem dan opnieuw.",
+    "otherWallet": "Je wisselde van wallet terwijl deze stem werd verstuurd. Ga terug en verstuur hem opnieuw: de klaargemaakte stem blijft bewaard.",
+    "walletOpening": "Je wallet wordt nog geopend. Probeer het zo meteen opnieuw.",
+    "notSyncedPast": "Je wallet is nog niet bij voor deze peiling. Probeer het opnieuw zodra hij gesynchroniseerd is.",
+    "busy": "Deze wallet bereidt nog een andere betaling of stem voor. Probeer het opnieuw als die klaar is."
   },
   "biometricPrompt": {
     "enableTitle": "Ontgrendelen met vingerafdruk aanzetten",

@@ -2481,7 +2481,15 @@
     "stageProvingOne": "Đang chuẩn bị phiếu của bạn…",
     "stageSigningOne": "Đang ký phiếu của bạn…",
     "stagePostingOne": "Đang gửi phiếu của bạn…",
-    "doneOne": "Phiếu của bạn với {{amount}} ZKAS đã được gửi."
+    "doneOne": "Phiếu của bạn với {{amount}} ZKAS đã được gửi.",
+    "feeCoinLater": "Một đồng ({{amount}} ZKAS) trả phí mạng để đăng, nên nó đứng ngoài lần bỏ phiếu này. Phần còn lại của nó có thể bỏ phiếu lại sau khoảng nửa giờ.",
+    "feeCoinSnapshot": "Một đồng ({{amount}} ZKAS) trả phí mạng để đăng, nên nó đứng ngoài lần bỏ phiếu này và sẽ không được tính trong cuộc thăm dò này.",
+    "feeLimited": "Mỗi phần cần một đồng đã xác nhận riêng để trả phí. Các phần khác có thể gửi khoảng 11 phút sau phần này.",
+    "feeNoCoin": "Trong cuộc thăm dò này, phiếu chỉ được tính khi các đồng của nó chưa bị tiêu, và không ai đăng giúp bạn, nên phí mạng phải lấy từ một đồng không bỏ phiếu. Ví này không có đồng nào như vậy. Hãy nhận một khoản nhỏ (1 ZKAS là đủ) hoặc tự gửi cho mình một ít, rồi bỏ phiếu.",
+    "feeWaitUntil": "Phí đăng phiếu của bạn phải lấy từ một đồng không bỏ phiếu. Đồng mới nhất của bạn sẽ được xác nhận vào khoảng {{time}}: lúc đó bạn có thể bỏ phiếu.",
+    "laterCoins": "{{amount}} ZKAS của bạn còn quá mới để bỏ phiếu trong cuộc thăm dò này (vừa đến, hoặc quay lại dưới dạng tiền thừa, trong nửa giờ qua). Có thể bỏ phiếu từ khoảng {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS của bạn còn quá mới để bỏ phiếu trong cuộc thăm dò này (vừa đến, hoặc quay lại dưới dạng tiền thừa, trong nửa giờ qua). Có thể bỏ phiếu sau khoảng nửa giờ.",
+    "spentSinceHold": "Các đồng bạn đã tiêu kể từ khi cuộc thăm dò này bắt đầu không còn được tính nữa."
   },
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",
@@ -2943,7 +2951,12 @@
     "transferOther": "Việc chuyển quyền bỏ phiếu được tạo cho một danh sách cử tri khác, nên chưa gửi gì. Hãy tải lại trang.",
     "poolMismatch": "Dữ liệu của dịch vụ bỏ phiếu cho cuộc bỏ phiếu riêng tư này không khớp với cuộc bỏ phiếu, nên không có gì được hiển thị và không có gì được ký. Hãy tải lại trang hoặc dùng dịch vụ bỏ phiếu khác.",
     "noKey": "Thiết bị này không có cụm từ khôi phục của ví, nên không thể ký. Hãy khôi phục ví bằng cụm từ khôi phục để làm việc này.",
-    "feeTooHigh": "Dịch vụ ví yêu cầu mức phí cao hơn mức cho phép của một phiếu bầu. Chưa ký gì cả."
+    "feeTooHigh": "Dịch vụ ví yêu cầu mức phí cao hơn mức cho phép của một phiếu bầu. Chưa ký gì cả.",
+    "feeCoinVoting": "Mọi đồng của bạn có thể trả phí đều đang bỏ phiếu trong cuộc thăm dò này, và tiêu chúng sẽ rút lại phiếu của chúng. Hãy nhận một khoản nhỏ hoặc tự gửi cho mình một ít, rồi gửi lại phiếu.",
+    "otherWallet": "Bạn đã đổi ví trong lúc phiếu này đang được gửi. Hãy quay lại và gửi lại: phiếu đã chuẩn bị vẫn được giữ.",
+    "walletOpening": "Ví của bạn vẫn đang mở. Hãy thử lại sau giây lát.",
+    "notSyncedPast": "Ví của bạn chưa bắt kịp cuộc thăm dò này. Hãy thử lại khi đã đồng bộ.",
+    "busy": "Ví này vẫn đang chuẩn bị một khoản thanh toán hoặc phiếu khác. Hãy thử lại khi xong."
   },
   "biometricPrompt": {
     "enableTitle": "Bật mở khóa bằng vân tay",

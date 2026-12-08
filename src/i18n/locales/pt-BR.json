@@ -2514,7 +2514,15 @@
     "stageProvingOne": "Preparando seu voto…",
     "stageSigningOne": "Assinando seu voto…",
     "stagePostingOne": "Enviando seu voto…",
-    "doneOne": "Seu voto com {{amount}} ZKAS foi enviado."
+    "doneOne": "Seu voto com {{amount}} ZKAS foi enviado.",
+    "feeCoinLater": "Uma moeda ({{amount}} ZKAS) paga a taxa de rede da publicação, por isso fica fora deste voto. O que sobrar dela poderá votar de novo em cerca de meia hora.",
+    "feeCoinSnapshot": "Uma moeda ({{amount}} ZKAS) paga a taxa de rede da publicação, por isso fica fora deste voto e não vai contar nesta enquete.",
+    "feeLimited": "Cada parte precisa de uma moeda confirmada própria para pagar a taxa. As outras partes poderão ser enviadas cerca de 11 minutos depois desta.",
+    "feeNoCoin": "Nesta enquete um voto só conta enquanto suas moedas continuam sem gastar, e ninguém o publica por você, então a taxa de rede precisa vir de uma moeda que não está votando. Esta carteira não tem nenhuma. Receba um valor pequeno (1 ZKAS basta) ou envie um pouco para si mesmo e depois vote.",
+    "feeWaitUntil": "A taxa para publicar seu voto precisa vir de uma moeda que não está votando. Sua moeda mais recente se confirma por volta das {{time}}: você poderá votar então.",
+    "laterCoins": "{{amount}} ZKAS seus ainda são novos demais para votar nesta enquete (chegaram, ou voltaram como troco, na última meia hora). Poderão votar a partir de cerca das {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS seus ainda são novos demais para votar nesta enquete (chegaram, ou voltaram como troco, na última meia hora). Poderão votar em cerca de meia hora.",
+    "spentSinceHold": "Moedas que você gastou desde o início desta enquete não contam mais nela."
   },
   "soundSetting": {
     "title": "Efeitos sonoros",
@@ -2980,7 +2988,12 @@
     "transferOther": "A transferência de poder de voto foi montada para outra lista de eleitores, então nada foi enviado. Recarregue a página.",
     "poolMismatch": "Os registros do serviço de votação para esta votação privada não correspondem à votação, então nada é mostrado e nada foi assinado. Recarregue a página ou use outro serviço de votação.",
     "noKey": "Este dispositivo não tem a frase de recuperação desta carteira, então não pode assinar. Restaure a carteira com a frase para fazer isso.",
-    "feeTooHigh": "O serviço da carteira pediu uma taxa maior do que um voto pode custar. Nada foi assinado."
+    "feeTooHigh": "O serviço da carteira pediu uma taxa maior do que um voto pode custar. Nada foi assinado.",
+    "feeCoinVoting": "Todas as suas moedas que poderiam pagar a taxa estão votando nesta enquete, e gastá-las retiraria o voto delas. Receba um valor pequeno ou envie um pouco para si mesmo e depois envie seu voto de novo.",
+    "otherWallet": "Você trocou de carteira enquanto este voto era enviado. Volte para ela e envie de novo: o voto já preparado fica guardado.",
+    "walletOpening": "Sua carteira ainda está abrindo. Tente de novo em um instante.",
+    "notSyncedPast": "Sua carteira ainda não está em dia com esta enquete. Tente de novo quando ela estiver sincronizada.",
+    "busy": "Esta carteira ainda está preparando outro pagamento ou voto. Tente de novo quando terminar."
   },
   "biometricPrompt": {
     "enableTitle": "Ativar o desbloqueio por digital",

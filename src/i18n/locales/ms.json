@@ -2481,7 +2481,15 @@
     "stageProvingOne": "Menyediakan undi anda…",
     "stageSigningOne": "Menandatangani undi anda…",
     "stagePostingOne": "Menghantar undi anda…",
-    "doneOne": "Undi anda dengan {{amount}} ZKAS telah dihantar."
+    "doneOne": "Undi anda dengan {{amount}} ZKAS telah dihantar.",
+    "feeCoinLater": "Satu syiling ({{amount}} ZKAS) membayar yuran rangkaian untuk menyiarkan, jadi ia tidak ikut dalam undi ini. Bakinya boleh mengundi semula dalam kira-kira setengah jam.",
+    "feeCoinSnapshot": "Satu syiling ({{amount}} ZKAS) membayar yuran rangkaian untuk menyiarkan, jadi ia tidak ikut dalam undi ini dan tidak akan dikira dalam undian ini.",
+    "feeLimited": "Setiap bahagian memerlukan syiling sah sendiri untuk membayar yurannya. Bahagian lain boleh dihantar kira-kira 11 minit selepas bahagian ini.",
+    "feeNoCoin": "Dalam undian ini undi hanya dikira selagi syilingnya belum dibelanjakan, dan tiada sesiapa menyiarkannya untuk anda, jadi yuran rangkaian mesti datang daripada syiling yang tidak mengundi. Dompet ini tiada syiling sedemikian. Terima jumlah kecil (1 ZKAS sudah cukup) atau hantar sedikit kepada diri sendiri, kemudian undi.",
+    "feeWaitUntil": "Yuran untuk menyiarkan undi anda mesti datang daripada syiling yang tidak mengundi. Syiling terbaharu anda sah sekitar {{time}}: anda boleh mengundi ketika itu.",
+    "laterCoins": "{{amount}} ZKAS anda masih terlalu baharu untuk mengundi dalam undian ini (tiba, atau kembali sebagai baki, dalam setengah jam lalu). Ia boleh mengundi mulai sekitar {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS anda masih terlalu baharu untuk mengundi dalam undian ini (tiba, atau kembali sebagai baki, dalam setengah jam lalu). Ia boleh mengundi dalam kira-kira setengah jam.",
+    "spentSinceHold": "Syiling yang anda belanjakan sejak undian ini bermula tidak lagi dikira."
   },
   "soundSetting": {
     "title": "Kesan bunyi",
@@ -2943,7 +2951,12 @@
     "transferOther": "Pemindahan kuasa mengundi dibina untuk senarai pengundi lain, jadi tiada apa-apa dihantar. Muat semula halaman.",
     "poolMismatch": "Rekod perkhidmatan undian untuk undian peribadi ini tidak sepadan dengan undian itu, jadi tiada apa-apa ditunjukkan dan tiada apa-apa ditandatangani. Muat semula halaman atau gunakan perkhidmatan undian lain.",
     "noKey": "Peranti ini tidak menyimpan frasa pemulihan dompet ini, jadi ia tidak boleh menandatangan. Pulihkan dompet dengan frasanya untuk melakukan ini.",
-    "feeTooHigh": "Perkhidmatan dompet meminta yuran lebih tinggi daripada had untuk undi. Tiada apa-apa ditandatangani."
+    "feeTooHigh": "Perkhidmatan dompet meminta yuran lebih tinggi daripada had untuk undi. Tiada apa-apa ditandatangani.",
+    "feeCoinVoting": "Semua syiling anda yang boleh membayar yuran sedang mengundi dalam undian ini, dan membelanjakannya akan menarik balik undinya. Terima jumlah kecil atau hantar sedikit kepada diri sendiri, kemudian hantar undi anda semula.",
+    "otherWallet": "Anda menukar dompet semasa undi ini sedang dihantar. Kembali dan hantar semula: undi yang sudah disediakan disimpan.",
+    "walletOpening": "Dompet anda masih dibuka. Cuba lagi sebentar lagi.",
+    "notSyncedPast": "Dompet anda belum mengejar undian ini. Cuba lagi apabila ia sudah disegerakkan.",
+    "busy": "Dompet ini masih menyediakan pembayaran atau undi lain. Cuba lagi apabila selesai."
   },
   "biometricPrompt": {
     "enableTitle": "Hidupkan buka kunci cap jari",

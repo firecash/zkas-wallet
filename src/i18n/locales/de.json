@@ -2490,7 +2490,15 @@
     "stageProvingOne": "Deine Stimme wird vorbereitet…",
     "stageSigningOne": "Deine Stimme wird signiert…",
     "stagePostingOne": "Deine Stimme wird gesendet…",
-    "doneOne": "Deine Stimme mit {{amount}} ZKAS ist gesendet."
+    "doneOne": "Deine Stimme mit {{amount}} ZKAS ist gesendet.",
+    "feeCoinLater": "Eine Münze ({{amount}} ZKAS) zahlt die Netzwerkgebühr fürs Veröffentlichen und bleibt deshalb aus dieser Stimme heraus. Was davon übrig bleibt, kann in etwa einer halben Stunde wieder abstimmen.",
+    "feeCoinSnapshot": "Eine Münze ({{amount}} ZKAS) zahlt die Netzwerkgebühr fürs Veröffentlichen, bleibt deshalb aus dieser Stimme heraus und zählt in dieser Umfrage nicht.",
+    "feeLimited": "Jeder Teil braucht eine eigene bestätigte Münze für seine Gebühr. Die übrigen Teile können etwa 11 Minuten nach diesem gesendet werden.",
+    "feeNoCoin": "Stimmen in dieser Umfrage zählen nur, solange ihre Münzen unausgegeben bleiben, und niemand veröffentlicht sie für dich. Die Netzwerkgebühr muss deshalb von einer Münze kommen, die nicht abstimmt, und diese Wallet hat keine. Empfange einen kleinen Betrag (1 ZKAS reicht) oder sende dir selbst etwas, dann stimme ab.",
+    "feeWaitUntil": "Die Gebühr fürs Veröffentlichen deiner Stimme muss von einer Münze kommen, die nicht abstimmt. Deine neueste Münze ist gegen {{time}} bestätigt: dann kannst du abstimmen.",
+    "laterCoins": "{{amount}} ZKAS von dir sind noch zu neu, um in dieser Umfrage abzustimmen (in der letzten halben Stunde angekommen oder als Wechselgeld zurückgekommen). Sie können ab etwa {{time}} abstimmen.",
+    "laterCoinsSoon": "{{amount}} ZKAS von dir sind noch zu neu, um in dieser Umfrage abzustimmen (in der letzten halben Stunde angekommen oder als Wechselgeld zurückgekommen). Sie können in etwa einer halben Stunde abstimmen.",
+    "spentSinceHold": "Münzen, die du seit Beginn dieser Umfrage ausgegeben hast, zählen in ihr nicht mehr."
   },
   "soundSetting": {
     "title": "Soundeffekte",
@@ -2954,7 +2962,12 @@
     "transferOther": "Die Übertragung des Stimmgewichts wurde für ein anderes Wählerverzeichnis erstellt, daher wurde nichts gesendet. Lade die Seite neu.",
     "poolMismatch": "Die Daten des Abstimmungsdienstes zu dieser privaten Umfrage passen nicht zur Umfrage, daher wird nichts angezeigt und nichts signiert. Lade die Seite neu oder nutze einen anderen Abstimmungsdienst.",
     "noKey": "Dieses Gerät hat die Wiederherstellungsphrase dieses Wallets nicht und kann daher nicht signieren. Stelle das Wallet mit seiner Phrase wieder her, um das zu tun.",
-    "feeTooHigh": "Der Wallet-Dienst verlangte eine höhere Gebühr, als eine Stimme kosten darf. Es wurde nichts signiert."
+    "feeTooHigh": "Der Wallet-Dienst verlangte eine höhere Gebühr, als eine Stimme kosten darf. Es wurde nichts signiert.",
+    "feeCoinVoting": "Jede deiner Münzen, die die Gebühr zahlen könnte, stimmt in dieser Umfrage ab, und sie auszugeben würde ihre Stimme zurücknehmen. Empfange einen kleinen Betrag oder sende dir selbst etwas, dann sende deine Stimme erneut.",
+    "otherWallet": "Du hast die Wallet gewechselt, während diese Stimme gesendet wurde. Wechsle zurück und sende sie erneut: die fertige Stimme bleibt erhalten.",
+    "walletOpening": "Deine Wallet wird noch geöffnet. Versuche es gleich noch einmal.",
+    "notSyncedPast": "Deine Wallet ist mit dieser Umfrage noch nicht auf dem neuesten Stand. Versuche es erneut, wenn sie synchronisiert ist.",
+    "busy": "Diese Wallet bereitet noch eine andere Zahlung oder Stimme vor. Versuche es erneut, wenn sie fertig ist."
   },
   "biometricPrompt": {
     "enableTitle": "Entsperren per Fingerabdruck einschalten",

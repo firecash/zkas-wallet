@@ -733,7 +733,15 @@
     "stageProvingOne": "Preparing your vote…",
     "stageSigningOne": "Signing your vote…",
     "stagePostingOne": "Sending your vote…",
-    "doneOne": "Your vote with {{amount}} ZKAS is sent."
+    "doneOne": "Your vote with {{amount}} ZKAS is sent.",
+    "feeCoinLater": "One coin ({{amount}} ZKAS) pays the network fee for posting, so it stays out of this vote. What is left of it can vote again in about half an hour.",
+    "feeCoinSnapshot": "One coin ({{amount}} ZKAS) pays the network fee for posting, so it stays out of this vote and will not count in this poll.",
+    "feeLimited": "Each part needs its own settled coin to pay its fee. The other parts can be sent about 11 minutes after this one.",
+    "feeNoCoin": "Votes in this poll count only while their coins stay unspent, and nobody posts them for you, so the network fee has to come from a coin that is not voting. This wallet has none. Receive a small amount (1 ZKAS is plenty) or send some to yourself, then vote.",
+    "feeWaitUntil": "The fee for posting your vote has to come from a coin that is not voting. Your newest coin settles at about {{time}}: you can vote then.",
+    "laterCoins": "{{amount}} ZKAS of yours is too new to vote in this poll yet (it arrived, or came back as change, in the last half hour). It can vote from about {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS of yours is too new to vote in this poll yet (it arrived, or came back as change, in the last half hour). It can vote in about half an hour.",
+    "spentSinceHold": "Coins you spent since this poll began no longer count in it."
   },
   "voteError": {
     "serviceDown": "The vote service did not answer. Try again in a few minutes.",
@@ -762,6 +770,11 @@
     "transferOther": "The transfer of voting power was built for another voter roll, so nothing was sent. Reload the page.",
     "poolMismatch": "The vote service's records for this private poll do not match the poll, so nothing is shown and nothing was signed. Reload the page or use another vote service.",
     "noKey": "This device does not hold this wallet's recovery phrase, so it cannot sign. Restore the wallet with its phrase to do this.",
-    "feeTooHigh": "The wallet service asked for a higher fee than a vote may cost. Nothing was signed."
+    "feeTooHigh": "The wallet service asked for a higher fee than a vote may cost. Nothing was signed.",
+    "feeCoinVoting": "Every coin of yours that could pay the posting fee is voting in this poll, and spending it would take its vote back. Receive a small amount or send some to yourself, then send your vote again.",
+    "otherWallet": "You switched wallets while this vote was being sent. Switch back and send it again: the finished vote is kept.",
+    "walletOpening": "Your wallet is still opening. Try again in a moment.",
+    "notSyncedPast": "Your wallet has not caught up with this poll yet. Try again when it is synced.",
+    "busy": "This wallet is still preparing another payment or vote. Try again when it is done."
   }
 }

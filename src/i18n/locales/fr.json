@@ -2514,7 +2514,15 @@
     "stageProvingOne": "Préparation de votre vote…",
     "stageSigningOne": "Signature de votre vote…",
     "stagePostingOne": "Envoi de votre vote…",
-    "doneOne": "Votre vote avec {{amount}} ZKAS est envoyé."
+    "doneOne": "Votre vote avec {{amount}} ZKAS est envoyé.",
+    "feeCoinLater": "Une pièce ({{amount}} ZKAS) paie les frais de réseau de la publication ; elle reste donc hors de ce vote. Ce qu'il en reste pourra voter à nouveau dans environ une demi-heure.",
+    "feeCoinSnapshot": "Une pièce ({{amount}} ZKAS) paie les frais de réseau de la publication ; elle reste donc hors de ce vote et ne comptera pas dans ce sondage.",
+    "feeLimited": "Chaque partie a besoin de sa propre pièce confirmée pour payer ses frais. Les autres parties pourront être envoyées environ 11 minutes après celle-ci.",
+    "feeNoCoin": "Dans ce sondage, un vote ne compte que tant que ses pièces restent non dépensées, et personne ne le publie pour vous : les frais de réseau doivent donc venir d'une pièce qui ne vote pas. Ce portefeuille n'en a aucune. Recevez un petit montant (1 ZKAS suffit) ou envoyez-vous-en, puis votez.",
+    "feeWaitUntil": "Les frais de publication de votre vote doivent venir d'une pièce qui ne vote pas. Votre pièce la plus récente sera confirmée vers {{time}} : vous pourrez voter à ce moment-là.",
+    "laterCoins": "{{amount}} ZKAS de votre solde sont encore trop récents pour voter dans ce sondage (reçus, ou revenus en monnaie, dans la dernière demi-heure). Ils pourront voter à partir d'environ {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS de votre solde sont encore trop récents pour voter dans ce sondage (reçus, ou revenus en monnaie, dans la dernière demi-heure). Ils pourront voter dans environ une demi-heure.",
+    "spentSinceHold": "Les pièces dépensées depuis le début de ce sondage n'y comptent plus."
   },
   "soundSetting": {
     "title": "Effets sonores",
@@ -2980,7 +2988,12 @@
     "transferOther": "Le transfert de poids de vote a été construit pour une autre liste électorale, rien n'a donc été envoyé. Rechargez la page.",
     "poolMismatch": "Les données du service de vote pour ce sondage privé ne correspondent pas au sondage, rien n'est donc affiché ni signé. Rechargez la page ou utilisez un autre service de vote.",
     "noKey": "Cet appareil ne détient pas la phrase de récupération de ce portefeuille, il ne peut donc pas signer. Restaurez le portefeuille avec sa phrase pour faire cela.",
-    "feeTooHigh": "Le service du portefeuille a demandé des frais plus élevés que ce qu'un vote peut coûter. Rien n'a été signé."
+    "feeTooHigh": "Le service du portefeuille a demandé des frais plus élevés que ce qu'un vote peut coûter. Rien n'a été signé.",
+    "feeCoinVoting": "Chacune de vos pièces qui pourrait payer les frais vote dans ce sondage, et la dépenser retirerait son vote. Recevez un petit montant ou envoyez-vous-en, puis renvoyez votre vote.",
+    "otherWallet": "Vous avez changé de portefeuille pendant l'envoi de ce vote. Revenez-y et renvoyez-le : le vote déjà préparé est conservé.",
+    "walletOpening": "Votre portefeuille est encore en cours d'ouverture. Réessayez dans un instant.",
+    "notSyncedPast": "Votre portefeuille n'est pas encore à jour pour ce sondage. Réessayez une fois la synchronisation terminée.",
+    "busy": "Ce portefeuille prépare encore un autre paiement ou vote. Réessayez quand il aura terminé."
   },
   "biometricPrompt": {
     "enableTitle": "Activer le déverrouillage par empreinte",

@@ -2481,7 +2481,15 @@
     "stageProvingOne": "Menyiapkan suara Anda…",
     "stageSigningOne": "Menandatangani suara Anda…",
     "stagePostingOne": "Mengirim suara Anda…",
-    "doneOne": "Suara Anda dengan {{amount}} ZKAS terkirim."
+    "doneOne": "Suara Anda dengan {{amount}} ZKAS terkirim.",
+    "feeCoinLater": "Satu koin ({{amount}} ZKAS) membayar biaya jaringan untuk memposting, jadi koin itu tidak ikut dalam suara ini. Sisanya bisa memilih lagi dalam sekitar setengah jam.",
+    "feeCoinSnapshot": "Satu koin ({{amount}} ZKAS) membayar biaya jaringan untuk memposting, jadi koin itu tidak ikut dalam suara ini dan tidak akan dihitung dalam polling ini.",
+    "feeLimited": "Setiap bagian memerlukan koin terkonfirmasi sendiri untuk membayar biayanya. Bagian lain bisa dikirim sekitar 11 menit setelah bagian ini.",
+    "feeNoCoin": "Dalam polling ini suara hanya dihitung selama koinnya belum dibelanjakan, dan tidak ada yang mempostingnya untuk Anda, jadi biaya jaringan harus berasal dari koin yang tidak ikut memilih. Dompet ini tidak memilikinya. Terima jumlah kecil (1 ZKAS cukup) atau kirim sedikit ke diri sendiri, lalu pilih.",
+    "feeWaitUntil": "Biaya untuk memposting suara Anda harus berasal dari koin yang tidak ikut memilih. Koin terbaru Anda terkonfirmasi sekitar pukul {{time}}: Anda bisa memilih saat itu.",
+    "laterCoins": "{{amount}} ZKAS milik Anda masih terlalu baru untuk memilih dalam polling ini (tiba, atau kembali sebagai kembalian, dalam setengah jam terakhir). Bisa memilih mulai sekitar pukul {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS milik Anda masih terlalu baru untuk memilih dalam polling ini (tiba, atau kembali sebagai kembalian, dalam setengah jam terakhir). Bisa memilih dalam sekitar setengah jam.",
+    "spentSinceHold": "Koin yang Anda belanjakan sejak polling ini dimulai tidak lagi dihitung."
   },
   "soundSetting": {
     "title": "Efek suara",
@@ -2943,7 +2951,12 @@
     "transferOther": "Pengalihan hak suara dibuat untuk daftar pemilih lain, jadi tidak ada yang dikirim. Muat ulang halaman.",
     "poolMismatch": "Catatan layanan voting untuk pemungutan suara privat ini tidak cocok dengan pemungutan suaranya, jadi tidak ada yang ditampilkan dan tidak ada yang ditandatangani. Muat ulang halaman atau gunakan layanan voting lain.",
     "noKey": "Perangkat ini tidak menyimpan frasa pemulihan dompet ini, jadi tidak dapat menandatangani. Pulihkan dompet dengan frasanya untuk melakukan ini.",
-    "feeTooHigh": "Layanan dompet meminta biaya lebih tinggi dari batas untuk suara. Tidak ada yang ditandatangani."
+    "feeTooHigh": "Layanan dompet meminta biaya lebih tinggi dari batas untuk suara. Tidak ada yang ditandatangani.",
+    "feeCoinVoting": "Semua koin Anda yang bisa membayar biaya sedang memilih dalam polling ini, dan membelanjakannya akan menarik suaranya. Terima jumlah kecil atau kirim sedikit ke diri sendiri, lalu kirim suara Anda lagi.",
+    "otherWallet": "Anda berganti dompet saat suara ini sedang dikirim. Kembali dan kirim lagi: suara yang sudah disiapkan tetap tersimpan.",
+    "walletOpening": "Dompet Anda masih dibuka. Coba lagi sebentar lagi.",
+    "notSyncedPast": "Dompet Anda belum mengejar polling ini. Coba lagi setelah tersinkron.",
+    "busy": "Dompet ini masih menyiapkan pembayaran atau suara lain. Coba lagi setelah selesai."
   },
   "biometricPrompt": {
     "enableTitle": "Aktifkan buka dengan sidik jari",

@@ -2514,7 +2514,15 @@
     "stageProvingOne": "Preparando tu voto…",
     "stageSigningOne": "Firmando tu voto…",
     "stagePostingOne": "Enviando tu voto…",
-    "doneOne": "Tu voto con {{amount}} ZKAS se envió."
+    "doneOne": "Tu voto con {{amount}} ZKAS se envió.",
+    "feeCoinLater": "Una moneda ({{amount}} ZKAS) paga la comisión de red de la publicación, así que queda fuera de este voto. Lo que quede de ella podrá votar de nuevo en una media hora.",
+    "feeCoinSnapshot": "Una moneda ({{amount}} ZKAS) paga la comisión de red de la publicación, así que queda fuera de este voto y no contará en esta encuesta.",
+    "feeLimited": "Cada parte necesita su propia moneda confirmada para pagar su comisión. Las demás partes se podrán enviar unos 11 minutos después de esta.",
+    "feeNoCoin": "En esta encuesta un voto cuenta solo mientras sus monedas sigan sin gastarse, y nadie lo publica por ti, así que la comisión de red tiene que salir de una moneda que no vota. Esta billetera no tiene ninguna. Recibe una cantidad pequeña (1 ZKAS basta) o envíate algo a ti mismo y luego vota.",
+    "feeWaitUntil": "La comisión para publicar tu voto tiene que salir de una moneda que no vota. Tu moneda más reciente se confirma hacia las {{time}}: podrás votar entonces.",
+    "laterCoins": "{{amount}} ZKAS tuyos son todavía demasiado recientes para votar en esta encuesta (llegaron, o volvieron como cambio, en la última media hora). Podrán votar a partir de las {{time}} aproximadamente.",
+    "laterCoinsSoon": "{{amount}} ZKAS tuyos son todavía demasiado recientes para votar en esta encuesta (llegaron, o volvieron como cambio, en la última media hora). Podrán votar en una media hora.",
+    "spentSinceHold": "Las monedas que gastaste desde que empezó esta encuesta ya no cuentan en ella."
   },
   "soundSetting": {
     "title": "Efectos de sonido",
@@ -2980,7 +2988,12 @@
     "transferOther": "La transferencia de poder de voto se creó para otro padrón de votantes, así que no se envió nada. Recarga la página.",
     "poolMismatch": "Los datos del servicio de votación para esta encuesta privada no coinciden con la encuesta, así que no se muestra nada y no se firmó nada. Recarga la página o usa otro servicio de votación.",
     "noKey": "Este dispositivo no tiene la frase de recuperación de esta billetera, así que no puede firmar. Restaura la billetera con su frase para hacerlo.",
-    "feeTooHigh": "El servicio de la billetera pidió una comisión mayor de la que puede costar un voto. No se firmó nada."
+    "feeTooHigh": "El servicio de la billetera pidió una comisión mayor de la que puede costar un voto. No se firmó nada.",
+    "feeCoinVoting": "Todas tus monedas que podrían pagar la comisión están votando en esta encuesta, y gastarlas retiraría su voto. Recibe una cantidad pequeña o envíate algo a ti mismo y vuelve a enviar tu voto.",
+    "otherWallet": "Cambiaste de billetera mientras se enviaba este voto. Vuelve a ella y envíalo de nuevo: el voto ya preparado se conserva.",
+    "walletOpening": "Tu billetera todavía se está abriendo. Inténtalo de nuevo en un momento.",
+    "notSyncedPast": "Tu billetera aún no está al día con esta encuesta. Inténtalo de nuevo cuando esté sincronizada.",
+    "busy": "Esta billetera todavía está preparando otro pago o voto. Inténtalo de nuevo cuando termine."
   },
   "biometricPrompt": {
     "enableTitle": "Activar el desbloqueo con huella",

@@ -2538,7 +2538,15 @@
     "stageProvingOne": "Przygotowywanie głosu…",
     "stageSigningOne": "Podpisywanie głosu…",
     "stagePostingOne": "Wysyłanie głosu…",
-    "doneOne": "Twój głos z {{amount}} ZKAS został wysłany."
+    "doneOne": "Twój głos z {{amount}} ZKAS został wysłany.",
+    "feeCoinLater": "Jedna moneta ({{amount}} ZKAS) płaci opłatę sieciową za publikację, więc zostaje poza tym głosem. To, co z niej zostanie, będzie mogło znów głosować za około pół godziny.",
+    "feeCoinSnapshot": "Jedna moneta ({{amount}} ZKAS) płaci opłatę sieciową za publikację, więc zostaje poza tym głosem i nie będzie liczona w tym głosowaniu.",
+    "feeLimited": "Każda część potrzebuje własnej potwierdzonej monety na opłatę. Pozostałe części można wysłać około 11 minut po tej.",
+    "feeNoCoin": "W tym głosowaniu głos liczy się tylko, dopóki jego monety pozostają niewydane, i nikt go za ciebie nie publikuje, więc opłata sieciowa musi pochodzić z monety, która nie głosuje. Ten portfel takiej nie ma. Odbierz niewielką kwotę (1 ZKAS wystarczy) lub wyślij coś sobie, a potem zagłosuj.",
+    "feeWaitUntil": "Opłata za publikację twojego głosu musi pochodzić z monety, która nie głosuje. Twoja najnowsza moneta zostanie potwierdzona około {{time}}: wtedy możesz zagłosować.",
+    "laterCoins": "{{amount}} ZKAS z twoich środków jest jeszcze zbyt nowe, by głosować w tym głosowaniu (przyszło lub wróciło jako reszta w ciągu ostatniego pół godziny). Będzie mogło głosować od około {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS z twoich środków jest jeszcze zbyt nowe, by głosować w tym głosowaniu (przyszło lub wróciło jako reszta w ciągu ostatniego pół godziny). Będzie mogło głosować za około pół godziny.",
+    "spentSinceHold": "Monety wydane od początku tego głosowania już się w nim nie liczą."
   },
   "soundSetting": {
     "title": "Efekty dźwiękowe",
@@ -3006,7 +3014,12 @@
     "transferOther": "Przekazanie siły głosu zbudowano dla innej listy wyborców, więc nic nie wysłano. Odśwież stronę.",
     "poolMismatch": "Dane usługi głosowania dla tego prywatnego głosowania nie zgadzają się z głosowaniem, więc nic nie jest wyświetlane i nic nie podpisano. Odśwież stronę lub użyj innej usługi głosowania.",
     "noKey": "To urządzenie nie ma frazy odzyskiwania tego portfela, więc nie może podpisywać. Przywróć portfel jego frazą, aby to zrobić.",
-    "feeTooHigh": "Usługa portfela zażądała wyższej opłaty, niż może kosztować głos. Nic nie zostało podpisane."
+    "feeTooHigh": "Usługa portfela zażądała wyższej opłaty, niż może kosztować głos. Nic nie zostało podpisane.",
+    "feeCoinVoting": "Każda twoja moneta, która mogłaby zapłacić opłatę, głosuje w tym głosowaniu, a jej wydanie cofnęłoby jej głos. Odbierz niewielką kwotę lub wyślij coś sobie, a potem wyślij głos ponownie.",
+    "otherWallet": "Zmieniono portfel podczas wysyłania tego głosu. Wróć do niego i wyślij głos ponownie: przygotowany głos jest zachowany.",
+    "walletOpening": "Twój portfel wciąż się otwiera. Spróbuj ponownie za chwilę.",
+    "notSyncedPast": "Twój portfel nie nadążył jeszcze za tym głosowaniem. Spróbuj ponownie po synchronizacji.",
+    "busy": "Ten portfel wciąż przygotowuje inną płatność lub głos. Spróbuj ponownie, gdy skończy."
   },
   "biometricPrompt": {
     "enableTitle": "Włącz odblokowywanie odciskiem palca",

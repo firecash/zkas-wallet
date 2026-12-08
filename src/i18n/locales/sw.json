@@ -2490,7 +2490,15 @@
     "stageProvingOne": "Inaandaa kura yako…",
     "stageSigningOne": "Inatia saini kura yako…",
     "stagePostingOne": "Inatuma kura yako…",
-    "doneOne": "Kura yako ya {{amount}} ZKAS imetumwa."
+    "doneOne": "Kura yako ya {{amount}} ZKAS imetumwa.",
+    "feeCoinLater": "Sarafu moja ({{amount}} ZKAS) inalipa ada ya mtandao ya kuchapisha, kwa hiyo inabaki nje ya kura hii. Kinachobaki chake kitaweza kupiga kura tena baada ya takriban nusu saa.",
+    "feeCoinSnapshot": "Sarafu moja ({{amount}} ZKAS) inalipa ada ya mtandao ya kuchapisha, kwa hiyo inabaki nje ya kura hii na haitahesabiwa katika kura hii.",
+    "feeLimited": "Kila sehemu inahitaji sarafu yake iliyothibitishwa kulipa ada yake. Sehemu nyingine zinaweza kutumwa takriban dakika 11 baada ya hii.",
+    "feeNoCoin": "Katika kura hii kura huhesabiwa tu sarafu zake zikiwa hazijatumika, na hakuna anayeichapisha kwa niaba yako, kwa hiyo ada ya mtandao lazima itoke kwenye sarafu isiyopiga kura. Pochi hii haina sarafu kama hiyo. Pokea kiasi kidogo (ZKAS 1 inatosha) au jitumie kidogo, kisha piga kura.",
+    "feeWaitUntil": "Ada ya kuchapisha kura yako lazima itoke kwenye sarafu isiyopiga kura. Sarafu yako mpya zaidi itathibitishwa karibu saa {{time}}: utaweza kupiga kura wakati huo.",
+    "laterCoins": "{{amount}} ZKAS zako bado ni mpya mno kupiga kura katika kura hii (zilifika, au zilirudi kama chenji, katika nusu saa iliyopita). Zitaweza kupiga kura kuanzia karibu saa {{time}}.",
+    "laterCoinsSoon": "{{amount}} ZKAS zako bado ni mpya mno kupiga kura katika kura hii (zilifika, au zilirudi kama chenji, katika nusu saa iliyopita). Zitaweza kupiga kura baada ya takriban nusu saa.",
+    "spentSinceHold": "Sarafu ulizotumia tangu kura hii ianze hazihesabiwi tena ndani yake."
   },
   "soundSetting": {
     "title": "Madoido ya sauti",
@@ -2954,7 +2962,12 @@
     "transferOther": "Uhamisho wa nguvu ya kura uliundwa kwa orodha nyingine ya wapiga kura, kwa hivyo hakuna kilichotumwa. Pakia ukurasa upya.",
     "poolMismatch": "Rekodi za huduma ya kura kwa kura hii ya maoni ya faragha hazilingani na kura hiyo, kwa hivyo hakuna kinachoonyeshwa na hakuna kilichotiwa saini. Pakia ukurasa upya au tumia huduma nyingine ya kura.",
     "noKey": "Kifaa hiki hakina maneno ya kurejesha ya pochi hii, kwa hivyo hakiwezi kutia saini. Rejesha pochi kwa maneno yake ili kufanya hivi.",
-    "feeTooHigh": "Huduma ya pochi iliomba ada kubwa kuliko kura inavyoruhusiwa. Hakuna kilichotiwa sahihi."
+    "feeTooHigh": "Huduma ya pochi iliomba ada kubwa kuliko kura inavyoruhusiwa. Hakuna kilichotiwa sahihi.",
+    "feeCoinVoting": "Sarafu zako zote zinazoweza kulipa ada zinapiga kura katika kura hii, na kuzitumia kungeondoa kura yao. Pokea kiasi kidogo au jitumie kidogo, kisha tuma kura yako tena.",
+    "otherWallet": "Ulibadilisha pochi wakati kura hii ikitumwa. Rudi na uitume tena: kura iliyoandaliwa imehifadhiwa.",
+    "walletOpening": "Pochi yako bado inafunguka. Jaribu tena baada ya muda mfupi.",
+    "notSyncedPast": "Pochi yako bado haijafikia kura hii. Jaribu tena ikishasawazishwa.",
+    "busy": "Pochi hii bado inaandaa malipo au kura nyingine. Jaribu tena ikimaliza."
   },
   "biometricPrompt": {
     "enableTitle": "Washa kufungua kwa alama ya kidole",
