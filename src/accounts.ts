@@ -23,7 +23,7 @@
 import { accountSeedHex, accountAddress, isValidMnemonic } from "./signer";
 import type { Network } from "./signer";
 import { listWallets, type WalletRef } from "./wallets";
-import { unlockedMnemonic, isLockEnabled, sealNewMnemonic } from "./applock";
+import { unlockedMnemonic, isLockEnabled, sealNewMnemonic, hasSealedMnemonic } from "./applock";
 import { readLocal, writeLocal } from "./lib/safestore";
 
 /// The device's master recovery phrase. Stored once, NOT per wallet — that is the
@@ -65,6 +65,15 @@ export function masterMnemonic(): string {
 export async function setMasterMnemonic(phrase: string): Promise<boolean> {
   const clean = phrase.trim();
   if (!clean) return false;
+  // NEVER replace a master. The phrase is the key of every account derived from it, and every
+  // caller means "this device has none yet". One that is here but cannot be read this session
+  // (sealed, in a view-only session: "Require PIN for payments and keys") counts as present:
+  // writing a second phrase then left it as a flagged plaintext copy that the next typed unlock
+  // sealed OVER the original (applock `resealFallbacks`), and every account of the original
+  // lost the phrase that restores it.
+  const existing = masterMnemonic().trim();
+  if (existing) return existing === clean;
+  if (hasSealedMnemonicSafe()) return false;
   // Lock on → seal it, never write the phrase in the clear. If sealing fails
   // (an auto-lock raced this write) fall back to plaintext AND flag it, so the
   // phrase survives and the state is discoverable — losing every account is a
@@ -119,8 +128,20 @@ export function clearMasterMnemonic(): void {
   }
 }
 
+/// Does this device hold a master phrase, readable now or not? A view-only session ("Require PIN
+/// for payments and keys") holds the phrase sealed and cannot read it: `masterMnemonic()` is ""
+/// there, and asking only that made creating a wallet in such a session mint a SECOND master
+/// (see setMasterMnemonic).
 export function hasMaster(): boolean {
-  return masterMnemonic().length > 0;
+  return masterMnemonic().length > 0 || hasSealedMnemonicSafe();
+}
+
+function hasSealedMnemonicSafe(): boolean {
+  try {
+    return hasSealedMnemonic();
+  } catch {
+    return false;
+  }
 }
 
 /** The account index this token was derived at, or null if it isn't phrase-derived. */

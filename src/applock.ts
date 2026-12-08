@@ -435,8 +435,18 @@ async function resealFallbacks(secret: string): Promise<void> {
   if (localStorage.getItem(MNEMONIC_UNSEALED_FLAG)) {
     const phrase = localStorage.getItem(MNEMONIC_KEY);
     if (phrase) {
-      rec.mnemonic = await sealEntry(rec, secret, phrase);
-      sessionMnemonic = phrase;
+      if (rec.mnemonic && (sessionMnemonic ?? "").trim() !== phrase.trim()) {
+        // A sealed master is already here and this fallback is a DIFFERENT phrase: never seal
+        // over it (that erased the original master, the key of every account derived from it).
+        // The fallback is kept too, parked sealed as a stray, where the orphan scan and the
+        // key-slot heal find it like any other key.
+        const stray = freeStrayName("mnemonic", (k) => k in rec.wallets);
+        rec.wallets[stray] = await sealEntry(rec, secret, phrase);
+        if (unlocked) unlocked[stray] = phrase;
+      } else {
+        rec.mnemonic = await sealEntry(rec, secret, phrase);
+        sessionMnemonic = phrase;
+      }
       sealedMnemonic = true;
       changed = true;
     } else {
@@ -1378,4 +1388,19 @@ export function installAutoLock(onLocked: () => void): void {
     }
     if (shouldAutoLock(lockAfterSetting(), null, elapsedSince(lastActive))) fire();
   }, 1000);
+}
+
+/// Open a sealed entry found OUTSIDE the current lock record (an older copy of the record, read
+/// back from the WebView's own storage files by lib/keyrecovery.ts) with this session's lock
+/// secret. Per-entry form only (the form every release writes); null while locked, on another form
+/// or when the entry was sealed under a different PIN or passphrase. The plaintext goes to the
+/// caller only, which tests it against a wallet address and drops it.
+export async function openWithSessionSecret(sealed: Sealed): Promise<string | null> {
+  const secret = sessionSecret;
+  if (!secret || !unlocked || sealed.kdf) return null;
+  try {
+    return await unsealWithEntryKey(sealed, await entryKeyFor(secret, sealed.saltB64));
+  } catch {
+    return null;
+  }
 }
