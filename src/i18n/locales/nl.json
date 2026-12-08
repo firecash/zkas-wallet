@@ -418,7 +418,6 @@
     "cancel": "Annuleren"
   },
   "deviceSeedBackup": {
-    "noKey": "Dit apparaat heeft geen uitgavesleutel voor de wallet. Het kan het saldo zien, maar niet uitgeven. Herstel je herstelzin op het tabblad Verzenden om vanaf hier uit te geven.",
     "minChars": "Gebruik minimaal 8 tekens.",
     "mismatch": "De twee wachtwoorden komen niet overeen.",
     "copied": "<b>Je back-up is gekopieerd.</b> Plak hem nu ergens veilig, zoals in een wachtwoordmanager of een notitie voor jezelf.",
@@ -3053,5 +3052,33 @@
     "priceDown": "Prijzen kunnen nu niet worden geladen.",
     "refused": "De app heeft dat verzoek geweigerd.",
     "restored": "De vorige instelling is teruggezet."
+  },
+  "keylessHelp": {
+    "intro": "Deze telefoon heeft geen bestedingssleutel voor deze wallet. Het saldo is nog zichtbaar omdat de walletdienst de wallet volgt met de kijksleutel, en een kijksleutel kan niets uitgeven. De bestedingssleutel wordt nooit ergens heen gestuurd, dus hij kan alleen terugkomen uit iets dat jij hebt:",
+    "wayEnter": "Herstelzin of de sleutel van 64 tekens invoeren",
+    "wayFile": "Herstellen uit een back-upbestand",
+    "waySearch": "Deze telefoon doorzoeken naar de verloren sleutel",
+    "searchExplain": "Oudere versies van deze app konden bij het toevoegen van een account de sleutel van een wallet overschrijven. De oude sleutel kan nog in de eigen opslag van deze app op de telefoon staan. De zoekactie leest alleen de bestanden van deze app, houdt alleen een sleutel die bij het adres van deze wallet past en stuurt nergens iets heen.",
+    "searchNone": "Er staat geen kopie van de sleutel van deze wallet meer op deze telefoon. Voer de herstelzin of de sleutel van 64 tekens in, of herstel een back-upbestand.",
+    "searchLocked": "Ontgrendel de app met je pincode of wachtzin en zoek dan opnieuw.",
+    "searchOther": "Verloren sleutels van andere wallets op deze telefoon zijn gevonden en teruggezet: {{count}}. De sleutel van deze wallet is niet gevonden.",
+    "enterLabel": "Herstelzin (12 of 24 woorden) of sleutel van 64 tekens",
+    "enterPlaceholder": "woord1 woord2 woord3 …",
+    "enterButton": "Deze sleutel gebruiken",
+    "enterInvalid": "Dat is geen herstelzin en geen sleutel van 64 tekens.",
+    "enterWrong": "Die zin of sleutel hoort niet bij deze wallet. Er is niets gewijzigd.",
+    "storeFailed": "De sleutel kon niet op deze telefoon worden opgeslagen. Er is niets gewijzigd.",
+    "back": "Terug",
+    "checkTitle": "Sleutelcontrole",
+    "checkIntro": "Wat deze telefoon per wallet bewaart, alleen als toestanden. Hier wordt nooit een sleutel of zin getoond. Als support erom vraagt, stuur dan een schermafbeelding hiervan.",
+    "checkLock": "App-vergrendeling:",
+    "checkPhrase": "Herstelzin van de telefoon:",
+    "checkStrays": "Apart gezette sleutels:",
+    "checkOrigin": "Herkomst:",
+    "checkSlot": "Sleutelplaats:",
+    "checkPhraseRow": "Zin van de telefoon:",
+    "checkStraysRow": "Passende apart gezette sleutels:",
+    "checkHeal": "Sleutelherstel bij het starten:",
+    "checkSearch": "Zoeken op de telefoon:"
   }
 }

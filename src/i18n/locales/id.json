@@ -354,7 +354,6 @@
     "cancel": "Batal"
   },
   "deviceSeedBackup": {
-    "noKey": "Perangkat ini tidak menyimpan kunci pengeluaran dompet. Perangkat ini bisa melihat saldo tetapi tidak bisa membelanjakan. Pulihkan frasa pemulihan Anda di tab Kirim untuk membelanjakan dari sini.",
     "minChars": "Gunakan minimal 8 karakter.",
     "mismatch": "Kedua frasa sandi tidak cocok.",
     "copied": "<b>Cadangan Anda disalin.</b> Tempel sekarang di tempat aman, seperti pengelola kata sandi atau catatan untuk diri sendiri.",
@@ -3042,5 +3041,33 @@
     "priceDown": "Harga tidak dapat dimuat saat ini.",
     "refused": "Aplikasi menolak permintaan itu.",
     "restored": "Pengaturan sebelumnya dipulihkan."
+  },
+  "keylessHelp": {
+    "intro": "Ponsel ini tidak menyimpan kunci belanja untuk dompet ini. Saldo tetap tampil karena layanan dompet memantau dompet dengan kunci tampilannya, dan kunci tampilan tidak bisa membelanjakan. Kunci belanja tidak pernah dikirim ke mana pun, jadi kunci itu hanya bisa kembali dari sesuatu yang kamu miliki:",
+    "wayEnter": "Masukkan frasa pemulihan atau kunci 64 karakter",
+    "wayFile": "Pulihkan dari file cadangan",
+    "waySearch": "Cari kunci yang hilang di ponsel ini",
+    "searchExplain": "Versi lama aplikasi ini bisa menimpa kunci dompet saat akun ditambahkan. Kunci lama mungkin masih ada di penyimpanan milik aplikasi ini di ponsel. Pencarian hanya membaca file aplikasi ini, hanya menyimpan kunci yang cocok dengan alamat dompet ini, dan tidak mengirim apa pun ke mana pun.",
+    "searchNone": "Tidak ada lagi salinan kunci dompet ini di ponsel ini. Masukkan frasa pemulihan atau kunci 64 karakter, atau pulihkan file cadangan.",
+    "searchLocked": "Buka kunci aplikasi dengan PIN atau frasa sandi, lalu cari lagi.",
+    "searchOther": "Kunci yang hilang dari dompet lain di ponsel ini ditemukan dan dikembalikan: {{count}}. Kunci dompet ini tidak ditemukan.",
+    "enterLabel": "Frasa pemulihan (12 atau 24 kata) atau kunci 64 karakter",
+    "enterPlaceholder": "kata1 kata2 kata3 …",
+    "enterButton": "Gunakan kunci ini",
+    "enterInvalid": "Itu bukan frasa pemulihan atau kunci 64 karakter.",
+    "enterWrong": "Frasa atau kunci itu bukan milik dompet ini. Tidak ada yang diubah.",
+    "storeFailed": "Kunci tidak dapat disimpan di ponsel ini. Tidak ada yang diubah.",
+    "back": "Kembali",
+    "checkTitle": "Pemeriksaan kunci",
+    "checkIntro": "Apa yang disimpan ponsel ini untuk setiap dompet, hanya sebagai status. Tidak ada kunci atau frasa yang pernah ditampilkan di sini. Jika dukungan meminta, kirim tangkapan layar ini.",
+    "checkLock": "Kunci aplikasi:",
+    "checkPhrase": "Frasa pemulihan ponsel:",
+    "checkStrays": "Kunci yang disisihkan:",
+    "checkOrigin": "Asal:",
+    "checkSlot": "Slot kunci:",
+    "checkPhraseRow": "Frasa ponsel:",
+    "checkStraysRow": "Kunci disisihkan yang cocok:",
+    "checkHeal": "Perbaikan kunci saat mulai:",
+    "checkSearch": "Pencarian di ponsel:"
   }
 }

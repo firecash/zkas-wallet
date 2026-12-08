@@ -379,7 +379,6 @@
     "cancel": "İptal"
   },
   "deviceSeedBackup": {
-    "noKey": "Bu cihazda cüzdan için harcama anahtarı yok. Bakiyeyi izleyebilir ama harcayamaz. Buradan harcamak için kurtarma ifadenizi Gönder sekmesinde geri yükleyin.",
     "minChars": "En az 8 karakter kullanın.",
     "mismatch": "İki parola eşleşmiyor.",
     "copied": "<b>Yedeğiniz kopyalandı.</b> Şimdi güvenli bir yere yapıştırın, örneğin bir parola yöneticisine veya kendinize bir nota.",
@@ -3053,5 +3052,33 @@
     "priceDown": "Fiyatlar şu anda yüklenemiyor.",
     "refused": "Uygulama bu isteği reddetti.",
     "restored": "Önceki ayar geri yüklendi."
+  },
+  "keylessHelp": {
+    "intro": "Bu telefonda bu cüzdanın harcama anahtarı yok. Bakiye yine de görünüyor çünkü cüzdan hizmeti cüzdanı görüntüleme anahtarıyla izliyor ve görüntüleme anahtarı harcama yapamaz. Harcama anahtarı hiçbir yere gönderilmez, bu yüzden yalnızca sende olan bir şeyden geri gelebilir:",
+    "wayEnter": "Kurtarma ifadesini veya 64 karakterlik anahtarı gir",
+    "wayFile": "Yedek dosyasından geri yükle",
+    "waySearch": "Kayıp anahtarı bu telefonda ara",
+    "searchExplain": "Bu uygulamanın eski sürümleri hesap eklenirken bir cüzdanın anahtarının üzerine yazabiliyordu. Eski anahtar hâlâ bu uygulamanın telefondaki kendi depolamasında olabilir. Arama yalnızca bu uygulamanın dosyalarını okur, yalnızca bu cüzdanın adresiyle eşleşen bir anahtarı tutar ve hiçbir yere bir şey göndermez.",
+    "searchNone": "Bu telefonda bu cüzdanın anahtarının hiçbir kopyası kalmadı. Kurtarma ifadesini veya 64 karakterlik anahtarı gir ya da bir yedek dosyasını geri yükle.",
+    "searchLocked": "Uygulamanın kilidini PIN'in veya parolanla aç, sonra yeniden ara.",
+    "searchOther": "Bu telefondaki diğer cüzdanların kayıp anahtarları bulundu ve yerine kondu: {{count}}. Bu cüzdanın anahtarı bulunamadı.",
+    "enterLabel": "Kurtarma ifadesi (12 veya 24 kelime) veya 64 karakterlik anahtar",
+    "enterPlaceholder": "kelime1 kelime2 kelime3 …",
+    "enterButton": "Bu anahtarı kullan",
+    "enterInvalid": "Bu bir kurtarma ifadesi veya 64 karakterlik anahtar değil.",
+    "enterWrong": "Bu ifade veya anahtar bu cüzdana ait değil. Hiçbir şey değiştirilmedi.",
+    "storeFailed": "Anahtar bu telefona kaydedilemedi. Hiçbir şey değiştirilmedi.",
+    "back": "Geri",
+    "checkTitle": "Anahtar kontrolü",
+    "checkIntro": "Bu telefonun her cüzdan için tuttukları, yalnızca durum olarak. Burada hiçbir anahtar veya ifade gösterilmez. Destek isterse bunun ekran görüntüsünü gönder.",
+    "checkLock": "Uygulama kilidi:",
+    "checkPhrase": "Telefonun kurtarma ifadesi:",
+    "checkStrays": "Kenara ayrılmış anahtarlar:",
+    "checkOrigin": "Köken:",
+    "checkSlot": "Anahtar yuvası:",
+    "checkPhraseRow": "Telefonun ifadesi:",
+    "checkStraysRow": "Eşleşen kenara ayrılmış anahtarlar:",
+    "checkHeal": "Başlangıçta anahtar onarımı:",
+    "checkSearch": "Telefonda arama:"
   }
 }

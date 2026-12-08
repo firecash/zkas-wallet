@@ -355,7 +355,6 @@
     "cancel": "Cancel"
   },
   "deviceSeedBackup": {
-    "noKey": "This device holds no spending key for the wallet. It can watch the balance but not spend. Restore your recovery phrase on the Send tab to spend from here.",
     "minChars": "Use at least 8 characters.",
     "mismatch": "The two passphrases do not match.",
     "copied": "<b>Your backup is copied.</b> Paste it somewhere safe now, such as a password manager or a note to yourself.",
@@ -521,5 +520,33 @@
     "parts_one": "{{n}} part",
     "parts_other": "{{n}} parts",
     "copyTx": "Copy transaction id"
+  },
+  "keylessHelp": {
+    "intro": "This phone holds no spending key for this wallet. The balance still shows because the wallet service watches the wallet with its viewing key, and a viewing key cannot spend. The spending key is never sent anywhere, so it can only come back from something you have:",
+    "wayEnter": "Enter the recovery phrase or the 64-character key",
+    "wayFile": "Restore from a backup file",
+    "waySearch": "Search this phone for the lost key",
+    "searchExplain": "Older versions of this app could overwrite a wallet's key when an account was added. The old key may still be in this app's own storage on the phone. The search reads only this app's files, keeps only a key that matches this wallet's address, and sends nothing anywhere.",
+    "searchNone": "No copy of this wallet's key is left on this phone. Enter the recovery phrase or the 64-character key, or restore a backup file.",
+    "searchLocked": "Unlock the app with your PIN or passphrase, then search again.",
+    "searchOther": "Lost keys of other wallets on this phone were found and put back: {{count}}. This wallet's key was not found.",
+    "enterLabel": "Recovery phrase (12 or 24 words) or 64-character key",
+    "enterPlaceholder": "word1 word2 word3 …",
+    "enterButton": "Use this key",
+    "enterInvalid": "That is not a recovery phrase or a 64-character key.",
+    "enterWrong": "That phrase or key does not belong to this wallet. Nothing was changed.",
+    "storeFailed": "The key could not be stored on this phone. Nothing was changed.",
+    "back": "Back",
+    "checkTitle": "Key check",
+    "checkIntro": "What this phone holds for each wallet, as states only. No key or phrase is ever shown here. If support asks, send a screenshot of this.",
+    "checkLock": "App lock:",
+    "checkPhrase": "Phone's recovery phrase:",
+    "checkStrays": "Parked keys:",
+    "checkOrigin": "Origin:",
+    "checkSlot": "Key slot:",
+    "checkPhraseRow": "Phone's phrase:",
+    "checkStraysRow": "Parked keys that match:",
+    "checkHeal": "Key repair at start:",
+    "checkSearch": "Phone search:"
   }
 }

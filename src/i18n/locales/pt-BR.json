@@ -357,7 +357,6 @@
     "cancel": "Cancelar"
   },
   "deviceSeedBackup": {
-    "noKey": "Este dispositivo não tem chave de gasto para a carteira. Pode ver o saldo, mas não gastar. Restaure sua frase de recuperação na aba Enviar para gastar daqui.",
     "minChars": "Use ao menos 8 caracteres.",
     "mismatch": "As duas senhas não conferem.",
     "copied": "<b>Seu backup foi copiado.</b> Cole-o agora num lugar seguro, como um gerenciador de senhas ou uma anotação para você.",
@@ -3079,5 +3078,33 @@
     "priceDown": "Os preços não podem ser carregados agora.",
     "refused": "O app recusou esse pedido.",
     "restored": "A configuração anterior foi restaurada."
+  },
+  "keylessHelp": {
+    "intro": "Este celular não tem a chave de gasto desta carteira. O saldo continua aparecendo porque o serviço de carteira a acompanha com a chave de visualização, e uma chave de visualização não pode gastar. A chave de gasto nunca é enviada a lugar nenhum, então só pode voltar de algo que você tem:",
+    "wayEnter": "Digitar a frase de recuperação ou a chave de 64 caracteres",
+    "wayFile": "Restaurar a partir de um arquivo de backup",
+    "waySearch": "Procurar a chave perdida neste celular",
+    "searchExplain": "Versões antigas deste app podiam sobrescrever a chave de uma carteira ao adicionar uma conta. A chave antiga pode ainda estar no armazenamento próprio deste app no celular. A busca lê apenas os arquivos deste app, guarda só uma chave que corresponda ao endereço desta carteira e não envia nada a lugar nenhum.",
+    "searchNone": "Não resta nenhuma cópia da chave desta carteira neste celular. Digite a frase de recuperação ou a chave de 64 caracteres, ou restaure um arquivo de backup.",
+    "searchLocked": "Desbloqueie o app com seu PIN ou frase-senha e procure de novo.",
+    "searchOther": "Chaves perdidas de outras carteiras deste celular foram encontradas e devolvidas: {{count}}. A chave desta carteira não foi encontrada.",
+    "enterLabel": "Frase de recuperação (12 ou 24 palavras) ou chave de 64 caracteres",
+    "enterPlaceholder": "palavra1 palavra2 palavra3 …",
+    "enterButton": "Usar esta chave",
+    "enterInvalid": "Isso não é uma frase de recuperação nem uma chave de 64 caracteres.",
+    "enterWrong": "Essa frase ou chave não pertence a esta carteira. Nada foi alterado.",
+    "storeFailed": "Não foi possível guardar a chave neste celular. Nada foi alterado.",
+    "back": "Voltar",
+    "checkTitle": "Verificação de chaves",
+    "checkIntro": "O que este celular guarda para cada carteira, só como estados. Nenhuma chave ou frase é mostrada aqui. Se o suporte pedir, envie uma captura de tela disto.",
+    "checkLock": "Bloqueio do app:",
+    "checkPhrase": "Frase de recuperação do celular:",
+    "checkStrays": "Chaves separadas:",
+    "checkOrigin": "Origem:",
+    "checkSlot": "Espaço da chave:",
+    "checkPhraseRow": "Frase do celular:",
+    "checkStraysRow": "Chaves separadas que correspondem:",
+    "checkHeal": "Reparo de chaves ao iniciar:",
+    "checkSearch": "Busca no celular:"
   }
 }

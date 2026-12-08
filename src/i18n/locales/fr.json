@@ -420,7 +420,6 @@
     "cancel": "Annuler"
   },
   "deviceSeedBackup": {
-    "noKey": "Cet appareil ne détient pas de clé de dépense pour ce portefeuille. Il peut voir le solde mais pas dépenser. Restaurez votre phrase de récupération dans l'onglet Envoyer pour dépenser d'ici.",
     "minChars": "Utilisez au moins 8 caractères.",
     "mismatch": "Les mots de passe ne correspondent pas.",
     "copied": "<b>Votre sauvegarde est copiée.</b> Collez-la maintenant dans un endroit sûr, comme un gestionnaire de mots de passe ou une note personnelle.",
@@ -3079,5 +3078,33 @@
     "priceDown": "Les prix ne peuvent pas être chargés pour le moment.",
     "refused": "L’app a refusé cette demande.",
     "restored": "Le réglage précédent a été rétabli."
+  },
+  "keylessHelp": {
+    "intro": "Ce téléphone ne détient aucune clé de dépense pour ce portefeuille. Le solde s’affiche quand même parce que le service de portefeuille le surveille avec sa clé de visualisation, et une clé de visualisation ne peut pas dépenser. La clé de dépense n’est jamais envoyée nulle part : elle ne peut revenir que de quelque chose que vous avez :",
+    "wayEnter": "Saisir la phrase de récupération ou la clé de 64 caractères",
+    "wayFile": "Restaurer depuis un fichier de sauvegarde",
+    "waySearch": "Rechercher la clé perdue sur ce téléphone",
+    "searchExplain": "D’anciennes versions de cette app pouvaient écraser la clé d’un portefeuille lors de l’ajout d’un compte. L’ancienne clé peut encore se trouver dans le stockage propre de cette app sur le téléphone. La recherche lit uniquement les fichiers de cette app, ne garde qu’une clé correspondant à l’adresse de ce portefeuille et n’envoie rien nulle part.",
+    "searchNone": "Il ne reste aucune copie de la clé de ce portefeuille sur ce téléphone. Saisissez la phrase de récupération ou la clé de 64 caractères, ou restaurez un fichier de sauvegarde.",
+    "searchLocked": "Déverrouillez l’app avec votre code PIN ou votre phrase secrète, puis relancez la recherche.",
+    "searchOther": "Des clés perdues d’autres portefeuilles de ce téléphone ont été retrouvées et remises en place : {{count}}. La clé de ce portefeuille n’a pas été trouvée.",
+    "enterLabel": "Phrase de récupération (12 ou 24 mots) ou clé de 64 caractères",
+    "enterPlaceholder": "mot1 mot2 mot3 …",
+    "enterButton": "Utiliser cette clé",
+    "enterInvalid": "Ce n’est ni une phrase de récupération ni une clé de 64 caractères.",
+    "enterWrong": "Cette phrase ou cette clé n’appartient pas à ce portefeuille. Rien n’a été modifié.",
+    "storeFailed": "La clé n’a pas pu être enregistrée sur ce téléphone. Rien n’a été modifié.",
+    "back": "Retour",
+    "checkTitle": "Vérification des clés",
+    "checkIntro": "Ce que ce téléphone détient pour chaque portefeuille, uniquement sous forme d’états. Aucune clé ni phrase n’est jamais affichée ici. Si le support le demande, envoyez une capture d’écran de ceci.",
+    "checkLock": "Verrouillage de l’app :",
+    "checkPhrase": "Phrase de récupération du téléphone :",
+    "checkStrays": "Clés mises de côté :",
+    "checkOrigin": "Origine :",
+    "checkSlot": "Emplacement de clé :",
+    "checkPhraseRow": "Phrase du téléphone :",
+    "checkStraysRow": "Clés mises de côté qui correspondent :",
+    "checkHeal": "Réparation des clés au démarrage :",
+    "checkSearch": "Recherche sur le téléphone :"
   }
 }

@@ -417,7 +417,6 @@
     "cancel": "Hủy"
   },
   "deviceSeedBackup": {
-    "noKey": "Thiết bị này không có khóa chi tiêu cho ví. Chỉ xem được số dư, không chi tiêu được. Khôi phục cụm từ khôi phục trong tab Gửi để chi tiêu từ đây.",
     "minChars": "Dùng ít nhất 8 ký tự.",
     "mismatch": "Hai mật khẩu không khớp.",
     "copied": "<b>Bản sao lưu đã được sao chép.</b> Hãy dán vào nơi an toàn ngay, như trình quản lý mật khẩu hoặc ghi chú riêng.",
@@ -3042,5 +3041,33 @@
     "priceDown": "Hiện không tải được giá.",
     "refused": "Ứng dụng đã từ chối yêu cầu đó.",
     "restored": "Đã khôi phục cài đặt trước đó."
+  },
+  "keylessHelp": {
+    "intro": "Điện thoại này không giữ khóa chi tiêu của ví này. Số dư vẫn hiện vì dịch vụ ví theo dõi ví bằng khóa xem, và khóa xem không thể chi tiêu. Khóa chi tiêu không bao giờ được gửi đi đâu, nên nó chỉ có thể quay lại từ thứ bạn đang có:",
+    "wayEnter": "Nhập cụm từ khôi phục hoặc khóa 64 ký tự",
+    "wayFile": "Khôi phục từ tệp sao lưu",
+    "waySearch": "Tìm khóa bị mất trên điện thoại này",
+    "searchExplain": "Các phiên bản cũ của ứng dụng này có thể ghi đè khóa của ví khi thêm tài khoản. Khóa cũ có thể vẫn còn trong bộ nhớ riêng của ứng dụng trên điện thoại. Việc tìm kiếm chỉ đọc tệp của ứng dụng này, chỉ giữ khóa khớp với địa chỉ của ví này và không gửi gì đi đâu.",
+    "searchNone": "Không còn bản sao nào của khóa ví này trên điện thoại. Hãy nhập cụm từ khôi phục hoặc khóa 64 ký tự, hoặc khôi phục tệp sao lưu.",
+    "searchLocked": "Mở khóa ứng dụng bằng mã PIN hoặc cụm mật khẩu, rồi tìm lại.",
+    "searchOther": "Đã tìm thấy và đặt lại khóa bị mất của các ví khác trên điện thoại này: {{count}}. Không tìm thấy khóa của ví này.",
+    "enterLabel": "Cụm từ khôi phục (12 hoặc 24 từ) hoặc khóa 64 ký tự",
+    "enterPlaceholder": "từ1 từ2 từ3 …",
+    "enterButton": "Dùng khóa này",
+    "enterInvalid": "Đó không phải cụm từ khôi phục hay khóa 64 ký tự.",
+    "enterWrong": "Cụm từ hoặc khóa đó không thuộc ví này. Không có gì thay đổi.",
+    "storeFailed": "Không thể lưu khóa trên điện thoại này. Không có gì thay đổi.",
+    "back": "Quay lại",
+    "checkTitle": "Kiểm tra khóa",
+    "checkIntro": "Những gì điện thoại này giữ cho từng ví, chỉ dưới dạng trạng thái. Không bao giờ hiện khóa hay cụm từ ở đây. Nếu bộ phận hỗ trợ yêu cầu, hãy gửi ảnh chụp màn hình phần này.",
+    "checkLock": "Khóa ứng dụng:",
+    "checkPhrase": "Cụm từ khôi phục của điện thoại:",
+    "checkStrays": "Khóa được để riêng:",
+    "checkOrigin": "Nguồn gốc:",
+    "checkSlot": "Vị trí khóa:",
+    "checkPhraseRow": "Cụm từ của điện thoại:",
+    "checkStraysRow": "Khóa để riêng khớp:",
+    "checkHeal": "Sửa khóa khi khởi động:",
+    "checkSearch": "Tìm trên điện thoại:"
   }
 }

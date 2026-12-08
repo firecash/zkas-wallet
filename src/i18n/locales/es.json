@@ -312,7 +312,6 @@
     "cancel": "Cancelar"
   },
   "deviceSeedBackup": {
-    "noKey": "Este dispositivo no tiene la clave de gasto de la billetera. Puede ver el saldo pero no gastar. Restaura tu frase de recuperación en la pestaña Enviar para gastar desde aquí.",
     "minChars": "Usa al menos 8 caracteres.",
     "mismatch": "Las contraseñas no coinciden.",
     "copied": "<b>Tu respaldo está copiado.</b> Pégalo ahora en un lugar seguro, como un gestor de contraseñas o una nota para ti.",
@@ -3079,5 +3078,33 @@
     "priceDown": "Ahora no se pueden cargar los precios.",
     "refused": "La app rechazó esa solicitud.",
     "restored": "Se restauró el ajuste anterior."
+  },
+  "keylessHelp": {
+    "intro": "Este teléfono no tiene la clave de gasto de esta billetera. El saldo se sigue mostrando porque el servicio de billetera la vigila con su clave de visualización, y una clave de visualización no puede gastar. La clave de gasto nunca se envía a ningún sitio, así que solo puede volver desde algo que tú tengas:",
+    "wayEnter": "Introducir la frase de recuperación o la clave de 64 caracteres",
+    "wayFile": "Restaurar desde un archivo de copia de seguridad",
+    "waySearch": "Buscar la clave perdida en este teléfono",
+    "searchExplain": "Versiones anteriores de esta app podían sobrescribir la clave de una billetera al añadir una cuenta. La clave antigua puede seguir en el almacenamiento propio de esta app en el teléfono. La búsqueda solo lee los archivos de esta app, conserva solo una clave que coincida con la dirección de esta billetera y no envía nada a ningún sitio.",
+    "searchNone": "No queda ninguna copia de la clave de esta billetera en este teléfono. Introduce la frase de recuperación o la clave de 64 caracteres, o restaura un archivo de copia de seguridad.",
+    "searchLocked": "Desbloquea la app con tu PIN o frase de contraseña y vuelve a buscar.",
+    "searchOther": "Se encontraron y se devolvieron claves perdidas de otras billeteras de este teléfono: {{count}}. No se encontró la clave de esta billetera.",
+    "enterLabel": "Frase de recuperación (12 o 24 palabras) o clave de 64 caracteres",
+    "enterPlaceholder": "palabra1 palabra2 palabra3 …",
+    "enterButton": "Usar esta clave",
+    "enterInvalid": "Eso no es una frase de recuperación ni una clave de 64 caracteres.",
+    "enterWrong": "Esa frase o clave no pertenece a esta billetera. No se cambió nada.",
+    "storeFailed": "No se pudo guardar la clave en este teléfono. No se cambió nada.",
+    "back": "Atrás",
+    "checkTitle": "Comprobación de claves",
+    "checkIntro": "Lo que este teléfono guarda para cada billetera, solo como estados. Aquí nunca se muestra ninguna clave ni frase. Si soporte lo pide, envía una captura de pantalla de esto.",
+    "checkLock": "Bloqueo de la app:",
+    "checkPhrase": "Frase de recuperación del teléfono:",
+    "checkStrays": "Claves apartadas:",
+    "checkOrigin": "Origen:",
+    "checkSlot": "Ranura de clave:",
+    "checkPhraseRow": "Frase del teléfono:",
+    "checkStraysRow": "Claves apartadas que coinciden:",
+    "checkHeal": "Reparación de claves al iniciar:",
+    "checkSearch": "Búsqueda en el teléfono:"
   }
 }

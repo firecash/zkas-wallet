@@ -315,7 +315,6 @@
     "cancel": "Batal"
   },
   "deviceSeedBackup": {
-    "noKey": "Peranti ini tiada kunci perbelanjaan untuk dompet ini. Ia boleh melihat baki tetapi tidak boleh berbelanja. Pulihkan frasa pemulihan anda pada tab Hantar untuk berbelanja dari sini.",
     "minChars": "Guna sekurang-kurangnya 8 aksara.",
     "mismatch": "Kedua-dua kata laluan tidak sepadan.",
     "copied": "<b>Sandaran anda telah disalin.</b> Tampalkannya di tempat selamat sekarang, seperti pengurus kata laluan atau nota untuk diri sendiri.",
@@ -3042,5 +3041,33 @@
     "priceDown": "Harga tidak dapat dimuatkan sekarang.",
     "refused": "Aplikasi menolak permintaan itu.",
     "restored": "Tetapan sebelumnya telah dipulihkan."
+  },
+  "keylessHelp": {
+    "intro": "Telefon ini tidak menyimpan kunci perbelanjaan untuk dompet ini. Baki masih dipaparkan kerana perkhidmatan dompet memerhati dompet dengan kunci tontonannya, dan kunci tontonan tidak boleh berbelanja. Kunci perbelanjaan tidak pernah dihantar ke mana-mana, jadi ia hanya boleh kembali daripada sesuatu yang anda miliki:",
+    "wayEnter": "Masukkan frasa pemulihan atau kunci 64 aksara",
+    "wayFile": "Pulihkan daripada fail sandaran",
+    "waySearch": "Cari kunci yang hilang dalam telefon ini",
+    "searchExplain": "Versi lama aplikasi ini boleh menulis ganti kunci dompet apabila akaun ditambah. Kunci lama mungkin masih ada dalam storan aplikasi ini sendiri di telefon. Carian hanya membaca fail aplikasi ini, hanya menyimpan kunci yang sepadan dengan alamat dompet ini, dan tidak menghantar apa-apa ke mana-mana.",
+    "searchNone": "Tiada lagi salinan kunci dompet ini dalam telefon ini. Masukkan frasa pemulihan atau kunci 64 aksara, atau pulihkan fail sandaran.",
+    "searchLocked": "Buka kunci aplikasi dengan PIN atau frasa laluan anda, kemudian cari semula.",
+    "searchOther": "Kunci yang hilang bagi dompet lain dalam telefon ini telah ditemui dan dikembalikan: {{count}}. Kunci dompet ini tidak ditemui.",
+    "enterLabel": "Frasa pemulihan (12 atau 24 perkataan) atau kunci 64 aksara",
+    "enterPlaceholder": "perkataan1 perkataan2 perkataan3 …",
+    "enterButton": "Guna kunci ini",
+    "enterInvalid": "Itu bukan frasa pemulihan atau kunci 64 aksara.",
+    "enterWrong": "Frasa atau kunci itu bukan milik dompet ini. Tiada apa-apa yang diubah.",
+    "storeFailed": "Kunci tidak dapat disimpan dalam telefon ini. Tiada apa-apa yang diubah.",
+    "back": "Kembali",
+    "checkTitle": "Semakan kunci",
+    "checkIntro": "Apa yang disimpan telefon ini untuk setiap dompet, hanya sebagai keadaan. Tiada kunci atau frasa yang pernah dipaparkan di sini. Jika sokongan meminta, hantar tangkapan skrin ini.",
+    "checkLock": "Kunci aplikasi:",
+    "checkPhrase": "Frasa pemulihan telefon:",
+    "checkStrays": "Kunci yang diketepikan:",
+    "checkOrigin": "Asal:",
+    "checkSlot": "Slot kunci:",
+    "checkPhraseRow": "Frasa telefon:",
+    "checkStraysRow": "Kunci diketepikan yang sepadan:",
+    "checkHeal": "Pembaikan kunci semasa mula:",
+    "checkSearch": "Carian dalam telefon:"
   }
 }

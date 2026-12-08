@@ -355,7 +355,6 @@
     "cancel": "Ghairi"
   },
   "deviceSeedBackup": {
-    "noKey": "Kifaa hiki hakina ufunguo wa kutumia wa pochi hii. Kinaweza kutazama salio lakini si kutumia. Rejesha maneno yako ya kurejesha kwenye kichupo cha Tuma ili kutumia kutoka hapa.",
     "minChars": "Tumia angalau herufi 8.",
     "mismatch": "Nenosiri mbili hazilingani.",
     "copied": "<b>Nakala rudufu yako imenakiliwa.</b> Ibandike mahali salama sasa, kama kidhibiti nenosiri au ujumbe kwako mwenyewe.",
@@ -3053,5 +3052,33 @@
     "priceDown": "Bei haziwezi kupakiwa sasa.",
     "refused": "Programu imekataa ombi hilo.",
     "restored": "Mpangilio wa awali umerejeshwa."
+  },
+  "keylessHelp": {
+    "intro": "Simu hii haina ufunguo wa matumizi wa pochi hii. Salio bado linaonekana kwa sababu huduma ya pochi inaifuatilia pochi kwa ufunguo wake wa kutazama, na ufunguo wa kutazama hauwezi kutumia pesa. Ufunguo wa matumizi hautumwi popote, kwa hiyo unaweza kurudi tu kutoka kwa kitu ulicho nacho:",
+    "wayEnter": "Weka kifungu cha kurejesha au ufunguo wa herufi 64",
+    "wayFile": "Rejesha kutoka kwa faili ya hifadhi rudufu",
+    "waySearch": "Tafuta ufunguo uliopotea kwenye simu hii",
+    "searchExplain": "Matoleo ya zamani ya programu hii yangeweza kuandika juu ya ufunguo wa pochi akaunti ilipoongezwa. Ufunguo wa zamani unaweza bado kuwa kwenye hifadhi ya programu hii kwenye simu. Utafutaji unasoma faili za programu hii tu, unahifadhi tu ufunguo unaolingana na anwani ya pochi hii, na hautumi chochote popote.",
+    "searchNone": "Hakuna nakala ya ufunguo wa pochi hii iliyobaki kwenye simu hii. Weka kifungu cha kurejesha au ufunguo wa herufi 64, au rejesha faili ya hifadhi rudufu.",
+    "searchLocked": "Fungua programu kwa PIN au nenosiri lako, kisha utafute tena.",
+    "searchOther": "Funguo zilizopotea za pochi nyingine kwenye simu hii zimepatikana na kurudishwa: {{count}}. Ufunguo wa pochi hii haukupatikana.",
+    "enterLabel": "Kifungu cha kurejesha (maneno 12 au 24) au ufunguo wa herufi 64",
+    "enterPlaceholder": "neno1 neno2 neno3 …",
+    "enterButton": "Tumia ufunguo huu",
+    "enterInvalid": "Hicho si kifungu cha kurejesha wala ufunguo wa herufi 64.",
+    "enterWrong": "Kifungu au ufunguo huo si wa pochi hii. Hakuna kilichobadilishwa.",
+    "storeFailed": "Ufunguo haukuweza kuhifadhiwa kwenye simu hii. Hakuna kilichobadilishwa.",
+    "back": "Rudi",
+    "checkTitle": "Ukaguzi wa funguo",
+    "checkIntro": "Kile ambacho simu hii inashikilia kwa kila pochi, kama hali tu. Hakuna ufunguo wala kifungu kinachoonyeshwa hapa. Usaidizi ukiomba, tuma picha ya skrini ya hiki.",
+    "checkLock": "Kufuli ya programu:",
+    "checkPhrase": "Kifungu cha kurejesha cha simu:",
+    "checkStrays": "Funguo zilizowekwa kando:",
+    "checkOrigin": "Asili:",
+    "checkSlot": "Nafasi ya ufunguo:",
+    "checkPhraseRow": "Kifungu cha simu:",
+    "checkStraysRow": "Funguo zilizowekwa kando zinazolingana:",
+    "checkHeal": "Urekebishaji wa funguo wakati wa kuanza:",
+    "checkSearch": "Utafutaji kwenye simu:"
   }
 }

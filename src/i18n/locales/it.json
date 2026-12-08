@@ -357,7 +357,6 @@
     "cancel": "Annulla"
   },
   "deviceSeedBackup": {
-    "noKey": "Questo dispositivo non ha la chiave di spesa del portafoglio. Può vedere il saldo ma non spendere. Ripristina la frase di recupero nella scheda Invia per spendere da qui.",
     "minChars": "Usa almeno 8 caratteri.",
     "mismatch": "Le due passphrase non coincidono.",
     "copied": "<b>Backup copiato.</b> Incollalo ora in un posto sicuro, come un gestore password o una nota personale.",
@@ -3079,5 +3078,33 @@
     "priceDown": "Ora non è possibile caricare i prezzi.",
     "refused": "L’app ha rifiutato questa richiesta.",
     "restored": "È stata ripristinata l’impostazione precedente."
+  },
+  "keylessHelp": {
+    "intro": "Questo telefono non ha la chiave di spesa di questo wallet. Il saldo si vede comunque perché il servizio wallet lo osserva con la sua chiave di visualizzazione, e una chiave di visualizzazione non può spendere. La chiave di spesa non viene mai inviata da nessuna parte, quindi può tornare solo da qualcosa che hai tu:",
+    "wayEnter": "Inserisci la frase di recupero o la chiave di 64 caratteri",
+    "wayFile": "Ripristina da un file di backup",
+    "waySearch": "Cerca la chiave persa su questo telefono",
+    "searchExplain": "Versioni precedenti di questa app potevano sovrascrivere la chiave di un wallet quando si aggiungeva un account. La vecchia chiave può trovarsi ancora nella memoria propria di questa app sul telefono. La ricerca legge solo i file di questa app, tiene solo una chiave che corrisponde all’indirizzo di questo wallet e non invia nulla da nessuna parte.",
+    "searchNone": "Su questo telefono non è rimasta alcuna copia della chiave di questo wallet. Inserisci la frase di recupero o la chiave di 64 caratteri, oppure ripristina un file di backup.",
+    "searchLocked": "Sblocca l’app con il PIN o la passphrase, poi cerca di nuovo.",
+    "searchOther": "Sono state trovate e rimesse a posto chiavi perse di altri wallet di questo telefono: {{count}}. La chiave di questo wallet non è stata trovata.",
+    "enterLabel": "Frase di recupero (12 o 24 parole) o chiave di 64 caratteri",
+    "enterPlaceholder": "parola1 parola2 parola3 …",
+    "enterButton": "Usa questa chiave",
+    "enterInvalid": "Non è una frase di recupero né una chiave di 64 caratteri.",
+    "enterWrong": "Questa frase o chiave non appartiene a questo wallet. Non è stato cambiato nulla.",
+    "storeFailed": "Non è stato possibile salvare la chiave su questo telefono. Non è stato cambiato nulla.",
+    "back": "Indietro",
+    "checkTitle": "Controllo chiavi",
+    "checkIntro": "Cosa conserva questo telefono per ogni wallet, solo come stati. Qui non viene mai mostrata alcuna chiave o frase. Se l’assistenza lo chiede, invia uno screenshot di questo.",
+    "checkLock": "Blocco app:",
+    "checkPhrase": "Frase di recupero del telefono:",
+    "checkStrays": "Chiavi accantonate:",
+    "checkOrigin": "Origine:",
+    "checkSlot": "Slot della chiave:",
+    "checkPhraseRow": "Frase del telefono:",
+    "checkStraysRow": "Chiavi accantonate corrispondenti:",
+    "checkHeal": "Riparazione chiavi all’avvio:",
+    "checkSearch": "Ricerca sul telefono:"
   }
 }

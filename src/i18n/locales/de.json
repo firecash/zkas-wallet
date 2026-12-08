@@ -355,7 +355,6 @@
     "cancel": "Abbrechen"
   },
   "deviceSeedBackup": {
-    "noKey": "Dieses Gerät hat keinen Ausgabeschlüssel für das Wallet. Es kann das Guthaben sehen, aber nicht ausgeben. Stelle deine Wiederherstellungsphrase im Tab „Senden“ wieder her, um von hier zu senden.",
     "minChars": "Mindestens 8 Zeichen.",
     "mismatch": "Die Passphrasen stimmen nicht überein.",
     "copied": "<b>Dein Backup ist kopiert.</b> Füge es jetzt an einem sicheren Ort ein, etwa in einem Passwort-Manager oder einer Notiz an dich selbst.",
@@ -3053,5 +3052,33 @@
     "priceDown": "Preise können gerade nicht geladen werden.",
     "refused": "Die App hat diese Anfrage abgelehnt.",
     "restored": "Die vorherige Einstellung wurde wiederhergestellt."
+  },
+  "keylessHelp": {
+    "intro": "Dieses Telefon hat keinen Ausgabeschlüssel für dieses Wallet. Das Guthaben wird trotzdem angezeigt, weil der Wallet-Dienst das Wallet mit seinem Ansichtsschlüssel beobachtet, und ein Ansichtsschlüssel kann nichts ausgeben. Der Ausgabeschlüssel wird nie irgendwohin gesendet, daher kann er nur aus etwas zurückkommen, das du hast:",
+    "wayEnter": "Wiederherstellungsphrase oder 64-stelligen Schlüssel eingeben",
+    "wayFile": "Aus einer Sicherungsdatei wiederherstellen",
+    "waySearch": "Dieses Telefon nach dem verlorenen Schlüssel durchsuchen",
+    "searchExplain": "Ältere Versionen dieser App konnten beim Hinzufügen eines Kontos den Schlüssel eines Wallets überschreiben. Der alte Schlüssel kann noch im eigenen Speicher dieser App auf dem Telefon liegen. Die Suche liest nur die Dateien dieser App, behält nur einen Schlüssel, der zur Adresse dieses Wallets passt, und sendet nichts irgendwohin.",
+    "searchNone": "Auf diesem Telefon ist keine Kopie des Schlüssels dieses Wallets mehr vorhanden. Gib die Wiederherstellungsphrase oder den 64-stelligen Schlüssel ein oder stelle eine Sicherungsdatei wieder her.",
+    "searchLocked": "Entsperre die App mit deiner PIN oder Passphrase und suche dann erneut.",
+    "searchOther": "Verlorene Schlüssel anderer Wallets auf diesem Telefon wurden gefunden und zurückgelegt: {{count}}. Der Schlüssel dieses Wallets wurde nicht gefunden.",
+    "enterLabel": "Wiederherstellungsphrase (12 oder 24 Wörter) oder 64-stelliger Schlüssel",
+    "enterPlaceholder": "wort1 wort2 wort3 …",
+    "enterButton": "Diesen Schlüssel verwenden",
+    "enterInvalid": "Das ist weder eine Wiederherstellungsphrase noch ein 64-stelliger Schlüssel.",
+    "enterWrong": "Diese Phrase oder dieser Schlüssel gehört nicht zu diesem Wallet. Es wurde nichts geändert.",
+    "storeFailed": "Der Schlüssel konnte auf diesem Telefon nicht gespeichert werden. Es wurde nichts geändert.",
+    "back": "Zurück",
+    "checkTitle": "Schlüsselprüfung",
+    "checkIntro": "Was dieses Telefon für jedes Wallet hält, nur als Zustände. Hier wird nie ein Schlüssel oder eine Phrase angezeigt. Wenn der Support danach fragt, sende einen Screenshot davon.",
+    "checkLock": "App-Sperre:",
+    "checkPhrase": "Wiederherstellungsphrase des Telefons:",
+    "checkStrays": "Abgelegte Schlüssel:",
+    "checkOrigin": "Herkunft:",
+    "checkSlot": "Schlüsselplatz:",
+    "checkPhraseRow": "Phrase des Telefons:",
+    "checkStraysRow": "Passende abgelegte Schlüssel:",
+    "checkHeal": "Schlüsselreparatur beim Start:",
+    "checkSearch": "Suche auf dem Telefon:"
   }
 }

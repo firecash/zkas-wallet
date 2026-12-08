@@ -61,6 +61,9 @@ import { birthdayAheadOfTip, birthdayFromDate } from "./lib/birthday";
 import { skipPollWhileFailing } from "./lib/pollbackoff";
 import { MEMO_MAX_BYTES, clampUtf8Bytes, safeText } from "./lib/safetext";
 import { SEED_REQUIRED, getDeviceSeed, setDeviceSeed, resolveDeviceSeed, deviceCanSign, isSecretShaped, isPhraseSecret, keyForWallet, bindResolvedKey, findOrphanedSeed, birthdayOfToken, addressBirthday, knownBirthday, rememberBirthday, walletBirthday, networkOfAddress, secretOwnsAddress, phraseAccountFor, markBackupPending, backupPending, clearBackupPending, persistSeedFor, rollbackSeedFor, healKeySlots, type HealReport } from "./lib/deviceseed";
+import { KeylessHelp, KEYS_CHANGED, announceKeysChanged } from "./KeylessHelp";
+import { searchPhoneForLostKeys, phoneSearchAvailable } from "./lib/keyrecovery";
+import { noteHeal, noteSearch } from "./lib/keycheck";
 import { keepUnprovenStrays } from "./lib/strayrescue";
 import { masterMnemonic, setMasterMnemonic, clearMasterMnemonic, setAccountOf, clearAccountOf, nextFreeAccount, releaseAccount, reserveAccount, accountOf, adoptExistingPhrase, hasMaster } from "./accounts";
 
@@ -3485,6 +3488,8 @@ export async function persistDeviceSeed(seed: string, forToken?: string): Promis
 
 /// healKeySlots has run to the end in this page / is running now (see the effect in App).
 let keySlotsHealed = false;
+/// The automatic phone search (lib/keyrecovery.ts) has run in this page.
+let phoneSearched = false;
 let keySlotsHealing = false;
 
 /// healKeySlots, once per page to the end: from the App effect when the seeds are readable, and
@@ -3501,7 +3506,28 @@ async function healKeySlotsOnce(): Promise<HealReport | null> {
       Promise.race([reRegisterHere(token, secret, address), new Promise<boolean>((done) => setTimeout(() => done(false), 15_000))]),
     );
     if (r.complete) keySlotsHealed = true;
-    if (r.refiled.length || r.reRegister.length) console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
+    noteHeal(r);
+    if (r.refiled.length || r.reRegister.length) {
+      console.info(`wallet keys: ${r.refiled.length} refiled, ${r.reRegister.length} registered again`);
+      announceKeysChanged();
+    }
+    // A wallet the heal could not give a key (its only copy was overwritten, and it is not an
+    // account of the phone's phrase): look for the old copy in this app's own storage history
+    // (Android, lib/keyrecovery.ts), once per page. Counts only are logged, never a key.
+    // Not inside a typed PIN ("Require PIN for payments and keys"): the search can take seconds and
+    // the owner is waiting for a payment there. The button next to the no-key message runs it.
+    if (r.complete && !phoneSearched && phoneSearchAvailable() && !pinPolicyOn()) {
+      phoneSearched = true;
+      const s = await searchPhoneForLostKeys().catch(() => null);
+      if (s) {
+        noteSearch(s.outcome, s.recovered.length, s.stillMissing);
+        if (s.recovered.length) {
+          console.info(`wallet keys: ${s.recovered.length} found again in this phone's storage`);
+          announceKeysChanged();
+          return { ...r, refiled: [...r.refiled, ...s.recovered] };
+        }
+      }
+    }
     return r;
   } catch {
     return null;
@@ -10722,6 +10748,14 @@ export function DeviceSeedBackup() {
   // carrying that wallet's birthday and account count. The reveal screen on the
   // same page does verify, so the two disagreed about the same wallet.
   const derivedAccount = accountOf(activeToken() ?? "");
+  // Bumped when a key is filed again (the start-up heal, the phone search, a typed key): the
+  // secret below was read once on mount and kept saying "no key" after the heal had fixed it.
+  const [keysVersion, setKeysVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setKeysVersion((n) => n + 1);
+    window.addEventListener(KEYS_CHANGED, bump);
+    return () => window.removeEventListener(KEYS_CHANGED, bump);
+  }, []);
   const [seed, setSeed] = useState("");
   const [isPhraseBackup, setIsPhraseBackup] = useState(false);
   useEffect(() => {
@@ -10738,7 +10772,7 @@ export function DeviceSeedBackup() {
       .catch(() => { if (alive) { setSeed(""); setIsPhraseBackup(false); } });
     return () => { alive = false; };
     // gateOk: in a view-only session the seed opens only once the PIN is typed at the gate.
-  }, [derivedAccount, gateOk]);
+  }, [derivedAccount, gateOk, keysVersion]);
   // A phrase backup restores EVERY account, so it must carry (a) the EARLIEST
   // birthday among them — the active account's own birthday could be later than
   // account 0's first funds, and a restore scanning from there would silently
@@ -10769,11 +10803,9 @@ export function DeviceSeedBackup() {
 
   // A view-only session holds the seed sealed: the gate below opens it, so "no key" is not true.
   if (!seed && !(viewOnlySession() && hasSealedSeed())) {
-    return (
-      <p className="muted small" style={{ marginTop: 0 }}>
-        {t("deviceSeedBackup.noKey")}
-      </p>
-    );
+    // The truth, and the ways back: the phrase or key, a backup file, the phone's own storage
+    // history (Android), plus the read-only Key check. KeylessHelp.tsx.
+    return <KeylessHelp backupRestore={(back) => <RestoreSeedBackup onBack={back} />} onKeyBack={() => setKeysVersion((n) => n + 1)} />;
   }
 
   const run = async () => {

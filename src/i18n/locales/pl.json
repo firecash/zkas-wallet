@@ -500,7 +500,6 @@
     "cancel": "Anuluj"
   },
   "deviceSeedBackup": {
-    "noKey": "To urządzenie nie ma klucza wydawania dla tego portfela. Może obserwować saldo, ale nie wydawać. Przywróć frazę odzyskiwania w zakładce Wyślij, aby wydawać stąd.",
     "minChars": "Użyj co najmniej 8 znaków.",
     "mismatch": "Hasła nie są zgodne.",
     "copied": "<b>Kopia zapasowa skopiowana.</b> Wklej ją teraz w bezpieczne miejsce, na przykład do menedżera haseł lub notatki dla siebie.",
@@ -3105,5 +3104,33 @@
     "priceDown": "Nie można teraz wczytać cen.",
     "refused": "Aplikacja odrzuciła to żądanie.",
     "restored": "Przywrócono poprzednie ustawienie."
+  },
+  "keylessHelp": {
+    "intro": "Ten telefon nie ma klucza wydawania dla tego portfela. Saldo nadal jest widoczne, bo usługa portfela obserwuje go kluczem podglądu, a klucz podglądu nie może wydawać. Klucz wydawania nigdy nie jest nigdzie wysyłany, więc może wrócić tylko z czegoś, co masz:",
+    "wayEnter": "Wpisz frazę odzyskiwania lub 64-znakowy klucz",
+    "wayFile": "Przywróć z pliku kopii zapasowej",
+    "waySearch": "Przeszukaj ten telefon w poszukiwaniu utraconego klucza",
+    "searchExplain": "Starsze wersje tej aplikacji mogły nadpisać klucz portfela przy dodawaniu konta. Stary klucz może nadal być we własnej pamięci tej aplikacji na telefonie. Wyszukiwanie czyta tylko pliki tej aplikacji, zachowuje tylko klucz pasujący do adresu tego portfela i niczego nigdzie nie wysyła.",
+    "searchNone": "Na tym telefonie nie została żadna kopia klucza tego portfela. Wpisz frazę odzyskiwania lub 64-znakowy klucz albo przywróć plik kopii zapasowej.",
+    "searchLocked": "Odblokuj aplikację kodem PIN lub hasłem, a potem wyszukaj ponownie.",
+    "searchOther": "Znaleziono i przywrócono utracone klucze innych portfeli na tym telefonie: {{count}}. Klucza tego portfela nie znaleziono.",
+    "enterLabel": "Fraza odzyskiwania (12 lub 24 słowa) lub 64-znakowy klucz",
+    "enterPlaceholder": "słowo1 słowo2 słowo3 …",
+    "enterButton": "Użyj tego klucza",
+    "enterInvalid": "To nie jest fraza odzyskiwania ani 64-znakowy klucz.",
+    "enterWrong": "Ta fraza lub klucz nie należy do tego portfela. Nic nie zostało zmienione.",
+    "storeFailed": "Nie udało się zapisać klucza na tym telefonie. Nic nie zostało zmienione.",
+    "back": "Wstecz",
+    "checkTitle": "Kontrola kluczy",
+    "checkIntro": "Co ten telefon przechowuje dla każdego portfela, wyłącznie jako stany. Żaden klucz ani fraza nie jest tu nigdy pokazywana. Jeśli wsparcie poprosi, wyślij zrzut ekranu tego widoku.",
+    "checkLock": "Blokada aplikacji:",
+    "checkPhrase": "Fraza odzyskiwania telefonu:",
+    "checkStrays": "Odłożone klucze:",
+    "checkOrigin": "Pochodzenie:",
+    "checkSlot": "Miejsce klucza:",
+    "checkPhraseRow": "Fraza telefonu:",
+    "checkStraysRow": "Pasujące odłożone klucze:",
+    "checkHeal": "Naprawa kluczy przy starcie:",
+    "checkSearch": "Wyszukiwanie na telefonie:"
   }
 }
