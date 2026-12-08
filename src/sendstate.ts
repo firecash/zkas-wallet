@@ -80,13 +80,19 @@ export function settlingEtaSecs(s: SettlingStatus | null | undefined, txs: Pick<
 }
 
 /// What a request-status answer (`GET /api/wallet/requests/{id}`) says about one transaction:
-/// true when the service holds it neither as landed nor as pending, i.e. its coins came back.
-/// walletd says `returned_or_settled` for that (it cannot tell the two apart once the scan has
-/// moved on), so the caller only asks about a transaction the chain has never answered for.
+/// true ONLY when walletd states `returned`, i.e. it took that transaction's coins back itself.
+///
+/// NOT `returned_or_settled`. walletd answers that for any transaction it holds neither as landed
+/// nor as pending, and "landed" lives in its memory only: after an engine restart (routine on a
+/// phone) a payment that went through reads `returned_or_settled` too. Reading it as "returned"
+/// told someone who sent, closed the app and came back ten minutes later that the payment did
+/// not go through and the coins were back, inviting them to pay a second time. Nor can the app
+/// settle it from the balance: an arrival in the same minutes hides the drop. Ambiguous stays
+/// "confirming"; a wrong "did not go through" costs money, a late one does not.
 export function requestSaysReturned(resp: { state?: string; transactions?: { txid: string; state: string }[] } | null | undefined, txid: string): boolean {
   if (!resp || resp.state !== "sent") return false;
   const row = resp.transactions?.find((x) => x.txid === txid);
-  return !!row && (row.state === "returned" || row.state === "returned_or_settled");
+  return !!row && row.state === "returned";
 }
 
 /// When to ask the service whether a payment the chain has not answered for came back.

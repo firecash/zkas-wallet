@@ -141,7 +141,7 @@ describe("a payment the network never took is taken back clearly", () => {
     const { recordSend, loadTxs } = await import("../src/localtx");
     // Sent four minutes ago, never seen on chain; the service has since given the coins back.
     recordSend({ txid: TX, to: OTHER, amountFc: 1.5, feeFc: 0.03, spentFc: 1.53, preFc: 5, ts: Date.now() - 4 * 60_000, rid: "rid-2" });
-    requestStatus.mockResolvedValue({ request_id: "rid-2", state: "sent", transactions: [{ txid: TX, state: "returned_or_settled" }] });
+    requestStatus.mockResolvedValue({ request_id: "rid-2", state: "sent", transactions: [{ txid: TX, state: "returned" }] });
     await mountApp();
     // While it is still in doubt, the balance carries the optimistic subtraction.
     await waitFor(() => expect(heroText()).toContain("3.47"), { timeout: 5000 });
@@ -151,6 +151,18 @@ describe("a payment the network never took is taken back clearly", () => {
     expect(loadTxs()[0]).toMatchObject({ returned: true, pending: false });
     await waitFor(() => expect(heroText()).toMatch(/^5(\.00)? ZKAS/), { timeout: 5000 });
     expect(await screen.findByText(/did not go through · coins back/)).toBeInTheDocument();
+  }, 25_000);
+
+  it("an ambiguous answer never takes a payment back (after an engine restart a settled one reads the same)", async () => {
+    const { recordSend, loadTxs } = await import("../src/localtx");
+    recordSend({ txid: TX, to: OTHER, amountFc: 1.5, feeFc: 0.03, spentFc: 1.53, preFc: 5, ts: Date.now() - 4 * 60_000, rid: "rid-4" });
+    requestStatus.mockResolvedValue({ request_id: "rid-4", state: "sent", transactions: [{ txid: TX, state: "returned_or_settled" }] });
+    await mountApp();
+    await waitFor(() => expect(requestStatus).toHaveBeenCalledWith("rid-4"), { timeout: 10_000 });
+    await new Promise((r) => setTimeout(r, 3000));
+    expect(screen.queryByText("Payment did not go through")).toBeNull();
+    expect(loadTxs()[0].returned).toBeFalsy();
+    expect(heroText()).toContain("3.47");
   }, 25_000);
 
   it("a payment the chain has confirmed is never asked about", async () => {

@@ -63,12 +63,14 @@ describe("the return check", () => {
     expect(wantsReturnCheck({ ...tx, ts: NOW - 25 * 3600_000 }, NOW)).toBe(false);
   });
 
-  it("reads walletd's answer: only a sent request whose transaction is neither landed nor pending", () => {
-    expect(requestSaysReturned({ state: "sent", transactions: [{ txid: TX, state: "returned_or_settled" }] }, TX)).toBe(true);
+  it("reads walletd's answer: only an explicit `returned` for this transaction", () => {
+    expect(requestSaysReturned({ state: "sent", transactions: [{ txid: TX, state: "returned" }] }, TX)).toBe(true);
+    // Ambiguous: after an engine restart a payment that went through reads this way too.
+    expect(requestSaysReturned({ state: "sent", transactions: [{ txid: TX, state: "returned_or_settled" }] }, TX)).toBe(false);
     expect(requestSaysReturned({ state: "sent", transactions: [{ txid: TX, state: "pending" }] }, TX)).toBe(false);
     expect(requestSaysReturned({ state: "sent", transactions: [{ txid: TX, state: "landed" }] }, TX)).toBe(false);
     expect(requestSaysReturned({ state: "in_progress" }, TX)).toBe(false);
-    expect(requestSaysReturned({ state: "sent", transactions: [{ txid: "e".repeat(64), state: "returned_or_settled" }] }, TX)).toBe(false);
+    expect(requestSaysReturned({ state: "sent", transactions: [{ txid: "e".repeat(64), state: "returned" }] }, TX)).toBe(false);
     expect(requestSaysReturned(null, TX)).toBe(false);
   });
 });
