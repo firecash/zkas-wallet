@@ -1,15 +1,17 @@
 // How a vote transaction reads in History: what the person did, in which poll, with what choice,
 // and what it cost — not a payment of a few cents to an unnamed address. See `voteActivity.ts`.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy } from "lucide-react";
 import { Sheet } from "./components/Sheet";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ChainHistoryRow } from "./api";
 import type { VoteAction } from "./history";
-import { isolate } from "./i18n";
-import { choicesForRow, pollByPrefix, shortFee } from "./voteActivity";
+import { formatAmount, isolate } from "./i18n";
+import { ballotFactsForRow, choicesForRow, pollByPrefix, shortFee } from "./voteActivity";
+import { ballotOutcomes } from "./vote";
+import { failureText } from "./lib/failure";
 import { shortAddr } from "./lib/utils";
 
 export type VoteRow = ChainHistoryRow & { voteAction: VoteAction; votePoll?: string; voteTxids?: string[]; confs?: number };
@@ -46,7 +48,8 @@ function useVoteView(row: VoteRow, address: string | undefined) {
   const poll = pollByPrefix(row.votePoll);
   const choices = row.voteAction === "ballot" && poll ? choicesForRow(address, poll.id, poll.choices, row.voteTxids ?? [row.txid]) : [];
   const n = row.voteTxids?.length ?? 1;
-  return { t, poll, choices, n, headline: voteHeadline(t, row.voteAction, choices) };
+  const facts = row.voteAction === "ballot" && poll ? ballotFactsForRow(address, poll.id, row.voteTxids ?? [row.txid]) : null;
+  return { t, poll, choices, n, facts, headline: voteHeadline(t, row.voteAction, choices) };
 }
 
 /** The inside of a History row for a vote transaction (the row's button is the caller's).
@@ -54,8 +57,11 @@ function useVoteView(row: VoteRow, address: string | undefined) {
  *  and the fee. The fee used to sit beside the headline and squeezed it to one letter a line on
  *  a 360 px phone in German or Russian. */
 export function VoteRowContent({ row, address, f }: { row: VoteRow; address: string | undefined; f: Formatters }) {
-  const { t, poll, n, headline } = useVoteView(row, address);
+  const { t, poll, n, facts, headline } = useVoteView(row, address);
   const fee = isolate(shortFee(row.feeSompi));
+  // What became of the vote, where it is not simply "posted": replaced by a later one, or sealed
+  // until the poll closes.
+  const tag = facts?.replaced ? t("voteActivity.rowReplaced") : facts?.sealed && !facts.revealed ? t("voteActivity.rowSealed") : null;
   return (
     <>
       <span className="txrow-vote">
@@ -64,6 +70,7 @@ export function VoteRowContent({ row, address, f }: { row: VoteRow; address: str
       <span className="txrow-vote-poll" dir="auto">{poll ? t("voteActivity.inPoll", { title: poll.title }) : t(isRollAction(row.voteAction) ? "voteActivity.aRoll" : "voteActivity.aPoll")}</span>
       <span className="tx-meta txrow-vote-meta">
         {f.time} · {f.hidden ? t("voteActivity.feeHidden") : n > 1 ? t("voteActivity.feeMany", { fee, count: n, n: isolate(String(n)) }) : t("voteActivity.fee", { fee })}
+        {tag ? ` · ${tag}` : ""}
       </span>
     </>
   );
@@ -108,8 +115,9 @@ export function VoteDetail({
   onOpenPoll: (pollId: string | null) => void;
   copy: (value: string) => Promise<boolean>;
 }) {
-  const { t, poll, choices, n, headline } = useVoteView(row, address);
+  const { t, poll, choices, n, facts, headline } = useVoteView(row, address);
   const txids = row.voteTxids ?? [row.txid];
+  const count = useCount(row.voteAction === "ballot" && poll && !facts?.replaced ? poll.id : null, txids);
   const isRoll = isRollAction(row.voteAction);
   // A ballot's sheet says what this device knows: the answer, or that it does not know it. The
   // old text claimed the coins "were counted for this choice" with no choice named.
@@ -134,6 +142,32 @@ export function VoteDetail({
           <div className="detail-row">
             <span className="k">{t("voteActivity.yourChoice")}</span>
             <span className="v" dir="auto"><strong>{choices.join(" + ")}</strong></span>
+          </div>
+        )}
+        {facts?.weightSompi != null && facts.weightSompi > 0n && (
+          <div className="detail-row">
+            <span className="k">{t("voteActivity.weight")}</span>
+            <span className="v mono">{f.hidden ? "••••" : t("txDetail.zkasAmount", { amount: isolate(formatAmount((Number(facts.weightSompi) / 1e8).toFixed(8).replace(/\.?0+$/, ""))) })}</span>
+          </div>
+        )}
+        {row.voteAction === "ballot" && poll && (
+          <div className="detail-row">
+            <span className="k">{t("voteActivity.count")}</span>
+            <span className="v" aria-live="polite">
+              {facts?.replaced
+                ? t("voteActivity.stateReplaced")
+                : count === "loading"
+                  ? t("voteActivity.countChecking")
+                  : count === "unreachable"
+                    ? t("voteActivity.countUnreachable")
+                    : count.counted
+                      ? t("voteActivity.countCounted")
+                      : count.sealed || (facts?.sealed && count.waiting)
+                        ? t("voteActivity.stateSealed")
+                        : count.reason !== undefined
+                          ? `${t("voteActivity.countRejected")}${count.reason ? ` ${failureText(count.reason)}` : ""}`
+                          : t("voteActivity.countWaiting")}
+            </span>
           </div>
         )}
         <div className="detail-row">
@@ -169,6 +203,38 @@ export function VoteDetail({
         <p className="vote-detail-explain" style={{ marginTop: 12 }}>{t("voteActivity.privacy")}</p>
       </Sheet>
   );
+}
+
+type Count = "loading" | "unreachable" | { counted: boolean; sealed: boolean; waiting: boolean; reason?: string };
+
+/** What the vote service's count says of these transactions, read when the sheet opens (one
+ *  request; the sheet says it is checking, and a service out of reach is said as that). */
+function useCount(pollId: string | null, txids: string[]): Count {
+  const [count, setCount] = useState<Count>("loading");
+  const key = txids.join(",");
+  useEffect(() => {
+    if (!pollId) return;
+    let live = true;
+    setCount("loading");
+    ballotOutcomes(pollId)
+      .then((seen) => {
+        if (!live) return;
+        const mine = key.split(",").map((id) => seen.get(id));
+        const known = mine.filter((o): o is NonNullable<typeof o> => !!o);
+        const refused = known.find((o) => !o.counted && !o.sealed);
+        setCount({
+          counted: known.length > 0 && known.length === mine.length && known.every((o) => o.counted),
+          sealed: known.length > 0 && known.every((o) => o.counted || o.sealed) && known.some((o) => o.sealed),
+          waiting: known.length < mine.length,
+          ...(refused ? { reason: refused.reason ?? "" } : {}),
+        });
+      })
+      .catch(() => live && setCount("unreachable"));
+    return () => {
+      live = false;
+    };
+  }, [pollId, key]);
+  return count;
 }
 
 function BallotIcon() {

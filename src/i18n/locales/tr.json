@@ -2498,7 +2498,10 @@
     "feeWaitUntil": "Oyunuzu yayınlama ücreti oy vermeyen bir coin'den ödenmelidir. En yeni coin'iniz yaklaşık {{time}} itibarıyla onaylanır: o zaman oy verebilirsiniz.",
     "laterCoins": "{{amount}} ZKAS bakiyeniz bu ankette oy vermek için henüz çok yeni (son yarım saatte geldi ya da para üstü olarak döndü). Yaklaşık {{time}} itibarıyla oy verebilir.",
     "laterCoinsSoon": "{{amount}} ZKAS bakiyeniz bu ankette oy vermek için henüz çok yeni (son yarım saatte geldi ya da para üstü olarak döndü). Yaklaşık yarım saat sonra oy verebilir.",
-    "spentSinceHold": "Bu anket başladığından beri harcadığınız coin'ler artık sayılmıyor."
+    "spentSinceHold": "Bu anket başladığından beri harcadığınız coin'ler artık sayılmıyor.",
+    "savedKept": "Hazırlanan oyunuz bu cihazda saklanır ve Oy Ver'e bir sonraki basışınızda gönderilir.",
+    "rollBusy": "Kaydediliyor… Bir iki dakika sürer; bu sayfayı açık tutun.",
+    "rollFeeCoin": "Ağ ücretini ödeyebilecek coin'lerinizin hepsi oy veriyor ya da kayıtlı ve harcanmaları bunu geri alır. Küçük bir miktar alın ya da kendinize biraz gönderin, sonra kaydolun."
   },
   "soundSetting": {
     "title": "Ses efektleri",
@@ -2560,7 +2563,18 @@
     "parts_other": "{{n}} parça",
     "copyTx": "İşlem kimliğini kopyala",
     "feeMany_one": "ücret {{fee}} ZKAS · {{n}} parça",
-    "feeMany_other": "ücret {{fee}} ZKAS · {{n}} parça"
+    "feeMany_other": "ücret {{fee}} ZKAS · {{n}} parça",
+    "weight": "Oy verilen tutar",
+    "count": "Sayım",
+    "countChecking": "Sayım kontrol ediliyor…",
+    "countCounted": "Sayıldı",
+    "countWaiting": "Henüz sayılmadı. Yayınlanan bir oy genellikle birkaç dakika içinde sayılır.",
+    "countRejected": "Sayılmadı.",
+    "countUnreachable": "Oylama hizmetine ulaşılamadı.",
+    "stateReplaced": "Sonraki oyunuzla değiştirildi",
+    "stateSealed": "Anket kapanana kadar mühürlü",
+    "rowReplaced": "değiştirildi",
+    "rowSealed": "mühürlü"
   },
   "lockWait": {
     "tryAgainIn": "Çok fazla yanlış deneme. {{time}} sonra tekrar deneyin."

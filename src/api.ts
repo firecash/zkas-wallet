@@ -1386,7 +1386,9 @@ export const api = {
     req<{ address: string; message: string; signature: string; note: string }>("POST", "/api/wallet/sign", { message }, 15_000),
   // Coin-holder voting (walletd `vote` module). The daemon proves ballots; it never posts one
   // and never spends anything for a vote. Sompi figures are decimal strings.
-  voteWeight: (poll_hex: string, exclude: number[] = []) => req<VoteWeightResp>("POST", "/api/vote/weight", { poll_hex, exclude }, 60_000),
+  // `keep`: coins that vote but must not be offered as the fee coin (kept for a vote of this wallet).
+  voteWeight: (poll_hex: string, exclude: number[] = [], keep: number[] = []) =>
+    req<VoteWeightResp>("POST", "/api/vote/weight", keep.length ? { poll_hex, exclude, keep } : { poll_hex, exclude }, 60_000),
   votePrepare: (fvk_hex: string, poll_hex: string, choice: number, positions: number[], salt_hex?: string) =>
     req<VotePrepareResp>("POST", "/api/vote/prepare", salt_hex ? { fvk_hex, poll_hex, choice, positions, salt_hex } : { fvk_hex, poll_hex, choice, positions }, 300_000),
   voteFinish: (session: string, sigs: { index: number; sig: string }[]) =>

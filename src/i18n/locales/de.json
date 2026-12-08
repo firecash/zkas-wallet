@@ -2498,7 +2498,10 @@
     "feeWaitUntil": "Die Gebühr fürs Veröffentlichen deiner Stimme muss von einer Münze kommen, die nicht abstimmt. Deine neueste Münze ist gegen {{time}} bestätigt: dann kannst du abstimmen.",
     "laterCoins": "{{amount}} ZKAS von dir sind noch zu neu, um in dieser Umfrage abzustimmen (in der letzten halben Stunde angekommen oder als Wechselgeld zurückgekommen). Sie können ab etwa {{time}} abstimmen.",
     "laterCoinsSoon": "{{amount}} ZKAS von dir sind noch zu neu, um in dieser Umfrage abzustimmen (in der letzten halben Stunde angekommen oder als Wechselgeld zurückgekommen). Sie können in etwa einer halben Stunde abstimmen.",
-    "spentSinceHold": "Münzen, die du seit Beginn dieser Umfrage ausgegeben hast, zählen in ihr nicht mehr."
+    "spentSinceHold": "Münzen, die du seit Beginn dieser Umfrage ausgegeben hast, zählen in ihr nicht mehr.",
+    "savedKept": "Deine fertige Stimme bleibt auf diesem Gerät und wird beim nächsten Tippen auf Abstimmen gesendet.",
+    "rollBusy": "Wird registriert… Das dauert ein bis zwei Minuten; lass diese Seite offen.",
+    "rollFeeCoin": "Jede deiner Münzen, die die Netzwerkgebühr zahlen könnte, stimmt ab oder ist registriert, und sie auszugeben würde das zurücknehmen. Empfange einen kleinen Betrag oder sende dir selbst etwas, dann registriere dich."
   },
   "soundSetting": {
     "title": "Soundeffekte",
@@ -2560,7 +2563,18 @@
     "parts_other": "{{n}} Teile",
     "copyTx": "Transaktions-ID kopieren",
     "feeMany_one": "Gebühr {{fee}} ZKAS · {{n}} Teil",
-    "feeMany_other": "Gebühr {{fee}} ZKAS · {{n}} Teile"
+    "feeMany_other": "Gebühr {{fee}} ZKAS · {{n}} Teile",
+    "weight": "Abgestimmt mit",
+    "count": "Zählung",
+    "countChecking": "Zählung wird geprüft…",
+    "countCounted": "Gezählt",
+    "countWaiting": "Noch nicht gezählt. Eine veröffentlichte Stimme wird meist innerhalb weniger Minuten gezählt.",
+    "countRejected": "Nicht gezählt.",
+    "countUnreachable": "Der Abstimmungsdienst war nicht erreichbar.",
+    "stateReplaced": "Durch deine spätere Stimme ersetzt",
+    "stateSealed": "Versiegelt, bis die Umfrage endet",
+    "rowReplaced": "ersetzt",
+    "rowSealed": "versiegelt"
   },
   "lockWait": {
     "tryAgainIn": "Zu viele falsche Versuche. Versuche es in {{time}} erneut."

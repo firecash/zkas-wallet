@@ -2498,7 +2498,10 @@
     "feeWaitUntil": "De kosten voor het plaatsen van je stem moeten komen van een munt die niet stemt. Je nieuwste munt is rond {{time}} bevestigd: dan kun je stemmen.",
     "laterCoins": "{{amount}} ZKAS van je is nog te nieuw om in deze peiling te stemmen (het kwam binnen, of kwam terug als wisselgeld, in het laatste half uur). Het kan stemmen vanaf ongeveer {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS van je is nog te nieuw om in deze peiling te stemmen (het kwam binnen, of kwam terug als wisselgeld, in het laatste half uur). Het kan over ongeveer een half uur stemmen.",
-    "spentSinceHold": "Munten die je sinds het begin van deze peiling hebt uitgegeven, tellen er niet meer in mee."
+    "spentSinceHold": "Munten die je sinds het begin van deze peiling hebt uitgegeven, tellen er niet meer in mee.",
+    "savedKept": "Je klaargemaakte stem blijft op dit apparaat en gaat mee bij je volgende tik op Stemmen.",
+    "rollBusy": "Registreren… Dit duurt een à twee minuten; laat deze pagina open.",
+    "rollFeeCoin": "Elke munt van je die de netwerkkosten kan betalen, stemt of is geregistreerd, en hem uitgeven zou dat terugdraaien. Ontvang een klein bedrag of stuur jezelf iets, en registreer dan."
   },
   "soundSetting": {
     "title": "Geluidseffecten",
@@ -2560,7 +2563,18 @@
     "parts_other": "{{n}} delen",
     "copyTx": "Transactie-id kopiëren",
     "feeMany_one": "kosten {{fee}} ZKAS · {{n}} deel",
-    "feeMany_other": "kosten {{fee}} ZKAS · {{n}} delen"
+    "feeMany_other": "kosten {{fee}} ZKAS · {{n}} delen",
+    "weight": "Gestemd met",
+    "count": "Telling",
+    "countChecking": "Telling controleren…",
+    "countCounted": "Geteld",
+    "countWaiting": "Nog niet geteld. Een geplaatste stem wordt meestal binnen enkele minuten geteld.",
+    "countRejected": "Niet geteld.",
+    "countUnreachable": "De stemdienst was niet bereikbaar.",
+    "stateReplaced": "Vervangen door je latere stem",
+    "stateSealed": "Verzegeld tot de peiling sluit",
+    "rowReplaced": "vervangen",
+    "rowSealed": "verzegeld"
   },
   "lockWait": {
     "tryAgainIn": "Te veel foute pogingen. Probeer het over {{time}} opnieuw."

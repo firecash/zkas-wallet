@@ -2489,7 +2489,10 @@
     "feeWaitUntil": "Phí đăng phiếu của bạn phải lấy từ một đồng không bỏ phiếu. Đồng mới nhất của bạn sẽ được xác nhận vào khoảng {{time}}: lúc đó bạn có thể bỏ phiếu.",
     "laterCoins": "{{amount}} ZKAS của bạn còn quá mới để bỏ phiếu trong cuộc thăm dò này (vừa đến, hoặc quay lại dưới dạng tiền thừa, trong nửa giờ qua). Có thể bỏ phiếu từ khoảng {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS của bạn còn quá mới để bỏ phiếu trong cuộc thăm dò này (vừa đến, hoặc quay lại dưới dạng tiền thừa, trong nửa giờ qua). Có thể bỏ phiếu sau khoảng nửa giờ.",
-    "spentSinceHold": "Các đồng bạn đã tiêu kể từ khi cuộc thăm dò này bắt đầu không còn được tính nữa."
+    "spentSinceHold": "Các đồng bạn đã tiêu kể từ khi cuộc thăm dò này bắt đầu không còn được tính nữa.",
+    "savedKept": "Phiếu đã chuẩn bị được giữ trên thiết bị này và sẽ được gửi khi bạn nhấn Bỏ phiếu lần sau.",
+    "rollBusy": "Đang đăng ký… Mất một hai phút; hãy để trang này mở.",
+    "rollFeeCoin": "Mọi đồng của bạn có thể trả phí mạng đều đang bỏ phiếu hoặc đã đăng ký, và tiêu chúng sẽ hủy điều đó. Hãy nhận một khoản nhỏ hoặc tự gửi cho mình một ít, rồi đăng ký."
   },
   "soundSetting": {
     "title": "Hiệu ứng âm thanh",
@@ -2549,7 +2552,18 @@
     "explainUnknown": "Thiết bị này không biết phiếu này đã chọn lựa chọn nào. Coin của bạn vẫn ở trong ví; bạn chỉ trả phí mạng.",
     "parts_other": "{{n}} phần",
     "copyTx": "Sao chép mã giao dịch",
-    "feeMany_other": "phí {{fee}} ZKAS · {{n}} phần"
+    "feeMany_other": "phí {{fee}} ZKAS · {{n}} phần",
+    "weight": "Bỏ phiếu với",
+    "count": "Kiểm phiếu",
+    "countChecking": "Đang kiểm tra kiểm phiếu…",
+    "countCounted": "Đã được tính",
+    "countWaiting": "Chưa được tính. Phiếu đã đăng thường được tính trong vài phút.",
+    "countRejected": "Không được tính.",
+    "countUnreachable": "Không kết nối được với dịch vụ bỏ phiếu.",
+    "stateReplaced": "Đã được thay bằng phiếu sau của bạn",
+    "stateSealed": "Niêm phong đến khi cuộc thăm dò đóng",
+    "rowReplaced": "đã thay",
+    "rowSealed": "niêm phong"
   },
   "lockWait": {
     "tryAgainIn": "Nhập sai quá nhiều lần. Hãy thử lại sau {{time}}."

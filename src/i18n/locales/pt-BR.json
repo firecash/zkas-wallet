@@ -2522,7 +2522,10 @@
     "feeWaitUntil": "A taxa para publicar seu voto precisa vir de uma moeda que não está votando. Sua moeda mais recente se confirma por volta das {{time}}: você poderá votar então.",
     "laterCoins": "{{amount}} ZKAS seus ainda são novos demais para votar nesta enquete (chegaram, ou voltaram como troco, na última meia hora). Poderão votar a partir de cerca das {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS seus ainda são novos demais para votar nesta enquete (chegaram, ou voltaram como troco, na última meia hora). Poderão votar em cerca de meia hora.",
-    "spentSinceHold": "Moedas que você gastou desde o início desta enquete não contam mais nela."
+    "spentSinceHold": "Moedas que você gastou desde o início desta enquete não contam mais nela.",
+    "savedKept": "Seu voto já preparado fica guardado neste aparelho e é enviado no próximo toque em Votar.",
+    "rollBusy": "Registrando… Leva um ou dois minutos; mantenha esta página aberta.",
+    "rollFeeCoin": "Todas as suas moedas que poderiam pagar a taxa de rede estão votando ou registradas, e gastá-las desfaria isso. Receba um valor pequeno ou envie um pouco para si mesmo e depois registre."
   },
   "soundSetting": {
     "title": "Efeitos sonoros",
@@ -2586,7 +2589,18 @@
     "copyTx": "Copiar id da transação",
     "feeMany_many": "taxa {{fee}} ZKAS · {{n}} partes",
     "feeMany_one": "taxa {{fee}} ZKAS · {{n}} parte",
-    "feeMany_other": "taxa {{fee}} ZKAS · {{n}} partes"
+    "feeMany_other": "taxa {{fee}} ZKAS · {{n}} partes",
+    "weight": "Votado com",
+    "count": "Contagem",
+    "countChecking": "Verificando a contagem…",
+    "countCounted": "Contado",
+    "countWaiting": "Ainda não contado. Um voto publicado costuma ser contado em poucos minutos.",
+    "countRejected": "Não contado.",
+    "countUnreachable": "Não foi possível falar com o serviço de votação.",
+    "stateReplaced": "Substituído pelo seu voto seguinte",
+    "stateSealed": "Selado até a enquete fechar",
+    "rowReplaced": "substituído",
+    "rowSealed": "selado"
   },
   "lockWait": {
     "tryAgainIn": "Muitas tentativas erradas. Tente de novo em {{time}}."

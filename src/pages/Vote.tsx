@@ -530,7 +530,8 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
       await registerOnRoll(seed, address, r, hide ? 4 : 1, 4, networkOf(status));
       setConfirming(null);
     } catch (e) {
-      setError(failureText(e));
+      // The fee wording for a vote ("send your vote again") is wrong here: said for a registration.
+      setError(/coins that cover it still have to vote/.test((e as Error)?.message ?? "") ? t("vote.rollFeeCoin") : failureText(e));
     } finally {
       setBusy(null);
       void load();
@@ -585,6 +586,7 @@ function Rolls({ rolls, status }: { rolls: Roll[]; status: Status | null }) {
                 </>
               )
             )}
+            {busy === r.id && <p className="subtle" role="status">{t("vote.rollBusy")}</p>}
             <Delegate roll={r} status={status} registered={m?.registered ?? 0n} />
           </div>
         );
@@ -900,7 +902,10 @@ export function YourVote({ poll, status, onVoted, onShowsChoices }: { poll: Poll
         code === "not_open"
           ? t("vote.notOpen")
           : e instanceof NotPosted && e.saved
-            ? t("vote.savedNotPosted", { error: said })
+            ? // Waiting a few minutes does not bring a fee coin: the reason says what does.
+              /coins that cover it still have to vote|no settled coin/i.test(cause?.message ?? "")
+              ? `${said} ${t("vote.savedKept")}`
+              : t("vote.savedNotPosted", { error: said })
             : said === t("serverError.noNode")
               ? t("vote.notSentNoNode")
               : t("vote.notSent", { error: said });

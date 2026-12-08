@@ -2546,7 +2546,10 @@
     "feeWaitUntil": "Opłata za publikację twojego głosu musi pochodzić z monety, która nie głosuje. Twoja najnowsza moneta zostanie potwierdzona około {{time}}: wtedy możesz zagłosować.",
     "laterCoins": "{{amount}} ZKAS z twoich środków jest jeszcze zbyt nowe, by głosować w tym głosowaniu (przyszło lub wróciło jako reszta w ciągu ostatniego pół godziny). Będzie mogło głosować od około {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS z twoich środków jest jeszcze zbyt nowe, by głosować w tym głosowaniu (przyszło lub wróciło jako reszta w ciągu ostatniego pół godziny). Będzie mogło głosować za około pół godziny.",
-    "spentSinceHold": "Monety wydane od początku tego głosowania już się w nim nie liczą."
+    "spentSinceHold": "Monety wydane od początku tego głosowania już się w nim nie liczą.",
+    "savedKept": "Przygotowany głos zostaje na tym urządzeniu i zostanie wysłany przy następnym naciśnięciu Głosuj.",
+    "rollBusy": "Rejestrowanie… To potrwa minutę lub dwie; nie zamykaj tej strony.",
+    "rollFeeCoin": "Każda twoja moneta, która mogłaby zapłacić opłatę sieciową, głosuje lub jest zarejestrowana, a jej wydanie by to cofnęło. Odbierz niewielką kwotę lub wyślij coś sobie, a potem się zarejestruj."
   },
   "soundSetting": {
     "title": "Efekty dźwiękowe",
@@ -2612,7 +2615,18 @@
     "feeMany_few": "opłata {{fee}} ZKAS · {{n}} części",
     "feeMany_many": "opłata {{fee}} ZKAS · {{n}} części",
     "feeMany_one": "opłata {{fee}} ZKAS · {{n}} część",
-    "feeMany_other": "opłata {{fee}} ZKAS · {{n}} części"
+    "feeMany_other": "opłata {{fee}} ZKAS · {{n}} części",
+    "weight": "Zagłosowano kwotą",
+    "count": "Liczenie",
+    "countChecking": "Sprawdzanie liczenia…",
+    "countCounted": "Policzony",
+    "countWaiting": "Jeszcze niepoliczony. Opublikowany głos zwykle jest liczony w ciągu kilku minut.",
+    "countRejected": "Niepoliczony.",
+    "countUnreachable": "Nie udało się połączyć z usługą głosowania.",
+    "stateReplaced": "Zastąpiony twoim późniejszym głosem",
+    "stateSealed": "Zapieczętowany do zamknięcia głosowania",
+    "rowReplaced": "zastąpiony",
+    "rowSealed": "zapieczętowany"
   },
   "lockWait": {
     "tryAgainIn": "Zbyt wiele błędnych prób. Spróbuj ponownie za {{time}}."

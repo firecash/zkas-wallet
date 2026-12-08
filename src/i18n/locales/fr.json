@@ -2522,7 +2522,10 @@
     "feeWaitUntil": "Les frais de publication de votre vote doivent venir d'une pièce qui ne vote pas. Votre pièce la plus récente sera confirmée vers {{time}} : vous pourrez voter à ce moment-là.",
     "laterCoins": "{{amount}} ZKAS de votre solde sont encore trop récents pour voter dans ce sondage (reçus, ou revenus en monnaie, dans la dernière demi-heure). Ils pourront voter à partir d'environ {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS de votre solde sont encore trop récents pour voter dans ce sondage (reçus, ou revenus en monnaie, dans la dernière demi-heure). Ils pourront voter dans environ une demi-heure.",
-    "spentSinceHold": "Les pièces dépensées depuis le début de ce sondage n'y comptent plus."
+    "spentSinceHold": "Les pièces dépensées depuis le début de ce sondage n'y comptent plus.",
+    "savedKept": "Votre vote préparé reste sur cet appareil et partira au prochain appui sur Voter.",
+    "rollBusy": "Inscription… Cela prend une ou deux minutes ; gardez cette page ouverte.",
+    "rollFeeCoin": "Chacune de vos pièces qui pourrait payer les frais de réseau vote ou est inscrite, et la dépenser l'annulerait. Recevez un petit montant ou envoyez-vous-en, puis inscrivez-vous."
   },
   "soundSetting": {
     "title": "Effets sonores",
@@ -2586,7 +2589,18 @@
     "copyTx": "Copier l'identifiant de transaction",
     "feeMany_many": "frais {{fee}} ZKAS · {{n}} parties",
     "feeMany_one": "frais {{fee}} ZKAS · {{n}} partie",
-    "feeMany_other": "frais {{fee}} ZKAS · {{n}} parties"
+    "feeMany_other": "frais {{fee}} ZKAS · {{n}} parties",
+    "weight": "Voté avec",
+    "count": "Décompte",
+    "countChecking": "Vérification du décompte…",
+    "countCounted": "Compté",
+    "countWaiting": "Pas encore compté. Un vote publié est en général compté en quelques minutes.",
+    "countRejected": "Non compté.",
+    "countUnreachable": "Le service de vote n'a pas pu être joint.",
+    "stateReplaced": "Remplacé par votre vote suivant",
+    "stateSealed": "Scellé jusqu'à la clôture du sondage",
+    "rowReplaced": "remplacé",
+    "rowSealed": "scellé"
   },
   "lockWait": {
     "tryAgainIn": "Trop d'essais incorrects. Réessayez dans {{time}}."

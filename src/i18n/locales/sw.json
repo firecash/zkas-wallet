@@ -2498,7 +2498,10 @@
     "feeWaitUntil": "Ada ya kuchapisha kura yako lazima itoke kwenye sarafu isiyopiga kura. Sarafu yako mpya zaidi itathibitishwa karibu saa {{time}}: utaweza kupiga kura wakati huo.",
     "laterCoins": "{{amount}} ZKAS zako bado ni mpya mno kupiga kura katika kura hii (zilifika, au zilirudi kama chenji, katika nusu saa iliyopita). Zitaweza kupiga kura kuanzia karibu saa {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS zako bado ni mpya mno kupiga kura katika kura hii (zilifika, au zilirudi kama chenji, katika nusu saa iliyopita). Zitaweza kupiga kura baada ya takriban nusu saa.",
-    "spentSinceHold": "Sarafu ulizotumia tangu kura hii ianze hazihesabiwi tena ndani yake."
+    "spentSinceHold": "Sarafu ulizotumia tangu kura hii ianze hazihesabiwi tena ndani yake.",
+    "savedKept": "Kura yako iliyokamilika imehifadhiwa kwenye kifaa hiki na itatumwa utakapobonyeza Piga kura tena.",
+    "rollBusy": "Inasajili… Hii inachukua dakika moja au mbili; acha ukurasa huu wazi.",
+    "rollFeeCoin": "Sarafu zako zote zinazoweza kulipa ada ya mtandao zinapiga kura au zimesajiliwa, na kuzitumia kungeondoa hilo. Pokea kiasi kidogo au jitumie kidogo, kisha jisajili."
   },
   "soundSetting": {
     "title": "Madoido ya sauti",
@@ -2560,7 +2563,18 @@
     "parts_other": "sehemu {{n}}",
     "copyTx": "Nakili kitambulisho cha muamala",
     "feeMany_one": "ada {{fee}} ZKAS · sehemu {{n}}",
-    "feeMany_other": "ada {{fee}} ZKAS · sehemu {{n}}"
+    "feeMany_other": "ada {{fee}} ZKAS · sehemu {{n}}",
+    "weight": "Kura kwa kiasi",
+    "count": "Hesabu",
+    "countChecking": "Inakagua hesabu…",
+    "countCounted": "Imehesabiwa",
+    "countWaiting": "Bado haijahesabiwa. Kura iliyochapishwa kwa kawaida huhesabiwa ndani ya dakika chache.",
+    "countRejected": "Haijahesabiwa.",
+    "countUnreachable": "Huduma ya kura haikupatikana.",
+    "stateReplaced": "Imebadilishwa na kura yako ya baadaye",
+    "stateSealed": "Imefungwa hadi kura ifungwe",
+    "rowReplaced": "imebadilishwa",
+    "rowSealed": "imefungwa"
   },
   "lockWait": {
     "tryAgainIn": "Majaribio mengi yasiyo sahihi. Jaribu tena baada ya {{time}}."

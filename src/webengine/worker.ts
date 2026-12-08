@@ -313,6 +313,9 @@ interface VoteMessage {
   /** `post`: positions of this wallet's coins that have voted in the poll, this ballot's
    *  included. Only those, or coins from after the snapshot, may pay the fee. */
   voted?: number[];
+  /** `post`: the coin the confirmed plan kept out of the vote to pay the fee (an engine that
+   *  names `fee_coin` in its weight takes it). */
+  feeCoin?: number;
   /** Voter rolls: the roll definition (`roll_weight`, `register`). */
   rollHex?: string;
   /** `register`: pool notes to split the registration into (1 to 4), and every position this
@@ -420,7 +423,7 @@ async function vote(msg: VoteMessage): Promise<{ json: string } | { error: strin
     if (msg.op === "weight") return { json: eng.vote_weight(msg.pollHex, JSON.stringify(msg.exclude ?? []), JSON.stringify(msg.carriers ?? [])) };
     if (msg.op === "unspent") return { json: JSON.stringify(eng.unspent(JSON.stringify(msg.positions ?? []))) };
     if (msg.op === "ballot") return { json: eng.prepare_ballot(msg.skHex ?? "", msg.pollHex, msg.choice ?? -1, JSON.stringify(msg.positions ?? [])) };
-    const prepared = JSON.parse(eng.prepare_carrier(msg.skHex ?? "", msg.pollHex, msg.ballotHex ?? "", JSON.stringify(msg.voted ?? []))) as Prepared;
+    const prepared = JSON.parse(eng.prepare_carrier(msg.skHex ?? "", msg.pollHex, msg.ballotHex ?? "", msg.feeCoin !== undefined ? JSON.stringify({ voted: msg.voted ?? [], fee_coin: msg.feeCoin }) : JSON.stringify(msg.voted ?? []))) as Prepared;
     const sent = await submit(eng as LiveEngine & Required<Pick<LiveEngine, "mark_sent">>, current, prepared);
     // No answer to the submit: the carrier may be on its way. The caller gets the id it would
     // have and the coin that pays it, so it can tell later which of the two happened.

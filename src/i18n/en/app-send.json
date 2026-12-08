@@ -530,7 +530,18 @@
     "feeMany_other": "fee {{fee}} ZKAS · {{n}} parts",
     "parts_one": "{{n}} part",
     "parts_other": "{{n}} parts",
-    "copyTx": "Copy transaction id"
+    "copyTx": "Copy transaction id",
+    "weight": "Voted with",
+    "count": "Count",
+    "countChecking": "Checking the count…",
+    "countCounted": "Counted",
+    "countWaiting": "Not counted yet. A posted vote is usually counted within a few minutes.",
+    "countRejected": "Not counted.",
+    "countUnreachable": "The vote service could not be reached.",
+    "stateReplaced": "Replaced by your later vote",
+    "stateSealed": "Sealed until the poll closes",
+    "rowReplaced": "replaced",
+    "rowSealed": "sealed"
   },
   "keylessHelp": {
     "intro": "This phone holds no spending key for this wallet. The balance still shows because the wallet service watches the wallet with its viewing key, and a viewing key cannot spend. The spending key is never sent anywhere, so it can only come back from something you have:",

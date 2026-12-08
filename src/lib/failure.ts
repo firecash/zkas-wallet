@@ -134,7 +134,8 @@ const VOTE_ERRORS: [string, () => string][] = [
   ["asked for a larger fee than this wallet signs for a vote", () => i18n.t("voteError.feeTooHigh")],
   ["seed_required", () => i18n.t("voteError.noKey")],
   // A vote this wallet posts itself pays its fee from a settled coin that is not voting.
-  ["only settled coins that cover it still have to vote", () => i18n.t("voteError.feeCoinVoting")],
+  // (This browser's engine says "only coins", walletd "only settled coins".)
+  ["coins that cover it still have to vote", () => i18n.t("voteError.feeCoinVoting")],
   // The wallet the vote was for is not the one the engine has open (switched, or still loading).
   ["is not the key of the wallet this token addresses", () => i18n.t("voteError.otherWallet")],
   ["no wallet loaded for this token", () => i18n.t("voteError.walletOpening")],

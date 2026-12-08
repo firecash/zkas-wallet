@@ -7,7 +7,7 @@
 // the person did — "Voted · Yes" in a named poll — folded into one row per action and poll,
 // with what it cost shown as a fee.
 
-import type { ChainHistoryRow } from "./api";
+import { loadStatusCache, type ChainHistoryRow } from "./api";
 import { voteActionOf, type VoteAction } from "./history";
 import { castRecord } from "./vote";
 import { readLocal, writeLocal } from "./lib/safestore";
@@ -57,8 +57,15 @@ const FOLD_MS = 60 * 60_000;
  * and poll, within [`FOLD_MS`], joins it (fees added, txids kept). Rows of different polls, or
  * with anything else between them, stay apart. Other rows pass through unchanged.
  */
-export function foldVoteRows<R extends ChainHistoryRow & { voteAction?: VoteAction; votePoll?: string; voteTxids?: string[]; voteParts?: R[] }>(rows: R[]): R[] {
+export function foldVoteRows<R extends ChainHistoryRow & { voteAction?: VoteAction; votePoll?: string; voteTxids?: string[]; voteParts?: R[] }>(rows: R[], address = loadStatusCache()?.address ?? undefined): R[] {
   const out: R[] = [];
+  // A ballot row's answer, as this device recorded it: a vote and the later vote that replaced it
+  // ("yes", then "no" in a poll that takes a new vote) are two rows, never one "yes + no".
+  const answer = (row: R) => {
+    if (row.voteAction !== "ballot") return "";
+    const poll = pollByPrefix(row.votePoll);
+    return poll ? choicesForRow(address, poll.id, null, [row.txid]).join("+") : "";
+  };
   for (const r of rows) {
     const prev = out[out.length - 1];
     if (
@@ -66,7 +73,8 @@ export function foldVoteRows<R extends ChainHistoryRow & { voteAction?: VoteActi
       prev?.voteAction === r.voteAction &&
       prev.votePoll === r.votePoll &&
       prev.votePoll !== undefined &&
-      Math.abs((prev.timestamp || 0) - (r.timestamp || 0)) <= FOLD_MS
+      Math.abs((prev.timestamp || 0) - (r.timestamp || 0)) <= FOLD_MS &&
+      !(r.voteAction === "ballot" && answer(r) && answer(prev) && answer(r) !== answer(prev))
     ) {
       out[out.length - 1] = {
         ...prev,
@@ -167,4 +175,30 @@ export function shortFee(sompi: number): string {
   const v = sompi / 1e8;
   if (v > 0 && v < 0.0001) return `<${formatAmount("0.0001")}`;
   return formatAmount(v.toFixed(4));
+}
+
+/** What this device knows of the ballots one History row carried. */
+export interface BallotFacts {
+  /** Their weight, when this device recorded them. */
+  weightSompi: bigint | null;
+  /** A later vote of the same coins replaced every one of them. */
+  replaced: boolean;
+  /** Sealed ballots (their answer opens after the close). */
+  sealed: boolean;
+  /** Their answer is published, or held by the relay that posts it after the close. */
+  revealed: boolean;
+}
+
+export function ballotFactsForRow(address: string | undefined, pollId: string, txids: string[]): BallotFacts {
+  const none = { weightSompi: null, replaced: false, sealed: false, revealed: false };
+  if (!address) return none;
+  const ids = new Set(txids);
+  const hit = castRecord(address, pollId).filter((b) => (b.txid && ids.has(b.txid)) || (b.carrier && ids.has(b.carrier.txid)));
+  if (!hit.length) return none;
+  return {
+    weightSompi: hit.reduce((s, b) => s + (/^\d+$/.test(b.weight_sompi) ? BigInt(b.weight_sompi) : 0n), 0n),
+    replaced: hit.every((b) => !!b.replaced),
+    sealed: hit.some((b) => !!b.reveal_hex),
+    revealed: hit.some((b) => !!b.reveal_hex) && hit.every((b) => !b.reveal_hex || !!b.revealed),
+  };
 }

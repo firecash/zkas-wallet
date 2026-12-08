@@ -2489,7 +2489,10 @@
     "feeWaitUntil": "투표 게시 수수료는 투표하지 않는 코인에서 내야 합니다. 가장 최근 코인은 {{time}}쯤 확정됩니다. 그때 투표할 수 있습니다.",
     "laterCoins": "내 {{amount}} ZKAS는 아직 너무 새로워 이 투표에 쓸 수 없습니다(지난 30분 안에 받았거나 거스름돈으로 돌아온 금액). {{time}}쯤부터 투표할 수 있습니다.",
     "laterCoinsSoon": "내 {{amount}} ZKAS는 아직 너무 새로워 이 투표에 쓸 수 없습니다(지난 30분 안에 받았거나 거스름돈으로 돌아온 금액). 약 30분 뒤 투표할 수 있습니다.",
-    "spentSinceHold": "이 투표가 시작된 뒤 쓴 코인은 더 이상 이 투표에서 집계되지 않습니다."
+    "spentSinceHold": "이 투표가 시작된 뒤 쓴 코인은 더 이상 이 투표에서 집계되지 않습니다.",
+    "savedKept": "준비된 표는 이 기기에 보관되며 다음에 투표를 누르면 전송됩니다.",
+    "rollBusy": "등록하는 중… 1~2분 걸립니다. 이 페이지를 열어 두세요.",
+    "rollFeeCoin": "네트워크 수수료를 낼 수 있는 코인이 모두 투표 중이거나 등록되어 있어, 쓰면 그것이 취소됩니다. 소액을 받거나 자신에게 조금 보낸 뒤 등록하세요."
   },
   "soundSetting": {
     "title": "효과음",
@@ -2549,7 +2552,18 @@
     "explainUnknown": "이 기기는 이 투표가 어떤 답에 대한 것인지 알지 못합니다. 코인은 지갑에 그대로 있으며 네트워크 수수료만 냈습니다.",
     "parts_other": "{{n}}개 부분",
     "copyTx": "거래 ID 복사",
-    "feeMany_other": "수수료 {{fee}} ZKAS · {{n}}개 부분"
+    "feeMany_other": "수수료 {{fee}} ZKAS · {{n}}개 부분",
+    "weight": "투표 금액",
+    "count": "집계",
+    "countChecking": "집계를 확인하는 중…",
+    "countCounted": "집계됨",
+    "countWaiting": "아직 집계되지 않았습니다. 게시된 표는 보통 몇 분 안에 집계됩니다.",
+    "countRejected": "집계되지 않았습니다.",
+    "countUnreachable": "투표 서비스에 연결할 수 없습니다.",
+    "stateReplaced": "나중의 투표로 대체됨",
+    "stateSealed": "투표가 끝날 때까지 봉인됨",
+    "rowReplaced": "대체됨",
+    "rowSealed": "봉인됨"
   },
   "lockWait": {
     "tryAgainIn": "잘못된 시도가 너무 많습니다. {{time}} 후에 다시 시도하세요."

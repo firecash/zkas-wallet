@@ -2489,7 +2489,10 @@
     "feeWaitUntil": "Biaya untuk memposting suara Anda harus berasal dari koin yang tidak ikut memilih. Koin terbaru Anda terkonfirmasi sekitar pukul {{time}}: Anda bisa memilih saat itu.",
     "laterCoins": "{{amount}} ZKAS milik Anda masih terlalu baru untuk memilih dalam polling ini (tiba, atau kembali sebagai kembalian, dalam setengah jam terakhir). Bisa memilih mulai sekitar pukul {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS milik Anda masih terlalu baru untuk memilih dalam polling ini (tiba, atau kembali sebagai kembalian, dalam setengah jam terakhir). Bisa memilih dalam sekitar setengah jam.",
-    "spentSinceHold": "Koin yang Anda belanjakan sejak polling ini dimulai tidak lagi dihitung."
+    "spentSinceHold": "Koin yang Anda belanjakan sejak polling ini dimulai tidak lagi dihitung.",
+    "savedKept": "Suara Anda yang sudah siap disimpan di perangkat ini dan dikirim saat Anda menekan Pilih berikutnya.",
+    "rollBusy": "Mendaftar… Ini butuh satu atau dua menit; biarkan halaman ini terbuka.",
+    "rollFeeCoin": "Semua koin Anda yang bisa membayar biaya jaringan sedang memilih atau terdaftar, dan membelanjakannya akan membatalkannya. Terima jumlah kecil atau kirim sedikit ke diri sendiri, lalu daftar."
   },
   "soundSetting": {
     "title": "Efek suara",
@@ -2549,7 +2552,18 @@
     "explainUnknown": "Perangkat ini tidak tahu jawaban mana yang dipilih dengan suara ini. Koin Anda tetap di dompet; Anda hanya membayar biaya jaringan.",
     "parts_other": "{{n}} bagian",
     "copyTx": "Salin id transaksi",
-    "feeMany_other": "biaya {{fee}} ZKAS · {{n}} bagian"
+    "feeMany_other": "biaya {{fee}} ZKAS · {{n}} bagian",
+    "weight": "Memilih dengan",
+    "count": "Penghitungan",
+    "countChecking": "Memeriksa penghitungan…",
+    "countCounted": "Dihitung",
+    "countWaiting": "Belum dihitung. Suara yang diposting biasanya dihitung dalam beberapa menit.",
+    "countRejected": "Tidak dihitung.",
+    "countUnreachable": "Layanan voting tidak bisa dihubungi.",
+    "stateReplaced": "Diganti oleh suara Anda berikutnya",
+    "stateSealed": "Disegel sampai polling ditutup",
+    "rowReplaced": "diganti",
+    "rowSealed": "disegel"
   },
   "lockWait": {
     "tryAgainIn": "Terlalu banyak percobaan yang salah. Coba lagi dalam {{time}}."

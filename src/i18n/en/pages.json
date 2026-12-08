@@ -741,7 +741,10 @@
     "feeWaitUntil": "The fee for posting your vote has to come from a coin that is not voting. Your newest coin settles at about {{time}}: you can vote then.",
     "laterCoins": "{{amount}} ZKAS of yours is too new to vote in this poll yet (it arrived, or came back as change, in the last half hour). It can vote from about {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS of yours is too new to vote in this poll yet (it arrived, or came back as change, in the last half hour). It can vote in about half an hour.",
-    "spentSinceHold": "Coins you spent since this poll began no longer count in it."
+    "spentSinceHold": "Coins you spent since this poll began no longer count in it.",
+    "savedKept": "Your finished vote is kept on this device and goes out with your next press of Vote.",
+    "rollBusy": "Registering… This takes a minute or two; keep this page open.",
+    "rollFeeCoin": "Every coin of yours that could pay the network fee is voting or registered, and spending it would take that back. Receive a small amount or send some to yourself, then register."
   },
   "voteError": {
     "serviceDown": "The vote service did not answer. Try again in a few minutes.",

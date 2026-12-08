@@ -455,8 +455,10 @@ export async function browserPostBallot(
   pollHex: string,
   ballotHex: string,
   voted: number[],
+  /** The coin the confirmed plan kept out of the vote to pay (only from an engine that named it). */
+  feeCoin?: number,
 ): Promise<{ txid: string; fee_sompi: number; positions: number[]; lost?: boolean }> {
-  return workerVote({ op: "post", pollHex, skHex: await skOf(secret), ballotHex, voted });
+  return workerVote({ op: "post", pollHex, skHex: await skOf(secret), ballotHex, voted, ...(feeCoin !== undefined ? { feeCoin } : {}) });
 }
 
 /** This wallet's coins at a voter roll's snapshot, in groups of up to four (one registration

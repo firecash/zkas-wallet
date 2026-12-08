@@ -2489,7 +2489,10 @@
     "feeWaitUntil": "发布你的投票的费用必须来自一枚没有投票的币。你最新的币大约在 {{time}} 确认，届时即可投票。",
     "laterCoins": "你的 {{amount}} ZKAS 还太新，暂不能在这个投票中投票（在过去半小时内到账，或作为找零退回）。大约从 {{time}} 起可以投票。",
     "laterCoinsSoon": "你的 {{amount}} ZKAS 还太新，暂不能在这个投票中投票（在过去半小时内到账，或作为找零退回）。大约半小时后可以投票。",
-    "spentSinceHold": "自这个投票开始以来你花掉的币已不再计入。"
+    "spentSinceHold": "自这个投票开始以来你花掉的币已不再计入。",
+    "savedKept": "已准备好的票保存在这台设备上，下次点“投票”时发送。",
+    "rollBusy": "正在登记…需要一两分钟；请保持此页面打开。",
+    "rollFeeCoin": "你所有能支付网络费用的币都在投票或已登记，花掉它们会撤销这些。请先收一小笔或给自己转一些，然后再登记。"
   },
   "soundSetting": {
     "title": "音效",
@@ -2549,7 +2552,18 @@
     "explainUnknown": "此设备不知道这次投票选择了哪个答案。您的币仍在钱包中；您只支付了网络手续费。",
     "parts_other": "{{n}} 部分",
     "copyTx": "复制交易 ID",
-    "feeMany_other": "手续费 {{fee}} ZKAS · {{n}} 部分"
+    "feeMany_other": "手续费 {{fee}} ZKAS · {{n}} 部分",
+    "weight": "投票金额",
+    "count": "计票",
+    "countChecking": "正在查看计票…",
+    "countCounted": "已计入",
+    "countWaiting": "尚未计入。已发布的投票通常几分钟内计入。",
+    "countRejected": "未计入。",
+    "countUnreachable": "无法连接投票服务。",
+    "stateReplaced": "已被你之后的投票取代",
+    "stateSealed": "在投票结束前密封",
+    "rowReplaced": "已取代",
+    "rowSealed": "已密封"
   },
   "lockWait": {
     "tryAgainIn": "错误次数过多。请在 {{time}} 后重试。"

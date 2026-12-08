@@ -2489,7 +2489,10 @@
     "feeWaitUntil": "Yuran untuk menyiarkan undi anda mesti datang daripada syiling yang tidak mengundi. Syiling terbaharu anda sah sekitar {{time}}: anda boleh mengundi ketika itu.",
     "laterCoins": "{{amount}} ZKAS anda masih terlalu baharu untuk mengundi dalam undian ini (tiba, atau kembali sebagai baki, dalam setengah jam lalu). Ia boleh mengundi mulai sekitar {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS anda masih terlalu baharu untuk mengundi dalam undian ini (tiba, atau kembali sebagai baki, dalam setengah jam lalu). Ia boleh mengundi dalam kira-kira setengah jam.",
-    "spentSinceHold": "Syiling yang anda belanjakan sejak undian ini bermula tidak lagi dikira."
+    "spentSinceHold": "Syiling yang anda belanjakan sejak undian ini bermula tidak lagi dikira.",
+    "savedKept": "Undi anda yang sudah siap disimpan pada peranti ini dan dihantar apabila anda menekan Undi seterusnya.",
+    "rollBusy": "Mendaftar… Ini mengambil masa seminit dua; biarkan halaman ini terbuka.",
+    "rollFeeCoin": "Semua syiling anda yang boleh membayar yuran rangkaian sedang mengundi atau berdaftar, dan membelanjakannya akan membatalkannya. Terima jumlah kecil atau hantar sedikit kepada diri sendiri, kemudian daftar."
   },
   "soundSetting": {
     "title": "Kesan bunyi",
@@ -2549,7 +2552,18 @@
     "explainUnknown": "Peranti ini tidak tahu jawapan mana yang diundi dengan undi ini. Syiling anda kekal dalam dompet anda; anda hanya membayar yuran rangkaian.",
     "parts_other": "{{n}} bahagian",
     "copyTx": "Salin id transaksi",
-    "feeMany_other": "yuran {{fee}} ZKAS · {{n}} bahagian"
+    "feeMany_other": "yuran {{fee}} ZKAS · {{n}} bahagian",
+    "weight": "Mengundi dengan",
+    "count": "Kiraan",
+    "countChecking": "Menyemak kiraan…",
+    "countCounted": "Dikira",
+    "countWaiting": "Belum dikira. Undi yang disiarkan biasanya dikira dalam beberapa minit.",
+    "countRejected": "Tidak dikira.",
+    "countUnreachable": "Perkhidmatan undian tidak dapat dihubungi.",
+    "stateReplaced": "Diganti oleh undi anda yang kemudian",
+    "stateSealed": "Dimeterai sehingga undian ditutup",
+    "rowReplaced": "diganti",
+    "rowSealed": "dimeterai"
   },
   "lockWait": {
     "tryAgainIn": "Terlalu banyak cubaan yang salah. Cuba lagi dalam {{time}}."

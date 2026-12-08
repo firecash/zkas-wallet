@@ -2522,7 +2522,10 @@
     "feeWaitUntil": "La comisión para publicar tu voto tiene que salir de una moneda que no vota. Tu moneda más reciente se confirma hacia las {{time}}: podrás votar entonces.",
     "laterCoins": "{{amount}} ZKAS tuyos son todavía demasiado recientes para votar en esta encuesta (llegaron, o volvieron como cambio, en la última media hora). Podrán votar a partir de las {{time}} aproximadamente.",
     "laterCoinsSoon": "{{amount}} ZKAS tuyos son todavía demasiado recientes para votar en esta encuesta (llegaron, o volvieron como cambio, en la última media hora). Podrán votar en una media hora.",
-    "spentSinceHold": "Las monedas que gastaste desde que empezó esta encuesta ya no cuentan en ella."
+    "spentSinceHold": "Las monedas que gastaste desde que empezó esta encuesta ya no cuentan en ella.",
+    "savedKept": "Tu voto ya preparado se guarda en este dispositivo y se envía la próxima vez que pulses Votar.",
+    "rollBusy": "Registrando… Tarda uno o dos minutos; deja esta página abierta.",
+    "rollFeeCoin": "Todas tus monedas que podrían pagar la comisión de red están votando o registradas, y gastarlas lo anularía. Recibe una cantidad pequeña o envíate algo a ti mismo y luego regístrate."
   },
   "soundSetting": {
     "title": "Efectos de sonido",
@@ -2586,7 +2589,18 @@
     "copyTx": "Copiar id de transacción",
     "feeMany_many": "comisión {{fee}} ZKAS · {{n}} partes",
     "feeMany_one": "comisión {{fee}} ZKAS · {{n}} parte",
-    "feeMany_other": "comisión {{fee}} ZKAS · {{n}} partes"
+    "feeMany_other": "comisión {{fee}} ZKAS · {{n}} partes",
+    "weight": "Votado con",
+    "count": "Recuento",
+    "countChecking": "Comprobando el recuento…",
+    "countCounted": "Contado",
+    "countWaiting": "Aún no contado. Un voto publicado suele contarse en pocos minutos.",
+    "countRejected": "No contado.",
+    "countUnreachable": "No se pudo contactar con el servicio de votación.",
+    "stateReplaced": "Reemplazado por tu voto posterior",
+    "stateSealed": "Sellado hasta que cierre la encuesta",
+    "rowReplaced": "reemplazado",
+    "rowSealed": "sellado"
   },
   "lockWait": {
     "tryAgainIn": "Demasiados intentos fallidos. Vuelve a intentarlo en {{time}}."

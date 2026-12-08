@@ -726,13 +726,14 @@ export type FeePlan =
 export function feePlanFor(
   poll: PollInfo,
   selfPost: boolean,
-  browser: boolean,
   h: { groups: { positions: number[] }[]; payers?: Coin[]; fee_coin?: Coin | null; carrier_fee_sompi?: string },
   reserved: number[],
 ): FeePlan {
   if (!selfPost || poll.roll) return { kind: "relay" };
   if ((poll.hold ?? "none") === "none") return { kind: "ownCoins" };
-  if (browser || !Array.isArray(h.payers)) return { kind: "unknown" };
+  // This browser's engine and walletd both name the coins that can pay; one that predates
+  // that leaves it to the posting step, as before.
+  if (!Array.isArray(h.payers)) return { kind: "unknown" };
   const kept = new Set(reserved);
   const fee = BigInt(h.carrier_fee_sompi ?? "0");
   const usable = h.payers.filter((c) => !kept.has(c.position) && BigInt(c.value_sompi) >= fee);
@@ -798,7 +799,9 @@ async function held(pollHex: string, exclude: number[], carriers: string[], info
   }
   if (browserModeChosen()) return browserVoteWeight(pollHex, exclude, carriers);
   try {
-    return await api.voteWeight(pollHex, exclude);
+    // The coins kept for a vote of this wallet (an earlier vote in a poll that takes a new one)
+    // still vote, but are never offered to pay the posting fee.
+    return await api.voteWeight(pollHex, exclude, address ? reservedPositions(address) : []);
   } catch (e) {
     // A 404 that walletd did not explain: the service predates voting.
     const m = e as { httpStatus?: number; walletdError?: boolean };
@@ -857,7 +860,7 @@ export async function standing(address: string, poll: PollInfo, pollHex: string,
     laterSompi: BigInt(h.later_sompi ?? "0"),
     laterReadySecs: typeof h.later_ready_secs === "number" ? h.later_ready_secs : null,
     anchorLater: typeof h.at_daa === "number" && h.at_daa > poll.snapshot_daa,
-    fee: feePlanFor(poll, selfPost, browserModeChosen(), h, reservedPositions(address)),
+    fee: feePlanFor(poll, selfPost, h, reservedPositions(address)),
   };
 }
 
@@ -883,8 +886,11 @@ const recordFor = (address: string, pollId: string, choice: number) => castRecor
 
 /** The positions a new ballot for `choice` may not use. In a poll that allows voting again,
  *  coins committed to ANOTHER choice may vote again (the new ballot replaces the old one). */
+// A finished ballot of this choice that is waiting to be posted holds its coins too: they were
+// offered again as fresh coins (and one of them as the coin to pay the fee with, which the
+// posting step then refused, since that coin votes in the waiting ballot).
 const takenFor = (record: CastBallot[], choice: number, revote: boolean) =>
-  record.filter((b) => (revote ? isCommitted(b) && b.choice === choice : true)).flatMap((b) => b.positions);
+  record.filter((b) => (revote ? b.choice === choice && !b.replaced : true)).flatMap((b) => b.positions);
 
 /**
  * The ballots a press of Vote for `choice` would cast: first the finished ballots for that
@@ -916,7 +922,7 @@ export async function planVote(
   let feeCoin: VotePlan["feeCoin"];
   let fits = Number.POSITIVE_INFINITY;
   if (selfPost !== undefined) {
-    const fee = feePlanFor(poll, selfPost, browserModeChosen(), h, reservedPositions(address));
+    const fee = feePlanFor(poll, selfPost, h, reservedPositions(address));
     if (fee.kind === "noFeeCoin") return { pollId: poll.id, choice, groups: [], weightSompi: 0n, remaining: pending.length + ballotCount(h), feeBlocked: true };
     if (fee.kind === "setAside") {
       feeCoin = { position: fee.position, sompi: fee.sompi };
@@ -1198,7 +1204,7 @@ export async function castVote(
           // nothing was broadcast (no coin may pay the fee, or the node refused the payment).
           let sent: { txid: string; positions: number[]; lost?: boolean };
           if (browser) {
-            sent = await browserPostBallot(seed, pollHex, ballotHex, voted).catch((e: unknown) => {
+            sent = await browserPostBallot(seed, pollHex, ballotHex, voted, plan.feeCoin?.position).catch((e: unknown) => {
               throw new VoteServiceError((e as Error)?.message ?? String(e), 0, "not_posted");
             });
           } else {

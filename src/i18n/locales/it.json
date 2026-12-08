@@ -2522,7 +2522,10 @@
     "feeWaitUntil": "La commissione per pubblicare il tuo voto deve venire da una moneta che non vota. La tua moneta più recente sarà confermata verso le {{time}}: potrai votare allora.",
     "laterCoins": "{{amount}} ZKAS tuoi sono ancora troppo recenti per votare in questo sondaggio (arrivati, o tornati come resto, nell'ultima mezz'ora). Potranno votare da circa le {{time}}.",
     "laterCoinsSoon": "{{amount}} ZKAS tuoi sono ancora troppo recenti per votare in questo sondaggio (arrivati, o tornati come resto, nell'ultima mezz'ora). Potranno votare tra circa mezz'ora.",
-    "spentSinceHold": "Le monete che hai speso dall'inizio di questo sondaggio non contano più."
+    "spentSinceHold": "Le monete che hai speso dall'inizio di questo sondaggio non contano più.",
+    "savedKept": "Il tuo voto già pronto resta su questo dispositivo e parte al prossimo tocco su Vota.",
+    "rollBusy": "Registrazione… Ci vuole un minuto o due; tieni aperta questa pagina.",
+    "rollFeeCoin": "Ogni tua moneta che potrebbe pagare la commissione di rete sta votando o è registrata, e spenderla lo annullerebbe. Ricevi un piccolo importo o inviane un po' a te stesso, poi registrati."
   },
   "soundSetting": {
     "title": "Effetti sonori",
@@ -2586,7 +2589,18 @@
     "copyTx": "Copia l'id della transazione",
     "feeMany_many": "commissione {{fee}} ZKAS · {{n}} parti",
     "feeMany_one": "commissione {{fee}} ZKAS · {{n}} parte",
-    "feeMany_other": "commissione {{fee}} ZKAS · {{n}} parti"
+    "feeMany_other": "commissione {{fee}} ZKAS · {{n}} parti",
+    "weight": "Votato con",
+    "count": "Conteggio",
+    "countChecking": "Verifica del conteggio…",
+    "countCounted": "Contato",
+    "countWaiting": "Non ancora contato. Un voto pubblicato di solito viene contato in pochi minuti.",
+    "countRejected": "Non contato.",
+    "countUnreachable": "Il servizio di voto non è raggiungibile.",
+    "stateReplaced": "Sostituito dal tuo voto successivo",
+    "stateSealed": "Sigillato fino alla chiusura del sondaggio",
+    "rowReplaced": "sostituito",
+    "rowSealed": "sigillato"
   },
   "lockWait": {
     "tryAgainIn": "Troppi tentativi errati. Riprova tra {{time}}."
