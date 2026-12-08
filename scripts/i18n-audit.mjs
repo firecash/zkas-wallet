@@ -10,6 +10,13 @@
 // aria-label / alt / label. A literal is ignored when it is only punctuation, digits,
 // a brand token (ZKAS, zkas:, KAS, Tor, …) or is inside a line carrying the marker
 // comment `// i18n-ignore`.
+//
+// This reads SOURCE only. A sentence built in code (`${n} blocks`, a unit glued to a number), a
+// word from a server's JSON and the page Explore frames are invisible to it; the 7 Dec sweep
+// passed here while Explore said "13x bigger crowd" in every language. Those are caught on the
+// rendered screens: test/rendered-english-*.test.tsx (every tab, Settings page, Vote, Chat and
+// Explore, rendered in other scripts and read back off the DOM) and scripts/i18n-live-frame.mjs
+// (explorer.zkas.info/live in all 24 languages; `npm run i18n:frame`, run by release.sh).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 

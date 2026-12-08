@@ -110,6 +110,7 @@
     "disconnected": "Not connected to the relay",
     "disconnectedHint": "Messages cannot be sent or received until this reconnects.",
     "tryAgain": "Try again",
-    "emptyHint": "Be the first to say something."
+    "emptyHint": "Be the first to say something.",
+    "roomGlobal": "Global"
   }
 }

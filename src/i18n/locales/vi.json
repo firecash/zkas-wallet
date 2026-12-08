@@ -2096,7 +2096,8 @@
     "disconnected": "Mất kết nối relay",
     "disconnectedHint": "Không gửi/nhận tin nhắn được cho đến khi kết nối lại.",
     "tryAgain": "Thử lại",
-    "emptyHint": "Hãy là người đầu tiên nhắn tin."
+    "emptyHint": "Hãy là người đầu tiên nhắn tin.",
+    "roomGlobal": "Toàn cầu"
   },
   "backgroundPermission": {
     "title": "Luôn cập nhật khi chạy nền?",
@@ -2190,7 +2191,10 @@
       "warming": "chuẩn bị chi tiêu",
       "synced": "đã cập nhật",
       "unreachable": "không tới được dịch vụ"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} phút {{s}} giây",
+    "decryptValue": "{{action}} µs mỗi hành động · {{leaf}} µs mỗi lá"
   },
   "bridgeUpdateNotice": {
     "title": "Cập nhật phần mềm đào",
@@ -2981,7 +2985,8 @@
     "yes": "có",
     "no": "không",
     "notReported": "chưa báo",
-    "noEngineLog": "(nhật ký động cơ không hiển thị hoặc không dùng)"
+    "noEngineLog": "(nhật ký động cơ không hiển thị hoặc không dùng)",
+    "networkTest": "Mạng thử nghiệm"
   },
   "syncUnits": {
     "secs": "{{s}} giây",

@@ -24,6 +24,7 @@
     "check:signer": "node scripts/check-signer-genesis.mjs ${ZKAS_GENESIS:-b63f7fe8e50402af34790265e299bb1ba63e943b91a59a670e5971b7a9e84e6f}",
     "verify:signer": "node scripts/check-signer-inline.mjs && node scripts/check-signer-genesis.mjs ${ZKAS_GENESIS:-b63f7fe8e50402af34790265e299bb1ba63e943b91a59a670e5971b7a9e84e6f}",
     "i18n:audit": "node scripts/i18n-audit.mjs --list",
+    "i18n:frame": "node scripts/i18n-live-frame.mjs",
     "i18n:translate": "node scripts/translate.mjs"
   },
   "dependencies": {

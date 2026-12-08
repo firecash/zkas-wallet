@@ -2104,7 +2104,8 @@
     "disconnected": "Tak bersambung ke relay",
     "disconnectedHint": "Mesej tak boleh dihantar atau diterima sehingga ini bersambung semula.",
     "tryAgain": "Cuba lagi",
-    "emptyHint": "Jadi orang pertama yang berkata sesuatu."
+    "emptyHint": "Jadi orang pertama yang berkata sesuatu.",
+    "roomGlobal": "Global"
   },
   "confirmWatch": {
     "title": "Pantau dompet ini?",
@@ -2190,7 +2191,10 @@
       "warming": "bersedia untuk berbelanja",
       "synced": "terkini",
       "unreachable": "perkhidmatan tidak dapat dicapai"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} saat",
+    "decryptValue": "{{action}} µs setiap tindakan · {{leaf}} µs setiap daun"
   },
   "bridgeUpdateNotice": {
     "title": "Kemas kini perisian perlombongan",
@@ -2981,7 +2985,8 @@
     "yes": "ya",
     "no": "tidak",
     "notReported": "tidak dilaporkan",
-    "noEngineLog": "(log enjin tidak ditunjukkan atau tidak digunakan)"
+    "noEngineLog": "(log enjin tidak ditunjukkan atau tidak digunakan)",
+    "networkTest": "Rangkaian ujian"
   },
   "syncUnits": {
     "secs": "{{s}} s",

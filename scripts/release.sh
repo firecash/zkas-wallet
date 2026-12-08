@@ -194,6 +194,7 @@ sshpass -e rsync -az --delete \
 log "Building web + signed Android on $BUILD_HOST (this takes a few minutes)"
 BH "set -e; source '$BUILD_ENV'; cd '$BUILD_DIR'; \
     echo '-- npm install --'; npm install --no-audit --no-fund >/tmp/rel-npm.log 2>&1 || { tail -30 /tmp/rel-npm.log; exit 1; }; \
+    echo '-- languages of the page Explore frames --'; node scripts/i18n-live-frame.mjs || echo 'WARNING: explorer.zkas.info/live shows English in the languages above (it is deployed from the explorer repo, not this one)'; \
     echo '-- build web + android release --'; ./scripts/build-android.sh release"
 
 APK_REMOTE="$BUILD_DIR/android/app/build/outputs/apk/release/app-release.apk"

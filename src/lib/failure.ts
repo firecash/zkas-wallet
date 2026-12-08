@@ -19,7 +19,9 @@ export function failureText(e: unknown): string {
 
 /// Words a sentence in English has and the other 24 languages' messages do not: an unrecognised
 /// message that has them is the service's or the desktop shell's own English.
-const ENGLISH = /\b(the|failed|cannot|can't|could not|couldn't|unable|invalid|not found|timed out|refused|denied|must be|is not|does not|did not|was not)\b/i;
+// "rpc error: code = Unavailable desc = transport is closing" (a node behind a hosted service) had
+// none of the first words and was shown bare, English in every language.
+const ENGLISH = /\b(the|failed|cannot|can't|could not|couldn't|unable|invalid|not found|timed out|refused|denied|must be|is not|does not|did not|was not|rpc error|unavailable|connection|closing|closed|reset by|aborted|unexpected|unknown|missing|exceeded|no such|already)\b/i;
 
 /// The headline for a raw message: said in the person's language when it is recognised. An
 /// unrecognised English message in another language gets a translated headline with the raw

@@ -2113,7 +2113,8 @@
     "disconnected": "Non connesso al relay",
     "disconnectedHint": "I messaggi non possono essere inviati o ricevuti finché non si riconnette.",
     "tryAgain": "Riprova",
-    "emptyHint": "Sii il primo a dire qualcosa."
+    "emptyHint": "Sii il primo a dire qualcosa.",
+    "roomGlobal": "Globale"
   },
   "backgroundPermission": {
     "title": "Restare aggiornato in background?",
@@ -2207,7 +2208,10 @@
       "warming": "si prepara a spendere",
       "synced": "aggiornato",
       "unreachable": "servizio irraggiungibile"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} s",
+    "decryptValue": "{{action}} µs per azione · {{leaf}} µs per foglia"
   },
   "bridgeUpdateNotice": {
     "title": "Aggiorna il software di mining",
@@ -3018,7 +3022,8 @@
     "yes": "sì",
     "no": "no",
     "notReported": "non indicato",
-    "noEngineLog": "(log del motore non mostrato o non usato)"
+    "noEngineLog": "(log del motore non mostrato o non usato)",
+    "networkTest": "Rete di test"
   },
   "syncUnits": {
     "secs": "{{s}} s",

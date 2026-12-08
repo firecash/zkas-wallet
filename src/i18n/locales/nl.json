@@ -2105,7 +2105,8 @@
     "disconnected": "Niet verbonden met de relay",
     "disconnectedHint": "Berichten kunnen pas worden verzonden of ontvangen als dit opnieuw verbindt.",
     "tryAgain": "Opnieuw",
-    "emptyHint": "Wees de eerste die iets zegt."
+    "emptyHint": "Wees de eerste die iets zegt.",
+    "roomGlobal": "Globaal"
   },
   "confirmWatch": {
     "title": "Deze wallet bekijken?",
@@ -2191,7 +2192,10 @@
       "warming": "maakt uitgeven klaar",
       "synced": "bijgewerkt",
       "unreachable": "dienst onbereikbaar"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} s",
+    "decryptValue": "{{action}} µs per actie · {{leaf}} µs per blad"
   },
   "bridgeUpdateNotice": {
     "title": "Mining-software bijwerken",
@@ -2992,7 +2996,8 @@
     "yes": "ja",
     "no": "nee",
     "notReported": "niet gemeld",
-    "noEngineLog": "(engine-log niet getoond of niet gebruikt)"
+    "noEngineLog": "(engine-log niet getoond of niet gebruikt)",
+    "networkTest": "Testnetwerk"
   },
   "syncUnits": {
     "secs": "{{s}} s",

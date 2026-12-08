@@ -2169,7 +2169,8 @@
     "disconnected": "غير متصل بالمُرحّل",
     "disconnectedHint": "لا يمكن إرسال أو استقبال الرسائل حتى إعادة الاتصال.",
     "tryAgain": "أعد المحاولة",
-    "emptyHint": "كن أول من يكتب شيئًا."
+    "emptyHint": "كن أول من يكتب شيئًا.",
+    "roomGlobal": "عالمي"
   },
   "confirmWatch": {
     "title": "مراقبة هذه المحفظة؟",
@@ -2255,7 +2256,10 @@
       "warming": "يستعد للإنفاق",
       "synced": "محدّث",
       "unreachable": "الخدمة غير متاحة"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} د {{s}} ث",
+    "decryptValue": "{{action}} µs لكل إجراء · {{leaf}} µs لكل ورقة"
   },
   "bridgeUpdateNotice": {
     "title": "تحديث برنامج التعدين",
@@ -3096,7 +3100,8 @@
     "yes": "نعم",
     "no": "لا",
     "notReported": "غير مُبلَّغ",
-    "noEngineLog": "(سجل المحرك غير معروض أو غير مستخدم)"
+    "noEngineLog": "(سجل المحرك غير معروض أو غير مستخدم)",
+    "networkTest": "شبكة اختبار"
   },
   "syncUnits": {
     "secs": "{{s}} ث",

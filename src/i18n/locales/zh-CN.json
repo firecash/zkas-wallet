@@ -2096,7 +2096,8 @@
     "disconnected": "未连接到中继",
     "disconnectedHint": "重新连接前无法收发消息。",
     "tryAgain": "重试",
-    "emptyHint": "第一个发言吧。"
+    "emptyHint": "第一个发言吧。",
+    "roomGlobal": "全球"
   },
   "backgroundPermission": {
     "title": "在后台保持最新？",
@@ -2190,7 +2191,10 @@
       "warming": "准备支出",
       "synced": "已是最新",
       "unreachable": "服务无法连接"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} 分 {{s}} 秒",
+    "decryptValue": "每个动作 {{action}} µs · 每片叶 {{leaf}} µs"
   },
   "bridgeUpdateNotice": {
     "title": "更新挖矿软件",
@@ -2981,7 +2985,8 @@
     "yes": "是",
     "no": "否",
     "notReported": "未报告",
-    "noEngineLog": "（引擎日志未显示或未使用）"
+    "noEngineLog": "（引擎日志未显示或未使用）",
+    "networkTest": "测试网络"
   },
   "syncUnits": {
     "secs": "{{s}} 秒",

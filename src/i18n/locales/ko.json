@@ -2096,7 +2096,8 @@
     "disconnected": "릴레이 연결 끊김",
     "disconnectedHint": "재연결될 때까지 메시지를 보내거나 받을 수 없습니다.",
     "tryAgain": "재시도",
-    "emptyHint": "첫 메시지를 남겨보세요."
+    "emptyHint": "첫 메시지를 남겨보세요.",
+    "roomGlobal": "글로벌"
   },
   "backgroundPermission": {
     "title": "백그라운드에서 최신 상태를 유지할까요?",
@@ -2190,7 +2191,10 @@
       "warming": "지출 준비 중",
       "synced": "최신",
       "unreachable": "서비스 연결 불가"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}}분 {{s}}초",
+    "decryptValue": "액션당 {{action}} µs · 리프당 {{leaf}} µs"
   },
   "bridgeUpdateNotice": {
     "title": "채굴 소프트웨어 업데이트",
@@ -2981,7 +2985,8 @@
     "yes": "예",
     "no": "아니요",
     "notReported": "보고 없음",
-    "noEngineLog": "(엔진 로그를 표시하지 않거나 사용하지 않음)"
+    "noEngineLog": "(엔진 로그를 표시하지 않거나 사용하지 않음)",
+    "networkTest": "테스트 네트워크"
   },
   "syncUnits": {
     "secs": "{{s}}초",

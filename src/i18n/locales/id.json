@@ -2096,7 +2096,8 @@
     "disconnected": "Tidak terhubung ke relay",
     "disconnectedHint": "Pesan tidak bisa dikirim atau diterima sampai ini tersambung kembali.",
     "tryAgain": "Coba lagi",
-    "emptyHint": "Jadilah yang pertama bicara."
+    "emptyHint": "Jadilah yang pertama bicara.",
+    "roomGlobal": "Global"
   },
   "backgroundPermission": {
     "title": "Tetap terbaru di latar belakang?",
@@ -2190,7 +2191,10 @@
       "warming": "bersiap membelanjakan",
       "synced": "terbaru",
       "unreachable": "layanan tak terjangkau"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} mnt {{s}} dtk",
+    "decryptValue": "{{action}} µs per aksi · {{leaf}} µs per daun"
   },
   "bridgeUpdateNotice": {
     "title": "Perbarui perangkat lunak penambangan",
@@ -2981,7 +2985,8 @@
     "yes": "ya",
     "no": "tidak",
     "notReported": "tidak dilaporkan",
-    "noEngineLog": "(log mesin tidak ditampilkan atau tidak dipakai)"
+    "noEngineLog": "(log mesin tidak ditampilkan atau tidak dipakai)",
+    "networkTest": "Jaringan uji"
   },
   "syncUnits": {
     "secs": "{{s}} dtk",

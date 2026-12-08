@@ -2097,7 +2097,8 @@
     "disconnected": "Röleye bağlı değil",
     "disconnectedHint": "Yeniden bağlanana kadar mesaj gönderilip alınamaz.",
     "tryAgain": "Tekrar dene",
-    "emptyHint": "İlk mesajı sen yaz."
+    "emptyHint": "İlk mesajı sen yaz.",
+    "roomGlobal": "Genel"
   },
   "backgroundPermission": {
     "body": "Cüzdan yaklaşık her 15 dakikada bir ödemeleri kontrol eder; açtığınızda hazır olur. Biraz pil kullanır.",
@@ -2191,7 +2192,10 @@
       "warming": "harcamaya hazırlanıyor",
       "synced": "güncel",
       "unreachable": "hizmete ulaşılamıyor"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} dk {{s}} sn",
+    "decryptValue": "eylem başına {{action}} µs · yaprak başına {{leaf}} µs"
   },
   "bridgeUpdateNotice": {
     "title": "Madencilik yazılımını güncelle",
@@ -2992,7 +2996,8 @@
     "yes": "evet",
     "no": "hayır",
     "notReported": "bildirilmedi",
-    "noEngineLog": "(motor günlüğü gösterilmedi veya kullanılmıyor)"
+    "noEngineLog": "(motor günlüğü gösterilmedi veya kullanılmıyor)",
+    "networkTest": "Test ağı"
   },
   "syncUnits": {
     "secs": "{{s}} sn",

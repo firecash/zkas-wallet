@@ -2129,7 +2129,8 @@
     "disconnected": "Brak połączenia z przekaźnikiem",
     "disconnectedHint": "Wysyłanie i odbieranie wiadomości będzie możliwe po ponownym połączeniu.",
     "tryAgain": "Spróbuj ponownie",
-    "emptyHint": "Napisz coś pierwszy."
+    "emptyHint": "Napisz coś pierwszy.",
+    "roomGlobal": "Ogólny"
   },
   "backgroundPermission": {
     "title": "Aktualizować w tle?",
@@ -2223,7 +2224,10 @@
       "warming": "przygotowanie do wydawania",
       "synced": "aktualny",
       "unreachable": "usługa niedostępna"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} s",
+    "decryptValue": "{{action}} µs na akcję · {{leaf}} µs na liść"
   },
   "bridgeUpdateNotice": {
     "title": "Zaktualizuj oprogramowanie do kopania",
@@ -3044,7 +3048,8 @@
     "yes": "tak",
     "no": "nie",
     "notReported": "nie zgłoszono",
-    "noEngineLog": "(dziennik silnika nie pokazany lub nieużywany)"
+    "noEngineLog": "(dziennik silnika nie pokazany lub nieużywany)",
+    "networkTest": "Sieć testowa"
   },
   "syncUnits": {
     "secs": "{{s}} s",

@@ -9728,7 +9728,8 @@ function diagRows(status: Status | null): [string, string][] {
     if (status.missing_history) {
       rows.push([say("missingHistory"), say("missingHistoryValue", { daa: status.history_from_daa !== undefined ? fmtCount(status.history_from_daa) : "?" })]);
     }
-    rows.push([say("network"), status.network]);
+    // The network's name in words, not the daemon's identifier ("mainnet").
+    rows.push([say("network"), status.network === "mainnet" ? i18n.t("addressView.mainnet") : say("networkTest")]);
     const cf = status.chain_files;
     if (cf) {
       rows.push([say("chainFiles"), cf.disabled ? say("chainFilesOff", { source: cf.source }) : cf.source]);

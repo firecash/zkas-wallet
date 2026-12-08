@@ -2121,7 +2121,8 @@
     "disconnected": "Desconectado do relay",
     "disconnectedHint": "Mensagens não podem ser enviadas ou recebidas até reconectar.",
     "tryAgain": "Tentar de novo",
-    "emptyHint": "Seja o primeiro a dizer algo."
+    "emptyHint": "Seja o primeiro a dizer algo.",
+    "roomGlobal": "Global"
   },
   "confirmWatch": {
     "title": "Observar esta carteira?",
@@ -2207,7 +2208,10 @@
       "warming": "preparando para gastar",
       "synced": "em dia",
       "unreachable": "serviço inacessível"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} s",
+    "decryptValue": "{{action}} µs por ação · {{leaf}} µs por folha"
   },
   "bridgeUpdateNotice": {
     "title": "Atualizar o software de mineração",
@@ -3018,7 +3022,8 @@
     "yes": "sim",
     "no": "não",
     "notReported": "não informado",
-    "noEngineLog": "(log do motor não exibido ou não usado)"
+    "noEngineLog": "(log do motor não exibido ou não usado)",
+    "networkTest": "Rede de teste"
   },
   "syncUnits": {
     "secs": "{{s}} s",

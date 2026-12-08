@@ -19,7 +19,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { screenPortal } from "./lib/screenPortal";
 import { useTranslation } from "react-i18next";
 import { useBackClose } from "./lib/backclose";
-import { ROOMS } from "./lib/chatprefs";
+import { ROOMS, roomLang, roomName } from "./lib/chatprefs";
 import type { ChatMessage, Person } from "./chatclient";
 
 /** A tiny fixed set, because an emoji keyboard is a worse experience than six
@@ -549,9 +549,9 @@ export function RoomsSheet({
               className={r.id === current ? "chat-sheet-row current" : "chat-sheet-row"}
               onClick={() => onPick(r.id)}
             >
-              <span className="chat-room-label">
+              <span className="chat-room-label" lang={roomLang(r)}>
                 {r.flag ? `${r.flag} ` : ""}
-                {r.label}
+                {roomName(r)}
               </span>
               {unread[r.id] ? <span className="chat-sheet-detail">{unread[r.id]} {t("chat.new")}</span> : null}
               {r.id === current ? <Icon name="check" /> : null}

@@ -2097,7 +2097,8 @@
     "disconnected": "ریلے سے منسلک نہیں",
     "disconnectedHint": "دوبارہ منسلک ہونے تک پیغامات نہیں بھیجے یا وصول کیے جا سکتے۔",
     "tryAgain": "دوبارہ کوشش کریں",
-    "emptyHint": "سب سے پہلے کچھ کہیں۔"
+    "emptyHint": "سب سے پہلے کچھ کہیں۔",
+    "roomGlobal": "عالمی"
   },
   "backgroundPermission": {
     "title": "پس منظر میں تازہ رہیں؟",
@@ -2191,7 +2192,10 @@
       "warming": "خرچ کی تیاری",
       "synced": "تازہ ترین",
       "unreachable": "سروس تک رسائی نہیں"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} منٹ {{s}} سیکنڈ",
+    "decryptValue": "فی ایکشن {{action}} µs · فی لیف {{leaf}} µs"
   },
   "bridgeUpdateNotice": {
     "title": "مائننگ سافٹ ویئر اپ ڈیٹ کریں",
@@ -2992,7 +2996,8 @@
     "yes": "ہاں",
     "no": "نہیں",
     "notReported": "اطلاع نہیں دی",
-    "noEngineLog": "(انجن لاگ نہیں دکھایا یا استعمال نہیں)"
+    "noEngineLog": "(انجن لاگ نہیں دکھایا یا استعمال نہیں)",
+    "networkTest": "ٹیسٹ نیٹ ورک"
   },
   "syncUnits": {
     "secs": "{{s}} سیکنڈ",

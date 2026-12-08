@@ -65,7 +65,10 @@
       "warming": "getting ready to spend",
       "synced": "up to date",
       "unreachable": "service unreachable"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} s",
+    "decryptValue": "{{action}} µs per action · {{leaf}} µs per leaf"
   },
   "diagRow": {
     "service": "service",
@@ -113,7 +116,8 @@
     "yes": "yes",
     "no": "no",
     "notReported": "not reported",
-    "noEngineLog": "(engine log not shown or not used)"
+    "noEngineLog": "(engine log not shown or not used)",
+    "networkTest": "Test network"
   },
   "syncUnits": {
     "secs": "{{s}} s",

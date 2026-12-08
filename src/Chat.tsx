@@ -78,6 +78,8 @@ import {
   GLOBAL_ROOM,
   ROOMS,
   roomForLocale,
+  roomLang,
+  roomName,
   recentRooms,
   rememberRoom,
 } from "./lib/chatprefs";
@@ -954,10 +956,14 @@ export function ChatScreen({
     client.current?.subscribePeek(others, since);
   }, [chipsKey, room, state]);
 
+  const langOfRoom = (id: string) => {
+    const r = ROOMS.find((x) => x.id === id);
+    return r ? roomLang(r) : undefined;
+  };
   const roomLabel = useCallback(
     (id: string) => {
       const r = ROOMS.find((x) => x.id === id);
-      return r ? `${r.flag ? `${r.flag} ` : ""}${r.label}` : `#${id}`;
+      return r ? `${r.flag ? `${r.flag} ` : ""}${roomName(r)}` : `#${id}`;
     },
     [],
   );
@@ -1971,7 +1977,7 @@ export function ChatScreen({
             aria-current={view.k === "room" && r === room}
             onClick={() => pickRoom(r)}
           >
-            <span className="chat-chip-label">{roomLabel(r)}</span>
+            <span className="chat-chip-label" lang={langOfRoom(r)}>{roomLabel(r)}</span>
             {r !== room && peek[r] > 0 && <span className="chat-chip-n">{peek[r]}</span>}
           </button>
         ))}

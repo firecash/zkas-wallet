@@ -8,7 +8,7 @@ import { forgetAllChat } from "./chatstore";
 // is a handful of localStorage reads; the client and the engine stay lazy.
 
 import { CHAT_RELAYS } from "../chat-relays";
-import { LANGUAGES } from "../i18n";
+import i18n, { LANGUAGES } from "../i18n";
 
 const CONSENT_KEY = "zkas_chat_consent_v1";
 const NICK_KEY = "zkas_chat_nickname_v1";
@@ -61,6 +61,17 @@ export const LANGUAGE_ROOMS: Room[] = LANGUAGES.map((l) => ({
 }));
 
 export const ROOMS: Room[] = [{ id: GLOBAL_ROOM, label: "Global", flag: "🌍", group: "main" }, ...LANGUAGE_ROOMS];
+
+/** A room's name as shown: the global room's in the reader's language ("Global" was English in
+ *  every language), a language room's in its own language (mark it with `roomLang`). */
+export function roomName(r: Room): string {
+  return r.group === "main" ? i18n.t("chat.roomGlobal") : r.label;
+}
+
+/** The language a room's name is written in, for a `lang` attribute (undefined: the reader's). */
+export function roomLang(r: Room): string | undefined {
+  return r.group === "lang" ? LANGUAGES.find((l) => `zkas-${l.code.toLowerCase()}` === r.id)?.code : undefined;
+}
 
 /** The rooms this user follows: the global room, their language's room and the
  *  last few they opened. One definition, used by the chat's room strip AND by

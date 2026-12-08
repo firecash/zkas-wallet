@@ -2104,7 +2104,8 @@
     "disconnected": "リレーに未接続",
     "disconnectedHint": "再接続までメッセージの送受信はできません。",
     "tryAgain": "再試行",
-    "emptyHint": "最初のメッセージをどうぞ。"
+    "emptyHint": "最初のメッセージをどうぞ。",
+    "roomGlobal": "グローバル"
   },
   "confirmWatch": {
     "title": "このウォレットを監視しますか？",
@@ -2190,7 +2191,10 @@
       "warming": "支出の準備中",
       "synced": "最新",
       "unreachable": "サービスに接続不可"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} 分 {{s}} 秒",
+    "decryptValue": "アクションあたり {{action}} µs · リーフあたり {{leaf}} µs"
   },
   "bridgeUpdateNotice": {
     "title": "マイニングソフトを更新",
@@ -2981,7 +2985,8 @@
     "yes": "はい",
     "no": "いいえ",
     "notReported": "報告なし",
-    "noEngineLog": "（エンジンのログは表示されていないか未使用）"
+    "noEngineLog": "（エンジンのログは表示されていないか未使用）",
+    "networkTest": "テストネットワーク"
   },
   "syncUnits": {
     "secs": "{{s}} 秒",

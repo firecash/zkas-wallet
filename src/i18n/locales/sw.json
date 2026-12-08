@@ -2097,7 +2097,8 @@
     "disconnected": "Haijaunganishwa kwa relay",
     "disconnectedHint": "Hauwezi kutuma au kupokea ujumbe hadi hii iunganishwe tena.",
     "tryAgain": "Jaribu tena",
-    "emptyHint": "Kuwa wa kwanza kusema kitu."
+    "emptyHint": "Kuwa wa kwanza kusema kitu.",
+    "roomGlobal": "Kimataifa"
   },
   "backgroundPermission": {
     "title": "Baki na taarifa za karibuni chinichini?",
@@ -2191,7 +2192,10 @@
       "warming": "inajiandaa kutumia",
       "synced": "imesasishwa",
       "unreachable": "huduma haifikiki"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "dakika {{m}} sekunde {{s}}",
+    "decryptValue": "µs {{action}} kwa kila kitendo · µs {{leaf}} kwa kila jani"
   },
   "bridgeUpdateNotice": {
     "title": "Sasisha programu ya uchimbaji",
@@ -2992,7 +2996,8 @@
     "yes": "ndiyo",
     "no": "hapana",
     "notReported": "haijaripotiwa",
-    "noEngineLog": "(kumbukumbu za injini hazijaonyeshwa au hazitumiki)"
+    "noEngineLog": "(kumbukumbu za injini hazijaonyeshwa au hazitumiki)",
+    "networkTest": "Mtandao wa majaribio"
   },
   "syncUnits": {
     "secs": "sekunde {{s}}",

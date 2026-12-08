@@ -2121,7 +2121,8 @@
     "disconnected": "Non connecté au relais",
     "disconnectedHint": "Les messages ne peuvent être envoyés ni reçus tant que la connexion n'est pas rétablie.",
     "tryAgain": "Réessayer",
-    "emptyHint": "Soyez le premier à dire quelque chose."
+    "emptyHint": "Soyez le premier à dire quelque chose.",
+    "roomGlobal": "Mondial"
   },
   "confirmWatch": {
     "title": "Surveiller ce portefeuille ?",
@@ -2207,7 +2208,10 @@
       "warming": "prépare les dépenses",
       "synced": "à jour",
       "unreachable": "service injoignable"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} min {{s}} s",
+    "decryptValue": "{{action}} µs par action · {{leaf}} µs par feuille"
   },
   "bridgeUpdateNotice": {
     "title": "Mettre à jour le logiciel de minage",
@@ -3018,7 +3022,8 @@
     "yes": "oui",
     "no": "non",
     "notReported": "non communiqué",
-    "noEngineLog": "(journal du moteur non affiché ou non utilisé)"
+    "noEngineLog": "(journal du moteur non affiché ou non utilisé)",
+    "networkTest": "Réseau de test"
   },
   "syncUnits": {
     "secs": "{{s}} s",

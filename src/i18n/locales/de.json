@@ -2105,7 +2105,8 @@
     "disconnected": "Nicht mit Relay verbunden",
     "disconnectedHint": "Solange keine Verbindung, keine Nachrichten.",
     "tryAgain": "Erneut versuchen",
-    "emptyHint": "Sei der Erste, der etwas sagt."
+    "emptyHint": "Sei der Erste, der etwas sagt.",
+    "roomGlobal": "Global"
   },
   "confirmWatch": {
     "title": "Wallet beobachten? ",
@@ -2191,7 +2192,10 @@
       "warming": "bereitet Ausgaben vor",
       "synced": "aktuell",
       "unreachable": "Dienst nicht erreichbar"
-    }
+    },
+    "durMs": "{{n}} ms",
+    "durMin": "{{m}} Min. {{s}} s",
+    "decryptValue": "{{action}} µs pro Aktion · {{leaf}} µs pro Blatt"
   },
   "bridgeUpdateNotice": {
     "title": "Mining-Software aktualisieren",
@@ -2992,7 +2996,8 @@
     "yes": "ja",
     "no": "nein",
     "notReported": "nicht gemeldet",
-    "noEngineLog": "(Engine-Log nicht angezeigt oder nicht genutzt)"
+    "noEngineLog": "(Engine-Log nicht angezeigt oder nicht genutzt)",
+    "networkTest": "Testnetz"
   },
   "syncUnits": {
     "secs": "{{s}} s",
