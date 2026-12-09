@@ -770,7 +770,30 @@ interface ReqMeta {
   host?: HostClass;
 }
 
+/// walletd's answer while it is still starting (503, Retry-After: 1): nothing was done, ask again.
+/// Matched on walletd's own words, so no other 503 (a refusal that may have done something) is
+/// ever repeated.
+export function engineStarting(e: unknown): boolean {
+  const m = e as { httpStatus?: number; walletdError?: boolean; message?: string } | null;
+  return m?.httpStatus === 503 && m.walletdError === true && /engine is starting/i.test(m.message ?? "");
+}
+
 async function req<T>(method: string, path: string, body?: unknown, timeoutMs = 10_000, asToken?: string): Promise<T> {
+  // A phone's engine answers before it has finished starting (it binds first so the app is not
+  // left with a refused connection), and says "starting" until then: wait a second and ask again,
+  // within this call's own time budget, instead of failing the call.
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try {
+      return await reqOnce<T>(method, path, body, Math.max(1_000, deadline - Date.now()), asToken);
+    } catch (e) {
+      if (!engineStarting(e) || Date.now() + 1_000 >= deadline) throw e;
+      await new Promise((r) => setTimeout(r, 1_000));
+    }
+  }
+}
+
+async function reqOnce<T>(method: string, path: string, body: unknown, timeoutMs: number, asToken?: string): Promise<T> {
   const t0 = performance.now();
   const meta: ReqMeta = {};
   try {

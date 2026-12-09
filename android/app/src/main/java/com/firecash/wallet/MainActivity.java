@@ -141,6 +141,13 @@ public class MainActivity extends BridgeActivity {
   }
 
   @Override
+  public void onResume() {
+    super.onResume();
+    // Back on screen: the phone engine reconnects at once (see EngineControl.resumed).
+    EngineControl.resumed();
+  }
+
+  @Override
   protected void onNewIntent(Intent intent) {
     Intent normalized = normalizePaymentShare(intent);
     super.onNewIntent(normalized);

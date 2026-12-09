@@ -155,6 +155,23 @@ object EngineControl {
     }
 
     /**
+     * The app is back on screen: the engine reconnects to its node at once instead of finding its
+     * connections dead (Android closes them ~6 s after the app leaves the screen) through three
+     * failed health probes (walletd-mobile `resumed()`, 9 Dec). Safe with no engine running, and
+     * cheap (it only flags the engine), but kept off the main thread like every engine call here.
+     */
+    @JvmStatic
+    fun resumed() {
+        Thread {
+            try {
+                uniffi.zkas_walletd_mobile.resumed()
+            } catch (e: Throwable) {
+                // An engine library without resumed(): the engine notices the freeze by itself.
+            }
+        }.start()
+    }
+
+    /**
      * Stop the engine, and the notification that says it is running.
      *
      * The `ctx` overload exists because stopping only the engine left
