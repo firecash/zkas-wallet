@@ -100,6 +100,7 @@ import { WhatsNew, shouldShowWhatsNew } from "./WhatsNew";
 import { WalletRoute } from "./WalletRoute";
 import { useHashRouterSync } from "./hashsync";
 import { versionLine, versionTag } from "./version";
+import { crashReport } from "./lib/crashreport";
 import { takePendingViewKey, type PendingWatch } from "./lib/watchadopt";
 import { ConfirmWatch } from "./ConfirmWatch";
 import { BootLoader } from "./components/BootLoader";
@@ -371,14 +372,15 @@ function AppShell() {
 // the user sees a blank window over their money and calls it a crash. Catch it,
 // say what happened, and offer the one action that usually clears transient
 // state: reload. The wallet itself (seed, settings) is in storage, not in React.
-class Boundary extends Component<{ children: ReactNode }, { err: Error | null }> {
-  state = { err: null as Error | null };
+class Boundary extends Component<{ children: ReactNode }, { err: Error | null; componentStack: string | null; copied: boolean }> {
+  state = { err: null as Error | null, componentStack: null as string | null, copied: false };
   static getDerivedStateFromError(err: Error) {
     return { err };
   }
   componentDidCatch(err: Error, info: { componentStack?: string | null }) {
     diagError("err", "render", err, { component_stack: info.componentStack ?? undefined });
     console.error("wallet UI crashed:", err, info.componentStack);
+    this.setState({ componentStack: info.componentStack ?? null });
   }
   render() {
     if (!this.state.err) return this.props.children;
@@ -392,6 +394,22 @@ class Boundary extends Component<{ children: ReactNode }, { err: Error | null }>
           <p className="muted small mono" style={{ wordBreak: "break-all" }}>
             {String(this.state.err)}
           </p>
+          <details className="crash-details">
+            <summary className="muted small">{i18n.t("daemonError.details")}</summary>
+            <pre className="mono small" style={{ whiteSpace: "pre-wrap", wordBreak: "break-all", maxHeight: 240, overflow: "auto", textAlign: "start" }}>
+              {crashReport(this.state.err, this.state.componentStack, versionLine())}
+            </pre>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => {
+                const text = crashReport(this.state.err!, this.state.componentStack, versionLine());
+                void navigator.clipboard?.writeText(text).then(() => this.setState({ copied: true })).catch(() => undefined);
+              }}
+            >
+              {this.state.copied ? i18n.t("serviceLogs.copied") : i18n.t("serviceLogs.copy")}
+            </button>
+          </details>
           <button className="btn" onClick={() => location.reload()}>
             {i18n.t("errorBoundary.reload")}
           </button>
