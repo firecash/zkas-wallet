@@ -21,10 +21,10 @@ the device and nobody holds even the viewing key.
 
 ## What changed in rc34 for integrators
 
-rc34 is the wallet release 1.0.52-rc34, not yet released. Its engine is `zkas-rusty` branch
-`rc34-fixes` (see [Versions, pins and bug reports](#versions-pins-and-bug-reports)); the hosted
-daemon still runs e52bdbac until rc34 ships. Nothing was removed from the API; one shape in this
-guide was wrong and is corrected.
+rc34 is the wallet release 1.0.52-rc34 (9 Dec 2026). Its engine is `zkas-rusty` `d7fdf78c` and
+its signer `zkas-signer` `cb03295`; the hosted daemon runs the same engine from this release on
+(see [Versions, pins and bug reports](#versions-pins-and-bug-reports)). Nothing was removed from
+the API; one shape in this guide was wrong and is corrected.
 
 - **Arriving money while a wallet is behind.** `pending_in_sompi` in `/api/status` now also
   counts payments in the newest blocks above where a wallet that is still catching up has
@@ -35,9 +35,43 @@ guide was wrong and is corrected.
   into spendable, maturing and arriving is in `/api/status`, and always was.
 - **Chain tail pieces.** Besides the 12-hour segments, the publisher can sign 15-minute pieces of
   the newer chain (`tail-v1.json`), so a restore reads the last hours from the CDN instead of the
-  node. `/api/status` `chain_files` gains `tail_pieces_loaded` and `tail_pages`. Not published on
-  the public mirrors yet (7 Dec: `tail-v1.json` answers 404); without it the node serves those
-  hours, as before.
+  node. `/api/status` `chain_files` gains `tail_pieces_loaded` and `tail_pages`. Published on the
+  public mirrors every 15 minutes since 8 Dec; where `tail-v1.json` is missing the node serves
+  those hours, as before.
+- **New `/api/status` fields** (absent when they do not apply):
+  - `next_spendable_at_blue`, `next_spendable_eta_secs`, `next_spendable_sompi`,
+    `next_spendable_estimated`: the next coins to become spendable, when (blue score and about how
+    many seconds), and how much; `estimated: true` means they are change of a payment not mined
+    yet, so its block is assumed to be the next one. `all_spendable_at_blue` /
+    `all_spendable_eta_secs`: when everything waiting is spendable. Also `anchor_depth` (600 at
+    1 BPS) and `anchor_slack` (30), the depth a coin's block needs below the tip to spend.
+  - `keys_in_engine`: `"viewing"` (the engine scans; the device signs, which is what
+    `watch_only: true` means for a phone wallet) or `"spending"` (a custodial engine wallet).
+  - `notes_in_flight`: coins of own payments submitted and not seen settled. They are out of
+    `note_count` and the balance; their change is `pending_change_sompi`, so a wallet whose only
+    coin was just spent reads `note_count: 0` with a balance coming back as change.
+  - `loading_reason: "starting"`: the engine process is up but still opening its wallets. Only
+    `/health` (`"starting": true`) and `/api/status` answer then; every other route answers
+    **503 with `Retry-After: 1`** ("the wallet engine is starting"). Retry, do not treat it as an error.
+- **What became of a payment** (`GET /api/wallet/requests/{id}`): each transaction is `landed`
+  (with `block`, `daa_score`, `depth`), `pending` (with `submitted_daa`, `age_daa`,
+  `chain_checked_daa`, `in_mempool`, and `likely_dropped`: the node no longer holds it AND the chain
+  was read 120 DAA past its submission without it; a display hint only, the coins come back by the
+  reclaim after about an hour as before) or `returned` (walletd handed its coins back). `landed` and
+  `returned` are recorded on disk, so they survive a restart; with no record a payment of a loaded
+  wallet reads `returned_or_settled`. "Landed" now comes from the node's chain notification, within a
+  block.
+- **Voting weight** (`POST /api/vote/weight`) also says who can pay for posting a ballot:
+  `payers` (settled coins newer than the poll's tree, so they vote nothing there and pay the fee
+  without costing a vote, smallest first), `fee_coin` (the smallest coin of `groups` that covers
+  the fee, to keep out of the vote when `payers` is empty; pass its position in `keep`
+  elsewhere), `carrier_fee_sompi` (the most a vote transaction's fee can be), `later_sompi` /
+  `later_notes` (coins newer than the tree) and `later_ready_secs` (a poll that takes later anchors:
+  about when those coins can vote). `keep` lists positions that vote but must never pay.
+  `/api/vote/carrier` answers **409** with `code` `fee_coin_voting` (every coin that covers the fee
+  still has to vote) or `fee_coin_unsettled` (no settled coin covers it; coins must be about ten
+  minutes old). A poll that takes later anchors can be voted at once, before its first checkpoint.
+  The browser engine names the fee coin the same way.
 - **Light sync no longer names the wallet's blocks to the node.** A device engine reading the
   public chain files takes the ~100-block windows that may concern its wallet from the full
   signed file on the CDN, not from the node. See [what each party learns](#what-each-party-learns-during-sync).
@@ -673,19 +707,21 @@ Design: `zkas-rusty/docs/NON_CUSTODIAL_WALLET.md`.
 
 ## walletd REST reference
 
-Every call carries `X-Wallet-Token`. A self-hosted daemon also enforces `--allow-origin`.
+Every call carries `X-Wallet-Token`. A self-hosted daemon also enforces `--allow-origin`. While an
+engine starts, every route but `/health` and `/api/status` answers 503 with `Retry-After: 1`.
 Full field documentation: `zkas-rusty/docs/WALLETD.md`.
 
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/health` | liveness, no token; process counters |
-| `GET` | `/api/status` | the one call to poll: `spend_ready`, `blocks_behind`, `synced`, `warming`, `missing_history`, `loading`, `error`, `node_connected`; the amounts `balance_sompi`, `spendable_sompi`, `maturing_sompi`, `pending_in_sompi`, `pending_out_sompi`, `pending_change_sompi`; `chain_files` (see [chain files](#chain-files-the-sync-source-every-mode-can-use)) |
+| `GET` | `/api/status` | the one call to poll: `spend_ready`, `blocks_behind`, `synced`, `warming`, `missing_history`, `loading` (`loading_reason`), `error`, `node_connected`, `keys_in_engine`, `notes_in_flight`, `next_spendable_*` / `all_spendable_*`; the amounts `balance_sompi`, `spendable_sompi`, `maturing_sompi`, `pending_in_sompi`, `pending_out_sompi`, `pending_change_sompi`; `chain_files` (see [chain files](#chain-files-the-sync-source-every-mode-can-use)) |
 | `POST` | `/api/wallet/watch` | `{ fvk_hex, birthday }`: register a viewing key; re-registering never moves the birthday later |
 | `GET` | `/api/wallet/address?index=N` | the N-th diversified address (`index_exact`) |
 | `GET` | `/api/wallet/balance` | `balance_sompi` (the total only), `synced`, `missing_history`, `note_count`; `?notes=1` adds every note. The split is in `/api/status` |
 | `GET` | `/api/wallet/history?limit=&offset=` | newest first; received rows carry `credits[]` with `index`, `amountSompiExact`, `memo` |
 | `GET` | `/api/wallet/deposits?after=&limit=` | the deposit journal, oldest first by sequence number |
-| `GET` | `/api/wallet/requests/{id}` | what became of a payment sent with that request id |
+| `GET` | `/api/wallet/requests/{id}` | what became of a payment sent with that request id: each transaction `landed`, `pending` (with `likely_dropped`) or `returned` |
+| `POST` | `/api/vote/weight` · `/api/vote/prepare` · `/api/vote/carrier` | ballot groups and who pays the fee (`payers`, `fee_coin`, `carrier_fee_sompi`, `later_ready_secs`) · build a ballot · post it from this wallet (409 `fee_coin_voting` / `fee_coin_unsettled`) |
 | `POST` | `/api/wallet/prepare` → `/api/wallet/submit` | the non-custodial pair; `request_id` on prepare |
 | `GET` | `/api/wallet/proof?txid=` · `POST /api/proof/verify` | payment proof of a send, and its verification (no token) |
 | `POST` | `/api/wallet/sign` · `/api/verify` | message sign and verify |
@@ -792,13 +828,9 @@ under 1 MB. A payment proof itself was not measured here; earlier measurements p
 
   | Build | Engine | Signer |
   |---|---|---|
-  | rc33, and the hosted daemon until rc34 ships | `e52bdbac` (Windows desktop: `be9d91b0`, the same engine with a build fix) | `2f3a582c` |
-  | rc34 phone and desktop engine (unreleased) | branch `rc34-fixes`, head `4305aebd` on 7 Dec; the final commit will be in `ENGINE_PIN` | `2f3a582c` |
-  | rc34 browser engine (unreleased) | branch `web-arriving`, `1f8f970e`; the built WASM is in `src/webengine/pkg` | `2f3a582c` |
-
-  On 7 Dec `ENGINE_PIN` on `main` still names `d71b93af`, which has arriving money and slow-link
-  pacing but not the tail pieces, the light windows read from the CDN, the receipt rules for a
-  settling payment or the operator-route change; those need `rc34-fixes` (`346429a4` or later).
+  | rc33 | `e52bdbac` (Windows desktop: `be9d91b0`, the same engine with a build fix) | `2f3a582c` |
+  | rc34 phone and desktop engine, and the hosted daemon | `d7fdf78c` (branch `reopen-fast`; contains `rc34-fixes` `ef63172f`, `tip-fast` `dfcbc0f3` and `vote-fix` `4ca3f46f`) | `cb032959` |
+  | rc34 browser engine | `9f8098e6` (`web-arriving` `1f8f970e` merged onto `d7fdf78c`); the built WASM is in `src/webengine/pkg` and `pkg-threads` | `cb032959` |
 - **`@zkas/sdk`** follows SemVer. Before 1.0, a minor version (0.x → 0.y) may break the API
   and a patch version does not; the changelog says what broke.
 - **Bug reports:** we take reports from any build, ours or yours. Say which commits it was built
