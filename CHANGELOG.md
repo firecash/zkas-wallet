@@ -4,6 +4,13 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc35 — 2026-12-09
+
+Same engine and signer as rc34 (zkas-rusty `d7fdf78c`, browser engine `9f8098e6`, zkas-signer `cb03295`).
+
+- **The app starts again on older Macs and older Safari and iPhones.** rc34 stopped at start on macOS and iOS with Safari before 16.4 ("Invalid regular expression: invalid group specifier name"), caused by rc34's own phone key search. The wallet no longer uses any syntax those browsers cannot read, and a test keeps it that way.
+- Adding a contact works on Safari before 15.4.
+
 ## 1.0.52-rc34 — 2026-12-09
 
 Engine: zkas-rusty `d7fdf78c` (reopening the app on a phone: synced in ~6 s after 5-15 min away instead of 22-55 s, no false "synced" while it catches up, your only wallet is never unloaded, the chain-file lists are kept and only rechecked, the save on leaving is instant; a payment reads Confirmed ~1.5 s after it is sent instead of ~4 s; plus everything in `4ca3f46f`: voting works from a phone: who pays for posting a ballot is decided before proving, new coins say when they can vote, a later-anchor poll can be voted at once; plus everything in `dfcbc0f3`: near the tip each block is read once, ~8x fewer bytes on a slow link; a payment in the mempool shows within seconds; reopening skips the wait for the node and a re-check of a wallet already verified; pages stay large on a link slowed by round trips; a failed or landed payment is remembered across restarts; also everything in `ef63172f`: a phone on a slow link no longer gets stuck near the tip; money arriving shows while the wallet catches up; a moved wallet keeps its scan; light sync reads the windows that may hold your payments from the chain files, never from the node; progress is saved during catch-up; the newest hours come from signed chain files). Signer: zkas-signer `cb03295` (the engine reconnects as soon as the app is back on screen; network libraries no longer flood the engine log). Fixes the phone problems in rc33. Browser engine: zkas-rusty `9f8098e6` (branch rc34-web: `web-arriving` `1f8f970e` merged onto `d7fdf78c`, so a wallet in this browser shows money arriving while it catches up and names the coin that pays for posting a vote, as the phone does).
