@@ -549,13 +549,12 @@ export function LiveFrame({ title }: { title: string }) {
   const [onScreen, setOnScreen] = useState(() => typeof IntersectionObserver === "undefined");
   const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
   useEffect(() => {
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    let idle = 0;
-    // After the tab switch has painted, then when the main thread is free (at most 1.2 s later).
-    const timer = window.setTimeout(() => {
-      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setSettled(true), { timeout: 1_200 });
-      else setSettled(true);
-    }, 300);
+    // Right after the tab switch has painted (two frames). It waited 300 ms and then for an idle
+    // main thread (up to 1.2 s more) so its load could not cost the switch any frames; since the
+    // page and its data come from the device (HTTP cache, live.html's own copy, 9 Dec) that wait was
+    // most of what the owner timed on every first Explore open of a session.
+    let raf = 0;
+    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setSettled(true)); });
     // Shown again (Explore's effects run again): a frame already loaded resumes at once.
     postVisible(!document.hidden);
     const onVis = () => setVisible(!document.hidden);
@@ -575,8 +574,7 @@ export function LiveFrame({ title }: { title: string }) {
       io.observe(el);
     }
     return () => {
-      window.clearTimeout(timer);
-      if (idle) w.cancelIdleCallback?.(idle);
+      cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
