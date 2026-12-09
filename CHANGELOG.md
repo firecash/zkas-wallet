@@ -10,6 +10,8 @@ Same engine and signer as rc34 (zkas-rusty `d7fdf78c`, browser engine `9f8098e6`
 
 - **The app starts again on older Macs and older Safari and iPhones.** rc34 stopped at start on macOS and iOS with Safari before 16.4 ("Invalid regular expression: invalid group specifier name"), caused by rc34's own phone key search. The wallet no longer uses any syntax those browsers cannot read, and a test keeps it that way.
 - Adding a contact works on Safari before 15.4.
+- **When the wallet cannot start, it says why.** Instead of a loading screen that never ends, a start failure (on any device or browser) shows the error, with Technical details (the exact error, where it happened, the version and the platform) and Copy, so it can be sent to us. The same details are on the error screen inside the app.
+- Every release is now checked to run on Safari 14 and newer (macOS 10.15, older iPhones) before it ships.
 
 ## 1.0.52-rc34 — 2026-12-09
 
