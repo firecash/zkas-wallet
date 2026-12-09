@@ -4523,7 +4523,7 @@ button.srow:focus-visible, label.srow:focus-within { outline: 2px solid var(--em
 .moving-end { margin: 0 0 16px; font: 500 15px/22px var(--sans); }
 /* The desktop rail's second group. */
 .app-nav-group { display: none; }
-.desktop-shell .app-nav-group { display: block; margin: 14px 12px 4px; font: 600 11px/14px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.desktop-shell .app-nav-group { display: block; height: 1px; margin: 10px 12px; background: var(--border); }
 /* The PIN step in the Send sheet. */
 .send-pin .send-pin-sum { margin: 0 0 12px; color: var(--muted); }
 /* ---- B3: first run ---- */

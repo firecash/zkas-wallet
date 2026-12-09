@@ -601,8 +601,16 @@ export function LiveFrame({ title }: { title: string }) {
     if (!mounted) setLoaded(false);
     else setLate(false);
   }, [mounted]);
-  // A new language is a new frame: it fades in and is timed again like a first load.
-  useEffect(() => setLoaded(false), [lang]);
+  // A new language is a new frame: it fades in and is timed again like a first load. Only a real
+  // change: Explore shown again after another tab runs its effects again (hidden <Activity>), and
+  // this reset then hid the kept frame, which is loaded and never fires load again, under "Live
+  // view unavailable" until a fresh frame 20 s later (owner, rc35 desktop, 9 Dec).
+  const shownLang = useRef(lang);
+  useEffect(() => {
+    if (shownLang.current === lang) return;
+    shownLang.current = lang;
+    setLoaded(false);
+  }, [lang]);
   useEffect(() => {
     if (loaded || !mounted) return;
     const note = window.setTimeout(() => setLate(true), 6_000);

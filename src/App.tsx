@@ -1833,8 +1833,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
         {status?.has_wallet ? (
           <>
             {/* Chat is always one tap away. Off: the button opens the question that turns it
-                on. Nothing else lives in this bar: where the wallet runs is in the status
-                line, the language in Settings. */}
+                on. Then the eye, and where the wallet runs; the language is in Settings. */}
             <button
               type="button"
               className="topbar-btn chat-chip"
@@ -1846,7 +1845,9 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
               {chatUnread > 0 && <span className="chat-chip-badge">{chatUnread > 99 ? "99+" : chatUnread}</span>}
             </button>
             <EyeButton />
-            <ConnectionButton hiddenTrigger />
+            {/* Where the wallet runs, as a button that switches it (owner, 9 Dec: "as a button so
+                switch modes possible ... like before"). The status line still names it too. */}
+            <ConnectionButton />
           </>
         ) : (
           <>

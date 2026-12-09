@@ -302,7 +302,9 @@ function AppShell() {
   // from Settings — which every user needs. The mobile bar is therefore
   // Wallet · Explore · Services · Settings.
   // Four items on every platform, in the owner's order (24 Aug): Wallet, Explore, Services,
-  // Settings. The desktop app adds a second group, "This computer": Node, Mine, Host (A2 3.1).
+  // Settings. The desktop app adds a second group after a divider: Node, Mine, Host (A2 3.1). It was
+  // headed "THIS COMPUTER", which read as where the wallet runs (owner, 9 Dec); that is the
+  // chip on the wallet screen, a button that switches it.
   // Ctrl+1..7 follow this order.
   const pages = useMemo(() => [
     { path: "/", label: t("mainNav.wallet"), icon: WalletCards },
@@ -358,7 +360,7 @@ function AppShell() {
             {pages.map((page, index) => {
               const active = location.pathname === page.path || (page.path === "/explore" && location.pathname.startsWith("/explore/"));
               const Icon = page.icon;
-              return <Fragment key={page.path}>{page.group && <span className="app-nav-group" role="presentation">{t("mainNav.thisComputer")}</span>}<button data-diag={`nav-${page.path.replace(/^\//, "") || "wallet"}`} title={desktop ? t("mainNav.tabShortcut", { label: page.label, n: index + 1 }) : page.label} aria-current={active ? "page" : undefined} className={active ? "active" : ""} onClick={() => navigate(page.path)}><Icon aria-hidden="true" size={18} strokeWidth={1.8} /><span className="app-nav-label">{page.label}</span></button></Fragment>;
+              return <Fragment key={page.path}>{page.group && <span className="app-nav-group" role="presentation" />}<button data-diag={`nav-${page.path.replace(/^\//, "") || "wallet"}`} title={desktop ? t("mainNav.tabShortcut", { label: page.label, n: index + 1 }) : page.label} aria-current={active ? "page" : undefined} className={active ? "active" : ""} onClick={() => navigate(page.path)}><Icon aria-hidden="true" size={18} strokeWidth={1.8} /><span className="app-nav-label">{page.label}</span></button></Fragment>;
             })}
           </div>
         </div>

@@ -60,16 +60,16 @@
        "logo": "zkas.webp"
       },
       {
-       "name": "K1Pool",
-       "sub": "Kaspa pool with ZKAS",
-       "href": "https://k1pool.com/pool/kaspa",
-       "logo": "k1pool.webp"
-      },
-      {
        "name": "RK-Stratum",
        "sub": "Bridge for your own miners",
        "href": "https://rkstratum.rustykaspa.org/bridges?mode=multicoin",
        "logo": "rkstratum.webp"
+      },
+      {
+       "name": "K1Pool",
+       "sub": "Kaspa pool with ZKAS",
+       "href": "https://k1pool.com/pool/kaspa",
+       "logo": "k1pool.webp"
       },
       {
        "name": "KekPool",
