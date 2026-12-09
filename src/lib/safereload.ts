@@ -100,6 +100,11 @@ const STALE_RELOAD_KEY = "zkas_stale_chunk_reload_at";
  */
 export function installStaleChunkRecovery(deps: { reload: () => void; busy: () => boolean; now?: () => number }, win: Window = window): () => void {
   const onPreloadError = (ev: Event) => {
+    // A chunk that arrived but cannot be PARSED or RUN on this engine (old WebKit: a SyntaxError)
+    // is not a stale deploy: a reload fetches the same file and fails the same way, and swallowing
+    // the error here hid it from the crash screen. Let it reach the error screen with its details.
+    const payload = (ev as Event & { payload?: unknown }).payload as { name?: string } | undefined;
+    if (payload?.name === "SyntaxError") return;
     if (deps.busy()) return;
     const now = (deps.now ?? Date.now)();
     let last = 0;

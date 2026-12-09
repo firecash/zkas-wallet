@@ -485,6 +485,11 @@ function revealApp() {
   requestAnimationFrame(waitForMount);
 }
 
+// Every module main.tsx imports has loaded and run: from here on boot().catch and the React error
+// screen report failures, and public/boot-probe.js (which reports a module that could not load or
+// run before this point) stands down.
+(window as Window & { __zkasMainStarted?: boolean }).__zkasMainStarted = true;
+
 async function boot() {
   // Before anything can show text (the lock screen, a boot error): one small local chunk.
   await englishReady;
@@ -838,6 +843,25 @@ boot().catch((err: unknown) => {
   const why = document.createElement("p");
   why.style.cssText = "color:#7a7a8c;line-height:1.5;font-size:12px;word-break:break-all;";
   why.textContent = String((err as Error)?.message ?? err);
-  box.append(mark, what, why);
+  // The same technical details and Copy as the React error screen (exact error, stack, version,
+  // platform), so a start failure on an engine we never tested arrives with where it happened.
+  const report = crashReport(err instanceof Error ? err : new Error(String(err)), null, versionLine());
+  const details = document.createElement("details");
+  details.style.cssText = "text-align:start;margin-top:8px;";
+  const summary = document.createElement("summary");
+  summary.style.cssText = "color:var(--boot-body,#a6bab2);font-size:13px;cursor:pointer;";
+  summary.textContent = i18n.t("daemonError.details");
+  const pre = document.createElement("pre");
+  pre.style.cssText = "white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;font-size:11px;color:var(--boot-body,#a6bab2);";
+  pre.textContent = report;
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "btn ghost small";
+  copy.textContent = i18n.t("serviceLogs.copy");
+  copy.onclick = () => {
+    void navigator.clipboard?.writeText(report).then(() => (copy.textContent = i18n.t("serviceLogs.copied"))).catch(() => undefined);
+  };
+  details.append(summary, pre, copy);
+  box.append(mark, what, why, details);
   el.replaceChildren(box);
 });

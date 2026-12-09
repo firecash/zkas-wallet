@@ -110,10 +110,23 @@ function preloadAppChunk(): Plugin {
   };
 }
 
+// The release in index.html, for the start-failure screen of public/boot-probe.js: it runs before
+// any bundle code (when a module cannot load, nothing else can say which build failed).
+function stampHtmlVersion(): Plugin {
+  const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
+  const built = new Date().toISOString().slice(0, 16).replace("T", " ");
+  return {
+    name: "stamp-html-version",
+    transformIndexHtml(html: string) {
+      return html.replace(/%ZKAS_VERSION%/g, `${pkg.version} (built ${built} UTC)`);
+    },
+  };
+}
+
 // Static SPA. It talks to the user's LOCAL firecash-walletd (default
 // http://127.0.0.1:8501), so the keys never touch this page's origin.
 export default defineConfig({
-  plugins: [react(), deferAppCss(), preloadAppChunk(), stampServiceWorker()],
+  plugins: [react(), stampHtmlVersion(), deferAppCss(), preloadAppChunk(), stampServiceWorker()],
   define: versionDefines(),
   base: "./",
   build: { outDir: "dist" },
