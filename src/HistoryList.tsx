@@ -128,9 +128,11 @@ export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups
   if (item.t === "device") {
     const tx = item.tx;
     const confs = tx.confs ?? 0;
-    // "Confirming" until the network has settled it; a payment not yet in a block says so.
+    // A payment not yet in a block says so; one the chain has says "confirmed" (for its first hour,
+    // then nothing). It said "Confirming" for that whole hour, so a payment the balance card already
+    // called confirmed still read "Confirming" in History (layout audit, 9 Dec).
     // A payment the network never took says so, for as long as the row is listed.
-    const state = tx.returned ? t("history.returned") : confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("history.confirming")) : fmt.confBadge(tx);
+    const state = tx.returned ? t("history.returned") : confs >= 1 ? (Date.now() - tx.ts > CONF_RECENT_RETRY_MS ? "" : t("appShell.confConfirmed")) : fmt.confBadge(tx);
     return (
       <button type="button" className={"txrow" + (fresh ? " fresh" : "") + (tx.returned ? " returned" : "")} onClick={() => onOpen(fmt.localTxToRow(tx))}>
         <span className="tx-ico sent" aria-hidden="true"><ArrowUpRight size={18} /></span>
