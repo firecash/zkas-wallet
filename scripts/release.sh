@@ -231,6 +231,14 @@ case "$LAYOUT_RC" in
   *) die "layout check failed (exit $LAYOUT_RC); full log on $BUILD_HOST:/tmp/rel-layout.log" ;;
 esac
 
+# Every JS file of the build must run on Safari/WebKit 14 (macOS 10.15, older iPhones), the oldest
+# engine the desktop app and the web wallet meet. rc34 shipped a regex lookbehind that stopped the app
+# at start on WebKit before Safari 16.4. `npm run build` already runs this gate; it runs again here on
+# the very files that ship, and a failure STOPS the release (scripts/compat-check.mjs).
+log "Compatibility gate: every JS file of dist on Safari 14"
+BH "cd '$BUILD_DIR' && node scripts/compat-check.mjs dist > /tmp/rel-compat.log 2>&1; rc=\$?; tail -30 /tmp/rel-compat.log; exit \$rc" \
+  || die "compatibility gate failed: dist holds code Safari 14 cannot run; full log on $BUILD_HOST:/tmp/rel-compat.log"
+
 # ---- 4. fetch artifacts ----
 OUT="$ROOT/release-artifacts/$TAG"; mkdir -p "$OUT"
 log "Fetching artifacts to $OUT"

@@ -12,7 +12,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-signer-inline.mjs && node scripts/check-chat-engine-inline.mjs && tsc -b && vite build",
+    "build": "node scripts/check-signer-inline.mjs && node scripts/check-chat-engine-inline.mjs && tsc -b && vite build && node scripts/compat-check.mjs dist",
+    "compat-check": "node scripts/compat-check.mjs dist",
     "preview": "vite preview",
     "mobile:add:android": "cap add android",
     "mobile:add:ios": "cap add ios",
