@@ -243,8 +243,11 @@ export interface LdbCandidates {
   sealed: { saltB64: string; ivB64: string; ciphertextB64: string; kdf?: string }[];
 }
 
-const HEX_RE = /(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])/g;
-const PHRASE_RE = /(?<![a-z])(?:[a-z]{3,8} ){11,23}[a-z]{3,8}(?![a-z])/g;
+// No lookbehind: WebKit before Safari 16.4 cannot parse it, and this module is in the main chunk,
+// so the whole app failed to start on such a Mac ("Invalid regular expression: invalid group
+// specifier name", owner, 9 Dec). The boundary before a match is captured instead: group 1.
+const HEX_RE = /(?:^|[^0-9a-fA-F])([0-9a-fA-F]{64})(?![0-9a-fA-F])/g;
+const PHRASE_RE = /(?:^|[^a-z])((?:[a-z]{3,8} ){11,23}[a-z]{3,8})(?![a-z])/g;
 const SEALED_RE = /\{"saltB64":"([A-Za-z0-9+/=]{8,64})","ivB64":"([A-Za-z0-9+/=]{8,64})","ciphertextB64":"([A-Za-z0-9+/=]{16,4096})"(?:,"kdf":"([a-z0-9]{1,16})")?\}/g;
 
 /// Keys whose values are (or were) secrets: every seed slot and stray, the master phrase, the lock
@@ -256,18 +259,19 @@ export function isSecretKey(key: string): boolean {
 
 function harvest(text: string, into: LdbCandidates, seen: Set<string>): void {
   for (const m of text.matchAll(HEX_RE)) {
-    const v = m[0].toLowerCase();
+    const v = m[1].toLowerCase();
     if (!seen.has(v)) {
       seen.add(v);
       into.secrets.push(v);
     }
   }
   for (const m of text.matchAll(PHRASE_RE)) {
-    const n = m[0].split(" ").length;
+    const phrase = m[1];
+    const n = phrase.split(" ").length;
     if (n % 3 !== 0) continue;
-    if (!seen.has(m[0])) {
-      seen.add(m[0]);
-      into.secrets.push(m[0]);
+    if (!seen.has(phrase)) {
+      seen.add(phrase);
+      into.secrets.push(phrase);
     }
   }
   for (const m of text.matchAll(SEALED_RE)) {

@@ -126,7 +126,8 @@ export function addContact(name: string, address: string, note?: string): Contac
       return list;
     }
     const c: Contact = {
-      id: crypto.randomUUID(),
+      // randomUUID is Safari 15.4+; the Mac app supports macOS 10.15 (Safari 13-15).
+      id: typeof crypto?.randomUUID === "function" ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""),
       // safeText, not trim: a name is rendered BESIDE an address, and displayName() puts
       // it where the address would otherwise be, so a bidi override in it can reorder that
       // address on screen. See lib/safetext.
