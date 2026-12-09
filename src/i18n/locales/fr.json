@@ -77,7 +77,8 @@
     "showEverything": "Tout afficher",
     "waitsForConnection": "L'historique s'affiche ici quand le portefeuille se reconnecte.",
     "arrivingRowBehind": "En arrivée · {{amount}} ZKAS. Listé ici quand le portefeuille aura rattrapé son retard",
-    "returned": "pas passé · pièces rendues"
+    "returned": "pas passé · pièces rendues",
+    "receivedAt": "Reçu · {{name}}"
   },
   "send": {
     "scanAria": "Scanner un QR",
@@ -215,7 +216,8 @@
     "settling": "{{amount}} ZKAS sont encore en cours de règlement et ne peuvent pas encore être envoyés.",
     "settlingEta": "{{amount}} ZKAS encore en cours de règlement · envoyables dans {{eta}}",
     "maturingHintEta": "Seuls {{spendable}} ZKAS peuvent être envoyés maintenant. {{maturing}} ZKAS sont encore en cours de règlement et seront envoyables dans {{eta}}.",
-    "clipboardNoAddressTitle": "Le presse-papiers ne contient pas d’adresse ZKAS"
+    "clipboardNoAddressTitle": "Le presse-papiers ne contient pas d’adresse ZKAS",
+    "ownAddress": "C'est l'une de vos propres adresses. Un envoi ici ne vous coûte que les frais."
   },
   "sign": {
     "title": "Signer un message",
@@ -751,7 +753,37 @@
     "cannotSpendHere": "Cet appareil ne peut pas dépenser depuis cette adresse. Tout ce qui y est envoyé reste en sécurité, mais pour le déplacer il vous faudra la phrase de récupération de ce portefeuille sur cet appareil.",
     "requestLink": "Demander un montant",
     "selectCopy": "Sélectionner et copier",
-    "cannotSpendShort": "Cet appareil ne peut pas dépenser depuis cette adresse."
+    "cannotSpendShort": "Cet appareil ne peut pas dépenser depuis cette adresse.",
+    "labelPlaceholder": "Pour qui est cette adresse ? (facultatif)",
+    "newEachTime": "Une nouvelle adresse à chaque fois. Les précédentes fonctionnent toujours.",
+    "yourAddresses": "Vos adresses",
+    "newEachTimeSetting": "Une nouvelle adresse à chaque ouverture de Recevoir",
+    "newEachTimeHelp": "Les adresses précédentes continuent de fonctionner. Désactivez cette option si une plateforme d'échange n'envoie qu'à une adresse enregistrée à l'avance : Recevoir affichera alors toujours votre adresse principale."
+  },
+  "receiveAddrs": {
+    "title": "Vos adresses",
+    "search": "Rechercher par nom ou adresse",
+    "filter_all": "Toutes",
+    "filter_paid": "Payées",
+    "filter_shared": "Partagées",
+    "filter_hidden": "Masquées ({{count}})",
+    "main": "Adresse principale",
+    "mainNote": "Pour le minage et tout ce qui exige une adresse fixe",
+    "unnamed": "Adresse du {{date}}",
+    "notPaid": "Aucun paiement pour l'instant",
+    "paid_one": "{{count}} paiement · {{amount}} ZKAS",
+    "paid_many": "{{count}} paiements · {{amount}} ZKAS",
+    "paid_other": "{{count}} paiements · {{amount}} ZKAS",
+    "sharedOn": "Partagée le {{date}} · aucun paiement pour l'instant",
+    "copiedOn": "Copiée le {{date}} · aucun paiement pour l'instant",
+    "labelTitle": "Nom",
+    "hide": "Masquer de cette liste",
+    "unhide": "Réafficher dans la liste",
+    "hideNote": "Une adresse masquée reçoit toujours les paiements.",
+    "empty": "À chaque ouverture de Recevoir, la nouvelle adresse s'ajoute ici.",
+    "noneHere": "Aucune adresse ici.",
+    "allWork": "Chaque adresse de cette liste verse dans ce portefeuille, définitivement.",
+    "restoredNote": "Après une restauration, les adresses qui n'ont jamais reçu de paiement ne sont plus listées. Elles fonctionnent toujours."
   },
   "revealSeedCard": {
     "wrongPin": "Code PIN erroné.",

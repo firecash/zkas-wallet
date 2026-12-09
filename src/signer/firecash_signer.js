@@ -178,19 +178,21 @@ function takeFromExternrefTable0(idx) {
     return value;
 }
 /**
- * The wallet's full viewing key (`ak ‖ nk ‖ rivk`, 96 bytes) as hex, derived from
- * the seed on-device. Send this to the daemon's non-custodial `/prepare` endpoint so
- * it can scan watch-only and build the payment proof. Grants viewing, not spend.
- * @param {string} seed_hex
+ * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
+ * screen the user approves a vote on. The id is computed here from the bytes, so what the user
+ * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
+ * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
+ * min_weight_sompi, mainnet}`.
+ * @param {string} poll_hex
  * @returns {string}
  */
-export function fvk_hex(seed_hex) {
+export function poll_info(poll_hex) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.fvk_hex(ptr0, len0);
+        const ret = wasm.poll_info(ptr0, len0);
         var ptr2 = ret[0];
         var len2 = ret[1];
         if (ret[3]) {
@@ -206,108 +208,219 @@ export function fvk_hex(seed_hex) {
 }
 
 /**
- * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
- * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
- * reveal with it is published after the close. A poll voted from a roll's pool is signed with
- * the wallet's vote key for that roll, which this function derives itself (open or sealed).
- * @param {string} seed_hex
- * @param {string} network
- * @param {string} poll_hex
- * @param {number} choice
- * @param {string} salt_hex
- * @param {string} bundle_hex
- * @param {string} alphas_json
+ * The pool notes a registration of `value_sompi` (decimal string) is split into when the wallet
+ * hides its amount: standard sizes (1, 2 or 5 times a power of ten) first, the remainder last.
+ * JSON array of decimal strings, at most `max_notes` (1 to 4).
+ * @param {string} value_sompi
+ * @param {number} max_notes
  * @returns {string}
  */
-export function sign_sealed_ballot(seed_hex, network, poll_hex, choice, salt_hex, bundle_hex, alphas_json) {
-    let deferred8_0;
-    let deferred8_1;
+export function registration_parts(value_sompi, max_notes) {
+    let deferred3_0;
+    let deferred3_1;
     try {
-        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(value_sompi, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(salt_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len4 = WASM_VECTOR_LEN;
-        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len5 = WASM_VECTOR_LEN;
-        const ret = wasm.sign_sealed_ballot(ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3, ptr4, len4, ptr5, len5);
-        var ptr7 = ret[0];
-        var len7 = ret[1];
+        const ret = wasm.registration_parts(ptr0, len0, max_notes);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
         if (ret[3]) {
-            ptr7 = 0; len7 = 0;
+            ptr2 = 0; len2 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred8_0 = ptr7;
-        deferred8_1 = len7;
-        return getStringFromWasm0(ptr7, len7);
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
     } finally {
-        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 
 /**
- * **The anti-blind-signing entry point** for the non-custodial send.
- *
- * Given the server's `prepare` response, this VERIFIES on the device — using only the
- * wallet's own viewing key — that the unsigned `bundle_hex` really pays `to` the amount
- * `amount_sompi`, with any other output being change back to this wallet, and that the
- * fee the bundle actually pays (its public value balance — **never** a number the
- * server reported) is positive and at most `max_fee_sompi`. Without that ceiling a
- * malicious daemon could burn the wallet's entire change as "fee" — collectable by a
- * miner, plausibly the daemon's own pool — while every commitment check still passed.
- * Only if all of that holds does it recompute the sighash **from the verified bundle
- * itself** (never trusting a server-supplied hash or network domain) and return
- * the RedPallas spend-auth signatures.
- *
- * `disclosure_json` is the `disclosure` array from `prepare`, `alphas_json` its
- * `spend_auth` array (`[{index, alpha}]`). A malicious server cannot get a signature
- * for anything but the payment the user asked for: any lie fails a note or value
- * commitment here, and a bundle that dodges the checks won't match the sighash this
- * function signs. Returns `[{index, sig}]` JSON on success, or throws with the reason.
- * @param {string} seed_hex
+ * The `zkas:` address of one account of a recovery phrase, without going through
+ * the raw key — so a caller can preview or discover accounts cheaply.
+ * @param {string} mnemonic
  * @param {string} network
- * @param {string} to_address
- * @param {bigint} amount_sompi
- * @param {bigint} max_fee_sompi
- * @param {string} bundle_hex
- * @param {string} disclosure_json
- * @param {string} alphas_json
+ * @param {number} account
  * @returns {string}
  */
-export function verify_and_sign_payment(seed_hex, network, to_address, amount_sompi, max_fee_sompi, bundle_hex, disclosure_json, alphas_json) {
-    let deferred8_0;
-    let deferred8_1;
+export function account_address(mnemonic, network, account) {
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(mnemonic, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(to_address, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len2 = WASM_VECTOR_LEN;
-        const ptr3 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len3 = WASM_VECTOR_LEN;
-        const ptr4 = passStringToWasm0(disclosure_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len4 = WASM_VECTOR_LEN;
-        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len5 = WASM_VECTOR_LEN;
-        const ret = wasm.verify_and_sign_payment(ptr0, len0, ptr1, len1, ptr2, len2, amount_sompi, max_fee_sompi, ptr3, len3, ptr4, len4, ptr5, len5);
-        var ptr7 = ret[0];
-        var len7 = ret[1];
+        const ret = wasm.account_address(ptr0, len0, ptr1, len1, account);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
         if (ret[3]) {
-            ptr7 = 0; len7 = 0;
+            ptr3 = 0; len3 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred8_0 = ptr7;
-        deferred8_1 = len7;
-        return getStringFromWasm0(ptr7, len7);
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
     } finally {
-        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
+}
+
+/**
+ * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
+ * vote key behind it is derived from the seed on this device and never leaves it.
+ * @param {string} seed_hex
+ * @param {string} roll_hex
+ * @returns {string}
+ */
+export function vote_address(seed_hex, roll_hex) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.vote_address(ptr0, len0, ptr1, len1);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
+        if (ret[3]) {
+            ptr3 = 0; len3 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
+    } finally {
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
+ * Derive the spending key of ONE ACCOUNT from a recovery phrase, as 64-hex.
+ *
+ * This is what makes one phrase back up many wallets. ZIP-32 gives every account
+ * index its own independent key under `m/32'/coin'/account'`, so account 0, 1, 2…
+ * are unlinkable on-chain yet all restore from the same twelve words. The result
+ * is a plain 32-byte secret, so every existing path — address, viewing key,
+ * signing, spending — consumes it unchanged.
+ *
+ * Account 0 is the wallet the phrase creates by default; `add account` simply
+ * asks for the next index, and needs no new backup.
+ * @param {string} mnemonic
+ * @param {number} account
+ * @returns {string}
+ */
+export function account_seed_hex(mnemonic, account) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(mnemonic, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_seed_hex(ptr0, len0, account);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
+ *
+ * Twelve words is not a shortcut: an Orchard key lives on the Pallas curve, whose
+ * ~128-bit security caps what any seed can buy. A longer phrase would be more to
+ * write down for no additional strength — and a phrase people actually finish
+ * writing down is the one that saves their funds.
+ * @param {string} network
+ * @returns {MnemonicWallet}
+ */
+export function new_wallet_mnemonic(network) {
+    const ptr0 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.new_wallet_mnemonic(ptr0, len0);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MnemonicWallet.__wrap(ret[0]);
+}
+
+/**
+ * True if `secret` is a well-formed recovery phrase (right words, right checksum).
+ * Lets the UI validate what was typed before trying to open a wallet with it.
+ * @param {string} secret
+ * @returns {boolean}
+ */
+export function is_valid_mnemonic(secret) {
+    const ptr0 = passStringToWasm0(secret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.is_valid_mnemonic(ptr0, len0);
+    return ret !== 0;
+}
+
+/**
+ * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
+ * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
+ * this device can be made again from the seed.
+ * @param {string} seed_hex
+ * @param {string} poll_hex
+ * @param {string} positions_json
+ * @returns {string}
+ */
+export function ballot_salt(seed_hex, poll_hex, positions_json) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(positions_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.ballot_salt(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * Verify that `signature_hex` (`fvk ‖ sig`) proves control of `address` over
+ * `message`. Returns `true` iff valid. The network is taken from the address
+ * prefix, matching how the signature was produced.
+ * @param {string} address
+ * @param {string} message
+ * @param {string} signature_hex
+ * @returns {boolean}
+ */
+export function verify(address, message, signature_hex) {
+    const ptr0 = passStringToWasm0(address, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ptr2 = passStringToWasm0(signature_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len2 = WASM_VECTOR_LEN;
+    const ret = wasm.verify(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0] !== 0;
 }
 
 /**
@@ -380,25 +493,111 @@ export function new_wallet(network) {
 }
 
 /**
- * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
- * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
- * this device can be made again from the seed.
- * @param {string} seed_hex
- * @param {string} poll_hex
- * @param {string} positions_json
+ * Make a poll definition **on the device** from what its maker typed and the snapshot facts a
+ * vote service offered (`GET /snapshot`). Returns the poll's bytes (hex), valid by the poll's
+ * own rules; the caller shows [`poll_info`] of them before anything is announced.
+ *
+ * `spec_json`: `{snapshot: {block, daa, leaves, root, nullifiers, spent_hash}, title, choices,
+ * open_daa, close_daa (null: never closes), min_weight_sompi, text_hex?, revote, hold ("none",
+ * "close", "unspent" or a DAA score), any_anchor, reveal_until?, quorum_sompi?, roll?}`; amounts
+ * are decimal strings. With `roll` (a voter roll's id, hex) the poll is voted from that roll's
+ * pool and `snapshot` holds the pool's facts (the service's `GET /rolls/:id/snapshot`). The
+ * snapshot facts are the service's word: a poll made from wrong ones is refused by every
+ * counter that checks it.
+ * @param {string} network
+ * @param {string} spec_json
  * @returns {string}
  */
-export function ballot_salt(seed_hex, poll_hex, positions_json) {
-    let deferred5_0;
-    let deferred5_1;
+export function make_poll(network, spec_json) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const ptr0 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(spec_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.make_poll(ptr0, len0, ptr1, len1);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
+        if (ret[3]) {
+            ptr3 = 0; len3 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
+    } finally {
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
+ * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
+ * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
+ * reveal with it is published after the close. A poll voted from a roll's pool is signed with
+ * the wallet's vote key for that roll, which this function derives itself (open or sealed).
+ * @param {string} seed_hex
+ * @param {string} network
+ * @param {string} poll_hex
+ * @param {number} choice
+ * @param {string} salt_hex
+ * @param {string} bundle_hex
+ * @param {string} alphas_json
+ * @returns {string}
+ */
+export function sign_sealed_ballot(seed_hex, network, poll_hex, choice, salt_hex, bundle_hex, alphas_json) {
+    let deferred8_0;
+    let deferred8_1;
     try {
         const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(positions_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr2 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len2 = WASM_VECTOR_LEN;
-        const ret = wasm.ballot_salt(ptr0, len0, ptr1, len1, ptr2, len2);
+        const ptr3 = passStringToWasm0(salt_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.sign_sealed_ballot(ptr0, len0, ptr1, len1, ptr2, len2, choice, ptr3, len3, ptr4, len4, ptr5, len5);
+        var ptr7 = ret[0];
+        var len7 = ret[1];
+        if (ret[3]) {
+            ptr7 = 0; len7 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred8_0 = ptr7;
+        deferred8_1 = len7;
+        return getStringFromWasm0(ptr7, len7);
+    } finally {
+        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
+    }
+}
+
+/**
+ * The wallet's address at `index` (a whole number below 2^64, as decimal text), from its full
+ * viewing key (`fvk_hex`, what [`fvk_hex`] returns). Every such address pays the same wallet and
+ * is found by its one scan, the light filter and coinbase recognition included (they cover every
+ * index below 2^64). Receive hands out a random index below 2^63 each time it opens. Index 0 is
+ * the wallet's main address. A viewing key is enough, so a view-only wallet derives them too.
+ * @param {string} fvk_hex
+ * @param {string} network
+ * @param {string} index
+ * @returns {string}
+ */
+export function address_at(fvk_hex, network, index) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const ptr0 = passStringToWasm0(fvk_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(index, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.address_at(ptr0, len0, ptr1, len1, ptr2, len2);
         var ptr4 = ret[0];
         var len4 = ret[1];
         if (ret[3]) {
@@ -414,31 +613,91 @@ export function ballot_salt(seed_hex, poll_hex, positions_json) {
 }
 
 /**
- * Derive the `zkas:` address for an existing seed on a network.
- * @param {string} seed_hex
- * @param {string} network
+ * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
+ * @param {string} roll_hex
  * @returns {string}
  */
-export function address_from_seed(seed_hex, network) {
-    let deferred4_0;
-    let deferred4_1;
+export function roll_info(roll_hex) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.roll_info(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Device half of a **non-custodial payment**. Given the wallet seed and, from the
+ * server's `prepare` response, a spend's `alpha` randomizer and the payment `sighash`,
+ * returns the 64-byte RedPallas spend-auth signature (hex). The seed never leaves the
+ * device; the server applies this signature and broadcasts. No proving circuit.
+ * @param {string} seed_hex
+ * @param {string} alpha_hex
+ * @param {string} sighash_hex
+ * @returns {string}
+ */
+export function sign_spend_auth(seed_hex, alpha_hex, sighash_hex) {
+    let deferred5_0;
+    let deferred5_1;
     try {
         const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr1 = passStringToWasm0(alpha_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.address_from_seed(ptr0, len0, ptr1, len1);
-        var ptr3 = ret[0];
-        var len3 = ret[1];
+        const ptr2 = passStringToWasm0(sighash_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.sign_spend_auth(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
         if (ret[3]) {
-            ptr3 = 0; len3 = 0;
+            ptr4 = 0; len4 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
     } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * The wallet's full viewing key (`ak ‖ nk ‖ rivk`, 96 bytes) as hex, derived from
+ * the seed on-device. Send this to the daemon's non-custodial `/prepare` endpoint so
+ * it can scan watch-only and build the payment proof. Grants viewing, not spend.
+ * @param {string} seed_hex
+ * @returns {string}
+ */
+export function fvk_hex(seed_hex) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.fvk_hex(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 
@@ -493,29 +752,55 @@ export function sign_registration(seed_hex, network, roll_hex, parts_json, bundl
 }
 
 /**
- * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
- * @param {string} roll_hex
+ * Derive the `zkas:` address for an existing seed on a network.
+ * @param {string} seed_hex
+ * @param {string} network
  * @returns {string}
  */
-export function roll_info(roll_hex) {
-    let deferred3_0;
-    let deferred3_1;
+export function address_from_seed(seed_hex, network) {
+    let deferred4_0;
+    let deferred4_1;
     try {
-        const ptr0 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.roll_info(ptr0, len0);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
+        const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.address_from_seed(ptr0, len0, ptr1, len1);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
         if (ret[3]) {
-            ptr2 = 0; len2 = 0;
+            ptr3 = 0; len3 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
     } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
+}
+
+/**
+ * Sign `message`, proving control of the seed's address on `network`. The
+ * returned `signature_hex` is `fvk ‖ sig`, interoperable with `shielded-pay` and
+ * the mining-pool claim verifier.
+ * @param {string} seed_hex
+ * @param {string} network
+ * @param {string} message
+ * @returns {Signature}
+ */
+export function sign(seed_hex, network, message) {
+    const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ptr2 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len2 = WASM_VECTOR_LEN;
+    const ret = wasm.sign(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return Signature.__wrap(ret[0]);
 }
 
 /**
@@ -547,312 +832,92 @@ export function poll_text_hash(text_hex) {
 }
 
 /**
- * Make a poll definition **on the device** from what its maker typed and the snapshot facts a
- * vote service offered (`GET /snapshot`). Returns the poll's bytes (hex), valid by the poll's
- * own rules; the caller shows [`poll_info`] of them before anything is announced.
+ * **The anti-blind-signing entry point** for the non-custodial send.
  *
- * `spec_json`: `{snapshot: {block, daa, leaves, root, nullifiers, spent_hash}, title, choices,
- * open_daa, close_daa (null: never closes), min_weight_sompi, text_hex?, revote, hold ("none",
- * "close", "unspent" or a DAA score), any_anchor, reveal_until?, quorum_sompi?, roll?}`; amounts
- * are decimal strings. With `roll` (a voter roll's id, hex) the poll is voted from that roll's
- * pool and `snapshot` holds the pool's facts (the service's `GET /rolls/:id/snapshot`). The
- * snapshot facts are the service's word: a poll made from wrong ones is refused by every
- * counter that checks it.
+ * Given the server's `prepare` response, this VERIFIES on the device — using only the
+ * wallet's own viewing key — that the unsigned `bundle_hex` really pays `to` the amount
+ * `amount_sompi`, with any other output being change back to this wallet, and that the
+ * fee the bundle actually pays (its public value balance — **never** a number the
+ * server reported) is positive and at most `max_fee_sompi`. Without that ceiling a
+ * malicious daemon could burn the wallet's entire change as "fee" — collectable by a
+ * miner, plausibly the daemon's own pool — while every commitment check still passed.
+ * Only if all of that holds does it recompute the sighash **from the verified bundle
+ * itself** (never trusting a server-supplied hash or network domain) and return
+ * the RedPallas spend-auth signatures.
+ *
+ * `disclosure_json` is the `disclosure` array from `prepare`, `alphas_json` its
+ * `spend_auth` array (`[{index, alpha}]`). A malicious server cannot get a signature
+ * for anything but the payment the user asked for: any lie fails a note or value
+ * commitment here, and a bundle that dodges the checks won't match the sighash this
+ * function signs. Returns `[{index, sig}]` JSON on success, or throws with the reason.
+ * @param {string} seed_hex
  * @param {string} network
- * @param {string} spec_json
+ * @param {string} to_address
+ * @param {bigint} amount_sompi
+ * @param {bigint} max_fee_sompi
+ * @param {string} bundle_hex
+ * @param {string} disclosure_json
+ * @param {string} alphas_json
  * @returns {string}
  */
-export function make_poll(network, spec_json) {
-    let deferred4_0;
-    let deferred4_1;
+export function verify_and_sign_payment(seed_hex, network, to_address, amount_sompi, max_fee_sompi, bundle_hex, disclosure_json, alphas_json) {
+    let deferred8_0;
+    let deferred8_1;
     try {
-        const ptr0 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(spec_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.make_poll(ptr0, len0, ptr1, len1);
-        var ptr3 = ret[0];
-        var len3 = ret[1];
-        if (ret[3]) {
-            ptr3 = 0; len3 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
-    } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
- * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
- * screen the user approves a vote on. The id is computed here from the bytes, so what the user
- * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
- * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
- * min_weight_sompi, mainnet}`.
- * @param {string} poll_hex
- * @returns {string}
- */
-export function poll_info(poll_hex) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
-        const ptr0 = passStringToWasm0(poll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.poll_info(ptr0, len0);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
-        if (ret[3]) {
-            ptr2 = 0; len2 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
-    } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-    }
-}
-
-/**
- * The `zkas:` address of one account of a recovery phrase, without going through
- * the raw key — so a caller can preview or discover accounts cheaply.
- * @param {string} mnemonic
- * @param {string} network
- * @param {number} account
- * @returns {string}
- */
-export function account_address(mnemonic, network, account) {
-    let deferred4_0;
-    let deferred4_1;
-    try {
-        const ptr0 = passStringToWasm0(mnemonic, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.account_address(ptr0, len0, ptr1, len1, account);
-        var ptr3 = ret[0];
-        var len3 = ret[1];
-        if (ret[3]) {
-            ptr3 = 0; len3 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
-    } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
- * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
- *
- * Twelve words is not a shortcut: an Orchard key lives on the Pallas curve, whose
- * ~128-bit security caps what any seed can buy. A longer phrase would be more to
- * write down for no additional strength — and a phrase people actually finish
- * writing down is the one that saves their funds.
- * @param {string} network
- * @returns {MnemonicWallet}
- */
-export function new_wallet_mnemonic(network) {
-    const ptr0 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.new_wallet_mnemonic(ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return MnemonicWallet.__wrap(ret[0]);
-}
-
-/**
- * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
- * vote key behind it is derived from the seed on this device and never leaves it.
- * @param {string} seed_hex
- * @param {string} roll_hex
- * @returns {string}
- */
-export function vote_address(seed_hex, roll_hex) {
-    let deferred4_0;
-    let deferred4_1;
-    try {
-        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(roll_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.vote_address(ptr0, len0, ptr1, len1);
-        var ptr3 = ret[0];
-        var len3 = ret[1];
-        if (ret[3]) {
-            ptr3 = 0; len3 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred4_0 = ptr3;
-        deferred4_1 = len3;
-        return getStringFromWasm0(ptr3, len3);
-    } finally {
-        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
-    }
-}
-
-/**
- * True if `secret` is a well-formed recovery phrase (right words, right checksum).
- * Lets the UI validate what was typed before trying to open a wallet with it.
- * @param {string} secret
- * @returns {boolean}
- */
-export function is_valid_mnemonic(secret) {
-    const ptr0 = passStringToWasm0(secret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.is_valid_mnemonic(ptr0, len0);
-    return ret !== 0;
-}
-
-/**
- * Device half of a **non-custodial payment**. Given the wallet seed and, from the
- * server's `prepare` response, a spend's `alpha` randomizer and the payment `sighash`,
- * returns the 64-byte RedPallas spend-auth signature (hex). The seed never leaves the
- * device; the server applies this signature and broadcasts. No proving circuit.
- * @param {string} seed_hex
- * @param {string} alpha_hex
- * @param {string} sighash_hex
- * @returns {string}
- */
-export function sign_spend_auth(seed_hex, alpha_hex, sighash_hex) {
-    let deferred5_0;
-    let deferred5_1;
-    try {
-        const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(alpha_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ptr2 = passStringToWasm0(sighash_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const ptr2 = passStringToWasm0(to_address, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len2 = WASM_VECTOR_LEN;
-        const ret = wasm.sign_spend_auth(ptr0, len0, ptr1, len1, ptr2, len2);
-        var ptr4 = ret[0];
-        var len4 = ret[1];
+        const ptr3 = passStringToWasm0(bundle_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(disclosure_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(alphas_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.verify_and_sign_payment(ptr0, len0, ptr1, len1, ptr2, len2, amount_sompi, max_fee_sompi, ptr3, len3, ptr4, len4, ptr5, len5);
+        var ptr7 = ret[0];
+        var len7 = ret[1];
         if (ret[3]) {
-            ptr4 = 0; len4 = 0;
+            ptr7 = 0; len7 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred5_0 = ptr4;
-        deferred5_1 = len4;
-        return getStringFromWasm0(ptr4, len4);
+        deferred8_0 = ptr7;
+        deferred8_1 = len7;
+        return getStringFromWasm0(ptr7, len7);
     } finally {
-        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+        wasm.__wbindgen_free(deferred8_0, deferred8_1, 1);
     }
 }
 
 /**
- * The pool notes a registration of `value_sompi` (decimal string) is split into when the wallet
- * hides its amount: standard sizes (1, 2 or 5 times a power of ten) first, the remainder last.
- * JSON array of decimal strings, at most `max_notes` (1 to 4).
- * @param {string} value_sompi
- * @param {number} max_notes
- * @returns {string}
- */
-export function registration_parts(value_sompi, max_notes) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
-        const ptr0 = passStringToWasm0(value_sompi, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.registration_parts(ptr0, len0, max_notes);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
-        if (ret[3]) {
-            ptr2 = 0; len2 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
-    } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-    }
-}
-
-/**
- * Derive the spending key of ONE ACCOUNT from a recovery phrase, as 64-hex.
- *
- * This is what makes one phrase back up many wallets. ZIP-32 gives every account
- * index its own independent key under `m/32'/coin'/account'`, so account 0, 1, 2…
- * are unlinkable on-chain yet all restore from the same twelve words. The result
- * is a plain 32-byte secret, so every existing path — address, viewing key,
- * signing, spending — consumes it unchanged.
- *
- * Account 0 is the wallet the phrase creates by default; `add account` simply
- * asks for the next index, and needs no new backup.
- * @param {string} mnemonic
- * @param {number} account
- * @returns {string}
- */
-export function account_seed_hex(mnemonic, account) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
-        const ptr0 = passStringToWasm0(mnemonic, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.account_seed_hex(ptr0, len0, account);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
-        if (ret[3]) {
-            ptr2 = 0; len2 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
-    } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-    }
-}
-
-/**
- * Sign `message`, proving control of the seed's address on `network`. The
- * returned `signature_hex` is `fvk ‖ sig`, interoperable with `shielded-pay` and
- * the mining-pool claim verifier.
- * @param {string} seed_hex
+ * The index at which this viewing key derives `address`, as decimal text (0 = the main address),
+ * or `None` when the address is not this wallet's: another wallet's, another network's, or not a
+ * shielded address at all. The diversifier decrypts to its index under the key and the address
+ * is derived again to confirm, so no list of issued addresses is needed.
+ * @param {string} fvk_hex
  * @param {string} network
- * @param {string} message
- * @returns {Signature}
+ * @param {string} address
+ * @returns {string | undefined}
  */
-export function sign(seed_hex, network, message) {
-    const ptr0 = passStringToWasm0(seed_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+export function address_index(fvk_hex, network, address) {
+    const ptr0 = passStringToWasm0(fvk_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
     const ptr1 = passStringToWasm0(network, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const ptr2 = passStringToWasm0(address, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len2 = WASM_VECTOR_LEN;
-    const ret = wasm.sign(ptr0, len0, ptr1, len1, ptr2, len2);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
+    const ret = wasm.address_index(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
     }
-    return Signature.__wrap(ret[0]);
-}
-
-/**
- * Verify that `signature_hex` (`fvk ‖ sig`) proves control of `address` over
- * `message`. Returns `true` iff valid. The network is taken from the address
- * prefix, matching how the signature was produced.
- * @param {string} address
- * @param {string} message
- * @param {string} signature_hex
- * @returns {boolean}
- */
-export function verify(address, message, signature_hex) {
-    const ptr0 = passStringToWasm0(address, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(message, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ptr2 = passStringToWasm0(signature_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len2 = WASM_VECTOR_LEN;
-    const ret = wasm.verify(ptr0, len0, ptr1, len1, ptr2, len2);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
+    let v4;
+    if (ret[0] !== 0) {
+        v4 = getStringFromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
     }
-    return ret[0] !== 0;
+    return v4;
 }
 
 /**
@@ -870,16 +935,14 @@ export function defer() {
 }
 
 /**
- * Present panic logs to the user in the browser.
+ * Initialize Rust panic handler in console mode.
  *
- * This function should be called after a panic has occurred and the
- * browser-based panic hook has been activated. It will present the
- * collected panic logs in a full-screen `DIV` in the browser.
- * @see {@link initBrowserPanicHook}
+ * This will output additional debug information during a panic to the console.
+ * This function should be called right after loading WASM libraries.
  * @category General
  */
-export function presentPanicHookLogs() {
-    wasm.presentPanicHookLogs();
+export function initConsolePanicHook() {
+    wasm.initConsolePanicHook();
 }
 
 /**
@@ -898,14 +961,16 @@ export function initBrowserPanicHook() {
 }
 
 /**
- * Initialize Rust panic handler in console mode.
+ * Present panic logs to the user in the browser.
  *
- * This will output additional debug information during a panic to the console.
- * This function should be called right after loading WASM libraries.
+ * This function should be called after a panic has occurred and the
+ * browser-based panic hook has been activated. It will present the
+ * collected panic logs in a full-screen `DIV` in the browser.
+ * @see {@link initBrowserPanicHook}
  * @category General
  */
-export function initConsolePanicHook() {
-    wasm.initConsolePanicHook();
+export function presentPanicHookLogs() {
+    wasm.presentPanicHookLogs();
 }
 
 /**
@@ -1532,7 +1597,7 @@ function __wbg_get_imports() {
             wasm.__wbindgen_free(deferred0_0, deferred0_1, 1);
         }
     };
-    imports.wbg.__wbg_getRandomValues_a8ddca022803a145 = function() { return handleError(function (arg0, arg1) {
+    imports.wbg.__wbg_getRandomValues_808764dca5874a11 = function() { return handleError(function (arg0, arg1) {
         globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
     }, arguments) };
     imports.wbg.__wbg_get_67b2ba62fc30de12 = function() { return handleError(function (arg0, arg1) {

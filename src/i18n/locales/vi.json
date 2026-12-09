@@ -74,7 +74,8 @@
     "showEverything": "Hiện tất cả",
     "waitsForConnection": "Lịch sử sẽ hiện ở đây khi ví kết nối lại.",
     "arrivingRowBehind": "Đang đến · {{amount}} ZKAS. Sẽ hiện ở đây khi ví bắt kịp",
-    "returned": "không thành công · coin đã trả lại"
+    "returned": "không thành công · coin đã trả lại",
+    "receivedAt": "Đã nhận · {{name}}"
   },
   "send": {
     "scanAria": "Quét mã QR",
@@ -212,7 +213,8 @@
     "settling": "{{amount}} ZKAS vẫn đang được xử lý và chưa thể gửi.",
     "settlingEta": "{{amount}} ZKAS vẫn đang được xử lý · có thể gửi sau {{eta}}",
     "maturingHintEta": "Hiện chỉ có thể gửi {{spendable}} ZKAS. {{maturing}} ZKAS vẫn đang được xử lý và có thể gửi sau {{eta}}.",
-    "clipboardNoAddressTitle": "Bộ nhớ tạm không có địa chỉ ZKAS"
+    "clipboardNoAddressTitle": "Bộ nhớ tạm không có địa chỉ ZKAS",
+    "ownAddress": "Đây là một trong các địa chỉ của chính bạn. Gửi đến đây chỉ tốn phí."
   },
   "sign": {
     "title": "Ký tin nhắn",
@@ -745,7 +747,36 @@
     "cannotSpendHere": "Thiết bị này không thể chi tiêu từ địa chỉ này. Mọi khoản gửi tới đây đều an toàn, nhưng để chuyển đi bạn sẽ cần cụm từ khôi phục của ví này trên thiết bị này.",
     "requestLink": "Yêu cầu số lượng",
     "selectCopy": "Chọn và sao chép",
-    "cannotSpendShort": "Thiết bị này không thể chi tiêu từ địa chỉ này."
+    "cannotSpendShort": "Thiết bị này không thể chi tiêu từ địa chỉ này.",
+    "labelPlaceholder": "Địa chỉ này dành cho ai? (tùy chọn)",
+    "newEachTime": "Mỗi lần một địa chỉ mới. Các địa chỉ trước vẫn dùng được.",
+    "yourAddresses": "Địa chỉ của bạn",
+    "newEachTimeSetting": "Dùng địa chỉ mới mỗi lần tôi mở Nhận",
+    "newEachTimeHelp": "Các địa chỉ trước vẫn tiếp tục dùng được. Hãy tắt tùy chọn này nếu sàn giao dịch chỉ gửi đến địa chỉ đã lưu từ trước: khi đó Nhận luôn hiển thị địa chỉ chính của bạn."
+  },
+  "receiveAddrs": {
+    "title": "Địa chỉ của bạn",
+    "search": "Tìm theo tên hoặc địa chỉ",
+    "filter_all": "Tất cả",
+    "filter_paid": "Đã nhận tiền",
+    "filter_shared": "Đã chia sẻ",
+    "filter_hidden": "Đã ẩn ({{count}})",
+    "main": "Địa chỉ chính",
+    "mainNote": "Cho việc đào và mọi thứ cần một địa chỉ cố định",
+    "unnamed": "Địa chỉ ngày {{date}}",
+    "notPaid": "Chưa nhận khoản nào",
+    "paid_one": "{{count}} khoản thanh toán · {{amount}} ZKAS",
+    "paid_other": "{{count}} khoản thanh toán · {{amount}} ZKAS",
+    "sharedOn": "Đã chia sẻ {{date}} · chưa nhận khoản nào",
+    "copiedOn": "Đã sao chép {{date}} · chưa nhận khoản nào",
+    "labelTitle": "Tên",
+    "hide": "Ẩn khỏi danh sách này",
+    "unhide": "Hiện lại trong danh sách",
+    "hideNote": "Địa chỉ đã ẩn vẫn nhận được thanh toán.",
+    "empty": "Mỗi lần bạn mở Nhận, địa chỉ mới sẽ được thêm vào đây.",
+    "noneHere": "Không có địa chỉ nào ở đây.",
+    "allWork": "Mọi địa chỉ ở đây đều nhận tiền vào ví này, mãi mãi.",
+    "restoredNote": "Sau khi khôi phục, các địa chỉ chưa từng nhận tiền sẽ không được liệt kê lại. Chúng vẫn dùng được."
   },
   "revealSeedCard": {
     "wrongPin": "Sai mã PIN.",

@@ -75,7 +75,8 @@
     "showEverything": "Onyesha yote",
     "waitsForConnection": "Historia itaonekana hapa pochi ikiunganishwa tena.",
     "arrivingRowBehind": "Zinawasili · {{amount}} ZKAS. Zitaonekana hapa pochi ikishafikia mtandao",
-    "returned": "hayakufanikiwa · sarafu zimerudi"
+    "returned": "hayakufanikiwa · sarafu zimerudi",
+    "receivedAt": "Imepokelewa · {{name}}"
   },
   "send": {
     "needSeed": "Kifaa hiki bado hakina ufunguo wa mkoba huu. Weka kifungu chako cha urejeshaji mara moja ili ufungue kutuma hapa.",
@@ -213,7 +214,8 @@
     "settling": "{{amount}} ZKAS bado zinakamilishwa na haziwezi kutumwa bado.",
     "settlingEta": "{{amount}} ZKAS bado zinakamilishwa · zinaweza kutumwa baada ya {{eta}}",
     "maturingHintEta": "Kwa sasa ni {{spendable}} ZKAS tu zinazoweza kutumwa. {{maturing}} ZKAS bado zinakamilishwa na zitaweza kutumwa baada ya {{eta}}.",
-    "clipboardNoAddressTitle": "Ubao wa kunakili hauna anwani ya ZKAS"
+    "clipboardNoAddressTitle": "Ubao wa kunakili hauna anwani ya ZKAS",
+    "ownAddress": "Hii ni mojawapo ya anwani zako. Kutuma hapa kunagharimu ada tu."
   },
   "sign": {
     "title": "Saini ujumbe",
@@ -746,7 +748,36 @@
     "cannotSpendHere": "Kifaa hiki haliwezi kutumia fedha kutoka anwani hii. Kila kinachotumwa hapa ni salama, lakini ili kukihamisha utahitaji maneno ya kurejesha ya pochi hii kwenye kifaa hiki.",
     "requestLink": "Omba kiasi",
     "selectCopy": "Chagua na unakili",
-    "cannotSpendShort": "Kifaa hiki hakiwezi kutumia fedha kutoka anwani hii."
+    "cannotSpendShort": "Kifaa hiki hakiwezi kutumia fedha kutoka anwani hii.",
+    "labelPlaceholder": "Anwani hii ni ya nani? (si lazima)",
+    "newEachTime": "Anwani mpya kila mara. Za awali bado zinafanya kazi.",
+    "yourAddresses": "Anwani zako",
+    "newEachTimeSetting": "Anwani mpya kila ninapofungua Pokea",
+    "newEachTimeHelp": "Anwani za awali zinaendelea kufanya kazi. Zima hii ikiwa soko la kubadilishana fedha linatuma tu kwa anwani iliyohifadhiwa mapema: hapo Pokea itaonyesha anwani yako kuu kila wakati."
+  },
+  "receiveAddrs": {
+    "title": "Anwani zako",
+    "search": "Tafuta kwa jina au anwani",
+    "filter_all": "Zote",
+    "filter_paid": "Zilizolipwa",
+    "filter_shared": "Zilizoshirikiwa",
+    "filter_hidden": "Zilizofichwa ({{count}})",
+    "main": "Anwani kuu",
+    "mainNote": "Kwa uchimbaji na chochote kinachohitaji anwani moja isiyobadilika",
+    "unnamed": "Anwani ya {{date}}",
+    "notPaid": "Bado haijalipwa",
+    "paid_one": "Malipo {{count}} · {{amount}} ZKAS",
+    "paid_other": "Malipo {{count}} · {{amount}} ZKAS",
+    "sharedOn": "Imeshirikiwa {{date}} · bado haijalipwa",
+    "copiedOn": "Imenakiliwa {{date}} · bado haijalipwa",
+    "labelTitle": "Jina",
+    "hide": "Ficha kwenye orodha hii",
+    "unhide": "Onyesha tena kwenye orodha",
+    "hideNote": "Anwani iliyofichwa bado inapokea malipo.",
+    "empty": "Kila unapofungua Pokea, anwani mpya huongezwa hapa.",
+    "noneHere": "Hakuna anwani hapa.",
+    "allWork": "Kila anwani hapa inalipa kwenye pochi hii, milele.",
+    "restoredNote": "Anwani ambazo hazijawahi kulipwa haziorodheshwi tena baada ya kurejesha. Bado zinafanya kazi."
   },
   "revealSeedCard": {
     "wrongPin": "PIN si sahihi.",

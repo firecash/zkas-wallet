@@ -77,7 +77,8 @@
     "showEverything": "Mostrar tudo",
     "waitsForConnection": "O histórico aparece aqui quando a carteira se reconecta.",
     "arrivingRowBehind": "Chegando · {{amount}} ZKAS. Aparece aqui quando a carteira se atualizar",
-    "returned": "não concluído · moedas devolvidas"
+    "returned": "não concluído · moedas devolvidas",
+    "receivedAt": "Recebido · {{name}}"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -215,7 +216,8 @@
     "settling": "{{amount}} ZKAS ainda está sendo liquidado e ainda não pode ser enviado.",
     "settlingEta": "{{amount}} ZKAS ainda está sendo liquidado · enviável em {{eta}}",
     "maturingHintEta": "Agora só é possível enviar {{spendable}} ZKAS. {{maturing}} ZKAS ainda está sendo liquidado e poderá ser enviado em {{eta}}.",
-    "clipboardNoAddressTitle": "A área de transferência não contém um endereço ZKAS"
+    "clipboardNoAddressTitle": "A área de transferência não contém um endereço ZKAS",
+    "ownAddress": "Este é um dos seus próprios endereços. Enviar para cá custa só a taxa."
   },
   "sign": {
     "title": "Assinar mensagem",
@@ -751,7 +753,37 @@
     "cannotSpendHere": "Este dispositivo não pode gastar deste endereço. Tudo que for enviado para cá está seguro, mas para movê-lo você precisará da frase de recuperação desta carteira neste dispositivo.",
     "requestLink": "Solicitar valor",
     "selectCopy": "Selecionar e copiar",
-    "cannotSpendShort": "Este dispositivo não pode gastar deste endereço."
+    "cannotSpendShort": "Este dispositivo não pode gastar deste endereço.",
+    "labelPlaceholder": "Para quem é este endereço? (opcional)",
+    "newEachTime": "Um endereço novo a cada vez. Os anteriores continuam funcionando.",
+    "yourAddresses": "Seus endereços",
+    "newEachTimeSetting": "Um endereço novo sempre que eu abrir Receber",
+    "newEachTimeHelp": "Os endereços anteriores continuam funcionando. Desative se uma corretora só envia para um endereço cadastrado antes: aí Receber sempre mostra seu endereço principal."
+  },
+  "receiveAddrs": {
+    "title": "Seus endereços",
+    "search": "Buscar por nome ou endereço",
+    "filter_all": "Todos",
+    "filter_paid": "Pagos",
+    "filter_shared": "Compartilhados",
+    "filter_hidden": "Ocultos ({{count}})",
+    "main": "Endereço principal",
+    "mainNote": "Para mineração e tudo que precisa de um endereço fixo",
+    "unnamed": "Endereço de {{date}}",
+    "notPaid": "Nenhum pagamento ainda",
+    "paid_one": "{{count}} pagamento · {{amount}} ZKAS",
+    "paid_many": "{{count}} pagamentos · {{amount}} ZKAS",
+    "paid_other": "{{count}} pagamentos · {{amount}} ZKAS",
+    "sharedOn": "Compartilhado em {{date}} · nenhum pagamento ainda",
+    "copiedOn": "Copiado em {{date}} · nenhum pagamento ainda",
+    "labelTitle": "Nome",
+    "hide": "Ocultar desta lista",
+    "unhide": "Mostrar na lista de novo",
+    "hideNote": "Um endereço oculto continua recebendo pagamentos.",
+    "empty": "Cada vez que você abre Receber, o endereço novo é adicionado aqui.",
+    "noneHere": "Nenhum endereço aqui.",
+    "allWork": "Todo endereço aqui paga para esta carteira, para sempre.",
+    "restoredNote": "Endereços que nunca receberam pagamento não voltam a aparecer depois de uma restauração. Eles continuam funcionando."
   },
   "revealSeedCard": {
     "wrongPin": "PIN incorreto.",

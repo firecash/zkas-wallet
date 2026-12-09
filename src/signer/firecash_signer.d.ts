@@ -1,39 +1,68 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * The wallet's full viewing key (`ak ‖ nk ‖ rivk`, 96 bytes) as hex, derived from
- * the seed on-device. Send this to the daemon's non-custodial `/prepare` endpoint so
- * it can scan watch-only and build the payment proof. Grants viewing, not spend.
+ * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
+ * screen the user approves a vote on. The id is computed here from the bytes, so what the user
+ * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
+ * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
+ * min_weight_sompi, mainnet}`.
  */
-export function fvk_hex(seed_hex: string): string;
+export function poll_info(poll_hex: string): string;
 /**
- * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
- * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
- * reveal with it is published after the close. A poll voted from a roll's pool is signed with
- * the wallet's vote key for that roll, which this function derives itself (open or sealed).
+ * The pool notes a registration of `value_sompi` (decimal string) is split into when the wallet
+ * hides its amount: standard sizes (1, 2 or 5 times a power of ten) first, the remainder last.
+ * JSON array of decimal strings, at most `max_notes` (1 to 4).
  */
-export function sign_sealed_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, salt_hex: string, bundle_hex: string, alphas_json: string): string;
+export function registration_parts(value_sompi: string, max_notes: number): string;
 /**
- * **The anti-blind-signing entry point** for the non-custodial send.
- *
- * Given the server's `prepare` response, this VERIFIES on the device — using only the
- * wallet's own viewing key — that the unsigned `bundle_hex` really pays `to` the amount
- * `amount_sompi`, with any other output being change back to this wallet, and that the
- * fee the bundle actually pays (its public value balance — **never** a number the
- * server reported) is positive and at most `max_fee_sompi`. Without that ceiling a
- * malicious daemon could burn the wallet's entire change as "fee" — collectable by a
- * miner, plausibly the daemon's own pool — while every commitment check still passed.
- * Only if all of that holds does it recompute the sighash **from the verified bundle
- * itself** (never trusting a server-supplied hash or network domain) and return
- * the RedPallas spend-auth signatures.
- *
- * `disclosure_json` is the `disclosure` array from `prepare`, `alphas_json` its
- * `spend_auth` array (`[{index, alpha}]`). A malicious server cannot get a signature
- * for anything but the payment the user asked for: any lie fails a note or value
- * commitment here, and a bundle that dodges the checks won't match the sighash this
- * function signs. Returns `[{index, sig}]` JSON on success, or throws with the reason.
+ * The `zkas:` address of one account of a recovery phrase, without going through
+ * the raw key — so a caller can preview or discover accounts cheaply.
  */
-export function verify_and_sign_payment(seed_hex: string, network: string, to_address: string, amount_sompi: bigint, max_fee_sompi: bigint, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
+export function account_address(mnemonic: string, network: string, account: number): string;
+/**
+ * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
+ * vote key behind it is derived from the seed on this device and never leaves it.
+ */
+export function vote_address(seed_hex: string, roll_hex: string): string;
+/**
+ * Derive the spending key of ONE ACCOUNT from a recovery phrase, as 64-hex.
+ *
+ * This is what makes one phrase back up many wallets. ZIP-32 gives every account
+ * index its own independent key under `m/32'/coin'/account'`, so account 0, 1, 2…
+ * are unlinkable on-chain yet all restore from the same twelve words. The result
+ * is a plain 32-byte secret, so every existing path — address, viewing key,
+ * signing, spending — consumes it unchanged.
+ *
+ * Account 0 is the wallet the phrase creates by default; `add account` simply
+ * asks for the next index, and needs no new backup.
+ */
+export function account_seed_hex(mnemonic: string, account: number): string;
+/**
+ * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
+ *
+ * Twelve words is not a shortcut: an Orchard key lives on the Pallas curve, whose
+ * ~128-bit security caps what any seed can buy. A longer phrase would be more to
+ * write down for no additional strength — and a phrase people actually finish
+ * writing down is the one that saves their funds.
+ */
+export function new_wallet_mnemonic(network: string): MnemonicWallet;
+/**
+ * True if `secret` is a well-formed recovery phrase (right words, right checksum).
+ * Lets the UI validate what was typed before trying to open a wallet with it.
+ */
+export function is_valid_mnemonic(secret: string): boolean;
+/**
+ * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
+ * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
+ * this device can be made again from the seed.
+ */
+export function ballot_salt(seed_hex: string, poll_hex: string, positions_json: string): string;
+/**
+ * Verify that `signature_hex` (`fvk ‖ sig`) proves control of `address` over
+ * `message`. Returns `true` iff valid. The network is taken from the address
+ * prefix, matching how the signature was produced.
+ */
+export function verify(address: string, message: string, signature_hex: string): boolean;
 /**
  * Device half of a **coin-holder vote**. Given the poll the user approved (`poll_hex`, the
  * definition the app displayed through [`poll_info`]) and the chosen option's index, signs the
@@ -58,36 +87,6 @@ export function sign_ballot(seed_hex: string, network: string, poll_hex: string,
  */
 export function new_wallet(network: string): Wallet;
 /**
- * The salt that seals this wallet's ballot in a sealed poll, derived from the seed, the poll and
- * the ballot's coins (`positions_json`): the same inputs give the same salt, so a reveal lost on
- * this device can be made again from the seed.
- */
-export function ballot_salt(seed_hex: string, poll_hex: string, positions_json: string): string;
-/**
- * Derive the `zkas:` address for an existing seed on a network.
- */
-export function address_from_seed(seed_hex: string, network: string): string;
-/**
- * Device half of a voter-roll registration prepared by a wallet service: check the unsigned
- * registration `bundle_hex` against the roll `roll_hex` and the service's `disclosure_json`,
- * and sign it. The registration spends this wallet's coins under the roll's own domain (no
- * chain takes it as a payment, so it moves nothing); the device refuses unless the whole value
- * goes into pool notes of exactly the sizes in `parts_json` (decimal strings, sompi: what this
- * device asked for) at the vote key it derives itself for this roll, and that key can read
- * each. Returns `{"weight_sompi": "...", "sigs": [{index, sig}]}`.
- */
-export function sign_registration(seed_hex: string, network: string, roll_hex: string, parts_json: string, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
-/**
- * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
- */
-export function roll_info(roll_hex: string): string;
-/**
- * The hash a poll carries of its proposal text (`Poll::text_hash`), computed **on the device**
- * from the bytes a service handed over (hex), so the screen shows a proposal only if it is the
- * text the poll was defined with.
- */
-export function poll_text_hash(text_hex: string): string;
-/**
  * Make a poll definition **on the device** from what its maker typed and the snapshot facts a
  * vote service offered (`GET /snapshot`). Returns the poll's bytes (hex), valid by the poll's
  * own rules; the caller shows [`poll_info`] of them before anything is announced.
@@ -102,37 +101,24 @@ export function poll_text_hash(text_hex: string): string;
  */
 export function make_poll(network: string, spec_json: string): string;
 /**
- * Decode a poll definition (`kaspa_shielded_core::vote::Poll`, hex) **on the device**, for the
- * screen the user approves a vote on. The id is computed here from the bytes, so what the user
- * sees and what [`sign_ballot`] signs for are the same poll. Returns JSON:
- * `{id, title, choices, text_hash, snapshot_block, snapshot_daa, open_daa, close_daa,
- * min_weight_sompi, mainnet}`.
+ * [`sign_ballot`] for a sealed poll: the signatures cover the choice and `salt_hex` (from
+ * [`ballot_salt`]); neither is in the posted ballot. Keep the salt: the ballot counts only once a
+ * reveal with it is published after the close. A poll voted from a roll's pool is signed with
+ * the wallet's vote key for that roll, which this function derives itself (open or sealed).
  */
-export function poll_info(poll_hex: string): string;
+export function sign_sealed_ballot(seed_hex: string, network: string, poll_hex: string, choice: number, salt_hex: string, bundle_hex: string, alphas_json: string): string;
 /**
- * The `zkas:` address of one account of a recovery phrase, without going through
- * the raw key — so a caller can preview or discover accounts cheaply.
+ * The wallet's address at `index` (a whole number below 2^64, as decimal text), from its full
+ * viewing key (`fvk_hex`, what [`fvk_hex`] returns). Every such address pays the same wallet and
+ * is found by its one scan, the light filter and coinbase recognition included (they cover every
+ * index below 2^64). Receive hands out a random index below 2^63 each time it opens. Index 0 is
+ * the wallet's main address. A viewing key is enough, so a view-only wallet derives them too.
  */
-export function account_address(mnemonic: string, network: string, account: number): string;
+export function address_at(fvk_hex: string, network: string, index: string): string;
 /**
- * Generate a new wallet as a **12-word recovery phrase** (128 bits of entropy).
- *
- * Twelve words is not a shortcut: an Orchard key lives on the Pallas curve, whose
- * ~128-bit security caps what any seed can buy. A longer phrase would be more to
- * write down for no additional strength — and a phrase people actually finish
- * writing down is the one that saves their funds.
+ * Decode a voter roll ([`kaspa_shielded_core::vote_roll::Roll`]) for display.
  */
-export function new_wallet_mnemonic(network: string): MnemonicWallet;
-/**
- * This wallet's vote address on a roll (raw hex): what another holder pays a delegation to. The
- * vote key behind it is derived from the seed on this device and never leaves it.
- */
-export function vote_address(seed_hex: string, roll_hex: string): string;
-/**
- * True if `secret` is a well-formed recovery phrase (right words, right checksum).
- * Lets the UI validate what was typed before trying to open a wallet with it.
- */
-export function is_valid_mnemonic(secret: string): boolean;
+export function roll_info(roll_hex: string): string;
 /**
  * Device half of a **non-custodial payment**. Given the wallet seed and, from the
  * server's `prepare` response, a spend's `alpha` randomizer and the payment `sighash`,
@@ -141,24 +127,25 @@ export function is_valid_mnemonic(secret: string): boolean;
  */
 export function sign_spend_auth(seed_hex: string, alpha_hex: string, sighash_hex: string): string;
 /**
- * The pool notes a registration of `value_sompi` (decimal string) is split into when the wallet
- * hides its amount: standard sizes (1, 2 or 5 times a power of ten) first, the remainder last.
- * JSON array of decimal strings, at most `max_notes` (1 to 4).
+ * The wallet's full viewing key (`ak ‖ nk ‖ rivk`, 96 bytes) as hex, derived from
+ * the seed on-device. Send this to the daemon's non-custodial `/prepare` endpoint so
+ * it can scan watch-only and build the payment proof. Grants viewing, not spend.
  */
-export function registration_parts(value_sompi: string, max_notes: number): string;
+export function fvk_hex(seed_hex: string): string;
 /**
- * Derive the spending key of ONE ACCOUNT from a recovery phrase, as 64-hex.
- *
- * This is what makes one phrase back up many wallets. ZIP-32 gives every account
- * index its own independent key under `m/32'/coin'/account'`, so account 0, 1, 2…
- * are unlinkable on-chain yet all restore from the same twelve words. The result
- * is a plain 32-byte secret, so every existing path — address, viewing key,
- * signing, spending — consumes it unchanged.
- *
- * Account 0 is the wallet the phrase creates by default; `add account` simply
- * asks for the next index, and needs no new backup.
+ * Device half of a voter-roll registration prepared by a wallet service: check the unsigned
+ * registration `bundle_hex` against the roll `roll_hex` and the service's `disclosure_json`,
+ * and sign it. The registration spends this wallet's coins under the roll's own domain (no
+ * chain takes it as a payment, so it moves nothing); the device refuses unless the whole value
+ * goes into pool notes of exactly the sizes in `parts_json` (decimal strings, sompi: what this
+ * device asked for) at the vote key it derives itself for this roll, and that key can read
+ * each. Returns `{"weight_sompi": "...", "sigs": [{index, sig}]}`.
  */
-export function account_seed_hex(mnemonic: string, account: number): string;
+export function sign_registration(seed_hex: string, network: string, roll_hex: string, parts_json: string, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
+/**
+ * Derive the `zkas:` address for an existing seed on a network.
+ */
+export function address_from_seed(seed_hex: string, network: string): string;
 /**
  * Sign `message`, proving control of the seed's address on `network`. The
  * returned `signature_hex` is `fvk ‖ sig`, interoperable with `shielded-pay` and
@@ -166,11 +153,39 @@ export function account_seed_hex(mnemonic: string, account: number): string;
  */
 export function sign(seed_hex: string, network: string, message: string): Signature;
 /**
- * Verify that `signature_hex` (`fvk ‖ sig`) proves control of `address` over
- * `message`. Returns `true` iff valid. The network is taken from the address
- * prefix, matching how the signature was produced.
+ * The hash a poll carries of its proposal text (`Poll::text_hash`), computed **on the device**
+ * from the bytes a service handed over (hex), so the screen shows a proposal only if it is the
+ * text the poll was defined with.
  */
-export function verify(address: string, message: string, signature_hex: string): boolean;
+export function poll_text_hash(text_hex: string): string;
+/**
+ * **The anti-blind-signing entry point** for the non-custodial send.
+ *
+ * Given the server's `prepare` response, this VERIFIES on the device — using only the
+ * wallet's own viewing key — that the unsigned `bundle_hex` really pays `to` the amount
+ * `amount_sompi`, with any other output being change back to this wallet, and that the
+ * fee the bundle actually pays (its public value balance — **never** a number the
+ * server reported) is positive and at most `max_fee_sompi`. Without that ceiling a
+ * malicious daemon could burn the wallet's entire change as "fee" — collectable by a
+ * miner, plausibly the daemon's own pool — while every commitment check still passed.
+ * Only if all of that holds does it recompute the sighash **from the verified bundle
+ * itself** (never trusting a server-supplied hash or network domain) and return
+ * the RedPallas spend-auth signatures.
+ *
+ * `disclosure_json` is the `disclosure` array from `prepare`, `alphas_json` its
+ * `spend_auth` array (`[{index, alpha}]`). A malicious server cannot get a signature
+ * for anything but the payment the user asked for: any lie fails a note or value
+ * commitment here, and a bundle that dodges the checks won't match the sighash this
+ * function signs. Returns `[{index, sig}]` JSON on success, or throws with the reason.
+ */
+export function verify_and_sign_payment(seed_hex: string, network: string, to_address: string, amount_sompi: bigint, max_fee_sompi: bigint, bundle_hex: string, disclosure_json: string, alphas_json: string): string;
+/**
+ * The index at which this viewing key derives `address`, as decimal text (0 = the main address),
+ * or `None` when the address is not this wallet's: another wallet's, another network's, or not a
+ * shielded address at all. The diversifier decrypts to its index under the key and the address
+ * is derived again to confirm, so no list of issued addresses is needed.
+ */
+export function address_index(fvk_hex: string, network: string, address: string): string | undefined;
 /**
  * r" Deferred promise - an object that has `resolve()` and `reject()`
  * r" functions that can be called outside of the promise body.
@@ -181,15 +196,13 @@ export function verify(address: string, message: string, signature_hex: string):
  */
 export function defer(): Promise<any>;
 /**
- * Present panic logs to the user in the browser.
+ * Initialize Rust panic handler in console mode.
  *
- * This function should be called after a panic has occurred and the
- * browser-based panic hook has been activated. It will present the
- * collected panic logs in a full-screen `DIV` in the browser.
- * @see {@link initBrowserPanicHook}
+ * This will output additional debug information during a panic to the console.
+ * This function should be called right after loading WASM libraries.
  * @category General
  */
-export function presentPanicHookLogs(): void;
+export function initConsolePanicHook(): void;
 /**
  * Initialize Rust panic handler in browser mode.
  *
@@ -203,13 +216,15 @@ export function presentPanicHookLogs(): void;
  */
 export function initBrowserPanicHook(): void;
 /**
- * Initialize Rust panic handler in console mode.
+ * Present panic logs to the user in the browser.
  *
- * This will output additional debug information during a panic to the console.
- * This function should be called right after loading WASM libraries.
+ * This function should be called after a panic has occurred and the
+ * browser-based panic hook has been activated. It will present the
+ * collected panic logs in a full-screen `DIV` in the browser.
+ * @see {@link initBrowserPanicHook}
  * @category General
  */
-export function initConsolePanicHook(): void;
+export function presentPanicHookLogs(): void;
 /**
  * Configuration for the WASM32 bindings runtime interface.
  * @see {@link IWASM32BindingsConfig}
@@ -395,7 +410,9 @@ export interface InitOutput {
   readonly __wbg_wallet_free: (a: number, b: number) => void;
   readonly account_address: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
   readonly account_seed_hex: (a: number, b: number, c: number) => [number, number, number, number];
+  readonly address_at: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
   readonly address_from_seed: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+  readonly address_index: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
   readonly ballot_salt: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
   readonly fvk_hex: (a: number, b: number) => [number, number, number, number];
   readonly is_valid_mnemonic: (a: number, b: number) => number;

@@ -74,7 +74,8 @@
     "showEverything": "Tampilkan semua",
     "waitsForConnection": "Riwayat tampil di sini saat dompet terhubung kembali.",
     "arrivingRowBehind": "Masuk · {{amount}} ZKAS. Muncul di sini setelah dompet selesai menyusul",
-    "returned": "tidak berhasil · koin kembali"
+    "returned": "tidak berhasil · koin kembali",
+    "receivedAt": "Diterima · {{name}}"
   },
   "send": {
     "needSeed": "Perangkat ini belum memiliki kunci dompet. Masukkan frasa pemulihan sekali untuk mengirim.",
@@ -212,7 +213,8 @@
     "settling": "{{amount}} ZKAS masih diselesaikan dan belum bisa dikirim.",
     "settlingEta": "{{amount}} ZKAS masih diselesaikan · bisa dikirim dalam {{eta}}",
     "maturingHintEta": "Saat ini hanya {{spendable}} ZKAS yang bisa dikirim. {{maturing}} ZKAS masih diselesaikan dan bisa dikirim dalam {{eta}}.",
-    "clipboardNoAddressTitle": "Papan klip tidak berisi alamat ZKAS"
+    "clipboardNoAddressTitle": "Papan klip tidak berisi alamat ZKAS",
+    "ownAddress": "Ini salah satu alamat Anda sendiri. Mengirim ke sini hanya memakan biaya."
   },
   "sign": {
     "title": "Tanda tangani pesan",
@@ -745,7 +747,36 @@
     "cannotSpendHere": "Perangkat ini tidak bisa membelanjakan dari alamat ini. Apa pun yang dikirim ke sini tetap aman, tetapi untuk memindahkannya kamu perlu frasa pemulihan dompet ini di perangkat ini.",
     "requestLink": "Minta jumlah",
     "selectCopy": "Pilih dan salin",
-    "cannotSpendShort": "Perangkat ini tidak bisa membelanjakan dari alamat ini."
+    "cannotSpendShort": "Perangkat ini tidak bisa membelanjakan dari alamat ini.",
+    "labelPlaceholder": "Untuk siapa alamat ini? (opsional)",
+    "newEachTime": "Alamat baru setiap kali. Alamat lama tetap berfungsi.",
+    "yourAddresses": "Alamat Anda",
+    "newEachTimeSetting": "Alamat baru setiap kali saya membuka Terima",
+    "newEachTimeHelp": "Alamat lama tetap berfungsi. Matikan ini jika bursa hanya mengirim ke alamat yang sudah disimpan sebelumnya: Terima lalu selalu menampilkan alamat utama Anda."
+  },
+  "receiveAddrs": {
+    "title": "Alamat Anda",
+    "search": "Cari nama atau alamat",
+    "filter_all": "Semua",
+    "filter_paid": "Sudah dibayar",
+    "filter_shared": "Dibagikan",
+    "filter_hidden": "Disembunyikan ({{count}})",
+    "main": "Alamat utama",
+    "mainNote": "Untuk menambang dan apa pun yang butuh satu alamat tetap",
+    "unnamed": "Alamat dari {{date}}",
+    "notPaid": "Belum ada pembayaran",
+    "paid_one": "{{count}} pembayaran · {{amount}} ZKAS",
+    "paid_other": "{{count}} pembayaran · {{amount}} ZKAS",
+    "sharedOn": "Dibagikan {{date}} · belum ada pembayaran",
+    "copiedOn": "Disalin {{date}} · belum ada pembayaran",
+    "labelTitle": "Nama",
+    "hide": "Sembunyikan dari daftar ini",
+    "unhide": "Tampilkan lagi di daftar",
+    "hideNote": "Alamat yang disembunyikan tetap menerima pembayaran.",
+    "empty": "Setiap kali Anda membuka Terima, alamat baru ditambahkan di sini.",
+    "noneHere": "Tidak ada alamat di sini.",
+    "allWork": "Setiap alamat di sini membayar ke dompet ini, selamanya.",
+    "restoredNote": "Alamat yang belum pernah menerima pembayaran tidak ditampilkan lagi setelah pemulihan. Alamat itu tetap berfungsi."
   },
   "revealSeedCard": {
     "wrongPin": "PIN salah.",

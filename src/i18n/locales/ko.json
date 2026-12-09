@@ -74,7 +74,8 @@
     "showEverything": "모두 보기",
     "waitsForConnection": "지갑이 다시 연결되면 거래 내역이 여기에 표시됩니다.",
     "arrivingRowBehind": "입금 중 · {{amount}} ZKAS. 지갑이 따라잡으면 여기에 표시",
-    "returned": "완료되지 않음 · 코인 반환됨"
+    "returned": "완료되지 않음 · 코인 반환됨",
+    "receivedAt": "받음 · {{name}}"
   },
   "send": {
     "scanAria": "QR 스캔",
@@ -212,7 +213,8 @@
     "settling": "{{amount}} ZKAS는 아직 정산 중이라 아직 보낼 수 없습니다.",
     "settlingEta": "{{amount}} ZKAS 정산 중 · {{eta}} 후 송금 가능",
     "maturingHintEta": "지금은 {{spendable}} ZKAS만 보낼 수 있습니다. {{maturing}} ZKAS는 아직 정산 중이며 {{eta}} 후에 보낼 수 있습니다.",
-    "clipboardNoAddressTitle": "클립보드에 ZKAS 주소가 없습니다"
+    "clipboardNoAddressTitle": "클립보드에 ZKAS 주소가 없습니다",
+    "ownAddress": "내 주소 중 하나입니다. 여기로 보내면 수수료만 나갑니다."
   },
   "sign": {
     "title": "메시지 서명",
@@ -745,7 +747,36 @@
     "cannotSpendHere": "이 기기에서는 이 주소에서 송금할 수 없습니다. 여기로 보낸 자금은 안전하지만, 옮기려면 이 기기에 이 지갑의 복구 구문이 있어야 합니다.",
     "requestLink": "금액 요청",
     "selectCopy": "선택 후 복사",
-    "cannotSpendShort": "이 기기에서는 이 주소의 자금을 사용할 수 없습니다."
+    "cannotSpendShort": "이 기기에서는 이 주소의 자금을 사용할 수 없습니다.",
+    "labelPlaceholder": "누구에게 줄 주소인가요? (선택 사항)",
+    "newEachTime": "매번 새 주소가 표시됩니다. 이전 주소도 계속 사용할 수 있습니다.",
+    "yourAddresses": "내 주소",
+    "newEachTimeSetting": "받기를 열 때마다 새 주소 사용",
+    "newEachTimeHelp": "이전 주소는 계속 사용할 수 있습니다. 거래소가 미리 등록한 주소로만 보내는 경우 이 설정을 끄세요. 그러면 받기에 항상 기본 주소가 표시됩니다."
+  },
+  "receiveAddrs": {
+    "title": "내 주소",
+    "search": "이름 또는 주소로 검색",
+    "filter_all": "전체",
+    "filter_paid": "입금됨",
+    "filter_shared": "공유함",
+    "filter_hidden": "숨김 ({{count}})",
+    "main": "기본 주소",
+    "mainNote": "채굴처럼 고정 주소가 필요한 모든 용도에",
+    "unnamed": "{{date}}의 주소",
+    "notPaid": "아직 입금 없음",
+    "paid_one": "입금 {{count}}건 · {{amount}} ZKAS",
+    "paid_other": "입금 {{count}}건 · {{amount}} ZKAS",
+    "sharedOn": "{{date}} 공유 · 아직 입금 없음",
+    "copiedOn": "{{date}} 복사 · 아직 입금 없음",
+    "labelTitle": "이름",
+    "hide": "이 목록에서 숨기기",
+    "unhide": "목록에 다시 표시",
+    "hideNote": "숨긴 주소도 계속 입금을 받습니다.",
+    "empty": "받기를 열 때마다 새 주소가 여기에 추가됩니다.",
+    "noneHere": "여기에는 주소가 없습니다.",
+    "allWork": "여기 있는 모든 주소는 영구히 이 지갑으로 입금됩니다.",
+    "restoredNote": "복원 후에는 한 번도 입금되지 않은 주소가 다시 표시되지 않습니다. 그래도 계속 사용할 수 있습니다."
   },
   "revealSeedCard": {
     "wrongPin": "잘못된 PIN입니다.",

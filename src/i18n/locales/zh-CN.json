@@ -135,7 +135,8 @@
     "settling": "{{amount}} ZKAS 仍在结算中，暂时无法发送。",
     "settlingEta": "{{amount}} ZKAS 仍在结算中 · {{eta}}后可发送",
     "maturingHintEta": "目前只能发送 {{spendable}} ZKAS。{{maturing}} ZKAS 仍在结算中，{{eta}}后可发送。",
-    "clipboardNoAddressTitle": "剪贴板中没有 ZKAS 地址"
+    "clipboardNoAddressTitle": "剪贴板中没有 ZKAS 地址",
+    "ownAddress": "这是你自己的地址之一。发送到这里只会花费手续费。"
   },
   "sign": {
     "title": "签名消息",
@@ -223,7 +224,8 @@
     "showEverything": "显示全部",
     "waitsForConnection": "钱包重新连接后，历史记录将显示在这里。",
     "arrivingRowBehind": "到账中 · {{amount}} ZKAS。钱包追上进度后显示在此",
-    "returned": "未成功 · 币已退回"
+    "returned": "未成功 · 币已退回",
+    "receivedAt": "已接收 · {{name}}"
   },
   "vaultSetting": {
     "title": "安全与备份",
@@ -673,7 +675,36 @@
     "cannotSpendHere": "此设备无法从该地址花费。发到这里的资金是安全的，但要转出，需要在本设备上拥有此钱包的助记词。",
     "requestLink": "请求金额",
     "selectCopy": "选中并复制",
-    "cannotSpendShort": "此设备无法从该地址支出。"
+    "cannotSpendShort": "此设备无法从该地址支出。",
+    "labelPlaceholder": "这个地址给谁用？（选填）",
+    "newEachTime": "每次都是新地址。之前的地址仍然可用。",
+    "yourAddresses": "你的地址",
+    "newEachTimeSetting": "每次打开“接收”时使用新地址",
+    "newEachTimeHelp": "之前的地址仍然可用。如果交易所只向预先保存的地址发送，请关闭此项：之后“接收”将始终显示你的主地址。"
+  },
+  "receiveAddrs": {
+    "title": "你的地址",
+    "search": "按名称或地址搜索",
+    "filter_all": "全部",
+    "filter_paid": "已收款",
+    "filter_shared": "已分享",
+    "filter_hidden": "已隐藏（{{count}}）",
+    "main": "主地址",
+    "mainNote": "用于挖矿以及任何需要固定地址的场景",
+    "unnamed": "{{date}} 的地址",
+    "notPaid": "尚未收款",
+    "paid_one": "{{count}} 笔收款 · {{amount}} ZKAS",
+    "paid_other": "{{count}} 笔收款 · {{amount}} ZKAS",
+    "sharedOn": "{{date}} 已分享 · 尚未收款",
+    "copiedOn": "{{date}} 已复制 · 尚未收款",
+    "labelTitle": "名称",
+    "hide": "从此列表隐藏",
+    "unhide": "重新显示在列表中",
+    "hideNote": "隐藏的地址仍然可以收款。",
+    "empty": "每次打开“接收”，新地址都会添加到这里。",
+    "noneHere": "这里没有地址。",
+    "allWork": "这里的每个地址都会永久收款到此钱包。",
+    "restoredNote": "恢复后，从未收过款的地址不会再列出。它们仍然可用。"
   },
   "revealSeedCard": {
     "wrongPin": "PIN 码错误。",

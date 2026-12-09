@@ -75,7 +75,8 @@
     "showEverything": "Alles tonen",
     "waitsForConnection": "De geschiedenis verschijnt hier zodra de wallet weer verbonden is.",
     "arrivingRowBehind": "Onderweg · {{amount}} ZKAS. Staat hier zodra de wallet is bijgewerkt",
-    "returned": "niet doorgegaan · munten terug"
+    "returned": "niet doorgegaan · munten terug",
+    "receivedAt": "Ontvangen · {{name}}"
   },
   "send": {
     "needSeed": "Dit apparaat heeft de sleutel van deze portemonnee nog niet. Voer je herstelzin eenmalig in om hier te kunnen verzenden.",
@@ -213,7 +214,8 @@
     "settling": "{{amount}} ZKAS wordt nog verwerkt en kan nog niet worden verstuurd.",
     "settlingEta": "{{amount}} ZKAS wordt nog verwerkt · verstuurbaar over {{eta}}",
     "maturingHintEta": "Nu kan alleen {{spendable}} ZKAS worden verstuurd. {{maturing}} ZKAS wordt nog verwerkt en is verstuurbaar over {{eta}}.",
-    "clipboardNoAddressTitle": "Het klembord bevat geen ZKAS-adres"
+    "clipboardNoAddressTitle": "Het klembord bevat geen ZKAS-adres",
+    "ownAddress": "Dit is een van je eigen adressen. Hierheen sturen kost alleen de netwerkkosten."
   },
   "sign": {
     "title": "Bericht ondertekenen",
@@ -746,7 +748,36 @@
     "cannotSpendHere": "Dit apparaat kan niet vanaf dit adres uitgeven. Alles wat hier naartoe wordt gestuurd is veilig, maar om het te verplaatsen heb je de herstelzin van deze wallet op dit apparaat nodig.",
     "requestLink": "Bedrag aanvragen",
     "selectCopy": "Selecteren en kopiëren",
-    "cannotSpendShort": "Dit apparaat kan niet uitgeven vanaf dit adres."
+    "cannotSpendShort": "Dit apparaat kan niet uitgeven vanaf dit adres.",
+    "labelPlaceholder": "Voor wie is dit adres? (optioneel)",
+    "newEachTime": "Elke keer een nieuw adres. Eerdere blijven werken.",
+    "yourAddresses": "Je adressen",
+    "newEachTimeSetting": "Elke keer een nieuw adres als ik Ontvangen open",
+    "newEachTimeHelp": "Eerdere adressen blijven werken. Zet dit uit als een beurs alleen naar een vooraf opgeslagen adres stuurt: Ontvangen toont dan altijd je hoofdadres."
+  },
+  "receiveAddrs": {
+    "title": "Je adressen",
+    "search": "Zoek op naam of adres",
+    "filter_all": "Alle",
+    "filter_paid": "Betaald",
+    "filter_shared": "Gedeeld",
+    "filter_hidden": "Verborgen ({{count}})",
+    "main": "Hoofdadres",
+    "mainNote": "Voor minen en alles wat één vast adres nodig heeft",
+    "unnamed": "Adres van {{date}}",
+    "notPaid": "Nog geen betaling",
+    "paid_one": "{{count}} betaling · {{amount}} ZKAS",
+    "paid_other": "{{count}} betalingen · {{amount}} ZKAS",
+    "sharedOn": "Gedeeld op {{date}} · nog geen betaling",
+    "copiedOn": "Gekopieerd op {{date}} · nog geen betaling",
+    "labelTitle": "Naam",
+    "hide": "Verbergen uit deze lijst",
+    "unhide": "Weer in de lijst tonen",
+    "hideNote": "Een verborgen adres ontvangt nog steeds betalingen.",
+    "empty": "Elke keer dat je Ontvangen opent, komt het nieuwe adres hier bij.",
+    "noneHere": "Geen adressen hier.",
+    "allWork": "Elk adres hier betaalt voorgoed in deze wallet.",
+    "restoredNote": "Adressen die nooit een betaling kregen, worden na een herstel niet opnieuw getoond. Ze werken nog steeds."
   },
   "revealSeedCard": {
     "wrongPin": "Verkeerde pincode.",

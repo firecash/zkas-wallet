@@ -184,7 +184,8 @@
     "showEverything": "すべて表示",
     "waitsForConnection": "ウォレットが再接続すると、ここに履歴が表示されます。",
     "arrivingRowBehind": "着金中 · {{amount}} ZKAS。ウォレットが追いつくとここに表示されます",
-    "returned": "完了せず · コインは返却済み"
+    "returned": "完了せず · コインは返却済み",
+    "receivedAt": "受信 · {{name}}"
   },
   "vaultSetting": {
     "title": "セキュリティとバックアップ",
@@ -582,7 +583,36 @@
     "cannotSpendHere": "この端末はこのアドレスから送金できません。ここに送られたものは安全ですが、動かすにはこの端末にこのウォレットのリカバリーフレーズが必要です。",
     "requestLink": "金額を指定",
     "selectCopy": "選択してコピー",
-    "cannotSpendShort": "この端末では、このアドレスから支払えません。"
+    "cannotSpendShort": "この端末では、このアドレスから支払えません。",
+    "labelPlaceholder": "誰に渡すアドレスですか？（任意）",
+    "newEachTime": "毎回新しいアドレスです。以前のアドレスも引き続き使えます。",
+    "yourAddresses": "あなたのアドレス",
+    "newEachTimeSetting": "「受信」を開くたびに新しいアドレスを使う",
+    "newEachTimeHelp": "以前のアドレスは引き続き使えます。取引所が事前登録したアドレスにしか送金しない場合はオフにしてください。その場合、「受信」には常にメインアドレスが表示されます。"
+  },
+  "receiveAddrs": {
+    "title": "あなたのアドレス",
+    "search": "名前またはアドレスで検索",
+    "filter_all": "すべて",
+    "filter_paid": "入金あり",
+    "filter_shared": "共有済み",
+    "filter_hidden": "非表示（{{count}}）",
+    "main": "メインアドレス",
+    "mainNote": "マイニングなど、固定アドレスが必要な用途に",
+    "unnamed": "{{date}}のアドレス",
+    "notPaid": "まだ入金なし",
+    "paid_one": "{{count}}件の入金 · {{amount}} ZKAS",
+    "paid_other": "{{count}}件の入金 · {{amount}} ZKAS",
+    "sharedOn": "{{date}}に共有 · まだ入金なし",
+    "copiedOn": "{{date}}にコピー · まだ入金なし",
+    "labelTitle": "名前",
+    "hide": "このリストから隠す",
+    "unhide": "リストに再表示",
+    "hideNote": "非表示のアドレスも入金を受け取ります。",
+    "empty": "「受信」を開くたびに、新しいアドレスがここに追加されます。",
+    "noneHere": "ここにアドレスはありません。",
+    "allWork": "ここにあるアドレスへの入金は、すべてずっとこのウォレットに届きます。",
+    "restoredNote": "復元後、一度も入金のなかったアドレスはリストに再表示されません。それらのアドレスも引き続き使えます。"
   },
   "revealSeedCard": {
     "wrongPin": "PINが間違っています。",
@@ -1945,7 +1975,8 @@
     "settling": "{{amount}} ZKAS はまだ確定処理中のため、まだ送金できません。",
     "settlingEta": "{{amount}} ZKAS は確定処理中 · {{eta}}後に送金可能",
     "maturingHintEta": "今送金できるのは {{spendable}} ZKAS だけです。{{maturing}} ZKAS は確定処理中で、{{eta}}後に送金できます。",
-    "clipboardNoAddressTitle": "クリップボードにZKASアドレスがありません"
+    "clipboardNoAddressTitle": "クリップボードにZKASアドレスがありません",
+    "ownAddress": "これはあなた自身のアドレスの1つです。ここに送金しても、かかるのは手数料だけです。"
   },
   "sign": {
     "title": "メッセージに署名",

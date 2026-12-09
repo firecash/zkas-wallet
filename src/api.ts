@@ -1514,6 +1514,10 @@ export interface ChainHistoryRow {
   feeSompi: number;
   recipient?: string | null; // sent rows only, and only when recoverable (OVK)
   memo?: string | null;
+  /// Per output: which address each part went to. On a received row, `index` names which of this
+  /// wallet's addresses was paid (decimal; "0" is the main address). Engines from rusty many-addrs
+  /// on; older ones send no index (walletd) or no list.
+  credits?: { recipient: string; index?: string | null; amountSompi: number; memo?: string | null }[];
   /// Set by the app (not the daemon) for a transaction that posted to the ballot box: what it
   /// did. Its memo (binary chunks) and box recipient are dropped; what it cost is the fee.
   voteAction?: import("./history").VoteAction;

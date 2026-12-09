@@ -135,7 +135,8 @@
     "settling": "{{amount}} ZKAS is still settling and cannot be sent yet.",
     "settlingEta": "{{amount}} ZKAS is still settling · sendable in {{eta}}",
     "maturingHintEta": "Only {{spendable}} ZKAS can be sent right now. {{maturing}} ZKAS is still settling and becomes sendable in {{eta}}.",
-    "clipboardNoAddressTitle": "The clipboard doesn't hold a ZKAS address"
+    "clipboardNoAddressTitle": "The clipboard doesn't hold a ZKAS address",
+    "ownAddress": "This is one of your own addresses. Sending here moves nothing but the fee."
   },
   "sign": {
     "title": "Sign message",
@@ -224,7 +225,8 @@
     "votesCount_other": "Voting · {{count}}",
     "showEverything": "Show everything",
     "waitsForConnection": "History shows here when the wallet reconnects.",
-    "returned": "did not go through · coins back"
+    "returned": "did not go through · coins back",
+    "receivedAt": "Received · {{name}}"
   },
   "vaultSetting": {
     "title": "Security & backup",

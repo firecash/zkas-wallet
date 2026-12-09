@@ -253,6 +253,35 @@
     "cannotSpendHere": "This device can't spend from this address. Anything sent here is safe, but you'll need this wallet's recovery phrase on this device to move it.",
     "requestLink": "Request an amount",
     "selectCopy": "Select and copy",
-    "cannotSpendShort": "This device cannot spend from this address."
+    "cannotSpendShort": "This device cannot spend from this address.",
+    "labelPlaceholder": "Who is this address for? (optional)",
+    "newEachTime": "A new address each time. Earlier ones still work.",
+    "yourAddresses": "Your addresses",
+    "newEachTimeSetting": "A new address each time I open Receive",
+    "newEachTimeHelp": "Earlier addresses keep working. Turn this off if an exchange only sends to an address saved in advance: Receive then always shows your main address."
+  },
+  "receiveAddrs": {
+    "title": "Your addresses",
+    "search": "Search by name or address",
+    "filter_all": "All",
+    "filter_paid": "Paid",
+    "filter_shared": "Shared",
+    "filter_hidden": "Hidden ({{count}})",
+    "main": "Main address",
+    "mainNote": "For mining and anything that needs one fixed address",
+    "unnamed": "Address from {{date}}",
+    "notPaid": "Not paid yet",
+    "paid_one": "{{count}} payment · {{amount}} ZKAS",
+    "paid_other": "{{count}} payments · {{amount}} ZKAS",
+    "sharedOn": "Shared {{date}} · not paid yet",
+    "copiedOn": "Copied {{date}} · not paid yet",
+    "labelTitle": "Name",
+    "hide": "Hide from this list",
+    "unhide": "Show in the list again",
+    "hideNote": "A hidden address still receives payments.",
+    "empty": "Each time you open Receive, the new address is added here.",
+    "noneHere": "No addresses here.",
+    "allWork": "Every address here pays into this wallet, for good.",
+    "restoredNote": "Addresses that were never paid are not listed again after a restore. They still work."
   }
 }

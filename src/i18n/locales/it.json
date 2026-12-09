@@ -77,7 +77,8 @@
     "showEverything": "Mostra tutto",
     "waitsForConnection": "La cronologia appare qui quando il portafoglio si riconnette.",
     "arrivingRowBehind": "In arrivo · {{amount}} ZKAS. Elencati qui quando il wallet si sarà aggiornato",
-    "returned": "non andato a buon fine · monete restituite"
+    "returned": "non andato a buon fine · monete restituite",
+    "receivedAt": "Ricevuto · {{name}}"
   },
   "send": {
     "needSeed": "Questo dispositivo non ha ancora la chiave del portafoglio. Inserisci la frase di recupero per abilitare l'invio.",
@@ -215,7 +216,8 @@
     "settling": "{{amount}} ZKAS sono ancora in assestamento e non si possono ancora inviare.",
     "settlingEta": "{{amount}} ZKAS ancora in assestamento · inviabili tra {{eta}}",
     "maturingHintEta": "Ora si possono inviare solo {{spendable}} ZKAS. {{maturing}} ZKAS sono ancora in assestamento e saranno inviabili tra {{eta}}.",
-    "clipboardNoAddressTitle": "Gli appunti non contengono un indirizzo ZKAS"
+    "clipboardNoAddressTitle": "Gli appunti non contengono un indirizzo ZKAS",
+    "ownAddress": "È uno dei tuoi indirizzi. Inviare qui costa solo la commissione."
   },
   "sign": {
     "title": "Firma messaggio",
@@ -751,7 +753,37 @@
     "cannotSpendHere": "Questo dispositivo non può spendere da questo indirizzo. Tutto ciò che viene inviato qui è al sicuro, ma per spostarlo ti servirà la frase di recupero di questo portafoglio su questo dispositivo.",
     "requestLink": "Richiedi importo",
     "selectCopy": "Seleziona e copia",
-    "cannotSpendShort": "Questo dispositivo non può spendere da questo indirizzo."
+    "cannotSpendShort": "Questo dispositivo non può spendere da questo indirizzo.",
+    "labelPlaceholder": "Per chi è questo indirizzo? (facoltativo)",
+    "newEachTime": "Un nuovo indirizzo ogni volta. Quelli precedenti funzionano ancora.",
+    "yourAddresses": "I tuoi indirizzi",
+    "newEachTimeSetting": "Un nuovo indirizzo ogni volta che apro Ricevi",
+    "newEachTimeHelp": "Gli indirizzi precedenti continuano a funzionare. Disattivalo se una piattaforma di scambio invia solo a un indirizzo salvato in anticipo: allora Ricevi mostrerà sempre il tuo indirizzo principale."
+  },
+  "receiveAddrs": {
+    "title": "I tuoi indirizzi",
+    "search": "Cerca per nome o indirizzo",
+    "filter_all": "Tutti",
+    "filter_paid": "Pagati",
+    "filter_shared": "Condivisi",
+    "filter_hidden": "Nascosti ({{count}})",
+    "main": "Indirizzo principale",
+    "mainNote": "Per minare e per tutto ciò che richiede un indirizzo fisso",
+    "unnamed": "Indirizzo del {{date}}",
+    "notPaid": "Ancora nessun pagamento",
+    "paid_one": "{{count}} pagamento · {{amount}} ZKAS",
+    "paid_many": "{{count}} pagamenti · {{amount}} ZKAS",
+    "paid_other": "{{count}} pagamenti · {{amount}} ZKAS",
+    "sharedOn": "Condiviso il {{date}} · ancora nessun pagamento",
+    "copiedOn": "Copiato il {{date}} · ancora nessun pagamento",
+    "labelTitle": "Nome",
+    "hide": "Nascondi da questo elenco",
+    "unhide": "Mostra di nuovo nell'elenco",
+    "hideNote": "Un indirizzo nascosto continua a ricevere pagamenti.",
+    "empty": "Ogni volta che apri Ricevi, il nuovo indirizzo viene aggiunto qui.",
+    "noneHere": "Nessun indirizzo qui.",
+    "allWork": "Ogni indirizzo di questo elenco versa in questo portafoglio, per sempre.",
+    "restoredNote": "Dopo un ripristino, gli indirizzi che non hanno mai ricevuto pagamenti non vengono più elencati. Funzionano comunque."
   },
   "revealSeedCard": {
     "wrongPin": "PIN errato.",

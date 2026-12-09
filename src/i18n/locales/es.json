@@ -77,7 +77,8 @@
     "showEverything": "Mostrar todo",
     "waitsForConnection": "El historial aparece aquí cuando la billetera se reconecta.",
     "arrivingRowBehind": "Entrante · {{amount}} ZKAS. Aparecerá aquí cuando la billetera se ponga al día",
-    "returned": "no se completó · monedas devueltas"
+    "returned": "no se completó · monedas devueltas",
+    "receivedAt": "Recibido · {{name}}"
   },
   "send": {
     "scanAria": "Escanear QR",
@@ -215,7 +216,8 @@
     "settling": "{{amount}} ZKAS aún se están asentando y todavía no se pueden enviar.",
     "settlingEta": "{{amount}} ZKAS aún se están asentando · enviables en {{eta}}",
     "maturingHintEta": "Ahora mismo solo se pueden enviar {{spendable}} ZKAS. {{maturing}} ZKAS aún se están asentando y se podrán enviar en {{eta}}.",
-    "clipboardNoAddressTitle": "El portapapeles no contiene una dirección ZKAS"
+    "clipboardNoAddressTitle": "El portapapeles no contiene una dirección ZKAS",
+    "ownAddress": "Es una de tus propias direcciones. Enviar aquí solo te cuesta la comisión."
   },
   "sign": {
     "title": "Firmar mensaje",
@@ -751,7 +753,37 @@
     "cannotSpendHere": "Este dispositivo no puede gastar desde esta dirección. Todo lo que se envíe aquí está seguro, pero para moverlo necesitarás la frase de recuperación de esta billetera en este dispositivo.",
     "requestLink": "Solicitar monto",
     "selectCopy": "Seleccionar y copiar",
-    "cannotSpendShort": "Este dispositivo no puede gastar desde esta dirección."
+    "cannotSpendShort": "Este dispositivo no puede gastar desde esta dirección.",
+    "labelPlaceholder": "¿Para quién es esta dirección? (opcional)",
+    "newEachTime": "Una dirección nueva cada vez. Las anteriores siguen funcionando.",
+    "yourAddresses": "Tus direcciones",
+    "newEachTimeSetting": "Una dirección nueva cada vez que abro Recibir",
+    "newEachTimeHelp": "Las direcciones anteriores siguen funcionando. Desactívalo si una plataforma de intercambio solo envía a una dirección guardada de antemano: entonces Recibir mostrará siempre tu dirección principal."
+  },
+  "receiveAddrs": {
+    "title": "Tus direcciones",
+    "search": "Buscar por nombre o dirección",
+    "filter_all": "Todas",
+    "filter_paid": "Con pagos",
+    "filter_shared": "Compartidas",
+    "filter_hidden": "Ocultas ({{count}})",
+    "main": "Dirección principal",
+    "mainNote": "Para minar y todo lo que necesite una dirección fija",
+    "unnamed": "Dirección del {{date}}",
+    "notPaid": "Sin pagos aún",
+    "paid_one": "{{count}} pago · {{amount}} ZKAS",
+    "paid_many": "{{count}} pagos · {{amount}} ZKAS",
+    "paid_other": "{{count}} pagos · {{amount}} ZKAS",
+    "sharedOn": "Compartida el {{date}} · sin pagos aún",
+    "copiedOn": "Copiada el {{date}} · sin pagos aún",
+    "labelTitle": "Nombre",
+    "hide": "Ocultar de esta lista",
+    "unhide": "Mostrar de nuevo en la lista",
+    "hideNote": "Una dirección oculta sigue recibiendo pagos.",
+    "empty": "Cada vez que abres Recibir, la dirección nueva se añade aquí.",
+    "noneHere": "No hay direcciones aquí.",
+    "allWork": "Cada dirección de esta lista paga a esta billetera para siempre.",
+    "restoredNote": "Las direcciones que nunca recibieron pagos no vuelven a aparecer tras una restauración. Siguen funcionando."
   },
   "revealSeedCard": {
     "wrongPin": "PIN incorrecto.",

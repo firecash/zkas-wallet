@@ -154,6 +154,21 @@ const ChatScreen = lazy(() => import("./Chat").then((m) => ({ default: m.ChatScr
 import { chatEnabled, followedRooms, lastSeen, myChatPubkey, seenDmWraps, setChatEnabled } from "./lib/chatprefs";
 import { runMode, runModeSwitching, switchRunMode, type Where } from "./runmode";
 import { MovingSheet, WhereItRuns, placeLabel } from "./WhereItRuns";
+import { ReceiveAddresses } from "./ReceiveAddresses";
+import {
+  adoptFromHistory,
+  freshAddress,
+  issuedAddresses,
+  markUsed,
+  networkOf as receiveNetworkOf,
+  refillPool,
+  sameAddressEveryTime,
+  isOwnAddress,
+  setLabel,
+  setSameAddressEveryTime,
+  takeFromPool,
+  type IssuedAddress,
+} from "./lib/receiveaddrs";
 import { displayCurrency } from "./displaycurrency";
 import type { TFunction } from "i18next";
 
@@ -6202,6 +6217,15 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
         <div className="srows">
           <SetRow label={t("settingsPane.wallets")} value={walletCountLabel()} onOpen={() => openSettings("walletlist")} />
           <SetRow label={t("settingsPane.contacts")} onOpen={() => openSettings("contacts")} />
+          <SwitchRow
+            label={t("receive.newEachTimeSetting")}
+            help={t("receive.newEachTimeHelp")}
+            on={!sameAddressEveryTime()}
+            onChange={(v) => {
+              setSameAddressEveryTime(!v);
+              bump((n) => n + 1);
+            }}
+          />
           {!viewOnly && <SetRow label={t("vote.title")} onOpen={() => (window.location.hash = "#/vote")} />}
           <SwitchRow
             label={t("app.chat")}
@@ -7009,7 +7033,33 @@ function RequestAmount({ address, addressCode }: { address: string; addressCode:
 
 function Receive({ status }: { status: Status }) {
   const { t } = useTranslation();
-  const addr = status.address || "";
+  const main = status.address || "";
+  const token = activeToken() ?? "default";
+  // A new address each time Receive opens (owner, 9 Dec; lib/receiveaddrs.ts): the next one made
+  // ahead, or one made now. Every one pays this wallet and is found by its scan. "Same address
+  // every time" in Settings shows the main address instead.
+  const rotating = !!main && !sameAddressEveryTime();
+  const [fresh, setFresh] = useState<IssuedAddress | null>(() => (rotating ? takeFromPool(token) : null));
+  // No address made ahead and none can be made now (the key is locked away): the main address.
+  const [noFresh, setNoFresh] = useState(false);
+  useEffect(() => {
+    if (!rotating) return;
+    let live = true;
+    const net = receiveNetworkOf(main);
+    if (!fresh) {
+      void freshAddress(token, net)
+        .then((e) => { if (live) (e ? setFresh(e) : setNoFresh(true)); })
+        .catch(() => { if (live) setNoFresh(true); });
+    }
+    // Make the next ones ahead, after this sheet has painted.
+    const idle = window.setTimeout(() => void refillPool(token, net).catch(() => undefined), 400);
+    return () => { live = false; window.clearTimeout(idle); };
+    // Once per opening: a new address is the point of opening Receive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const addr = rotating ? (fresh?.a ?? (noFresh ? main : "")) : main;
+  const [showAll, setShowAll] = useState(false);
+  const [issuedCount] = useState(() => issuedAddresses(token).filter((e) => !e.hidden).length);
   // In the first frame: from the cache, or drawn on the spot.
   const [qr, setQr] = useState(() => addressQr(addr));
   const [copied, setCopied] = useState<"" | "ok" | "failed">("");
@@ -7020,13 +7070,14 @@ function Receive({ status }: { status: Status }) {
   // and learn it only when they try to move the coins, so Receive says it first.
   const [cannotSpend, setCannotSpend] = useState(false);
   useEffect(() => {
-    if (!addr) return;
+    // The key that spends from every address of this wallet is the main address's.
+    if (!main) return;
     let live = true;
-    void deviceCanSign(addr)
+    void deviceCanSign(main)
       .then((can) => { if (live) setCannotSpend(can === false); })
       .catch(() => { /* undecidable: say nothing */ });
     return () => { live = false; };
-  }, [addr]);
+  }, [main]);
   useEffect(() => {
     // Never blank an already-rendered QR on a transient empty poll.
     if (addr) setQr((prev) => addressQr(addr) || prev);
@@ -7034,6 +7085,7 @@ function Receive({ status }: { status: Status }) {
   const copy = async () => {
     if (!addr) return;
     const ok = await copyText(addr);
+    if (ok && fresh) markUsed(token, fresh.i, "copied");
     setCopied(ok ? "ok" : "failed");
     if (!ok && addrRef.current) {
       // The clipboard was refused: select the address, so the system's own Copy works.
@@ -7097,7 +7149,15 @@ function Receive({ status }: { status: Status }) {
           {copied === "ok" ? t("receive.copied") : copied === "failed" ? t("receive.selectCopy") : t("receive.copyAddress")}
         </button>
         {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-          <button className="btn ghost" disabled={!addr} onClick={() => { if (addr) void navigator.share({ text: addr }).catch(() => {}); }}>
+          <button
+            className="btn ghost"
+            disabled={!addr}
+            onClick={() => {
+              if (!addr) return;
+              void navigator.share({ text: addr }).catch(() => {});
+              if (fresh) markUsed(token, fresh.i, "shared");
+            }}
+          >
             {t("receive.share")}
           </button>
         )}
@@ -7105,6 +7165,33 @@ function Receive({ status }: { status: Status }) {
           {t("receive.requestLink")}
         </button>
       </div>
+      {fresh && (
+        <input
+          type="text"
+          className="rcv-label-input"
+          maxLength={60}
+          defaultValue={fresh.label ?? ""}
+          placeholder={t("receive.labelPlaceholder")}
+          aria-label={t("receive.labelPlaceholder")}
+          onBlur={(e) => setLabel(token, fresh.i, e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+        />
+      )}
+      {fresh && issuedCount < 5 && <p className="muted small rcv-new-note">{t("receive.newEachTime")}</p>}
+      {main && (
+        <button type="button" className="linkbtn rcv-all-link" onClick={() => setShowAll(true)}>
+          {t("receive.yourAddresses")}
+        </button>
+      )}
+      {showAll && (
+        <ReceiveAddresses
+          token={token}
+          main={main}
+          rows={(historyCache.get(token) ?? keptHistory(token))?.rows ?? NO_ROWS}
+          qrOf={addressQr}
+          onClose={() => setShowAll(false)}
+        />
+      )}
       <p className="privacy-line" role="note">
         <Lock size={14} aria-hidden="true" />
         {t("receive.sealed")}
@@ -7837,6 +7924,17 @@ export function Send({
   const addrSum = useAddressChecksum(to, addrOk);
   const addrTypo = addrOk && addrSum === false;
   const addrGood = addrOk && !addrTypo;
+  // One of this wallet's own addresses (any of Receive's): paying it moves nothing but the fee.
+  const [ownTo, setOwnTo] = useState(false);
+  useEffect(() => {
+    setOwnTo(false);
+    if (!addrGood || !status?.address) return;
+    let live = true;
+    void isOwnAddress(activeToken() ?? "default", status.address, to)
+      .then((own) => { if (live) setOwnTo(own); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [addrGood, to, status?.address]);
   const amtValid = !Number.isNaN(amt) && amt > 0;
   // Fee actually reserved for validation/Max: the worst automatic case, or the
   // user's custom fee when it's higher (a custom fee below the network minimum
@@ -8670,6 +8768,7 @@ export function Send({
             </button>
           </div>
           <AddressText address={to.trim()} id="send-to" />
+          {ownTo && <p className="fieldhint send-own-note" role="status">{t("send.ownAddress")}</p>}
         </div>
       ) : (
         <>
@@ -9177,6 +9276,9 @@ const History = memo(function History({
     (h: ChainHistory) => {
       historyCache.set(historyKey, h);
       keepHistory(historyKey, h);
+      // An address of this wallet that a payment went to and Receive's list lacks (a restore, or
+      // one handed out on another device) goes back in the list.
+      adoptFromHistory(historyKey, h.rows ?? []);
       setChainState((prev) => (prev && sameHistory(prev, h) ? prev : h));
     },
     [historyKey],
@@ -9230,8 +9332,12 @@ const History = memo(function History({
       }
       return v;
     };
-    return { contact, name, label };
-  }, [labelRevision]);
+    // The names given on Receive to this wallet's own addresses ("for Alice").
+    const ownNames = new Map<string, string>();
+    for (const e of issuedAddresses(historyKey)) if (e.label) ownNames.set(e.a, e.label);
+    const addressName = (address: string): string | null => ownNames.get(address) ?? null;
+    return { contact, name, label, addressName };
+  }, [labelRevision, historyKey]);
   // Long histories render windowed — a miner wallet accrues thousands of rows
   // and a multi-thousand-button list makes the tab unusable.
   const [older, setOlder] = useState<ChainHistoryRow[]>([]);

@@ -75,7 +75,8 @@
     "showEverything": "Tümünü göster",
     "waitsForConnection": "Cüzdan yeniden bağlandığında geçmiş burada görünür.",
     "arrivingRowBehind": "Geliyor · {{amount}} ZKAS. Cüzdan yetiştiğinde burada listelenir",
-    "returned": "gerçekleşmedi · coinler geri döndü"
+    "returned": "gerçekleşmedi · coinler geri döndü",
+    "receivedAt": "Alındı · {{name}}"
   },
   "send": {
     "scanAria": "QR Tara",
@@ -213,7 +214,8 @@
     "settling": "{{amount}} ZKAS hâlâ yerleşiyor ve henüz gönderilemez.",
     "settlingEta": "{{amount}} ZKAS hâlâ yerleşiyor · {{eta}} içinde gönderilebilir",
     "maturingHintEta": "Şu anda yalnızca {{spendable}} ZKAS gönderilebilir. {{maturing}} ZKAS hâlâ yerleşiyor ve {{eta}} içinde gönderilebilir olacak.",
-    "clipboardNoAddressTitle": "Panoda ZKAS adresi yok"
+    "clipboardNoAddressTitle": "Panoda ZKAS adresi yok",
+    "ownAddress": "Bu sizin kendi adreslerinizden biri. Buraya göndermek yalnızca ücrete mal olur."
   },
   "sign": {
     "title": "Mesaj imzala",
@@ -674,7 +676,36 @@
     "cannotSpendHere": "Bu cihaz bu adresten harcama yapamaz. Buraya gönderilen her şey güvende, ancak taşımak için bu cihazda bu cüzdanın kurtarma ifadesine ihtiyacınız olacak.",
     "requestLink": "Miktar iste",
     "selectCopy": "Seç ve kopyala",
-    "cannotSpendShort": "Bu cihaz bu adresten harcama yapamaz."
+    "cannotSpendShort": "Bu cihaz bu adresten harcama yapamaz.",
+    "labelPlaceholder": "Bu adres kimin için? (isteğe bağlı)",
+    "newEachTime": "Her seferinde yeni bir adres. Öncekiler de çalışmaya devam eder.",
+    "yourAddresses": "Adresleriniz",
+    "newEachTimeSetting": "Al ekranını her açtığımda yeni bir adres",
+    "newEachTimeHelp": "Önceki adresler çalışmaya devam eder. Bir borsa yalnızca önceden kaydedilmiş bir adrese gönderiyorsa bunu kapatın: Al ekranı o zaman hep ana adresinizi gösterir."
+  },
+  "receiveAddrs": {
+    "title": "Adresleriniz",
+    "search": "Ada veya adrese göre ara",
+    "filter_all": "Tümü",
+    "filter_paid": "Ödeme alanlar",
+    "filter_shared": "Paylaşılanlar",
+    "filter_hidden": "Gizlenenler ({{count}})",
+    "main": "Ana adres",
+    "mainNote": "Madencilik ve tek bir sabit adres gereken her şey için",
+    "unnamed": "{{date}} tarihli adres",
+    "notPaid": "Henüz ödeme yok",
+    "paid_one": "{{count}} ödeme · {{amount}} ZKAS",
+    "paid_other": "{{count}} ödeme · {{amount}} ZKAS",
+    "sharedOn": "{{date}} tarihinde paylaşıldı · henüz ödeme yok",
+    "copiedOn": "{{date}} tarihinde kopyalandı · henüz ödeme yok",
+    "labelTitle": "Ad",
+    "hide": "Bu listeden gizle",
+    "unhide": "Listede yeniden göster",
+    "hideNote": "Gizlenen bir adres ödeme almaya devam eder.",
+    "empty": "Al ekranını her açtığınızda yeni adres buraya eklenir.",
+    "noneHere": "Burada adres yok.",
+    "allWork": "Buradaki her adres kalıcı olarak bu cüzdana ödeme alır.",
+    "restoredNote": "Hiç ödeme almamış adresler geri yüklemeden sonra yeniden listelenmez. Yine de çalışırlar."
   },
   "revealSeedCard": {
     "wrongPin": "Yanlış PIN.",

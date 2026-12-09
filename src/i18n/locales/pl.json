@@ -135,7 +135,8 @@
     "settling": "{{amount}} ZKAS jeszcze się rozlicza i nie można go jeszcze wysłać.",
     "settlingEta": "{{amount}} ZKAS jeszcze się rozlicza · do wysłania za {{eta}}",
     "maturingHintEta": "Teraz można wysłać tylko {{spendable}} ZKAS. {{maturing}} ZKAS jeszcze się rozlicza i będzie do wysłania za {{eta}}.",
-    "clipboardNoAddressTitle": "W schowku nie ma adresu ZKAS"
+    "clipboardNoAddressTitle": "W schowku nie ma adresu ZKAS",
+    "ownAddress": "To jeden z twoich własnych adresów. Wysłanie tutaj kosztuje tylko opłatę."
   },
   "sign": {
     "title": "Podpisz wiadomość",
@@ -228,7 +229,8 @@
     "showEverything": "Pokaż wszystko",
     "waitsForConnection": "Historia pojawi się tutaj, gdy portfel połączy się ponownie.",
     "arrivingRowBehind": "W drodze · {{amount}} ZKAS. Pojawi się tu, gdy portfel nadrobi zaległości",
-    "returned": "nie przeszła · monety wróciły"
+    "returned": "nie przeszła · monety wróciły",
+    "receivedAt": "Odebrane · {{name}}"
   },
   "vaultSetting": {
     "title": "Bezpieczeństwo i kopia",
@@ -608,7 +610,38 @@
     "cannotSpendHere": "To urządzenie nie może wydawać z tego adresu. Wszystko, co tu wpłynie, jest bezpieczne, ale do przeniesienia potrzebna będzie fraza odzyskiwania tego portfela na tym urządzeniu.",
     "requestLink": "Poproś o kwotę",
     "selectCopy": "Zaznacz i skopiuj",
-    "cannotSpendShort": "To urządzenie nie może wydawać z tego adresu."
+    "cannotSpendShort": "To urządzenie nie może wydawać z tego adresu.",
+    "labelPlaceholder": "Dla kogo jest ten adres? (opcjonalnie)",
+    "newEachTime": "Za każdym razem nowy adres. Wcześniejsze nadal działają.",
+    "yourAddresses": "Twoje adresy",
+    "newEachTimeSetting": "Nowy adres przy każdym otwarciu ekranu Odbierz",
+    "newEachTimeHelp": "Wcześniejsze adresy nadal działają. Wyłącz to, jeśli giełda wysyła tylko na adres zapisany wcześniej: wtedy Odbierz zawsze pokazuje twój główny adres."
+  },
+  "receiveAddrs": {
+    "title": "Twoje adresy",
+    "search": "Szukaj po nazwie lub adresie",
+    "filter_all": "Wszystkie",
+    "filter_paid": "Z wpłatami",
+    "filter_shared": "Udostępnione",
+    "filter_hidden": "Ukryte ({{count}})",
+    "main": "Główny adres",
+    "mainNote": "Do kopania i wszystkiego, co wymaga jednego stałego adresu",
+    "unnamed": "Adres z {{date}}",
+    "notPaid": "Jeszcze bez wpłat",
+    "paid_one": "{{count}} wpłata · {{amount}} ZKAS",
+    "paid_few": "{{count}} wpłaty · {{amount}} ZKAS",
+    "paid_many": "{{count}} wpłat · {{amount}} ZKAS",
+    "paid_other": "{{count}} wpłaty · {{amount}} ZKAS",
+    "sharedOn": "Udostępniono {{date}} · jeszcze bez wpłat",
+    "copiedOn": "Skopiowano {{date}} · jeszcze bez wpłat",
+    "labelTitle": "Nazwa",
+    "hide": "Ukryj na tej liście",
+    "unhide": "Pokaż znowu na liście",
+    "hideNote": "Ukryty adres nadal przyjmuje wpłaty.",
+    "empty": "Za każdym razem, gdy otwierasz Odbierz, nowy adres trafia tutaj.",
+    "noneHere": "Nie ma tu adresów.",
+    "allWork": "Wpłaty na każdy adres z tej listy zawsze trafiają do tego portfela.",
+    "restoredNote": "Po przywróceniu adresy, na które nigdy nic nie wpłynęło, nie pojawiają się ponownie na liście. Nadal działają."
   },
   "revealSeedCard": {
     "wrongPin": "Zły PIN.",

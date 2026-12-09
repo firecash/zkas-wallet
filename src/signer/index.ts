@@ -17,6 +17,8 @@ import init, {
   sign as _sign,
   verify as _verify,
   fvk_hex as _fvk_hex,
+  address_at as _address_at,
+  address_index as _address_index,
   sign_spend_auth as _sign_spend_auth,
   verify_and_sign_payment as _verify_and_sign_payment,
   poll_info as _poll_info,
@@ -241,6 +243,22 @@ export async function fvkHex(seedHex: string): Promise<string> {
 }
 
 const addressByFvk = new Map<string, string>();
+
+/**
+ * The wallet's address at `index` (decimal text, below 2^64) from its viewing key. Every such
+ * address pays the same wallet and is found by its one scan; index 0 is the main address.
+ * Receive hands out a random index each time it opens (lib/receiveaddrs.ts).
+ */
+export async function addressAt(fvk: string, network: Network, index: string): Promise<string> {
+  await ensureSigner();
+  return _address_at(fvk.trim(), network, index);
+}
+
+/** The index (decimal) at which this viewing key derives `address`, or null when it is not this wallet's. */
+export async function addressIndexOf(fvk: string, network: Network, address: string): Promise<string | null> {
+  await ensureSigner();
+  return _address_index(fvk.trim(), network, address.trim()) ?? null;
+}
 
 /** The mainnet address of a viewing key this page derived from a seed (see `fvkHex`), or null. */
 export function knownAddressOfFvk(fvk: string): string | null {

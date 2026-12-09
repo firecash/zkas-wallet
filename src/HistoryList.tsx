@@ -37,6 +37,18 @@ export type HistoryDetailRow = ChainHistoryRow & { confs?: number };
 export interface HistoryLookups {
   name: (address: string | null | undefined, fallback: string) => string;
   label: (txid: string) => string;
+  /** The name given on Receive to one of this wallet's own addresses, if any. */
+  addressName?: (address: string) => string | null;
+}
+
+/// The name of the own address a received row was paid to, when Receive gave it one.
+function receivedAt(r: ChainHistoryRow, lookups: HistoryLookups): string | null {
+  if (!lookups.addressName) return null;
+  for (const c of r.credits ?? []) {
+    const n = c.recipient ? lookups.addressName(c.recipient) : null;
+    if (n) return n;
+  }
+  return null;
 }
 
 /** App-level helpers the rows use. Pass one module-level object so it never changes identity. */
@@ -168,7 +180,7 @@ export const HistoryRow = memo(function HistoryRow({ item, price, fresh, lookups
       </span>
       <span className="tx-body">
         <span className="tx-title">
-          {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? <SentTitle to={r.recipient} lookups={lookups} t={t} /> : t("txDetail.kindReceived")}
+          {merge ? t("txDetail.kindConsolidation") : r.kind === "coinbase" ? t("txDetail.kindMined") : neg ? <SentTitle to={r.recipient} lookups={lookups} t={t} /> : receivedAt(r, lookups) ? t("history.receivedAt", { name: receivedAt(r, lookups) }) : t("txDetail.kindReceived")}
         </span>
         <MetaLine state={arriving ? t("status.rowArriving") : ""} when={when} memo={merge ? null : r.memo} t={t} />
         <RowLabel label={lookups.label(r.txid)} />

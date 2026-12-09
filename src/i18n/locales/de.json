@@ -75,7 +75,8 @@
     "showEverything": "Alles zeigen",
     "waitsForConnection": "Der Verlauf erscheint hier, sobald das Wallet wieder verbunden ist.",
     "arrivingRowBehind": "Im Eingang · {{amount}} ZKAS. Erscheint hier, sobald das Wallet aufgeholt hat",
-    "returned": "nicht durchgegangen · Münzen zurück"
+    "returned": "nicht durchgegangen · Münzen zurück",
+    "receivedAt": "Empfangen · {{name}}"
   },
   "send": {
     "scanAria": "QR scannen",
@@ -213,7 +214,8 @@
     "settling": "{{amount}} ZKAS werden noch abgewickelt und können noch nicht gesendet werden.",
     "settlingEta": "{{amount}} ZKAS werden noch abgewickelt · sendbar in {{eta}}",
     "maturingHintEta": "Gerade können nur {{spendable}} ZKAS gesendet werden. {{maturing}} ZKAS werden noch abgewickelt und sind in {{eta}} sendbar.",
-    "clipboardNoAddressTitle": "In der Zwischenablage ist keine ZKAS-Adresse"
+    "clipboardNoAddressTitle": "In der Zwischenablage ist keine ZKAS-Adresse",
+    "ownAddress": "Das ist eine deiner eigenen Adressen. Eine Zahlung hierher kostet nur die Gebühr."
   },
   "sign": {
     "title": "Nachricht signieren",
@@ -718,7 +720,36 @@
     "cannotSpendHere": "Dieses Gerät kann von dieser Adresse nicht senden. Alles, was hierher geschickt wird, ist sicher, aber um es zu bewegen, brauchst du die Wiederherstellungsphrase dieser Wallet auf diesem Gerät.",
     "requestLink": "Betrag anfordern",
     "selectCopy": "Markieren und kopieren",
-    "cannotSpendShort": "Dieses Gerät kann von dieser Adresse nichts ausgeben."
+    "cannotSpendShort": "Dieses Gerät kann von dieser Adresse nichts ausgeben.",
+    "labelPlaceholder": "Für wen ist diese Adresse? (optional)",
+    "newEachTime": "Jedes Mal eine neue Adresse. Frühere funktionieren weiter.",
+    "yourAddresses": "Deine Adressen",
+    "newEachTimeSetting": "Bei jedem Öffnen von „Empfangen“ eine neue Adresse",
+    "newEachTimeHelp": "Frühere Adressen funktionieren weiter. Schalte das aus, wenn eine Börse nur an eine vorher gespeicherte Adresse sendet: „Empfangen“ zeigt dann immer deine Hauptadresse."
+  },
+  "receiveAddrs": {
+    "title": "Deine Adressen",
+    "search": "Nach Name oder Adresse suchen",
+    "filter_all": "Alle",
+    "filter_paid": "Bezahlt",
+    "filter_shared": "Geteilt",
+    "filter_hidden": "Ausgeblendet ({{count}})",
+    "main": "Hauptadresse",
+    "mainNote": "Zum Minen und für alles, was eine feste Adresse braucht",
+    "unnamed": "Adresse vom {{date}}",
+    "notPaid": "Noch keine Zahlung",
+    "paid_one": "{{count}} Zahlung · {{amount}} ZKAS",
+    "paid_other": "{{count}} Zahlungen · {{amount}} ZKAS",
+    "sharedOn": "Geteilt am {{date}} · noch keine Zahlung",
+    "copiedOn": "Kopiert am {{date}} · noch keine Zahlung",
+    "labelTitle": "Name",
+    "hide": "Aus dieser Liste ausblenden",
+    "unhide": "Wieder in der Liste zeigen",
+    "hideNote": "Eine ausgeblendete Adresse empfängt weiterhin Zahlungen.",
+    "empty": "Jedes Mal, wenn du „Empfangen“ öffnest, kommt die neue Adresse hierher.",
+    "noneHere": "Hier gibt es keine Adressen.",
+    "allWork": "Jede Adresse hier zahlt dauerhaft in dieses Wallet ein.",
+    "restoredNote": "Adressen, die nie eine Zahlung erhalten haben, erscheinen nach einer Wiederherstellung nicht mehr in der Liste. Sie funktionieren trotzdem."
   },
   "revealSeedCard": {
     "wrongPin": "Falsche PIN.",
