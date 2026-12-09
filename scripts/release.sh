@@ -217,6 +217,20 @@ if [ "$APK_MB" -lt 30 ]; then
 fi
 log "APK is ${APK_MB}MB — on-device engine present"
 
+# The web build on phone widths, in headless Chrome on the build host: nothing wider than the
+# screen, no text out of its column, the balance inside its column (scripts/layout-check.mjs).
+# A missing Chrome or playwright-core there is a warning, not a stop; a layout fault stops.
+log "Layout check: main screens at 320 and 360 px in en, ru, ar"
+set +e
+BH "cd '$BUILD_DIR' && nice -n 19 node scripts/layout-check.mjs > /tmp/rel-layout.log 2>&1; rc=\$?; grep -v '^ok ' /tmp/rel-layout.log | tail -40; exit \$rc"
+LAYOUT_RC=$?
+set -e
+case "$LAYOUT_RC" in
+  0) ;;
+  3) printf '\033[1;33mWARNING: layout check skipped: no Chrome or playwright-core on %s (set CHROME / PW_CORE)\033[0m\n' "$BUILD_HOST" ;;
+  *) die "layout check failed (exit $LAYOUT_RC); full log on $BUILD_HOST:/tmp/rel-layout.log" ;;
+esac
+
 # ---- 4. fetch artifacts ----
 OUT="$ROOT/release-artifacts/$TAG"; mkdir -p "$OUT"
 log "Fetching artifacts to $OUT"

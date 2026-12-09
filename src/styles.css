@@ -4603,3 +4603,37 @@ input[type="checkbox"][role="switch"]:disabled { opacity: 0.5; cursor: default; 
 /* While a secret screen is open the wallet behind it is not drawn at all: nothing of it can show
    through, below the sheet, in a long-page capture, or to a screen reader. */
 body:has(> .screen-portal[data-sp="on"] > .action-sheet-wrap.backup-sheet) > #root { display: none; }
+
+/* ---- Layout fixes, 9 Dec (scripts/layout-check.mjs guards these) ---- */
+/* Arabic, Persian and Urdu headings are never letter-spaced: spacing pulls a joined script apart.
+   The rule went with the 7 Dec stylesheet clean-up (3b7d0cd) although these classes are in use. */
+[dir="rtl"] :is(.card h2, .eyebrow, .balance-label, .txday) { letter-spacing: 0; }
+/* The recipient field is written left to right in every language (input.mono), so its Paste
+   button sits at its physical right and the room kept for it is on that side too. In Arabic the
+   button went to the left, over the placeholder, while the room stayed on the right. */
+[dir="rtl"] .to-field .inlinebtn { inset-inline-end: auto; right: 4px; }
+/* A figure with words around it ("up to 0.0312 ZKAS" in Arabic) takes its direction from the
+   words, not from the mono rule: forced left to right, the Arabic words landed after the number. */
+.review-row dd.mono, .detail-rows dd.mono { unicode-bidi: plaintext; }
+/* `.stack` is used as a vertical stack but was never defined, so a title and its hint ran on as one
+   line ("Log partsTurn off what you don't need"). Its loose words go on lines of their own; its
+   paragraphs and rows keep the spacing they have. */
+.stack > b, .stack > span { display: block; }
+.stack > b + span { margin: 2px 0 8px; }
+/* A checkbox with its label inside a wrapping row is as wide as its words; squeezed to the
+   row's share it let the words run over the next one. */
+.row > label.row { flex: 0 1 auto; min-width: auto; }
+/* The version pill and the platform word keep their text inside them (the row's share cut the
+   pill under "Web", and "Web" under the button). */
+.row > .version-badge, .row > .version-badge + .muted { flex: none; }
+/* Diagnostics: Back as wide as its word, the title next to it with the rest of the line, and a
+   label never narrower than its longest word. */
+.diagnostics-page > .row:first-child > .btn { flex: none; }
+.diagnostics-page > .row:first-child > h2 { flex: 1 1 auto; min-width: min-content; }
+.diagnostics-page label.row > b { flex: 1 1 auto; min-width: min-content; }
+.diagnostics-page label.row > select { flex: 1 1 8rem; min-width: 8rem; }
+/* A status line that wraps keeps its dot and chevron on the first line, not halfway down the
+   paragraph. One line still sits in the middle of the 44 px row: 12 + 20 + 12. */
+.status-line { align-items: flex-start; padding-block: 12px; }
+.status-line .status-dot { margin-top: 6.5px; }
+.status-line .status-chev { margin-top: 1px; }
