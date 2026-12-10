@@ -7176,7 +7176,8 @@ function Receive({ status }: { status: Status }) {
           defaultValue={fresh.label ?? ""}
           placeholder={t("receive.labelPlaceholder")}
           aria-label={t("receive.labelPlaceholder")}
-          onBlur={(e) => setLabel(token, fresh.i, e.target.value)}
+          // Kept as it is typed: closing the sheet (a swipe, Back) unmounts the field without a blur.
+          onChange={(e) => setLabel(token, fresh.i, e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
         />
       )}

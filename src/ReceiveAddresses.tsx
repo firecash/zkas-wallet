@@ -78,11 +78,13 @@ export function ReceiveAddresses({
           type="button"
           className="btn"
           onClick={() => {
-            void copyText(a);
-            if (e) {
-              markUsed(token, e.i, "copied");
-              change();
-            }
+            void copyText(a).then((ok) => {
+              // Only a copy that happened counts as handing the address out.
+              if (ok && e) {
+                markUsed(token, e.i, "copied");
+                change();
+              }
+            });
           }}
         >
           <Copy size={16} aria-hidden="true" /> {t("receive.copyAddress")}
@@ -112,10 +114,10 @@ export function ReceiveAddresses({
               maxLength={60}
               defaultValue={e.label ?? ""}
               placeholder={t("receive.labelPlaceholder")}
-              onBlur={(ev) => {
-                setLabel(token, e.i, ev.target.value);
-                change();
-              }}
+              // Kept as it is typed (closing the sheet unmounts the field without a blur); the
+              // row's title follows on blur.
+              onChange={(ev) => setLabel(token, e.i, ev.target.value)}
+              onBlur={change}
               onKeyDown={(ev) => {
                 if (ev.key === "Enter") (ev.target as HTMLInputElement).blur();
               }}

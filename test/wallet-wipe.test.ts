@@ -6,9 +6,12 @@
 // SPENDING KEY, in the clear when no lock is on. The stray was missed because
 // the list removes the exact key `device_seed_<token>`, and the stray's token
 // sits in the middle of the name rather than at the end of that prefix.
+// Receive's address list (who was given which address, and the names given to them) was missed
+// the same way when it was added: a new per-wallet key with no line in PER_WALLET_PREFIXES.
 
 import { beforeEach, describe, expect, it } from "vitest";
 import { wipeWalletState } from "../src/walletstate";
+import { issuedAddresses } from "../src/lib/receiveaddrs";
 
 const TOKEN = "tok";
 const OTHER = "other";
@@ -48,6 +51,20 @@ describe("wipeWalletState", () => {
     localStorage.setItem(`timing_consolidate-pass_${TOKEN}`, "{}");
     wipeWalletState(TOKEN);
     expect(Object.keys(localStorage).filter((k) => k.startsWith("timing_"))).toEqual([]);
+  });
+
+  it("removes Receive's addresses: who was given which, their names, and the ones made ahead", () => {
+    const main = "zkas:main";
+    const entry = { i: "77", a: "zkas:given-to-alice", t: 1, m: main, label: "Alice", shared: 2 };
+    localStorage.setItem(`recv_addrs_${TOKEN}`, JSON.stringify([entry]));
+    localStorage.setItem(`recv_pool_${TOKEN}`, JSON.stringify([{ i: "78", a: "zkas:next", m: main }]));
+    localStorage.setItem(`recv_addrs_${OTHER}`, JSON.stringify([{ ...entry, m: "zkas:other" }]));
+    expect(issuedAddresses(TOKEN, main).map((e) => e.label)).toEqual(["Alice"]);
+    wipeWalletState(TOKEN);
+    expect(issuedAddresses(TOKEN, main)).toEqual([]);
+    expect(localStorage.getItem(`recv_addrs_${TOKEN}`)).toBeNull();
+    expect(localStorage.getItem(`recv_pool_${TOKEN}`)).toBeNull();
+    expect(issuedAddresses(OTHER, "zkas:other")).toHaveLength(1);
   });
 
   it("leaves another wallet's keys completely alone", () => {

@@ -45,6 +45,10 @@ const PER_WALLET_PREFIXES = [
   // chain a label is often the entire disclosure, since the chain itself says nothing.
   "zkas_tx_labels_v1_",
   "history_cache_", // the newest history rows, kept for opening with no connection
+  // Receive's addresses (lib/receiveaddrs): which address was handed to whom, the names given to
+  // them, when each was copied or shared, and the ones made ahead.
+  "recv_addrs_",
+  "recv_pool_",
 ];
 
 /**

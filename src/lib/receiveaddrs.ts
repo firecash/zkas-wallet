@@ -130,6 +130,12 @@ export function networkOf(address: string): Network {
 
 /** Viewing keys already checked against the main address they derive (a main address names one key). */
 const fvkFor = new Map<string, string>();
+/**
+ * History entries the key refused (main, index, address): history is read again on every refresh,
+ * and a service that names addresses the key does not derive would otherwise cost the same checks
+ * (about 2 ms each, up to ADOPT_BATCH) every time.
+ */
+const refused = new Set<string>();
 
 /**
  * The viewing key of the wallet whose main address is `main`, when this device can read it right
@@ -299,6 +305,7 @@ export async function adoptFromHistory(token: string, main: string, rows: RowLik
     if (r.kind !== "received") continue;
     for (const c of r.credits ?? []) {
       if (!c.index || c.index === "0" || !c.recipient || have.has(c.index)) continue;
+      if (refused.has(main + "\n" + c.index + "\n" + c.recipient)) continue;
       const t = r.timestamp && r.timestamp > 0 ? r.timestamp : now;
       const prev = found.get(c.index);
       // Two rows naming one index with different addresses: keep the earliest; the check
@@ -312,11 +319,14 @@ export async function adoptFromHistory(token: string, main: string, rows: RowLik
   const net = networkOf(main);
   const checked: IssuedAddress[] = [];
   for (const e of [...found.values()].slice(0, ADOPT_BATCH)) {
+    let ok = false;
     try {
-      if ((await addressAt(fvk, net, e.i)) === e.a) checked.push(e);
+      ok = (await addressAt(fvk, net, e.i)) === e.a;
     } catch {
       /* not an index this key takes: not listed */
     }
+    if (ok) checked.push(e);
+    else refused.add(main + "\n" + e.i + "\n" + e.a);
   }
   if (!checked.length) return 0;
   let added = 0;
@@ -364,7 +374,8 @@ export async function isOwnAddress(token: string, mainAddress: string, address: 
   }
 }
 
-/** For tests: forget the viewing keys read this session. */
+/** For tests: forget the viewing keys read and the history entries refused this session. */
 export function __resetReceiveAddrs(): void {
   fvkFor.clear();
+  refused.clear();
 }

@@ -324,6 +324,8 @@ const { spendable, arriving, shown } = balanceView(status);   // bigints; see "B
 
 // 4. Send: prepare → verify on device → sign → submit, chunked over several
 //    transactions when the wallet is fragmented. requestId makes a retry safe.
+//    The SDK (0.4.0 on) hands the signer the memo each part was prepared with, and this repo's
+//    `verifyAndSignPayment` then also checks the recipient's note (see the drop-in, step 4).
 const signer = wasmPaymentSigner({ seedHex, fvkHex, verifyAndSignPayment });
 try {
   const res = await client.send(
@@ -399,12 +401,13 @@ export class Zkas {
   }
 
   // prepare → verify on device → sign → submit. One transaction; see the note below for more.
-  async send(seedHex: string, to: string, amountSompi: bigint, maxFeeSompi: bigint, requestId: string) {
+  async send(seedHex: string, to: string, amountSompi: bigint, maxFeeSompi: bigint, requestId: string, memo = "") {
     const fvk = await fvkHex(seedHex);
 
     // 1. The daemon builds and PROVES an unsigned bundle from the viewing key. It cannot sign it.
     const prep = await this.call<PrepareResp>("POST", "/api/wallet/prepare", {
       fvk_hex: fvk, to, amount_sompi: amountSompi.toString(), allow_partial: false, request_id: requestId,
+      ...(memo ? { memo } : {}),
     });
 
     // 2. Refuse a daemon that changed the amount (single-transaction path: remaining must be 0).
@@ -416,10 +419,13 @@ export class Zkas {
     if (BigInt(prep.fee_sompi_exact) > maxFeeSompi) throw new Error("fee above the ceiling; refusing to sign");
 
     // 4. ON DEVICE: verify the bundle pays `to` exactly this amount with the rest returned as
-    //    change, that the fee read from the bundle is within the ceiling, then sign.
+    //    change, that the fee read from the bundle is within the ceiling, and that the
+    //    recipient's note is encrypted to them with exactly this memo (the same text /prepare
+    //    got; "" for none), then sign. Without the memo argument a daemon could write a note the
+    //    recipient never finds, or another memo, and the device would still sign.
     const sigs = await verifyAndSignPayment(
       seedHex, this.network, to.trim(), amountSompi, maxFeeSompi,
-      prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth),
+      prep.bundle_hex, JSON.stringify(prep.disclosure), JSON.stringify(prep.spend_auth), memo,
     );
 
     // 5. The daemon applies the signatures and broadcasts. Read the answer table below.
@@ -656,7 +662,7 @@ journal, `/requests/<id>`, exact-amount fields); the hosted daemon has run it si
 | Tier | You get | You add |
 |---|---|---|
 | **On device** | nothing trusts a service; no server holds even the viewing key | embed `zkas-walletd-mobile` (Android AAR you build, iOS `ZkasEngine.xcframework`) or the `zkas_walletd` crate (desktop); talk to it on loopback |
-| **Non-custodial spend** (the quickstart) | private send, seed on device, daemon hosted or yours | `verify_and_sign_payment` via the SDK, the drop-in, or the published `zkas-mobile` |
+| **Non-custodial spend** (the quickstart) | private send, seed on device, daemon hosted or yours | `verify_and_sign_payment_with_memo` via the SDK or the drop-in; the published `zkas-mobile` has `verify_and_sign_payment`, without the check of the recipient's note |
 | **Watch-only** | balance and history, including where the wallet sent | register the viewing key with `/watch`; no signer |
 | **Receive** | show a `zkas:` address | signer only; no daemon |
 
@@ -686,7 +692,8 @@ Orchard splits a spend in two: the Halo 2 **proof**, built from the viewing key,
 RedPallas **authorization**, which needs `ask`, derived from the seed and not derivable
 from the viewing key. A daemon with the viewing key builds a fully proven bundle that is
 worthless until the device signs it, and the device signs only after
-`verify_and_sign_payment` has confirmed recipient, amount and fee from the bundle itself.
+`verify_and_sign_payment_with_memo` has confirmed recipient, amount and fee from the bundle
+itself, and that the recipient's note is encrypted to them with the agreed memo.
 Design: `zkas-rusty/docs/NON_CUSTODIAL_WALLET.md`.
 
 ---
@@ -702,7 +709,9 @@ Design: `zkas-rusty/docs/NON_CUSTODIAL_WALLET.md`.
 | `new_wallet(network)` / `address_from_seed(seed_hex, network)` | `{ seed_hex, address }` / `string` | raw-seed wallets |
 | `fvk_hex(seed_hex)` | 96-byte hex | register watch-only |
 | `sign` / `verify` | `{ address, signature_hex }` / `bool` | prove address control (no spend) |
-| **`verify_and_sign_payment(seed_hex, network, to, amount_sompi, max_fee_sompi, bundle_hex, disclosure_json, alphas_json)`** | `[{ index, sig }]` | **verify the prepared bundle on-device, then sign; throws on any mismatch** |
+| **`verify_and_sign_payment_with_memo(seed_hex, network, to, amount_sompi, max_fee_sompi, memo, bundle_hex, disclosure_json, alphas_json)`** | `[{ index, sig }]` | **verify the prepared bundle on-device, including that the recipient's note carries `memo` (exactly what `/prepare` got; "" for none), then sign; throws on any mismatch** |
+| `verify_and_sign_payment(seed_hex, network, to, amount_sompi, max_fee_sompi, bundle_hex, disclosure_json, alphas_json)` | `[{ index, sig }]` | the same without the check of the recipient's note; prefer the one above |
+| `address_at(fvk_hex, network, index)` / `address_index(fvk_hex, network, address)` | `string` / `string` or `undefined` | the wallet's address at an index (decimal, below 2^64; 0 is the main address), and an address's index back, or `undefined` when it is not this wallet's |
 | `sign_spend_auth(seed_hex, alpha_hex, sighash_hex)` | 64-byte hex | low-level; prefer the one above |
 
 ## walletd REST reference
@@ -842,7 +851,7 @@ under 1 MB. A payment proof itself was not measured here; earlier measurements p
 
 ## Security checklist
 
-- [ ] **Never blind-sign.** Every spend goes through `verify_and_sign_payment` (or the SDK).
+- [ ] **Never blind-sign.** Every spend goes through `verify_and_sign_payment_with_memo` (or the SDK), with the exact memo sent to `/prepare`.
 - [ ] **Amount reconciliation.** `paid + remaining === requested`, else refuse.
 - [ ] **Fee ceiling.** The device reads the fee from the bundle and refuses above the cap; size the cap to the transaction (about 2× the relay minimum for its spend count).
 - [ ] **One request id per payment, reused on retry.** Treat `outcome_unknown` and a proxy's 5xx as *possibly paid*; never retry under a new id; `GET /requests/<id>` when in doubt.

@@ -185,6 +185,23 @@ describe("random receive addresses", () => {
     expect(await adoptFromHistory(TOKEN, w.address, rows)).toBe(0);
   });
 
+  it("a refused history entry is not checked again, and stops hiding the real one at its index", async () => {
+    // Two rows name index 90: a planted address first, the real one later. The earliest is checked
+    // first and refused; the next history load skips it and lists the real one.
+    const w = await wallet();
+    const planted = (await generateWallet("mainnet")).address;
+    const real = await addressAt(w.fvk, "mainnet", "90");
+    const rows = [
+      { kind: "received", timestamp: 10, credits: [{ recipient: planted, index: "90" }] },
+      { kind: "received", timestamp: 20, credits: [{ recipient: real, index: "90" }] },
+    ];
+    expect(await adoptFromHistory(TOKEN, w.address, rows)).toBe(0);
+    expect(await adoptFromHistory(TOKEN, w.address, rows)).toBe(1);
+    expect(issuedAddresses(TOKEN, w.address).map((e) => e.a)).toEqual([real]);
+    // Listed now: a third load adds nothing.
+    expect(await adoptFromHistory(TOKEN, w.address, rows)).toBe(0);
+  });
+
   it("entries listed before they carried their main address are kept only if the key derives them", async () => {
     const w = await wallet();
     const good = { i: "9", a: await addressAt(w.fvk, "mainnet", "9"), t: 5, label: "Bob" };
