@@ -157,10 +157,10 @@ import { MovingSheet, WhereItRuns, placeLabel } from "./WhereItRuns";
 import { ReceiveAddresses } from "./ReceiveAddresses";
 import {
   adoptFromHistory,
+  bindUntied,
   freshAddress,
   issuedAddresses,
   markUsed,
-  networkOf as receiveNetworkOf,
   refillPool,
   sameAddressEveryTime,
   isOwnAddress,
@@ -2118,6 +2118,7 @@ export default function App({ routeTab = null, routeSticky = false, onClearRoute
                 daaScore={status?.daa_score}
                 down={!!down}
                 onSendAnother={onSendAnother}
+                address={status?.address ?? ""}
               />
             </Pane>
             </div>
@@ -7039,27 +7040,29 @@ function Receive({ status }: { status: Status }) {
   // ahead, or one made now. Every one pays this wallet and is found by its scan. "Same address
   // every time" in Settings shows the main address instead.
   const rotating = !!main && !sameAddressEveryTime();
-  const [fresh, setFresh] = useState<IssuedAddress | null>(() => (rotating ? takeFromPool(token) : null));
+  const [fresh, setFresh] = useState<IssuedAddress | null>(() => (rotating ? takeFromPool(token, main) : null));
   // No address made ahead and none can be made now (the key is locked away): the main address.
   const [noFresh, setNoFresh] = useState(false);
   useEffect(() => {
     if (!rotating) return;
     let live = true;
-    const net = receiveNetworkOf(main);
     if (!fresh) {
-      void freshAddress(token, net)
+      void freshAddress(token, main)
         .then((e) => { if (live) (e ? setFresh(e) : setNoFresh(true)); })
         .catch(() => { if (live) setNoFresh(true); });
     }
-    // Make the next ones ahead, after this sheet has painted.
-    const idle = window.setTimeout(() => void refillPool(token, net).catch(() => undefined), 400);
+    // Make the next ones ahead, after this sheet has painted (and tie any entry an early test
+    // build listed without its main address, or drop it when this key does not derive it).
+    const idle = window.setTimeout(() => {
+      void refillPool(token, main).catch(() => undefined);
+      void bindUntied(token, main).catch(() => undefined);
+    }, 400);
     return () => { live = false; window.clearTimeout(idle); };
     // Once per opening: a new address is the point of opening Receive.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const addr = rotating ? (fresh?.a ?? (noFresh ? main : "")) : main;
   const [showAll, setShowAll] = useState(false);
-  const [issuedCount] = useState(() => issuedAddresses(token).filter((e) => !e.hidden).length);
+  const [issuedCount] = useState(() => issuedAddresses(token, main).filter((e) => !e.hidden).length);
   // In the first frame: from the cache, or drawn on the spot.
   const [qr, setQr] = useState(() => addressQr(addr));
   const [copied, setCopied] = useState<"" | "ok" | "failed">("");
@@ -9233,8 +9236,11 @@ const History = memo(function History({
   synced,
   daaScore,
   down = false,
+  address = "",
 }: {
   txs: LocalTx[];
+  /** The wallet's main address: the addresses its payments name are checked against its key. */
+  address?: string;
   /** No connection: what is on the device is shown, and nothing pretends to load. */
   down?: boolean;
   justSent?: string | null;
@@ -9277,11 +9283,11 @@ const History = memo(function History({
       historyCache.set(historyKey, h);
       keepHistory(historyKey, h);
       // An address of this wallet that a payment went to and Receive's list lacks (a restore, or
-      // one handed out on another device) goes back in the list.
-      adoptFromHistory(historyKey, h.rows ?? []);
+      // one handed out on another device) goes back in the list, once the key derives it.
+      void adoptFromHistory(historyKey, address, h.rows ?? []).catch(() => undefined);
       setChainState((prev) => (prev && sameHistory(prev, h) ? prev : h));
     },
-    [historyKey],
+    [historyKey, address],
   );
   const [busy, setBusy] = useState(false);
   // True from the moment a recovery rescan is started until it finishes — so the
@@ -9334,10 +9340,10 @@ const History = memo(function History({
     };
     // The names given on Receive to this wallet's own addresses ("for Alice").
     const ownNames = new Map<string, string>();
-    for (const e of issuedAddresses(historyKey)) if (e.label) ownNames.set(e.a, e.label);
-    const addressName = (address: string): string | null => ownNames.get(address) ?? null;
+    for (const e of issuedAddresses(historyKey, address)) if (e.label) ownNames.set(e.a, e.label);
+    const addressName = (a: string): string | null => ownNames.get(a) ?? null;
     return { contact, name, label, addressName };
-  }, [labelRevision, historyKey]);
+  }, [labelRevision, historyKey, address]);
   // Long histories render windowed — a miner wallet accrues thousands of rows
   // and a multi-thousand-button list makes the tab unusable.
   const [older, setOlder] = useState<ChainHistoryRow[]>([]);

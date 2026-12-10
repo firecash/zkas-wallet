@@ -21,6 +21,7 @@ import init, {
   address_index as _address_index,
   sign_spend_auth as _sign_spend_auth,
   verify_and_sign_payment as _verify_and_sign_payment,
+  verify_and_sign_payment_with_memo as _verify_and_sign_payment_with_memo,
   poll_info as _poll_info,
   poll_text_hash as _poll_text_hash,
   sign_ballot as _sign_ballot,
@@ -295,6 +296,11 @@ export interface DeviceSig {
  * `maxFeeSompi`, recomputes the sighash itself, and signs that — so a malicious daemon
  * can neither redirect the payment nor burn the wallet's change as an inflated fee.
  * Throws with the reason if the payment does not match. The seed never leaves the device.
+ *
+ * With `memo` (the memo text the payment was prepared with, byte for byte; "" for none) the
+ * device also rebuilds the recipient's encrypted note and requires the bundle to carry exactly
+ * that: otherwise a daemon could write a ciphertext the recipient never decrypts (the amount is
+ * gone), or another memo. Every payment this app prepares passes it.
  */
 export async function verifyAndSignPayment(
   seedHex: string,
@@ -305,18 +311,13 @@ export async function verifyAndSignPayment(
   bundleHex: string,
   disclosureJson: string,
   alphasJson: string,
+  memo?: string,
 ): Promise<DeviceSig[]> {
   await ensureSigner();
-  const out = _verify_and_sign_payment(
-    seedHex.trim(),
-    network,
-    toRecipientHex,
-    amountSompi,
-    maxFeeSompi,
-    bundleHex,
-    disclosureJson,
-    alphasJson,
-  );
+  const out =
+    memo === undefined
+      ? _verify_and_sign_payment(seedHex.trim(), network, toRecipientHex, amountSompi, maxFeeSompi, bundleHex, disclosureJson, alphasJson)
+      : _verify_and_sign_payment_with_memo(seedHex.trim(), network, toRecipientHex, amountSompi, maxFeeSompi, memo, bundleHex, disclosureJson, alphasJson);
   return JSON.parse(out) as DeviceSig[];
 }
 

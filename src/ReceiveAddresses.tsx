@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, Copy, EyeOff, Eye, Search, Share2, Star } from "lucide-react";
 import { Sheet } from "./components/Sheet";
 import { AddressText } from "./components/AddressText";
 import { copyText } from "./lib/utils";
 import { formatAmount } from "./i18n";
-import { issuedAddresses, markUsed, paymentsByAddress, setHidden, setLabel, type IssuedAddress, type RowLike } from "./lib/receiveaddrs";
+import { bindUntied, issuedAddresses, markUsed, paymentsByAddress, setHidden, setLabel, type IssuedAddress, type RowLike } from "./lib/receiveaddrs";
 
 type Filter = "all" | "paid" | "shared" | "hidden";
 
@@ -30,7 +30,15 @@ export function ReceiveAddresses({
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const list = useMemo(() => issuedAddresses(token), [token, rev]);
+  const list = useMemo(() => issuedAddresses(token, main), [token, main, rev]);
+  // Entries an early test build listed without their main address show once the key derives them.
+  useEffect(() => {
+    let live = true;
+    void bindUntied(token, main)
+      .then((n) => { if (live && n) setRev((r) => r + 1); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [token, main]);
   const paid = useMemo(() => paymentsByAddress(rows), [rows]);
   const day = (ms: number) => {
     try {

@@ -692,8 +692,8 @@ export async function sendNonCustodial(
       stage = "prepare";
       const prepSpan = diagSpan("send", "prepare", { part: chunk + 1 });
       // The memo is sealed into the recipient's encrypted note by the prover; the
-      // on-device verification below still checks recipient and amounts, which are
-      // what a malicious prover could actually steal with.
+      // on-device verification below checks recipient and amounts, and that the
+      // recipient's note is encrypted to them with exactly this memo.
       // A normal transfer is all-or-nothing: without partial mode walletd
       // rejects an over-fragmented payment before it builds, signs or broadcasts
       // anything. Multi-transaction delivery is an explicit user choice.
@@ -821,6 +821,8 @@ export async function sendNonCustodial(
         prep.bundle_hex,
         JSON.stringify(prep.disclosure),
         JSON.stringify(prep.spend_auth),
+        // Exactly what `api.prepare` sent: trimmed, and none when empty (all zeros either way).
+        (memo ?? "").trim(),
       );
 
       signSpan.end({ spends: prep.spend_auth?.length ?? 0 });
@@ -1089,6 +1091,7 @@ async function consolidateNonCustodialInner(
       throw new Error(i18n.t("noncustodial.fewerThanThree"));
     }
     onStage?.("signing");
+    // No memo: the merged note is this wallet's own and must decrypt for it, carrying nothing.
     const signatures = await verifyAndSignPayment(
       seedHex,
       network,
@@ -1098,6 +1101,7 @@ async function consolidateNonCustodialInner(
       prep.bundle_hex,
       JSON.stringify(prep.disclosure),
       JSON.stringify(prep.spend_auth),
+      "",
     );
     onStage?.("broadcasting");
     const submitted = await api.submit(prep.session, signatures);

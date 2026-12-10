@@ -104,6 +104,21 @@ describe("a failure after something has already been broadcast", () => {
     amount_sompi_exact: amount, fee_sompi_exact: "3000000", remaining_sompi_exact: remaining,
   });
 
+  it("the device checks the recipient's note against the very memo walletd was asked to seal", async () => {
+    // The signer re-encrypts the recipient's note with this memo; it must be byte for byte what
+    // `api.prepare` sent (trimmed), or every memo payment would be refused.
+    prepare.mockResolvedValue(chunk("one", "1000000000", "0"));
+    submit.mockResolvedValue({ txid: "d".repeat(64), amount_sompi: 1_000_000_000, fee_sompi: 3_000_000 });
+    await sendNonCustodial("ab".repeat(32), "mainnet", "zkas:test", 10, undefined, undefined, "  invoice 7 ");
+    expect(prepare.mock.calls[0][4]).toBe("  invoice 7 ");
+    expect(verifyAndSignPayment.mock.calls[0][8]).toBe("invoice 7");
+    // No memo is checked as no memo (all zeros), not skipped.
+    prepare.mockClear();
+    verifyAndSignPayment.mockClear();
+    await sendNonCustodial("ab".repeat(32), "mainnet", "zkas:test", 10);
+    expect(verifyAndSignPayment.mock.calls[0][8]).toBe("");
+  });
+
   it("is a PLAIN failure when the very first submit fails, since nothing left", async () => {
     prepare.mockResolvedValue(chunk("one", "1000000000", "0"));
     submit.mockRejectedValue(new Error("submit refused"));

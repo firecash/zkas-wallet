@@ -14,9 +14,20 @@
 // Deriving an address needs the viewing key, and on a wallet with "Require PIN for payments and
 // keys" the key is only open for a moment. So a few addresses are made ahead while it is open and
 // kept in a small pool; Receive takes the next one at once.
+//
+// Everything here is tied to the wallet's MAIN address (index 0), because an address handed out
+// must belong to the wallet on screen:
+// - The key is the one that derives the main address, resolved the way Send resolves it
+//   (`keyForWallet`): a key slot can hold a recovery phrase for account 0, or a key filed under
+//   the wrong wallet by an older build. A key that does not derive the main address makes nothing.
+// - Every address made ahead or handed out records the main address it belongs to, and is only
+//   ever shown for that one. A key or network change under the same wallet leaves them behind.
+// - An address learned from history is listed only once the key derives it at that index. In
+//   service mode the service writes the history; it must not be able to put its own address in
+//   this list, where it could be copied and shared as one of the wallet's.
 
 import { readLocal, writeLocal } from "./safestore";
-import { seedOf } from "./deviceseed";
+import { keyForWallet, seedOf } from "./deviceseed";
 import { addressAt, addressIndexOf, fvkHex, type Network } from "../signer";
 
 /** One address Receive handed out. */
@@ -27,6 +38,8 @@ export interface IssuedAddress {
   a: string;
   /** When Receive first showed it (ms). */
   t: number;
+  /** The main address (index 0) of the key that derives it. */
+  m?: string;
   label?: string;
   /** Last copied / shared from Receive (ms). */
   copied?: number;
@@ -40,12 +53,16 @@ export interface IssuedAddress {
 interface PoolEntry {
   i: string;
   a: string;
+  /** The main address of the key that made it. */
+  m?: string;
 }
 
 /** Addresses made ahead, per wallet. */
 export const POOL_SIZE = 6;
 /** Most addresses kept in the list; the oldest unpaid, unlabelled ones go first past it. */
 export const LIST_CAP = 2000;
+/** Most addresses from history checked against the key in one go (about 2 ms each). */
+const ADOPT_BATCH = 200;
 
 const listKey = (token: string) => `recv_addrs_${token}`;
 const poolKey = (token: string) => `recv_pool_${token}`;
@@ -76,10 +93,15 @@ function mutateList(token: string, change: (list: IssuedAddress[]) => IssuedAddr
   return next;
 }
 
-/** The addresses Receive handed out for `token`, newest first. */
-export function issuedAddresses(token: string): IssuedAddress[] {
+function wellFormed(e: IssuedAddress): boolean {
+  return !!e && typeof e.i === "string" && typeof e.a === "string";
+}
+
+/** The addresses Receive handed out for the wallet whose main address is `main`, newest first. */
+export function issuedAddresses(token: string, main: string): IssuedAddress[] {
+  if (!main) return [];
   return readJson<IssuedAddress>(listKey(token))
-    .filter((e) => e && typeof e.i === "string" && typeof e.a === "string")
+    .filter((e) => wellFormed(e) && e.m === main)
     .sort((x, y) => y.t - x.t);
 }
 
@@ -106,39 +128,58 @@ export function networkOf(address: string): Network {
   return address.startsWith("zkastest:") ? "testnet" : "mainnet";
 }
 
-const fvkCache = new Map<string, string>();
+/** Viewing keys already checked against the main address they derive (a main address names one key). */
+const fvkFor = new Map<string, string>();
 
-/** The wallet's viewing key, when this device can read it right now: from its key, or the
- *  viewing key a view-only wallet holds. Null while the key is locked away. */
-export async function viewingKeyOf(token: string): Promise<string | null> {
-  const known = fvkCache.get(token);
+/**
+ * The viewing key of the wallet whose main address is `main`, when this device can read it right
+ * now: from the key stored for `token` (resolved to the account that derives `main`), or the
+ * viewing key a view-only wallet holds. Null while the key is locked away, and null when what is
+ * stored does not derive `main`: an address made from it would pay some other wallet.
+ */
+export async function viewingKeyOf(token: string, main: string): Promise<string | null> {
+  if (!main) return null;
+  const known = fvkFor.get(main);
   if (known) return known;
-  const seed = seedOf(token);
-  let fvk: string | null = null;
-  if (seed) {
+  const net = networkOf(main);
+  const candidates: (() => Promise<string | null>)[] = [
+    async () => {
+      const secret = seedOf(token);
+      if (!secret) return null;
+      const r = await keyForWallet(secret, main);
+      return r ? fvkHex(r.keyHex) : null;
+    },
+    async () => readLocal(`watch_fvk_${token}`) || null,
+  ];
+  for (const candidate of candidates) {
     try {
-      fvk = await fvkHex(seed);
+      const fvk = await candidate();
+      if (fvk && (await addressAt(fvk, net, "0")) === main) {
+        fvkFor.set(main, fvk);
+        return fvk;
+      }
     } catch {
-      fvk = null;
+      /* this one cannot be read now; try the next */
     }
   }
-  if (!fvk) fvk = readLocal(`watch_fvk_${token}`) || null;
-  if (fvk) fvkCache.set(token, fvk);
-  return fvk;
+  return null;
 }
 
 /** Make addresses ahead, up to POOL_SIZE, while the viewing key is readable. */
-export async function refillPool(token: string, network: Network): Promise<number> {
-  const have = readJson<PoolEntry>(poolKey(token)).length;
-  if (have >= POOL_SIZE) return have;
-  const fvk = await viewingKeyOf(token);
+export async function refillPool(token: string, main: string): Promise<number> {
+  const mine = (pool: PoolEntry[]) => pool.filter((e) => e && e.m === main);
+  const have = mine(readJson<PoolEntry>(poolKey(token))).length;
+  if (!main || have >= POOL_SIZE) return have;
+  const fvk = await viewingKeyOf(token, main);
   if (!fvk) return have;
+  const net = networkOf(main);
   const made: PoolEntry[] = [];
   for (let k = have; k < POOL_SIZE; k++) {
     const i = randomIndex();
-    made.push({ i, a: await addressAt(fvk, network, i) });
+    made.push({ i, a: await addressAt(fvk, net, i), m: main });
   }
-  const pool = readJson<PoolEntry>(poolKey(token)).concat(made).slice(0, POOL_SIZE * 2);
+  // Re-read: another tab may have taken from it meanwhile. Entries of another key are dropped.
+  const pool = mine(readJson<PoolEntry>(poolKey(token))).concat(made).slice(0, POOL_SIZE * 2);
   writeJson(poolKey(token), pool);
   return pool.length;
 }
@@ -146,7 +187,7 @@ export async function refillPool(token: string, network: Network): Promise<numbe
 /** Record `entry` as handed out (once; a later sighting keeps the first time). */
 function record(token: string, entry: IssuedAddress): void {
   mutateList(token, (list) => {
-    if (list.some((e) => e.i === entry.i)) return list;
+    if (list.some((e) => e.i === entry.i && e.m === entry.m)) return list;
     const next = [entry, ...list];
     if (next.length <= LIST_CAP) return next;
     // Drop the oldest that nobody named or shared; those still receive, they only leave the list.
@@ -157,25 +198,27 @@ function record(token: string, entry: IssuedAddress): void {
 }
 
 /**
- * The address Receive shows now: the next one made ahead, recorded as handed out. Null when none
- * is ready (the caller makes one with `freshAddress`, or shows the main address).
+ * The address Receive shows now for the wallet whose main address is `main`: the next one made
+ * ahead for it, recorded as handed out. Null when none is ready (the caller makes one with
+ * `freshAddress`, or shows the main address).
  */
-export function takeFromPool(token: string, now = Date.now()): IssuedAddress | null {
-  const pool = readJson<PoolEntry>(poolKey(token));
+export function takeFromPool(token: string, main: string, now = Date.now()): IssuedAddress | null {
+  if (!main) return null;
+  const pool = readJson<PoolEntry>(poolKey(token)).filter((e) => e && e.m === main);
   const next = pool.shift();
-  if (!next) return null;
   writeJson(poolKey(token), pool);
-  const entry: IssuedAddress = { i: next.i, a: next.a, t: now };
+  if (!next) return null;
+  const entry: IssuedAddress = { i: next.i, a: next.a, t: now, m: main };
   record(token, entry);
   return entry;
 }
 
 /** A new address made on the spot (the pool was empty), recorded. Null while the key is locked. */
-export async function freshAddress(token: string, network: Network, now = Date.now()): Promise<IssuedAddress | null> {
-  const fvk = await viewingKeyOf(token);
+export async function freshAddress(token: string, main: string, now = Date.now()): Promise<IssuedAddress | null> {
+  const fvk = await viewingKeyOf(token, main);
   if (!fvk) return null;
   const i = randomIndex();
-  const entry: IssuedAddress = { i, a: await addressAt(fvk, network, i), t: now };
+  const entry: IssuedAddress = { i, a: await addressAt(fvk, networkOf(main), i), t: now, m: main };
   record(token, entry);
   return entry;
 }
@@ -191,6 +234,39 @@ export function markUsed(token: string, index: string, how: "copied" | "shared",
 
 export function setHidden(token: string, index: string, hidden: boolean): void {
   mutateList(token, (list) => list.map((e) => (e.i === index ? { ...e, hidden: hidden || undefined } : e)));
+}
+
+/**
+ * Entries listed before they carried their main address (the first test builds): kept and tied to
+ * `main` when the key derives them at their index, dropped when it does not. Untied entries are
+ * never shown. Returns how many were tied; nothing changes while the key is locked away.
+ */
+export async function bindUntied(token: string, main: string): Promise<number> {
+  const untied = readJson<IssuedAddress>(listKey(token)).filter((e) => wellFormed(e) && !e.m);
+  if (!untied.length || !main) return 0;
+  const fvk = await viewingKeyOf(token, main);
+  if (!fvk) return 0;
+  const net = networkOf(main);
+  const verdict = new Map<string, boolean>();
+  for (const e of untied) {
+    try {
+      verdict.set(e.i + "\n" + e.a, (await addressAt(fvk, net, e.i)) === e.a);
+    } catch {
+      verdict.set(e.i + "\n" + e.a, false);
+    }
+  }
+  let tied = 0;
+  mutateList(token, (list) =>
+    list.flatMap((e) => {
+      if (!wellFormed(e) || e.m) return [e];
+      const ok = verdict.get(e.i + "\n" + e.a);
+      if (ok === undefined) return [e]; // written meanwhile: decided next time
+      if (!ok) return [];
+      tied++;
+      return [{ ...e, m: main }];
+    }),
+  );
+  return tied;
 }
 
 /** What a history row says about the addresses it paid (engines that report them). */
@@ -210,23 +286,43 @@ export interface RowLike {
  * Put back in the list every address of this wallet that a payment went to and the list lacks:
  * after a restore from the recovery phrase, or one handed out on another device. The main address
  * (index 0) is not one of Receive's and is not listed.
+ *
+ * The rows are a claim, not a fact: in service mode the service writes them. Each address is
+ * listed only after the key derives exactly it at the index the row names; while the key is
+ * locked away nothing is listed, and the next history load tries again.
  */
-export function adoptFromHistory(token: string, rows: RowLike[], now = Date.now()): number {
+export async function adoptFromHistory(token: string, main: string, rows: RowLike[], now = Date.now()): Promise<number> {
+  if (!main) return 0;
+  const have = new Set(issuedAddresses(token, main).map((e) => e.i));
   const found = new Map<string, IssuedAddress>();
   for (const r of rows) {
     if (r.kind !== "received") continue;
     for (const c of r.credits ?? []) {
-      if (!c.index || c.index === "0" || !c.recipient) continue;
+      if (!c.index || c.index === "0" || !c.recipient || have.has(c.index)) continue;
       const t = r.timestamp && r.timestamp > 0 ? r.timestamp : now;
       const prev = found.get(c.index);
-      if (!prev || t < prev.t) found.set(c.index, { i: c.index, a: c.recipient, t, found: true });
+      // Two rows naming one index with different addresses: keep the earliest; the check
+      // below refuses whichever the key does not derive.
+      if (!prev || t < prev.t) found.set(c.index, { i: c.index, a: c.recipient, t, m: main, found: true });
     }
   }
   if (!found.size) return 0;
+  const fvk = await viewingKeyOf(token, main);
+  if (!fvk) return 0;
+  const net = networkOf(main);
+  const checked: IssuedAddress[] = [];
+  for (const e of [...found.values()].slice(0, ADOPT_BATCH)) {
+    try {
+      if ((await addressAt(fvk, net, e.i)) === e.a) checked.push(e);
+    } catch {
+      /* not an index this key takes: not listed */
+    }
+  }
+  if (!checked.length) return 0;
   let added = 0;
   mutateList(token, (list) => {
-    const have = new Set(list.map((e) => e.i));
-    const extra = [...found.values()].filter((e) => !have.has(e.i));
+    const listed = new Set(list.filter((e) => e.m === main).map((e) => e.i));
+    const extra = checked.filter((e) => !listed.has(e.i));
     added = extra.length;
     return extra.length ? [...list, ...extra] : list;
   });
@@ -251,15 +347,15 @@ export function paymentsByAddress(rows: RowLike[]): Map<string, { count: number;
 }
 
 /**
- * Whether `address` is one of this wallet's own (any index): the list first, then the viewing key
- * when readable. For Send: paying it moves nothing but the fee.
+ * Whether `address` is one of this wallet's own (any index): the list first (every entry in it is
+ * this key's), then the viewing key when readable. For Send: paying it moves nothing but the fee.
  */
 export async function isOwnAddress(token: string, mainAddress: string, address: string): Promise<boolean> {
   const a = address.trim();
-  if (!a) return false;
+  if (!a || !mainAddress) return false;
   if (a === mainAddress) return true;
-  if (issuedAddresses(token).some((e) => e.a === a)) return true;
-  const fvk = await viewingKeyOf(token);
+  if (issuedAddresses(token, mainAddress).some((e) => e.a === a)) return true;
+  const fvk = await viewingKeyOf(token, mainAddress);
   if (!fvk) return false;
   try {
     return (await addressIndexOf(fvk, networkOf(mainAddress), a)) != null;
@@ -270,5 +366,5 @@ export async function isOwnAddress(token: string, mainAddress: string, address: 
 
 /** For tests: forget the viewing keys read this session. */
 export function __resetReceiveAddrs(): void {
-  fvkCache.clear();
+  fvkFor.clear();
 }
