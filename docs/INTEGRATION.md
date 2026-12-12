@@ -505,9 +505,9 @@ val client = ZKasClient(baseUrl = "http://127.0.0.1:$port", network = "mainnet")
 
 > **Two mobile libraries, do not mix them up.** `zkas-walletd-mobile` is the *whole daemon*
 > (scans, proves, serves REST on loopback; you build it). `zkas-mobile` (`mobile/`) is the
-> *device half only*: keys, viewing key, `verifyAndSignPayment`; it deliberately does not
-> prove, and it is published for both platforms (AAR `info.zkas:zkas-mobile`, SwiftPM
-> `ZkasMobile.xcframework`; see `mobile/README.md`).
+> *device half only*: keys, viewing key, `verifyAndSignPaymentWithMemo`; it deliberately does
+> not prove, and it is published for both platforms (AAR and Maven `info.zkas:zkas-mobile:0.1.5`,
+> SwiftPM `ZkasMobile.xcframework` at tag `mobile-v0.1.5`; see `mobile/README.md`).
 
 > If you generate the bindings yourself: `uniffi-bindgen` reads the full symbol table, so
 > build unstripped and strip on the way into `jniLibs`; it exits 0 when it produces nothing,
@@ -662,7 +662,7 @@ journal, `/requests/<id>`, exact-amount fields); the hosted daemon has run it si
 | Tier | You get | You add |
 |---|---|---|
 | **On device** | nothing trusts a service; no server holds even the viewing key | embed `zkas-walletd-mobile` (Android AAR you build, iOS `ZkasEngine.xcframework`) or the `zkas_walletd` crate (desktop); talk to it on loopback |
-| **Non-custodial spend** (the quickstart) | private send, seed on device, daemon hosted or yours | `verify_and_sign_payment_with_memo` via the SDK or the drop-in; the published `zkas-mobile` has `verify_and_sign_payment`, without the check of the recipient's note |
+| **Non-custodial spend** (the quickstart) | private send, seed on device, daemon hosted or yours | `verify_and_sign_payment_with_memo` via the SDK, the drop-in, or `zkas-mobile` 0.1.5 (`verifyAndSignPaymentWithMemo`) |
 | **Watch-only** | balance and history, including where the wallet sent | register the viewing key with `/watch`; no signer |
 | **Receive** | show a `zkas:` address | signer only; no daemon |
 
