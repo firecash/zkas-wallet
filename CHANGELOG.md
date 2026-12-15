@@ -4,6 +4,14 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.54 — 2026-12-15
+
+Same engine and signers as 1.0.53 (zkas-rusty `cbf15754`; browser engine `5f5d7ad3`; zkas-signer `d09bdd3a` in the app, `cb03295` in the phone engine).
+
+- **The balance reads at a glance: `3,549.76 ZKAS`, not `3,549.76786369 ZKAS`.** It is cut to two decimals, never rounded up, so it never shows more than you hold. Tap (or click) the figure for the exact amount, tap again for the short one; on a computer, hovering shows the exact amount too. A balance under 0.01 keeps every decimal. The last balance shown while the wallet service cannot be reached reads the same way.
+- **Explore on a computer: no empty band between the live view and the figures.** "Full view ↗" had a strip of its own under the live view; it now sits at the top, next to "Live".
+- Services lists RK-Stratum above K1Pool again. 1.0.53 had put K1Pool back on top when it took XT.com from services.zkas.info, whose own list was never changed; the list there now has the same order, so 1.0.53 shows it too.
+
 ## 1.0.53 — 2026-12-15
 
 Same engine and signers as 1.0.52 (zkas-rusty `cbf15754`; browser engine `5f5d7ad3`; zkas-signer `d09bdd3a` in the app, `cb03295` in the phone engine).
