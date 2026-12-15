@@ -2671,12 +2671,11 @@
         "text": "Añade ZKAS junto a Bitcoin en BTCPay Server. Una dirección privada por factura, precio de NonKYC, y BTCPay nunca guarda una clave de gasto.",
         "title": "Plugin de BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Exchange",
-        "link0": "Operar ZKAS/USDT",
-        "link1": "Dónde operar",
-        "text": "Opera ZKAS contra USDT en un exchange con libro de órdenes.",
-        "title": "Comprar en NonKYC"
+        "link0": "Dónde operar",
+        "text": "Opera ZKAS contra USDT en estos exchanges:",
+        "title": "Comprar ZKAS"
       },
       "community": {
         "badge": "Habla con nosotros",
@@ -2796,7 +2795,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Pool de Kaspa con ZKAS",
       "kekpool": "Pool de Kaspa con ZKAS",
+      "nonkyc": "ZKAS/USDT · libro de órdenes",
       "rk-stratum": "Puente para tus propios mineros",
+      "xt-com": "ZKAS/USDT · exchange global",
       "zkas-pool": "El pool de minería de ZKas",
       "zkas-stream": "Minería comunitaria"
     },

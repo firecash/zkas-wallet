@@ -2644,12 +2644,11 @@
         "text": "BTCPay Server में Bitcoin के साथ ZKAS जोड़ें। हर इनवॉइस का एक निजी पता, कीमत NonKYC से, और BTCPay के पास कभी खर्च करने की कुंजी नहीं होती।",
         "title": "BTCPay Server प्लगइन"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "एक्सचेंज",
-        "link0": "ZKAS/USDT ट्रेड करें",
-        "link1": "कहाँ ट्रेड करें",
-        "text": "ऑर्डर-बुक एक्सचेंज पर ZKAS को USDT से ट्रेड करें।",
-        "title": "NonKYC पर खरीदें"
+        "link0": "कहाँ ट्रेड करें",
+        "text": "इन एक्सचेंजों पर ZKAS को USDT से ट्रेड करें:",
+        "title": "ZKAS खरीदें"
       },
       "community": {
         "badge": "हमसे बात करें",
@@ -2769,7 +2768,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "ZKAS के साथ Kaspa पूल",
       "kekpool": "ZKAS के साथ Kaspa पूल",
+      "nonkyc": "ZKAS/USDT · ऑर्डर बुक",
       "rk-stratum": "आपके अपने माइनरों के लिए ब्रिज",
+      "xt-com": "ZKAS/USDT · वैश्विक एक्सचेंज",
       "zkas-pool": "ZKas माइनिंग पूल",
       "zkas-stream": "सामुदायिक माइनिंग"
     },

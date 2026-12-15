@@ -2698,12 +2698,11 @@
         "text": "Dodaj ZKAS obok Bitcoina w BTCPay Server. Jeden prywatny adres na fakturę, cena z NonKYC, a BTCPay nigdy nie trzyma klucza wydawania.",
         "title": "Wtyczka BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Giełda",
-        "link0": "Handluj ZKAS/USDT",
-        "link1": "Gdzie handlować",
-        "text": "Handluj ZKAS za USDT na giełdzie z arkuszem zleceń.",
-        "title": "Kup na NonKYC"
+        "link0": "Gdzie handlować",
+        "text": "Handluj ZKAS za USDT na tych giełdach:",
+        "title": "Kup ZKAS"
       },
       "community": {
         "badge": "Porozmawiaj z nami",
@@ -2823,7 +2822,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Pula Kaspa z ZKAS",
       "kekpool": "Pula Kaspa z ZKAS",
+      "nonkyc": "ZKAS/USDT · arkusz zleceń",
       "rk-stratum": "Most dla własnych koparek",
+      "xt-com": "ZKAS/USDT · globalna giełda",
       "zkas-pool": "Pula wydobywcza ZKas",
       "zkas-stream": "Kopanie społecznościowe"
     },

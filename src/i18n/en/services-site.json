@@ -24,12 +24,11 @@
       }
     },
     "card": {
-      "buy-on-nonkyc": {
-        "title": "Buy on NonKYC",
-        "text": "Trade ZKAS against USDT on an order-book exchange.",
+      "buy-zkas": {
+        "title": "Buy ZKAS",
+        "text": "Trade ZKAS against USDT on these exchanges:",
         "badge": "Exchange",
-        "link0": "Trade ZKAS/USDT",
-        "link1": "Where to trade"
+        "link0": "Where to trade"
       },
       "mine-zkas-with-kaspa": {
         "title": "Mine ZKAS with Kaspa",
@@ -141,6 +140,8 @@
       }
     },
     "row": {
+      "nonkyc": "ZKAS/USDT · order book",
+      "xt-com": "ZKAS/USDT · global exchange",
       "zkas-pool": "The ZKas mining pool",
       "k1pool": "Kaspa pool with ZKAS",
       "rk-stratum": "Bridge for your own miners",

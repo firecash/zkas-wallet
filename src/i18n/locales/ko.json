@@ -2633,12 +2633,11 @@
         "text": "BTCPay Server에서 Bitcoin 옆에 ZKAS를 추가하세요. 청구서마다 비공개 주소 하나, 가격은 NonKYC 기준이며, BTCPay는 지출 키를 절대 보관하지 않습니다.",
         "title": "BTCPay Server 플러그인"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "거래소",
-        "link0": "ZKAS/USDT 거래",
-        "link1": "거래할 곳",
-        "text": "오더북 거래소에서 ZKAS를 USDT와 거래하세요.",
-        "title": "NonKYC에서 구매"
+        "link0": "거래할 곳",
+        "text": "다음 거래소에서 ZKAS를 USDT와 거래하세요:",
+        "title": "ZKAS 구매"
       },
       "community": {
         "badge": "이야기해요",
@@ -2758,7 +2757,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "ZKAS를 지원하는 Kaspa 풀",
       "kekpool": "ZKAS를 지원하는 Kaspa 풀",
+      "nonkyc": "ZKAS/USDT · 오더북",
       "rk-stratum": "내 채굴기용 브리지",
+      "xt-com": "ZKAS/USDT · 글로벌 거래소",
       "zkas-pool": "ZKas 채굴 풀",
       "zkas-stream": "커뮤니티 채굴"
     },

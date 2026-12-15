@@ -2671,12 +2671,11 @@
         "text": "Ajoutez ZKAS à côté de Bitcoin dans BTCPay Server. Une adresse privée par facture, prix issu de NonKYC, et BTCPay ne détient jamais de clé de dépense.",
         "title": "Plugin BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Plateforme d’échange",
-        "link0": "Échanger ZKAS/USDT",
-        "link1": "Où échanger",
-        "text": "Échangez ZKAS contre USDT sur une plateforme à carnet d’ordres.",
-        "title": "Acheter sur NonKYC"
+        "link0": "Où échanger",
+        "text": "Échangez ZKAS contre USDT sur ces plateformes :",
+        "title": "Acheter ZKAS"
       },
       "community": {
         "badge": "Parlez-nous",
@@ -2796,7 +2795,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Pool Kaspa avec ZKAS",
       "kekpool": "Pool Kaspa avec ZKAS",
+      "nonkyc": "ZKAS/USDT · carnet d’ordres",
       "rk-stratum": "Passerelle pour vos propres mineurs",
+      "xt-com": "ZKAS/USDT · plateforme mondiale",
       "zkas-pool": "Le pool de minage ZKas",
       "zkas-stream": "Minage communautaire"
     },

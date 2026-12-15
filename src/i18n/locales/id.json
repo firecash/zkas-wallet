@@ -2633,12 +2633,11 @@
         "text": "Tambahkan ZKAS di samping Bitcoin di BTCPay Server. Satu alamat privat per faktur, harga dari NonKYC, dan BTCPay tidak pernah memegang kunci belanja.",
         "title": "Plugin BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Bursa",
-        "link0": "Perdagangkan ZKAS/USDT",
-        "link1": "Tempat berdagang",
-        "text": "Perdagangkan ZKAS dengan USDT di bursa order-book.",
-        "title": "Beli di NonKYC"
+        "link0": "Tempat berdagang",
+        "text": "Perdagangkan ZKAS dengan USDT di bursa berikut:",
+        "title": "Beli ZKAS"
       },
       "community": {
         "badge": "Hubungi kami",
@@ -2758,7 +2757,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Pool Kaspa dengan ZKAS",
       "kekpool": "Pool Kaspa dengan ZKAS",
+      "nonkyc": "ZKAS/USDT · order book",
       "rk-stratum": "Jembatan untuk penambang Anda sendiri",
+      "xt-com": "ZKAS/USDT · bursa global",
       "zkas-pool": "Pool penambangan ZKas",
       "zkas-stream": "Penambangan komunitas"
     },

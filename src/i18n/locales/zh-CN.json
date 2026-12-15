@@ -2633,12 +2633,11 @@
         "text": "在 BTCPay Server 中把 ZKAS 加到 Bitcoin 旁边。每张发票一个隐私地址，价格取自 NonKYC，BTCPay 从不持有花费密钥。",
         "title": "BTCPay Server 插件"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "交易所",
-        "link0": "交易 ZKAS/USDT",
-        "link1": "在哪里交易",
-        "text": "在订单簿交易所用 USDT 交易 ZKAS。",
-        "title": "在 NonKYC 购买"
+        "link0": "在哪里交易",
+        "text": "在以下交易所用 USDT 交易 ZKAS：",
+        "title": "购买 ZKAS"
       },
       "community": {
         "badge": "联系我们",
@@ -2758,7 +2757,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "支持 ZKAS 的 Kaspa 矿池",
       "kekpool": "支持 ZKAS 的 Kaspa 矿池",
+      "nonkyc": "ZKAS/USDT · 订单簿",
       "rk-stratum": "为你自己的矿机提供桥接",
+      "xt-com": "ZKAS/USDT · 全球交易所",
       "zkas-pool": "ZKas 矿池",
       "zkas-stream": "社区挖矿"
     },

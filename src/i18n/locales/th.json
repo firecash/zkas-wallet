@@ -2633,12 +2633,11 @@
         "text": "เพิ่ม ZKAS ข้าง Bitcoin ใน BTCPay Server ที่อยู่ส่วนตัวหนึ่งรายการต่อใบแจ้งหนี้ ราคาจาก NonKYC และ BTCPay ไม่เคยถือคีย์สำหรับใช้จ่าย",
         "title": "ปลั๊กอิน BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "กระดานเทรด",
-        "link0": "เทรด ZKAS/USDT",
-        "link1": "เทรดได้ที่ไหน",
-        "text": "เทรด ZKAS กับ USDT บนกระดานเทรดแบบออร์เดอร์บุ๊ก",
-        "title": "ซื้อบน NonKYC"
+        "link0": "เทรดได้ที่ไหน",
+        "text": "เทรด ZKAS กับ USDT บนกระดานเทรดเหล่านี้:",
+        "title": "ซื้อ ZKAS"
       },
       "community": {
         "badge": "คุยกับเรา",
@@ -2758,7 +2757,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "พูล Kaspa ที่มี ZKAS",
       "kekpool": "พูล Kaspa ที่มี ZKAS",
+      "nonkyc": "ZKAS/USDT · ออร์เดอร์บุ๊ก",
       "rk-stratum": "บริดจ์สำหรับเครื่องขุดของคุณเอง",
+      "xt-com": "ZKAS/USDT · กระดานเทรดระดับโลก",
       "zkas-pool": "พูลขุดของ ZKas",
       "zkas-stream": "การขุดของชุมชน"
     },

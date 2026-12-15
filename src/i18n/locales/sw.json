@@ -2644,12 +2644,11 @@
         "text": "Ongeza ZKAS kando ya Bitcoin kwenye BTCPay Server. Anwani moja ya faragha kwa kila ankara, bei kutoka NonKYC, na BTCPay haishiki kamwe ufunguo wa kutumia.",
         "title": "Programu-jalizi ya BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Soko",
-        "link0": "Fanya biashara ZKAS/USDT",
-        "link1": "Mahali pa kufanya biashara",
-        "text": "Fanya biashara ya ZKAS dhidi ya USDT kwenye soko lenye kitabu cha maagizo.",
-        "title": "Nunua kwenye NonKYC"
+        "link0": "Mahali pa kufanya biashara",
+        "text": "Fanya biashara ya ZKAS dhidi ya USDT kwenye masoko haya:",
+        "title": "Nunua ZKAS"
       },
       "community": {
         "badge": "Ongea nasi",
@@ -2769,7 +2768,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Pool ya Kaspa yenye ZKAS",
       "kekpool": "Pool ya Kaspa yenye ZKAS",
+      "nonkyc": "ZKAS/USDT · kitabu cha maagizo",
       "rk-stratum": "Daraja kwa wachimbaji wako",
+      "xt-com": "ZKAS/USDT · soko la kimataifa",
       "zkas-pool": "Pool ya uchimbaji ya ZKas",
       "zkas-stream": "Uchimbaji wa jumuiya"
     },

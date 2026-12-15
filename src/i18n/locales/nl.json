@@ -2644,12 +2644,11 @@
         "text": "Zet ZKAS naast Bitcoin in BTCPay Server. Eén privéadres per factuur, geprijsd via NonKYC, en BTCPay heeft nooit een bestedingssleutel.",
         "title": "BTCPay Server-plug-in"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Exchange",
-        "link0": "ZKAS/USDT verhandelen",
-        "link1": "Waar te verhandelen",
-        "text": "Verhandel ZKAS tegen USDT op een exchange met orderboek.",
-        "title": "Kopen op NonKYC"
+        "link0": "Waar te verhandelen",
+        "text": "Verhandel ZKAS tegen USDT op deze exchanges:",
+        "title": "ZKAS kopen"
       },
       "community": {
         "badge": "Praat met ons",
@@ -2769,7 +2768,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Kaspa-pool met ZKAS",
       "kekpool": "Kaspa-pool met ZKAS",
+      "nonkyc": "ZKAS/USDT · orderboek",
       "rk-stratum": "Bridge voor je eigen miners",
+      "xt-com": "ZKAS/USDT · wereldwijde exchange",
       "zkas-pool": "De ZKas-miningpool",
       "zkas-stream": "Community-mining"
     },

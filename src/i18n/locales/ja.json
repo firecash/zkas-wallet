@@ -2633,12 +2633,11 @@
         "text": "BTCPay Server で Bitcoin の隣に ZKAS を追加。請求書ごとにプライベートアドレス、価格は NonKYC から。BTCPay は支出用の鍵を一切持ちません。",
         "title": "BTCPay Server プラグイン"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "取引所",
-        "link0": "ZKAS/USDT を取引",
-        "link1": "取引できる場所",
-        "text": "オーダーブック型の取引所で ZKAS を USDT と取引。",
-        "title": "NonKYC で購入"
+        "link0": "取引できる場所",
+        "text": "次の取引所で ZKAS を USDT と取引できます：",
+        "title": "ZKAS を購入"
       },
       "community": {
         "badge": "話しかけてください",
@@ -2758,7 +2757,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "ZKAS 対応の Kaspa プール",
       "kekpool": "ZKAS 対応の Kaspa プール",
+      "nonkyc": "ZKAS/USDT · オーダーブック",
       "rk-stratum": "自分のマイナー用ブリッジ",
+      "xt-com": "ZKAS/USDT · グローバル取引所",
       "zkas-pool": "ZKas のマイニングプール",
       "zkas-stream": "コミュニティマイニング"
     },

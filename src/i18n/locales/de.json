@@ -2644,12 +2644,11 @@
         "text": "ZKAS neben Bitcoin in BTCPay Server. Eine private Adresse pro Rechnung, Preis von NonKYC, und BTCPay hält nie einen Ausgabeschlüssel.",
         "title": "BTCPay-Server-Plugin"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Börse",
-        "link0": "ZKAS/USDT handeln",
-        "link1": "Wo handeln",
-        "text": "Handle ZKAS gegen USDT an einer Orderbuch-Börse.",
-        "title": "Bei NonKYC kaufen"
+        "link0": "Wo handeln",
+        "text": "Handle ZKAS gegen USDT an diesen Börsen:",
+        "title": "ZKAS kaufen"
       },
       "community": {
         "badge": "Sprich mit uns",
@@ -2769,7 +2768,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Kaspa-Pool mit ZKAS",
       "kekpool": "Kaspa-Pool mit ZKAS",
+      "nonkyc": "ZKAS/USDT · Orderbuch",
       "rk-stratum": "Bridge für eigene Miner",
+      "xt-com": "ZKAS/USDT · globale Börse",
       "zkas-pool": "Der ZKas-Mining-Pool",
       "zkas-stream": "Community-Mining"
     },

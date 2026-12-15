@@ -2644,12 +2644,11 @@
         "text": "ZKAS را کنار Bitcoin در BTCPay Server اضافه کنید. یک آدرس خصوصی برای هر فاکتور، قیمت از NonKYC، و BTCPay هرگز کلید خرج را نگه نمی‌دارد.",
         "title": "افزونه BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "صرافی",
-        "link0": "معامله ZKAS/USDT",
-        "link1": "کجا معامله کنیم",
-        "text": "ZKAS را در برابر USDT در یک صرافی با دفتر سفارش معامله کنید.",
-        "title": "خرید از NonKYC"
+        "link0": "کجا معامله کنیم",
+        "text": "ZKAS را در برابر USDT در این صرافی‌ها معامله کنید:",
+        "title": "خرید ZKAS"
       },
       "community": {
         "badge": "با ما صحبت کنید",
@@ -2769,7 +2768,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "استخر Kaspa با ZKAS",
       "kekpool": "استخر Kaspa با ZKAS",
+      "nonkyc": "ZKAS/USDT · دفتر سفارش",
       "rk-stratum": "پل برای ماینرهای خودتان",
+      "xt-com": "ZKAS/USDT · صرافی جهانی",
       "zkas-pool": "استخر استخراج ZKas",
       "zkas-stream": "استخراج جمعی"
     },

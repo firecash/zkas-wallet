@@ -2698,12 +2698,11 @@
         "text": "Добавьте ZKAS рядом с биткоином в BTCPay Server. Один приватный адрес на счёт, цена с NonKYC, и BTCPay никогда не хранит ключ для трат.",
         "title": "Плагин для BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Биржа",
-        "link0": "Торговать ZKAS/USDT",
-        "link1": "Где торговать",
-        "text": "Торгуйте ZKAS за USDT на бирже с книгой заявок.",
-        "title": "Купить на NonKYC"
+        "link0": "Где торговать",
+        "text": "Торгуйте ZKAS за USDT на этих биржах:",
+        "title": "Купить ZKAS"
       },
       "community": {
         "badge": "Напишите нам",
@@ -2823,7 +2822,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Пул Kaspa с ZKAS",
       "kekpool": "Пул Kaspa с ZKAS",
+      "nonkyc": "ZKAS/USDT · книга заявок",
       "rk-stratum": "Мост для своих майнеров",
+      "xt-com": "ZKAS/USDT · международная биржа",
       "zkas-pool": "Майнинг-пул ZKas",
       "zkas-stream": "Майнинг сообщества"
     },

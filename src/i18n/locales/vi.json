@@ -2633,12 +2633,11 @@
         "text": "Thêm ZKAS cạnh Bitcoin trong BTCPay Server. Mỗi hóa đơn một địa chỉ riêng tư, giá lấy từ NonKYC, và BTCPay không bao giờ giữ khóa chi tiêu.",
         "title": "Plugin BTCPay Server"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Sàn giao dịch",
-        "link0": "Giao dịch ZKAS/USDT",
-        "link1": "Giao dịch ở đâu",
-        "text": "Giao dịch ZKAS lấy USDT trên sàn có sổ lệnh.",
-        "title": "Mua trên NonKYC"
+        "link0": "Giao dịch ở đâu",
+        "text": "Giao dịch ZKAS lấy USDT trên các sàn sau:",
+        "title": "Mua ZKAS"
       },
       "community": {
         "badge": "Liên hệ chúng tôi",
@@ -2758,7 +2757,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "Pool Kaspa có ZKAS",
       "kekpool": "Pool Kaspa có ZKAS",
+      "nonkyc": "ZKAS/USDT · sổ lệnh",
       "rk-stratum": "Cầu nối cho máy đào của riêng bạn",
+      "xt-com": "ZKAS/USDT · sàn toàn cầu",
       "zkas-pool": "Pool đào ZKas",
       "zkas-stream": "Đào cộng đồng"
     },

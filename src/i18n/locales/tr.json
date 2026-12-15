@@ -2644,12 +2644,11 @@
         "text": "BTCPay Server'da Bitcoin'in yanına ZKAS ekleyin. Fatura başına bir özel adres, fiyat NonKYC'den ve BTCPay asla harcama anahtarı tutmaz.",
         "title": "BTCPay Server eklentisi"
       },
-      "buy-on-nonkyc": {
+      "buy-zkas": {
         "badge": "Borsa",
-        "link0": "ZKAS/USDT al-sat",
-        "link1": "Nerede alınır satılır",
-        "text": "ZKAS'ı emir defterli bir borsada USDT karşılığında alıp satın.",
-        "title": "NonKYC'de satın al"
+        "link0": "Nerede alınır satılır",
+        "text": "ZKAS'ı bu borsalarda USDT karşılığında alıp satın:",
+        "title": "ZKAS satın al"
       },
       "community": {
         "badge": "Bize yazın",
@@ -2769,7 +2768,9 @@
       "earnings-calculator": "zkas-mining.web.app",
       "k1pool": "ZKAS destekli Kaspa havuzu",
       "kekpool": "ZKAS destekli Kaspa havuzu",
+      "nonkyc": "ZKAS/USDT · emir defteri",
       "rk-stratum": "Kendi madencileriniz için köprü",
+      "xt-com": "ZKAS/USDT · küresel borsa",
       "zkas-pool": "ZKas madencilik havuzu",
       "zkas-stream": "Topluluk madenciliği"
     },

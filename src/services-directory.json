@@ -20,21 +20,35 @@
    ],
    "cards": [
     {
-     "id": "buy-on-nonkyc",
-     "title": "Buy on NonKYC",
+     "id": "buy-zkas",
+     "title": "Buy ZKAS",
      "badge": "Exchange",
      "badgeTone": "amber",
-     "logo": "nonkyc.webp",
-     "text": "Trade ZKAS against USDT on an order-book exchange.",
-     "links": [
+     "icon": [
       {
-       "label": "Trade ZKAS/USDT",
-       "href": "https://nonkyc.io/market/ZKAS_USDT",
-       "primary": true
-      },
+       "tag": "path",
+       "d": "M7 8h12l-3.5-3.5M17 16H5l3.5 3.5"
+      }
+     ],
+     "text": "Trade ZKAS against USDT on these exchanges:",
+     "links": [
       {
        "label": "Where to trade",
        "href": "https://zkas.info/trade"
+      }
+     ],
+     "rows": [
+      {
+       "name": "NonKYC",
+       "sub": "ZKAS/USDT · order book",
+       "href": "https://nonkyc.io/market/ZKAS_USDT",
+       "logo": "nonkyc.webp"
+      },
+      {
+       "name": "XT.com",
+       "sub": "ZKAS/USDT · global exchange",
+       "href": "https://www.xt.com/en/trade/zkas_usdt",
+       "logo": "xt.webp"
       }
      ]
     },
@@ -60,16 +74,16 @@
        "logo": "zkas.webp"
       },
       {
-       "name": "RK-Stratum",
-       "sub": "Bridge for your own miners",
-       "href": "https://rkstratum.rustykaspa.org/bridges?mode=multicoin",
-       "logo": "rkstratum.webp"
-      },
-      {
        "name": "K1Pool",
        "sub": "Kaspa pool with ZKAS",
        "href": "https://k1pool.com/pool/kaspa",
        "logo": "k1pool.webp"
+      },
+      {
+       "name": "RK-Stratum",
+       "sub": "Bridge for your own miners",
+       "href": "https://rkstratum.rustykaspa.org/bridges?mode=multicoin",
+       "logo": "rkstratum.webp"
       },
       {
        "name": "KekPool",
