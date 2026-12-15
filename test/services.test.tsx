@@ -20,9 +20,9 @@ describe("services directory", () => {
     expect(screen.getByRole("tab", { name: /Get/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Buy ZKAS, or earn it with a Kaspa miner.")).toBeInTheDocument();
     const cards = screen.getAllByRole("article");
-    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Buy on NonKYC", "Mine ZKAS with Kaspa"]);
-    // The pools are the site's rows, each a link out.
-    for (const pool of ["ZKas Pool", "K1Pool", "KekPool", "ZKAS Stream", "RK-Stratum", "Earnings calculator"]) {
+    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["Buy ZKAS", "Mine ZKAS with Kaspa"]);
+    // The exchanges and the pools are the site's rows, each a link out (XT.com since 15 Dec).
+    for (const pool of ["NonKYC", "XT.com", "ZKas Pool", "K1Pool", "KekPool", "ZKAS Stream", "RK-Stratum", "Earnings calculator"]) {
       expect(screen.getByRole("link", { name: new RegExp(pool) })).toHaveAttribute("target", "_blank");
     }
   });
