@@ -4547,9 +4547,12 @@ button.srow:focus-visible, label.srow:focus-within { outline: 2px solid var(--em
 .backup-owed .btn { margin-top: 4px; }
 /* A switch: the one on/off control of Settings (role="switch" on a checkbox). */
 /* The element is the 48x44 touch target; the 44x26 track and its knob are drawn inside it. */
+/* margin is !important against `label input[type="checkbox"] { margin: -13px !important }` (the
+   small-checkbox target trick): with it a switch took 22 px of its row and hung 11 px past the
+   row's edge, cut off once the Settings list became a scrolling column (15 Dec). */
 input[type="checkbox"][role="switch"] {
   appearance: none; -webkit-appearance: none; position: relative; flex: none;
-  width: 48px; height: 44px; margin: 0; border: 0; border-radius: 13px; cursor: pointer; background: transparent;
+  width: 48px; height: 44px; margin: 0 !important; border: 0; border-radius: 13px; cursor: pointer; background: transparent;
 }
 input[type="checkbox"][role="switch"]::before {
   content: ""; position: absolute; top: 9px; inset-inline-start: 2px; width: 44px; height: 26px; box-sizing: border-box; border-radius: 13px;
