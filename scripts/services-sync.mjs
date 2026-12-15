@@ -23,7 +23,8 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const args = process.argv.slice(2);
 const outIdx = args.indexOf("--out");
 const outFile = outIdx >= 0 ? args[outIdx + 1] : null;
-const source = args.find((a, i) => !a.startsWith("--") && i !== outIdx + 1) || "https://services.zkas.info/";
+// Without --out, outIdx + 1 is 0: the source given first was skipped and the live site fetched.
+const source = args.find((a, i) => !a.startsWith("--") && (outIdx < 0 || i !== outIdx + 1)) || "https://services.zkas.info/";
 const SITE = "https://services.zkas.info/";
 
 async function readSite() {

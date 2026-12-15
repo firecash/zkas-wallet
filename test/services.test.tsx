@@ -27,6 +27,18 @@ describe("services directory", () => {
     }
   });
 
+  // Owner, 9 Dec: RK-Stratum above K1Pool. The 15 Dec sync from services.zkas.info (XT.com) put
+  // K1Pool back on top because the live list was never changed; both now carry the order.
+  it("lists RK-Stratum above K1Pool among the pools", () => {
+    mount();
+    const mine = screen.getAllByRole("article").find((c) => within(c).getByRole("heading").textContent === "Mine ZKAS with Kaspa")!;
+    const names = within(mine).getAllByRole("link").map((a) => a.textContent ?? "");
+    const rk = names.findIndex((n) => n.includes("RK-Stratum"));
+    const k1 = names.findIndex((n) => n.includes("K1Pool"));
+    expect(rk).toBeGreaterThanOrEqual(0);
+    expect(k1).toBeGreaterThan(rk);
+  });
+
   it("has the site's five categories and switches in place", async () => {
     const user = userEvent.setup();
     mount();
