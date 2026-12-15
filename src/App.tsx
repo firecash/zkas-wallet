@@ -11665,7 +11665,8 @@ function Setup({ error: requestError, tokenRejected }: { error?: string | null; 
       {lastSeen?.balance_fc && (
         <div className="setup-lastbalance">
           <span className="muted small">{t("setup.lastBalance")}</span>
-          <strong>{formatAmount(lastSeen.balance_fc)} ZKAS</strong>{/* i18n-ignore: ticker */}
+          {/* The balance card's figure: two decimals, cut (balanceDecimals). */}
+          <strong>{formatAmount(lastSeen.balance_fc, balanceDecimals(parseFloat(lastSeen.balance_fc) || 0))} ZKAS</strong>{/* i18n-ignore: ticker */}
         </div>
       )}
       {/* "Your money is safe" once on this screen (A2 3.5). */}
