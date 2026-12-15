@@ -4,6 +4,16 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.52-rc36 — 2026-12-15
+
+Android. Phone engine: zkas-rusty `cbf15754` (a mining payout to any of your addresses is found, not only to the first 256; history knows which of your addresses was paid; the payment checks below). Signer in the app: zkas-signer `d09bdd3a` (your addresses from your viewing key, and the checks below); the phone engine's zkas-signer stays `cb03295`. Browser engine: zkas-rusty `5f5d7ad3`.
+
+- **A new address each time you open Receive.** Every one pays into this wallet for good and is found by its scan. You can name one ("Who is this address for?"), and **Your addresses** lists them (paid, shared, hidden) with your main address pinned for mining and anything that needs one fixed address; the paid ones come back after a restore. Settings → "A new address each time I open Receive" turns it off, for an exchange that only sends to an address saved in advance.
+- Send says when an address is one of your own; History shows the name of the address a payment arrived on.
+- **Your phone checks more before it signs.** When the wallet service prepares a payment for your phone to sign, the phone now also checks that the recipient's part carries the memo you typed and that a payment to your own wallet (merging notes) can be read by it, so the service cannot make a payment unreadable or change its memo.
+- Addresses only ever come from your own wallet's key; Remove wallet also clears that wallet's address list and names.
+- Explore keeps the live view shown when you come back to it (it read "Live view unavailable" for 20 s after switching tabs). Services lists RK-Stratum above K1Pool.
+
 ## 1.0.52-rc35 — 2026-12-09
 
 Same engine and signer as rc34 (zkas-rusty `d7fdf78c`, browser engine `9f8098e6`, zkas-signer `cb03295`).
