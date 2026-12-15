@@ -40,6 +40,8 @@ describe("the kept live frame", () => {
     expect(f).not.toBeNull();
     await act(async () => {
       f!.dispatchEvent(new Event("load"));
+      // The live page announces itself once it runs (15 Dec); a frame that never does gets the note.
+      window.dispatchEvent(new MessageEvent("message", { data: { type: "zkas:frame-ready" }, origin: "https://explorer.zkas.info", source: f!.contentWindow }));
     });
     expect(box()!.classList.contains("loaded")).toBe(true);
 

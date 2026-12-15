@@ -129,6 +129,67 @@ describe("a loaded live view is kept, paused, never reloaded", () => {
   });
 });
 
+// Owner, 1.0.52 desktop, 15 Dec: no live view on the Mac, and no note either. The live page's
+// `frame-ancestors *` does not cover the macOS app's tauri://localhost, so WebKit refused the page
+// and still fired load: an empty box for good. The page now says it runs; a frame that loaded but
+// never says so gets the note and the link.
+describe("a frame that loaded but never runs", () => {
+  const ready = (f: HTMLIFrameElement, origin = "https://explorer.zkas.info") =>
+    window.dispatchEvent(new MessageEvent("message", { data: { type: "zkas:frame-ready" }, origin, source: f.contentWindow }));
+  const box = () => document.querySelector(".explorer-live-box");
+
+  it("refused (load fired, no word from the page): the note and the link, not an empty box", async () => {
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    const f = frame()!;
+    await act(async () => {
+      f.dispatchEvent(new Event("load"));
+    });
+    expect(note()).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8_500);
+    });
+    expect(note()).not.toBeNull();
+    expect(box()!.classList.contains("loaded")).toBe(false);
+    expect(frame()).toBe(f);
+  });
+
+  it("running (the page says so): no note, shown", async () => {
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    const f = frame()!;
+    await act(async () => {
+      f.dispatchEvent(new Event("load"));
+      ready(f);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8_500);
+    });
+    expect(note()).toBeNull();
+    expect(box()!.classList.contains("loaded")).toBe(true);
+  });
+
+  it("a ready message from another origin does not count", async () => {
+    render(<LiveFrame title="Live" />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    const f = frame()!;
+    await act(async () => {
+      f.dispatchEvent(new Event("load"));
+      ready(f, "https://evil.example");
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8_500);
+    });
+    expect(note()).not.toBeNull();
+  });
+});
+
 describe("explore words", () => {
   it("ages go on to days, a moment already past reads as past, and a failed lookup is said plainly", async () => {
     vi.useRealTimers();

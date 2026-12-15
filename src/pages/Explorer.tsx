@@ -545,6 +545,23 @@ export function LiveFrame({ title }: { title: string }) {
       /* not loaded yet: it starts visible, and its own observers cover the page being hidden */
     }
   };
+  // The live page says it is running ({type: "zkas:frame-ready"}, live.html since 15 Dec). A frame's
+  // load event also fires when the page was REFUSED: the macOS desktop app (tauri://localhost) is
+  // outside a `frame-ancestors *` policy, so WebKit fetched the page, refused to show it and still
+  // fired load, and Explore showed an empty box with no note for as long as the app ran (owner,
+  // 1.0.52 desktop, 15 Dec). Loaded but silent for 8 s gets the note and the link instead.
+  const [ready, setReady] = useState(false);
+  const [silent, setSilent] = useState(false);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== EXPLORER_SITE || !frame.current || e.source !== frame.current.contentWindow) return;
+      if ((e.data as { type?: unknown } | null)?.type !== "zkas:frame-ready") return;
+      setReady(true);
+      setSilent(false);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
   const [settled, setSettled] = useState(false);
   const [onScreen, setOnScreen] = useState(() => typeof IntersectionObserver === "undefined");
   const [visible, setVisible] = useState(() => typeof document === "undefined" || !document.hidden);
@@ -598,9 +615,27 @@ export function LiveFrame({ title }: { title: string }) {
   // An unmounted frame loads again from scratch: fade it in again, and time its load from then.
   // Mounted again (shown, scrolled back, online), it gets a fresh 6 s before the note shows.
   useEffect(() => {
-    if (!mounted) setLoaded(false);
-    else setLate(false);
+    if (!mounted) {
+      setLoaded(false);
+      setReady(false);
+    } else setLate(false);
   }, [mounted]);
+  // Every new frame (another try, another language) has to say again that it runs. Only a real new
+  // frame: Explore shown again runs its effects again, and resetting then would put the note over
+  // the kept frame, which said so long ago and will not say it again.
+  const readyFor = useRef(`${attempt}:${lang}`);
+  useEffect(() => {
+    const key = `${attempt}:${lang}`;
+    if (readyFor.current === key) return;
+    readyFor.current = key;
+    setReady(false);
+    setSilent(false);
+  }, [attempt, lang]);
+  useEffect(() => {
+    if (!loaded || ready) return;
+    const quiet = window.setTimeout(() => setSilent(true), 8_000);
+    return () => window.clearTimeout(quiet);
+  }, [loaded, ready, attempt]);
   // A new language is a new frame: it fades in and is timed again like a first load. Only a real
   // change: Explore shown again after another tab runs its effects again (hidden <Activity>), and
   // this reset then hid the kept frame, which is loaded and never fires load again, under "Live
@@ -622,7 +657,8 @@ export function LiveFrame({ title }: { title: string }) {
     };
   }, [loaded, mounted, attempt]);
   return (
-    <div ref={box} className={"explorer-live-box" + (loaded ? " loaded" : "")}>
+    // A silent frame is shown like one that has not loaded: invisible under the note, never an empty box.
+    <div ref={box} className={"explorer-live-box" + (loaded && !(silent && !ready) ? " loaded" : "")}>
       {mounted ? (
         <iframe
           key={`${attempt}:${lang}`}
@@ -648,7 +684,7 @@ export function LiveFrame({ title }: { title: string }) {
       ) : (
         <div className="explorer-live-frame" aria-hidden="true" />
       )}
-      {late && !loaded && (
+      {((late && !loaded) || (silent && !ready)) && (
         <div className="explorer-live-down" role="status">
           <p>{t("liveView.down")}</p>
           <a href={`${EXPLORER_SITE}/live`} target="_blank" rel="noreferrer">{t("dashboardView.openExplorer")}</a>
