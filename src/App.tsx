@@ -53,7 +53,7 @@ import { byNewest, isConsolidationRow, usableTime, withDeviceDetails } from "./h
 import { foldVoteRows, shortFee, voteOf } from "./voteActivity";
 import { VoteDetail, voteRowText, type VoteRow } from "./VoteActivityView";
 import { tickedConfirmations } from "./confirmations";
-import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, searchNeedle, amountForField, addressNetwork, walletNetworkName, recipientOk } from "./lib/utils";
+import { looksLikeAddress, networkOf, parsePaymentUri, pasteText, shortAddr, trimTrailingZeros, typedAmount, parseAmountText, decimalMarkFor, searchNeedle, amountForField, addressNetwork, walletNetworkName, recipientOk, balanceDecimals } from "./lib/utils";
 import { acknowledgeSendJob, attachSentRecorder, beginSendJob, clearSendMarker, deliverSent, endSendJob, freshSendMarker, sendInProgress, updateSendJob, useSendJob, type SendJob, type SendMarker } from "./lib/sendjob";
 import { readLocal, removeLocal, writeLocal } from "./lib/safestore";
 import { safariMayEraseStorage } from "./lib/iosweb";
@@ -3236,7 +3236,10 @@ function BalanceHero({
   /// digit COUNTS, so it could not help. Fixing the precision turns the count-up
   /// from something that looks like a rendering fault into the thing it was
   /// written to be.
-  const balanceDp = (trimFc(shownBal.toFixed(8)).split(".")[1] ?? "").length;
+  ///
+  /// Two decimals, cut, unless the figure was tapped for the exact amount (balanceDecimals).
+  const [exactBal, setExactBal] = useState(false);
+  const balanceDp = balanceDecimals(shownBal, exactBal);
   const price = useZkasPrice();
   const hide = useHideBalances();
   /// An amount printed in the hero's notice lines, masked when balances are hidden.
@@ -3287,6 +3290,12 @@ function BalanceHero({
   const stale = unreachable || offline || problem || !!stalled;
   const soFar = rebuilding && !snap && !stale;
   const headline = rebuilding ? (snap ? snap.balanceFc : partialFc) : shownBal;
+  // The figure as drawn: the count-up while it runs, cut (never rounded) to figDp places.
+  const figDp = rebuilding ? balanceDecimals(headline, exactBal) : balanceDp;
+  const figDash = rebuilding && !snap && !!resumeFrom;
+  // A tap shows every decimal, a second tap the short figure again. Only when there is more to show.
+  const figTap = !hide && !figDash && balanceDecimals(headline, true) > balanceDecimals(headline);
+  const toggleExact = () => setExactBal((v) => !v);
   const settled = !rebuilding && !stale && view.phase !== "opening";
   const ageMs = snap?.ts && stale ? snap.ts : null;
   const ageText = ageMs ? t("balanceHero.asOf", { time: new Date(ageMs).toDateString() === new Date().toDateString() ? fmtClock(ageMs) : fmtTime(ageMs) }) : "";
@@ -3382,13 +3391,29 @@ function BalanceHero({
         <Lock size={14} strokeWidth={2} aria-hidden="true" />
         {t("balanceHero.label")}
       </div>
-      <div className="amt">
+      <div
+        className={"amt" + (figTap ? " amt-tap" : "")}
+        {...(figTap
+          ? {
+              role: "button",
+              tabIndex: 0,
+              "aria-pressed": exactBal,
+              title: exactBal ? undefined : formatAmount(headline.toFixed(8)) + " ZKAS",
+              onClick: toggleExact,
+              onKeyDown: (e: { key: string; preventDefault(): void }) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                toggleExact();
+              },
+            }
+          : {})}
+      >
         {hide ? (
           <span className="amt-hidden">{MASK}</span>
-        ) : rebuilding && !snap && resumeFrom ? (
+        ) : figDash ? (
           <span className="amt-num">—</span>
         ) : (
-          <BalanceFigure revealKey={revealKey} text={rebuilding ? formatAmount(headline) : formatAmount(animBal, balanceDp)} dp={rebuilding ? (trimFc(headline.toFixed(8)).split(".")[1] ?? "").length : balanceDp} />
+          <BalanceFigure revealKey={revealKey} text={formatAmount((rebuilding ? headline : animBal).toFixed(8), figDp)} dp={figDp} />
         )}
         <span className="unit"> ZKAS</span>
         {soFar && !hide && <span className="amt-sofar">{t("balanceHero.soFar")}</span>}

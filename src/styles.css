@@ -3708,6 +3708,7 @@ label input[type="checkbox"]:disabled, label input[type="radio"]:disabled { opac
 }
 .balance .amt-num { white-space: nowrap; font-size: min(1em, calc(100cqw / (var(--amt-ch, 8) * 0.6))); }
 .balance .amt-rest { font: 500 16px/1 var(--sans); letter-spacing: 0; color: var(--muted); }
+.balance .amt-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .balance .amt .unit { font: 500 16px/20px var(--sans); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
 @media (max-width: 374px) { .balance .amt { font-size: 38px; line-height: 42px; } }
 @media (min-width: 1100px) {

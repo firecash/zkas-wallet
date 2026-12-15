@@ -326,6 +326,19 @@ export function trimFc(fc: string): string {
   return trimmed ? `${w}.${trimmed}` : w;
 }
 
+/// How many decimals the balance card prints for `v` ZKAS.
+///
+/// Two, so the figure reads at a glance: "3,549.76", not "3,549.76786369" (owner, 9 and 15 Dec:
+/// the eight-decimal figure read as a fault). The caller CUTS to this many places and never
+/// rounds, so the card cannot show more than the wallet holds. Every decimal is kept when the
+/// balance has no more than two, when two places would print money that is there as zero
+/// (under 0.01), and when the owner asked for the exact amount (a tap on the figure).
+export function balanceDecimals(v: number, exact = false): number {
+  const all = (trimFc(v.toFixed(8)).split(".")[1] ?? "").length;
+  if (exact || all <= 2) return all;
+  return v >= 0.01 ? 2 : all;
+}
+
 export function shortAddr(a: string): string {
   const body = a.replace(/^(zkas|firecash)(test)?:/, "");
   return body.length > 20 ? `${a.slice(0, 16)}…${a.slice(-6)}` : a;
