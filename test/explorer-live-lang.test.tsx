@@ -31,6 +31,8 @@ describe("live view language", () => {
     const first = frame();
     expect(first).not.toBeNull();
     expect(new URL(first!.src).searchParams.get("embed")).toBe("pools");
+    // The frame waits for zkas:frame-ready; its own URL keeps a cached live.html without it out.
+    expect(new URL(first!.src).searchParams.get("ready")).toBe("1");
     expect(langOf(first)).toBe("en");
 
     await act(async () => {

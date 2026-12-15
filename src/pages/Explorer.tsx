@@ -664,7 +664,9 @@ export function LiveFrame({ title }: { title: string }) {
           key={`${attempt}:${lang}`}
           ref={frame}
           className="explorer-live-frame"
-          src={`${EXPLORER_SITE}/live?embed=pools&lang=${encodeURIComponent(lang)}`}
+          // ready=1: this frame waits for the page's zkas:frame-ready, and the URL is new, so a copy of
+          // live.html from before that message (cached up to a day) is never the one shown.
+          src={`${EXPLORER_SITE}/live?embed=pools&lang=${encodeURIComponent(lang)}&ready=1`}
           title={title}
           loading="lazy"
           referrerPolicy="no-referrer"
