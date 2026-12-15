@@ -4,6 +4,15 @@ Entries describe what changed for the person using the wallet. Where a fix was
 caused by an earlier change in this same list, it says so — the sequence is
 more useful than the tidy version.
 
+## 1.0.53 — 2026-12-15
+
+Same engine and signers as 1.0.52 (zkas-rusty `cbf15754`; browser engine `5f5d7ad3`; zkas-signer `d09bdd3a` in the app, `cb03295` in the phone engine).
+
+- **Settings opens on the settings themselves.** Security (app lock, fingerprint, PIN for payments, recovery phrase, backup file, the wallet's view-only key) and Wallets (your wallets, contacts, a new address each time, vote, chat, moving to a new device) are on the first screen, one tap each; the view-only key was four taps away. The settings you rarely change (lock timer, sent-payment history, wallet tools, signing a message, combining coins, checking the network again, fast sync, network node, access token) are together on Advanced, two taps away instead of four. Every setting keeps its value.
+- **The live view of the network shows in the Mac app.** Explore had an empty box there. If the live view cannot be shown, Explore now says so and offers a link to it instead of an empty box.
+- Services → Get lists XT.com next to NonKYC.
+- Switches in Settings no longer stick out past the edge of their row.
+
 ## 1.0.52 — 2026-12-15
 
 1.0.52 itself, after 35 release candidates: everything in rc1–rc35, plus what follows. Engine on phones and desktops: zkas-rusty `cbf15754` (a mining payout to any of your addresses is found, not only to the first 256; history knows which of your addresses was paid; the payment checks below). Signer in the app: zkas-signer `d09bdd3a` (your addresses from your viewing key, and the checks below); the phone engine's zkas-signer stays `cb03295`. Browser engine: zkas-rusty `5f5d7ad3`.
