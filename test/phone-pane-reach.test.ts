@@ -8,8 +8,9 @@ const app = readFileSync("src/App.tsx", "utf8");
 const main = readFileSync("src/main.tsx", "utf8");
 
 describe("Signatures and Wallet tools, everywhere", () => {
-  it("Settings > Wallets > Advanced reaches both, with no platform gate", () => {
-    const i = app.indexOf("case \"wallets-adv\":\n      body =");
+  it("Settings > Advanced reaches both, with no platform gate", () => {
+    // One Advanced page since 15 Dec (it was Settings > Wallets > Advanced).
+    const i = app.indexOf("case \"advanced\": {");
     expect(i).toBeGreaterThan(0);
     const page = app.slice(i, app.indexOf("break;", i));
     expect(page).toContain('openSettings("tools")');

@@ -456,12 +456,13 @@ describe("settings route props", () => {
     expect(screen.getByText("Look and language")).toBeInTheDocument();
   });
 
-  it("a Settings page goes back to its group, and the list has no \"← Wallet\" button (the nav is the way back)", async () => {
+  it("a Settings page goes back to the list it sits on, and there is no \"← Wallet\" button (the nav is the way back)", async () => {
+    // App lock is a row of the Settings list itself since 15 Dec (it was under Security).
     window.location.hash = "#/settings?p=lock";
     await mountApp({ routeTab: "settings", routeSticky: true, routePage: "lock" });
     expect(screen.queryByRole("button", { name: "Wallet" })).toBeNull();
-    await userEvent.click(await screen.findByRole("button", { name: "Security" }));
-    await waitFor(() => expect(window.location.hash).toBe("#/settings?p=security"));
+    await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/settings"));
   });
 
   it("does not strand the user on Settings when the nav leaves the route", async () => {
