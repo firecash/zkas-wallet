@@ -136,7 +136,7 @@ const SCENES = {
   "history": { state: "returned", act: toHistory },
   "txdetail": { act: async (p) => { await toHistory(p); await p.locator(".txrow").first().click({ timeout: 5000 }); await p.waitForTimeout(1200); } },
   "settings": { hash: "#/settings" },
-  "settings-security": { hash: "#/settings?p=security" },
+  "settings-advanced": { hash: "#/settings?p=advanced" },
   "settings-about": { hash: "#/settings?p=about" },
   "settings-logs": { hash: "#/settings?p=logs" },
   "diagnostics": { hash: "#/diagnostics" },
