@@ -2327,7 +2327,7 @@ function ConnectionButton({ hiddenTrigger = false }: { hiddenTrigger?: boolean }
               setOpen(false);
               bump((n) => n + 1);
             }}
-            advanced={hasWallet ? () => { setOpen(false); openSettings("runs-adv"); } : undefined}
+            advanced={hasWallet ? () => { setOpen(false); openSettings("advanced"); } : undefined}
           />
         </Sheet>
       )}
@@ -5917,32 +5917,42 @@ function StopWatching() {
   );
 }
 
-// ── Settings: a list that navigates (A1 2.8, A2 3.1) ────────────────────────────────────────
+// ── Settings: a list that navigates (A1 2.8, A2 3.1; flattened 15 Dec) ──────────────────────
 //
-// Five groups, a page each on a phone; at 1100 px and up the groups list on the left and the
-// open page on the right. Every group page shows at most six rows; the rest sits under its
-// "Advanced" row. Every setting that existed before keeps its component, its stored key and its
+// The first screen IS the settings: Security and Wallets with their own rows under a heading,
+// then Where it runs, Look and language, Advanced and About. One tap opens any of them; the
+// rarely used ones (lock timer, history, tools, signing, combining, rescan, fast sync, node,
+// token) are together on Advanced, two taps away. It used to be five group buttons, then a page
+// of rows, then each group's own Advanced: the view-only key and every advanced setting were four
+// taps deep (owner, 15 Dec: "too many clicks"). At 1100 px and up the list stays on the left and
+// the open page is on the right. Every setting keeps its component, its stored key and its
 // default (A2 3.6): this is where things are, not what they do.
 //
 // A page is a location (`#/settings?p=<id>`), so Android Back, the browser's Back and Escape
 // leave it the way they leave any screen.
 
-type SetGroup = "security" | "wallets" | "runs" | "look" | "about";
-export const SET_GROUPS: readonly SetGroup[] = ["security", "wallets", "runs", "look", "about"];
-/** Every page and the page it belongs to (its Back). Groups belong to the Settings list. */
+type SetSection = "security" | "wallets";
+/** The headed sections of the list, in order (the rest of the list follows them unheaded). */
+export const SET_SECTIONS: readonly SetSection[] = ["security", "wallets"];
+/** Every page and the page it belongs to (its Back): "" is the Settings list itself. */
 export const SET_PARENT: Record<string, string> = {
-  security: "", wallets: "", runs: "", look: "", about: "",
-  lock: "security", fingerprint: "security", pin: "security", phrase: "security", backupfile: "security", password: "security", "security-adv": "security",
-  lockafter: "security-adv", keephistory: "security-adv", viewkey: "security-adv",
-  walletlist: "wallets", contacts: "wallets", move: "wallets", "wallets-adv": "wallets",
-  tools: "wallets-adv", sign: "wallets-adv", combine: "wallets-adv", rescan: "wallets-adv",
-  "runs-adv": "runs", fastsync: "runs-adv", node: "runs-adv", token: "runs-adv",
+  lock: "", fingerprint: "", pin: "", phrase: "", backupfile: "", password: "", viewkey: "",
+  walletlist: "", contacts: "", move: "",
+  runs: "", look: "", advanced: "", about: "",
+  lockafter: "advanced", keephistory: "advanced",
+  tools: "advanced", sign: "advanced", combine: "advanced", rescan: "advanced",
+  fastsync: "advanced", node: "advanced", token: "advanced",
   logs: "about",
 };
-const groupOf = (page: string): SetGroup => {
+/** Page ids from before 15 Dec that links may still carry: where each one is now. */
+export const SET_ALIAS: Record<string, string> = {
+  security: "", wallets: "", "security-adv": "advanced", "wallets-adv": "advanced", "runs-adv": "advanced",
+};
+/** The row of the list a page sits under (itself for a row of the list). */
+const listRowOf = (page: string): string => {
   let p = page;
   for (let i = 0; i < 4 && SET_PARENT[p]; i++) p = SET_PARENT[p];
-  return (SET_GROUPS as readonly string[]).includes(p) ? (p as SetGroup) : "security";
+  return p;
 };
 
 /** The Settings pages visited in this stretch, newest last ("" = the list). Back walks it with
@@ -5971,8 +5981,9 @@ function settleTrail(page: string): void {
   settingsTrail = i >= 0 ? settingsTrail.slice(0, i + 1) : [page];
 }
 
-/** One row: label (with one short line under it), value, and where it goes. */
-function SetRow({ label, help, value, onOpen, control, danger }: { label: string; help?: string; value?: ReactNode; onOpen?: () => void; control?: ReactNode; danger?: boolean }) {
+/** One row: label (with one short line under it), value, and where it goes. `current`: the page
+ *  open beside the list (wide screens). */
+function SetRow({ label, help, value, onOpen, control, danger, current }: { label: string; help?: string; value?: ReactNode; onOpen?: () => void; control?: ReactNode; danger?: boolean; current?: boolean }) {
   const body = (
     <>
       <span className="srow-text">
@@ -5985,7 +5996,7 @@ function SetRow({ label, help, value, onOpen, control, danger }: { label: string
     </>
   );
   return onOpen ? (
-    <button type="button" className="srow" onClick={onOpen}>{body}</button>
+    <button type="button" className={"srow" + (current ? " on" : "")} aria-current={current ? "page" : undefined} onClick={onOpen}>{body}</button>
   ) : (
     <div className="srow">{body}</div>
   );
@@ -6004,7 +6015,9 @@ function SwitchRow({ label, help, on, onChange, disabled }: { label: string; hel
   );
 }
 
-function groupLabel(t: TFunction, g: SetGroup): string {
+type SetLabel = SetSection | "runs" | "look" | "about";
+
+function groupLabel(t: TFunction, g: SetLabel): string {
   switch (g) {
     case "security":
       return t("settingsHome.security");
@@ -6024,17 +6037,9 @@ function themeWord(t: TFunction): string {
   return th === "light" ? t("appearanceCard.themeLight") : th === "dark" ? t("appearanceCard.themeDark") : t("appearanceCard.themeMatch");
 }
 
-/** The live summary on each top-level row. */
-function groupSummary(t: TFunction, g: SetGroup, status: Status): string {
-  const token = activeToken() ?? "default";
+/** The live summary on the list's rows that open a whole page. */
+function groupSummary(t: TFunction, g: "runs" | "look" | "about", status: Status): string {
   switch (g) {
-    case "security": {
-      const lock = isLockEnabled() ? t("settingsHome.lockOn") : t("settingsHome.lockOff");
-      if (isWatchOnly()) return lock;
-      return `${lock} · ${backupPending(token) ? t("settingsHome.notBackedUp") : t("settingsHome.backedUp")}`;
-    }
-    case "wallets":
-      return walletCountLabel();
     case "runs": {
       const m = runMode();
       return placeLabel(t, m.where, m.tor);
@@ -6048,24 +6053,116 @@ function groupSummary(t: TFunction, g: SetGroup, status: Status): string {
   }
 }
 
-function SettingsList({ status, current }: { status: Status; current: SetGroup | null }) {
+/** Fingerprint hardware is known only asynchronously; its row appears where it can work. */
+function useBiometricAvailable(): boolean {
+  const [bio, setBio] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void isBiometricAvailable().then((v) => live && setBio(v)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  return bio;
+}
+
+/** The Settings list: the settings themselves, one tap each; Advanced and About hold the rest. */
+function SettingsList({ status, current }: { status: Status; current: string | null }) {
   const { t } = useTranslation();
-  const icon = (g: SetGroup) => {
-    const I = g === "security" ? Lock : g === "wallets" ? WalletCards : g === "runs" ? Server : g === "look" ? Palette : Info;
-    return <I className="srow-icon" size={20} aria-hidden="true" />;
+  const viewOnly = isWatchOnly();
+  const desktop = isDesktop();
+  const bio = useBiometricAvailable();
+  const [, bump] = useState(0);
+  const token = activeToken() ?? "default";
+  const on = t("settingsPane.on");
+  const off = t("settingsPane.off");
+  const open = (id: string) => ({ onOpen: () => openSettings(id), current: current === id });
+  const heading = (s: SetSection) => {
+    const I = s === "security" ? Lock : WalletCards;
+    return (
+      <h2 className="settings-section-head" id={`settings-sec-${s}`}>
+        <I size={16} aria-hidden="true" />
+        {groupLabel(t, s)}
+      </h2>
+    );
   };
+  // A row that opens a whole page, with its icon (the old group rows' look).
+  const pageRow = (id: "runs" | "look" | "advanced" | "about", I: typeof Server, label: string, value?: string) => (
+    <button type="button" className={"srow srow-group" + (current === id ? " on" : "")} aria-current={current === id ? "page" : undefined} onClick={() => openSettings(id)}>
+      <I className="srow-icon" size={20} aria-hidden="true" />
+      <span className="srow-text">
+        <span className="srow-label">{label}</span>
+        {value && <span className="srow-help">{value}</span>}
+      </span>
+      <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />
+    </button>
+  );
   return (
-    <div className="settings-list" role="list">
-      {SET_GROUPS.map((g) => (
-        <button key={g} type="button" role="listitem" className={"srow srow-group" + (current === g ? " on" : "")} aria-current={current === g ? "page" : undefined} onClick={() => openSettings(g)}>
-          {icon(g)}
-          <span className="srow-text">
-            <span className="srow-label">{groupLabel(t, g)}</span>
-            <span className="srow-help">{groupSummary(t, g, status)}</span>
-          </span>
-          <ChevronRight className="srow-chev dir-icon" size={18} aria-hidden="true" />
-        </button>
-      ))}
+    <div className="settings-list">
+      <section className="settings-section" aria-labelledby="settings-sec-security">
+        {heading("security")}
+        <div className="srows">
+          <SetRow label={t("settingsPane.appLock")} value={isLockEnabled() ? on : off} {...open("lock")} />
+          {isLockEnabled() && bio && <SetRow label={t("settingsHome.fingerprint")} value={isBiometricConfigured() ? on : off} {...open("fingerprint")} />}
+          {isLockEnabled() && !viewOnly && <SetRow label={t("pinPolicy.title")} value={pinPolicyOn() ? on : off} {...open("pin")} />}
+          {!viewOnly && <SetRow label={t("settingsPane.recoverySeed")} value={backupPending(token) ? t("settingsHome.notBackedUp") : t("settingsHome.backedUp")} danger={!!backupPending(token)} {...open("phrase")} />}
+          {!viewOnly && <SetRow label={t("settingsHome.backupFile")} {...open("backupfile")} />}
+          {desktop && <SetRow label={t("settingsPane.securityBackup")} {...open("password")} />}
+          {!viewOnly && <SetRow label={t("receive.viewKeyTitle")} {...open("viewkey")} />}
+          {isLockEnabled() && !desktop && (
+            <SetRow
+              label={t("settingsHome.lockNow")}
+              onOpen={() => {
+                lock();
+                window.dispatchEvent(new Event("zkas:lock-now"));
+              }}
+            />
+          )}
+        </div>
+      </section>
+      <section className="settings-section" aria-labelledby="settings-sec-wallets">
+        {heading("wallets")}
+        <div className="srows">
+          <SetRow label={t("walletSwitcher.title")} value={walletCountLabel()} {...open("walletlist")} />
+          <SetRow label={t("settingsPane.contacts")} {...open("contacts")} />
+          <SwitchRow
+            label={t("receive.newEachTimeSetting")}
+            help={t("receive.newEachTimeHelp")}
+            on={!sameAddressEveryTime()}
+            onChange={(v) => {
+              setSameAddressEveryTime(!v);
+              bump((n) => n + 1);
+            }}
+          />
+          {!viewOnly && <SetRow label={t("vote.title")} onOpen={() => (window.location.hash = "#/vote")} />}
+          <SwitchRow
+            label={t("app.chat")}
+            help={t("settingsHome.chatHelp")}
+            on={chatEnabled()}
+            onChange={(v) => {
+              if (v) window.dispatchEvent(new Event("zkas:open-chat"));
+              else {
+                // Off: nothing connects any more. The chat name and the muted list are kept
+                // (chatprefs' forget would wipe them; this does not call it).
+                setChatEnabled(false);
+                window.dispatchEvent(new Event("zkas:chat-off"));
+              }
+              bump((n) => n + 1);
+            }}
+          />
+          {!viewOnly && <SetRow label={t("settingsHome.move")} {...open("move")} />}
+        </div>
+      </section>
+      <section className="settings-section settings-section-app">
+        <div className="srows">
+          {pageRow("runs", Server, groupLabel(t, "runs"), groupSummary(t, "runs", status))}
+          {pageRow("look", Palette, groupLabel(t, "look"), groupSummary(t, "look", status))}
+          {/* Empty only for a view-only wallet in a browser with no lock: then there is nothing there. */}
+          {(isLockEnabled() || !viewOnly || !browserModeChosen() || embeddedAvailable() || desktop) &&
+            pageRow("advanced", SlidersHorizontal, t("settingsHome.advanced"))}
+          {pageRow("about", Info, groupLabel(t, "about"), groupSummary(t, "about", status))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -6074,9 +6171,9 @@ function pageTitle(t: TFunction, id: string): string {
   switch (id) {
     case "runs":
       return t("whereRuns.title");
-    case "security": case "wallets": case "look": case "about":
+    case "look": case "about":
       return groupLabel(t, id);
-    case "security-adv": case "wallets-adv": case "runs-adv":
+    case "advanced":
       return t("settingsHome.advanced");
     case "lock": return t("settingsPane.appLock");
     case "fingerprint": return t("settingsHome.fingerprint");
@@ -6087,7 +6184,7 @@ function pageTitle(t: TFunction, id: string): string {
     case "lockafter": return t("settingsHome.lockAfter");
     case "keephistory": return t("settingsHome.keepHistory");
     case "viewkey": return t("receive.viewKeyTitle");
-    case "walletlist": return t("settingsPane.wallets");
+    case "walletlist": return t("walletSwitcher.title");
     case "contacts": return t("settingsPane.contacts");
     case "move": return t("settingsHome.move");
     case "tools": return t("settingsHome.tools");
@@ -6107,17 +6204,7 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
   const { t } = useTranslation();
   const viewOnly = isWatchOnly();
   const desktop = isDesktop();
-  const [, bump] = useState(0);
   const back = SET_PARENT[id];
-  // Fingerprint hardware is known only asynchronously; the row appears where it can work.
-  const [bio, setBio] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void isBiometricAvailable().then((v) => live && setBio(v)).catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
   // Escape leaves the page like Back, unless a sheet or dialog above it takes the key.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -6145,37 +6232,48 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
   const off = t("settingsPane.off");
   let body: ReactNode = null;
   switch (id) {
-    case "security":
+    case "advanced": {
+      // Everything rarely changed, on one page, under the heading of the part of the list it
+      // belongs to (was three pages, each behind its group's own Advanced row).
+      const sec = [
+        isLockEnabled() && <SetRow key="lockafter" label={t("settingsHome.lockAfter")} value={lockAfterWord(t)} onOpen={() => openSettings("lockafter")} />,
+        !viewOnly && <SetRow key="keephistory" label={t("settingsHome.keepHistory")} value={status.private_sends ? off : on} onOpen={() => openSettings("keephistory")} />,
+      ].filter(Boolean);
+      const wal = [
+        !viewOnly && <SetRow key="tools" label={t("settingsHome.tools")} help={t("settingsHome.toolsHelp")} onOpen={() => openSettings("tools")} />,
+        !viewOnly && <SetRow key="sign" label={t("settingsHome.sign")} onOpen={() => openSettings("sign")} />,
+        !browserModeChosen() && (
+          <SetRow
+            key="combine"
+            label={t("settingsPane.autoConsolidation")}
+            value={isMaintenanceEnabled() ? (embeddedChosen() ? t("settingsPane.pausedOnPhone") : on) : off}
+            onOpen={() => openSettings("combine")}
+          />
+        ),
+        !browserModeChosen() && <SetRow key="rescan" label={t("settingsHome.rescan")} onOpen={() => openSettings("rescan")} />,
+      ].filter(Boolean);
+      const run = [
+        (embeddedAvailable() || desktop) && <SetRow key="fastsync" label={t("whereRuns.fastSync")} value={fastSyncSummary(on, off)} onOpen={() => openSettings("fastsync")} />,
+        desktop && <SetRow key="node" label={t("settingsPane.walletNode")} onOpen={() => openSettings("node")} />,
+        embeddedAvailable() && <SetRow key="networknode" label={t("whereRuns.networkNode")} onOpen={() => openSettings("fastsync")} />,
+        !browserModeChosen() && <SetRow key="token" label={t("accessTokenSetting.title")} value={showAccessTokenField() ? on : off} onOpen={() => openSettings("token")} />,
+      ].filter(Boolean);
+      const part = (label: string, rows: ReactNode[]) =>
+        rows.length > 0 && (
+          <div className="spage-part">
+            <h3 className="settings-section-head">{label}</h3>
+            <div className="srows">{rows}</div>
+          </div>
+        );
       body = (
-        <div className="srows">
-          <SetRow label={t("settingsPane.appLock")} value={isLockEnabled() ? on : off} onOpen={() => openSettings("lock")} />
-          {isLockEnabled() && bio && <SetRow label={t("settingsHome.fingerprint")} value={isBiometricConfigured() ? on : off} onOpen={() => openSettings("fingerprint")} />}
-          {isLockEnabled() && !viewOnly && <SetRow label={t("pinPolicy.title")} value={pinPolicyOn() ? on : off} onOpen={() => openSettings("pin")} />}
-          {!viewOnly && <SetRow label={t("settingsPane.recoverySeed")} value={backupPending(token) ? t("settingsHome.notBackedUp") : t("settingsHome.backedUp")} danger={!!backupPending(token)} onOpen={() => openSettings("phrase")} />}
-          {!viewOnly && <SetRow label={t("settingsHome.backupFile")} onOpen={() => openSettings("backupfile")} />}
-          {desktop && <SetRow label={t("settingsPane.securityBackup")} onOpen={() => openSettings("password")} />}
-          {isLockEnabled() && !desktop && (
-            <SetRow
-              label={t("settingsHome.lockNow")}
-              onOpen={() => {
-                lock();
-                window.dispatchEvent(new Event("zkas:lock-now"));
-              }}
-            />
-          )}
-          <SetRow label={t("settingsHome.advanced")} onOpen={() => openSettings("security-adv")} />
-        </div>
+        <>
+          {part(groupLabel(t, "security"), sec)}
+          {part(groupLabel(t, "wallets"), wal)}
+          {part(groupLabel(t, "runs"), run)}
+        </>
       );
       break;
-    case "security-adv":
-      body = (
-        <div className="srows">
-          {isLockEnabled() && <SetRow label={t("settingsHome.lockAfter")} value={lockAfterWord(t)} onOpen={() => openSettings("lockafter")} />}
-          {!viewOnly && <SetRow label={t("settingsHome.keepHistory")} value={status.private_sends ? off : on} onOpen={() => openSettings("keephistory")} />}
-          {!viewOnly && <SetRow label={t("receive.viewKeyTitle")} onOpen={() => openSettings("viewkey")} />}
-        </div>
-      );
-      break;
+    }
     case "lock":
       body = <AppLockSetting />;
       break;
@@ -6212,57 +6310,6 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
       break;
     case "viewkey":
       body = viewOnly ? null : <WatchOnAnotherDevice status={status} />;
-      break;
-    case "wallets":
-      body = (
-        <div className="srows">
-          <SetRow label={t("settingsPane.wallets")} value={walletCountLabel()} onOpen={() => openSettings("walletlist")} />
-          <SetRow label={t("settingsPane.contacts")} onOpen={() => openSettings("contacts")} />
-          <SwitchRow
-            label={t("receive.newEachTimeSetting")}
-            help={t("receive.newEachTimeHelp")}
-            on={!sameAddressEveryTime()}
-            onChange={(v) => {
-              setSameAddressEveryTime(!v);
-              bump((n) => n + 1);
-            }}
-          />
-          {!viewOnly && <SetRow label={t("vote.title")} onOpen={() => (window.location.hash = "#/vote")} />}
-          <SwitchRow
-            label={t("app.chat")}
-            help={t("settingsHome.chatHelp")}
-            on={chatEnabled()}
-            onChange={(v) => {
-              if (v) window.dispatchEvent(new Event("zkas:open-chat"));
-              else {
-                // Off: nothing connects any more. The chat name and the muted list are kept
-                // (chatprefs' forget would wipe them; this does not call it).
-                setChatEnabled(false);
-                window.dispatchEvent(new Event("zkas:chat-off"));
-              }
-              bump((n) => n + 1);
-            }}
-          />
-          {!viewOnly && <SetRow label={t("settingsHome.move")} onOpen={() => openSettings("move")} />}
-          <SetRow label={t("settingsHome.advanced")} onOpen={() => openSettings("wallets-adv")} />
-        </div>
-      );
-      break;
-    case "wallets-adv":
-      body = (
-        <div className="srows">
-          {!viewOnly && <SetRow label={t("settingsHome.tools")} help={t("settingsHome.toolsHelp")} onOpen={() => openSettings("tools")} />}
-          {!viewOnly && <SetRow label={t("settingsHome.sign")} onOpen={() => openSettings("sign")} />}
-          {!browserModeChosen() && (
-            <SetRow
-              label={t("settingsPane.autoConsolidation")}
-              value={isMaintenanceEnabled() ? (embeddedChosen() ? t("settingsPane.pausedOnPhone") : on) : off}
-              onOpen={() => openSettings("combine")}
-            />
-          )}
-          {!browserModeChosen() && <SetRow label={t("settingsHome.rescan")} onOpen={() => openSettings("rescan")} />}
-        </div>
-      );
       break;
     case "walletlist":
       body = viewOnly ? (
@@ -6311,19 +6358,9 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
         <WhereItRuns
           titled={false}
           scanner={(onResult, onClose) => <QrScanner onResult={onResult} onClose={onClose} />}
-          advanced={() => openSettings("runs-adv")}
+          advanced={() => openSettings("advanced")}
           background={bgSyncAvailable() ? <BackgroundSyncRow /> : null}
         />
-      );
-      break;
-    case "runs-adv":
-      body = (
-        <div className="srows">
-          {(embeddedAvailable() || desktop) && <SetRow label={t("whereRuns.fastSync")} value={fastSyncSummary(on, off)} onOpen={() => openSettings("fastsync")} />}
-          {desktop && <SetRow label={t("settingsPane.walletNode")} onOpen={() => openSettings("node")} />}
-          {embeddedAvailable() && <SetRow label={t("whereRuns.networkNode")} onOpen={() => openSettings("fastsync")} />}
-          {!browserModeChosen() && <SetRow label={t("accessTokenSetting.title")} value={showAccessTokenField() ? on : off} onOpen={() => openSettings("token")} />}
-        </div>
       );
       break;
     case "fastsync":
@@ -6384,16 +6421,19 @@ function SettingsPage({ id, status, wide }: { id: string; status: Status; wide: 
 function SettingsPane({ status, page }: { status: Status; page?: string | null }) {
   const { t } = useTranslation();
   const wide = useMediaQuery("(min-width: 1100px)");
-  const id = page && page in SET_PARENT ? page : "";
+  // A page id from before the list was flattened lands where its settings are now.
+  const asked = page && page in SET_ALIAS ? SET_ALIAS[page] : page;
+  const id = asked && asked in SET_PARENT ? asked : "";
   useEffect(() => settleTrail(id), [id]);
   // Each page is a screen in the diagnostic log.
   useScreenLog(`settings.${id || "list"}`);
   if (wide) {
-    const shown = id || "security";
+    // Nothing chosen yet: the list's first row, as the first group was before.
+    const shown = id || "lock";
     return (
       <div className="settings-two">
         <nav className="settings-nav" aria-label={t("settingsHome.title")}>
-          <SettingsList status={status} current={groupOf(shown)} />
+          <SettingsList status={status} current={listRowOf(shown)} />
         </nav>
         <div className="settings-detail">
           <SettingsPage key={shown} id={shown} status={status} wide />

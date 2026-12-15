@@ -4437,7 +4437,15 @@ body.reduced-effects :is(.pin-dots.working .pin-dot, .lockform.refuse .pin-dots,
 /* ---- B3: Settings as a list that navigates (A1 2.8, A2 3.1) ----
    Flat rows, 52 px, a hairline between rows; a group is one block, never a card per row.
    Values are 13 px muted at the end; one line of help under a label at most. */
-.settings-list, .srows { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.settings-list { display: flex; flex-direction: column; }
+.srows { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+/* 15 Dec: the list is the settings themselves, in sections under a small heading (Advanced's
+   parts the same); the last section (Where it runs, Look, Advanced, About) has none. */
+.settings-section + .settings-section, .spage-part + .spage-part { margin-top: 20px; }
+.settings-section-head { display: flex; align-items: center; gap: 6px; margin: 0 2px 6px; font: 600 13px/18px var(--sans); color: var(--muted); overflow-wrap: break-word; }
+.settings-section-head svg { flex: none; }
+.settings-list .srow.on { background: var(--ember-soft); box-shadow: inset 2px 0 0 var(--ember); }
+[dir="rtl"] .settings-list .srow.on { box-shadow: inset -2px 0 0 var(--ember); }
 .srow {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 2px;
   border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--ink);
@@ -4469,7 +4477,7 @@ button.srow:focus-visible, label.srow:focus-within { outline: 2px solid var(--em
 .spage-intro { margin: 0 0 12px; color: var(--muted); font: 400 15px/22px var(--sans); }
 .move-steps { margin: 0 0 16px; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 10px; font: 400 15px/22px var(--sans); }
 .settings-two { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 560px); gap: 32px; align-items: start; justify-content: center; }
-.settings-two .settings-nav { position: sticky; top: 16px; }
+.settings-two .settings-nav { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
 @media (min-width: 1100px) {
   .settings-route { max-width: 960px; }
 }

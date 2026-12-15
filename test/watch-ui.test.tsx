@@ -232,12 +232,11 @@ describe("a device that holds the seed", () => {
     await waitFor(() => expect(document.querySelector(".receive .addr-groups")).not.toBeNull());
     expect(screen.queryByText("Wallet view-only key")).toBeNull();
     await userEvent.keyboard("{Escape}");
-    // The view-only key and the seed are both in Settings > Security, where keys belong.
+    // The view-only key and the seed are both under Security, where keys belong: on the Settings
+    // list itself since 15 Dec, one tap each (the key was four taps deep, under Advanced).
     cleanup();
-    await mountApp("security-adv");
+    await mountApp("");
     expect(await screen.findByText("Wallet view-only key", {}, { timeout: 8000 })).toBeInTheDocument();
-    cleanup();
-    await mountApp("security");
     await waitFor(() => expect(screen.getByText("Recovery phrase")).toBeInTheDocument());
   });
 });

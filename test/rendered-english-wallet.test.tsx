@@ -134,8 +134,9 @@ async function mountVote() {
 }
 
 const TABS = [null, "send", "receive", "signatures", "tools"];
-const SETTINGS = ["", "security", "security-adv", "lock", "lockafter", "keephistory", "viewkey", "wallets", "wallets-adv", "walletlist", "contacts",
-  "move", "tools", "sign", "combine", "rescan", "runs", "runs-adv", "fastsync", "node", "token", "look", "about", "logs"];
+// The list, then every page (the list holds what the Security and Wallets pages did, 15 Dec).
+const SETTINGS = ["", "lock", "phrase", "backupfile", "viewkey", "walletlist", "contacts", "move", "advanced", "lockafter", "keephistory",
+  "tools", "sign", "combine", "rescan", "runs", "fastsync", "node", "token", "look", "about", "logs"];
 
 describe.each(["ru", "ar"])("the wallet says nothing in English (%s)", (lang) => {
   beforeEach(async () => {

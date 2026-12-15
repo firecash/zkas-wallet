@@ -1,11 +1,11 @@
 // B3: every setting that existed before the Settings rebuild is still reachable (A2 3.6, the
 // 48-row old-place-to-new-place table). Nothing the owner asked for is removed: each row is KEEP,
-// MERGE, AUTO (its stored value still honoured), ADV (under a group's Advanced) or DIAG.
+// MERGE, AUTO (its stored value still honoured), ADV (on Advanced) or DIAG.
 //
-// The walk: every Settings page must be reachable from one of the five groups through
-// `openSettings(<page>)` on its parent page, and every row of the table must be found where the
-// table puts it (its component or its control in that page's body), or, for the rows that live
-// outside Settings, at their own place.
+// 15 Dec (owner: "too many clicks"): the list is the settings themselves. The walk: every page is
+// opened by its parent, and every parent is the list or a row of it, so nothing is more than two
+// taps from Settings; every row of the table is found where the table puts it ("list" = the
+// first screen), or, for the rows that live outside Settings, at their own place.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -13,45 +13,52 @@ const app = readFileSync("src/App.tsx", "utf8");
 const main = readFileSync("src/main.tsx", "utf8");
 const where = readFileSync("src/WhereItRuns.tsx", "utf8");
 
-/** The body of `case "<id>":` inside SettingsPage. */
+/** The body of `case "<id>":` inside SettingsPage, up to its `break;`. */
 function pageBody(id: string): string {
   const start = app.indexOf("function SettingsPage(");
   const end = app.indexOf("\nfunction SettingsPane(", start);
   expect(start).toBeGreaterThan(0);
   const src = app.slice(start, end);
-  const re = new RegExp(`case "${id.replace(/[-]/g, "\\-")}":\\n\\s+body =`);
-  const m = re.exec(src);
-  expect(m, `no page body for ${id}`).not.toBeNull();
-  const from = m!.index;
+  const from = src.indexOf(`case "${id}":`);
+  expect(from, `no page body for ${id}`).toBeGreaterThan(0);
   return src.slice(from, src.indexOf("break;", from));
 }
 
-describe("every Settings page is reachable from the list", () => {
-  it("each page's parent opens it, up to one of the five groups", async () => {
-    const { SET_PARENT, SET_GROUPS } = await import("../src/App");
-    expect([...SET_GROUPS]).toEqual(["security", "wallets", "runs", "look", "about"]);
+/** The Settings list, the first screen. */
+function listBody(): string {
+  const start = app.indexOf("function SettingsList(");
+  const end = app.indexOf("\nfunction pageTitle(", start);
+  expect(start).toBeGreaterThan(0);
+  return app.slice(start, end);
+}
+
+describe("every Settings page is reachable, two taps at most", () => {
+  it("each page is opened by its parent, and every parent is the list or a row of it", async () => {
+    const { SET_PARENT } = await import("../src/App");
     for (const [page, parent] of Object.entries(SET_PARENT)) {
-      if (!parent) {
-        expect(SET_GROUPS).toContain(page);
-        continue;
-      }
-      expect(pageBody(parent), `${parent} does not open ${page}`).toContain(`openSettings("${page}")`);
-      // And the chain ends at a group.
-      let p = parent;
-      for (let i = 0; i < 5 && SET_PARENT[p]; i++) p = SET_PARENT[p];
-      expect(SET_GROUPS).toContain(p);
+      const opened = parent
+        ? pageBody(parent).includes(`openSettings("${page}")`)
+        : listBody().includes(`open("${page}")`) || listBody().includes(`pageRow("${page}"`);
+      expect(opened, `${parent || "the list"} does not open ${page}`).toBe(true);
+      expect(parent === "" || SET_PARENT[parent] === "", `${page} is more than two taps away`).toBe(true);
     }
   });
 
-  it("no group page shows more than six rows before Advanced", () => {
-    for (const g of ["security", "wallets", "look", "about"]) {
-      const body = pageBody(g);
-      const rows = (body.match(/<SetRow |<SwitchRow |<SoundSetting|<AnimationSetting|<VibrationSetting|<NotificationSetting|<AboutCard|srow srow-block/g) ?? []).length;
-      const adv = body.includes('openSettings("' + g + '-adv")') ? 1 : 0;
-      // Rows are platform-gated (fingerprint: Android; password: desktop; lock now: a lock is on),
-      // so the source holds more than any one platform shows; the cap per platform is below.
-      expect(rows - adv, g).toBeLessThanOrEqual(g === "security" ? 8 : 7);
+  it("one tap to the settings themselves, the view-only key too; two to Advanced's", async () => {
+    const { SET_PARENT } = await import("../src/App");
+    for (const p of ["lock", "fingerprint", "pin", "phrase", "backupfile", "password", "viewkey", "walletlist", "contacts", "move", "runs", "look", "advanced", "about"]) {
+      expect(SET_PARENT[p], p).toBe("");
     }
+    for (const p of ["lockafter", "keephistory", "tools", "sign", "combine", "rescan", "fastsync", "node", "token"]) expect(SET_PARENT[p], p).toBe("advanced");
+  });
+
+  it("page ids from before keep working, landing where their settings are now", async () => {
+    const { SET_ALIAS, SET_PARENT } = await import("../src/App");
+    expect(Object.keys(SET_ALIAS).sort()).toEqual(["runs-adv", "security", "security-adv", "wallets", "wallets-adv"]);
+    for (const [old, now] of Object.entries(SET_ALIAS)) expect(now === "" || now in SET_PARENT, old).toBe(true);
+    // Where it runs > Advanced, from the sheet and from the page, opens the one Advanced page.
+    expect(app).not.toContain('openSettings("runs-adv")');
+    expect(app).toContain('openSettings("advanced")');
   });
 });
 
@@ -70,8 +77,8 @@ const TABLE: [number, string, string][] = [
   [11, "viewkey", "<WatchOnAnotherDevice"],
   [12, "walletlist", "<SwitchWallet />"],
   [13, "contacts", "<ContactsCard />"],
-  [14, "wallets", '"#/vote"'],
-  [15, "wallets", "setChatEnabled(false)"],
+  [14, "list", '"#/vote"'],
+  [15, "list", "setChatEnabled(false)"],
   [16, "tools", "<WalletTools"],
   [17, "tools", "<WalletTools"],
   [18, "tools", "<WalletTools"],
@@ -109,6 +116,10 @@ const TABLE: [number, string, string][] = [
 
 describe("A2's table: every old setting at its new place", () => {
   it.each(TABLE)("row %i: %s", (_row, page, needle) => {
+    if (page === "list") {
+      expect(listBody()).toContain(needle);
+      return;
+    }
     if (page !== "-") {
       expect(pageBody(page)).toContain(needle);
       return;
