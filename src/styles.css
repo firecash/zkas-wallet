@@ -2672,18 +2672,26 @@ input.mono, .host-token { font-size: 16px; }
   background: #0b0b0f;
 }
 @container (min-width: 760px) { .explorer-live-frame { height: clamp(300px, 46vh, 520px); } }
-/* Under the frame, not over it: the comparison card fills the frame's lower edge. */
+/* Full view: beside the status pill in the page heading, not under the frame (a band of its own
+   there left an empty dark strip before the figures; the comparison card fills the frame's
+   lower edge, so it cannot sit over the frame either). Same height as the pill; the touch
+   target is the 44 px band around it. */
+.control-heading-side { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; max-width: 55%; }
+.control-heading-side .status-pill { max-width: none; }
 .explorer-live-full {
-  width: fit-content;
-  margin-block: 0 12px; margin-inline: auto 12px;
-  font-size: 12px; font-weight: 600;
+  position: relative;
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 600; line-height: 1.25;
   color: var(--ink);
-  background: var(--surface);   /* opaque: it sits over the framed (always dark) live view */
+  background: var(--surface);
   border: 1px solid var(--border);
-  padding: 6px 11px; border-radius: 999px;
+  padding: 6px 10px; border-radius: 999px;
   text-decoration: none;
+  white-space: nowrap;
 }
+.explorer-live-full::after { content: ""; position: absolute; inset: -9px -4px; }
 .explorer-live-full:hover { border-color: var(--ember); color: var(--ember-text); }
+@media (max-width: 479px) { .control-heading-side { flex-direction: column; align-items: flex-end; gap: 6px; } }
 
 /* Language: inline switcher on the welcome screen, one-time "showing in …" bar. */
 .lang-inline { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: -4px 0 8px; color: var(--muted); }
@@ -3565,8 +3573,6 @@ input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
 
 .inlinebtn { min-height: 44px; min-width: 44px; }
 .action-sheet-close { min-width: 44px; min-height: 44px; }
-.explorer-live-full { display: inline-flex; align-items: center; min-height: 44px; }
-.explorer-live-hero .explorer-live-full { display: flex; }
 .lang-item { min-height: 44px; }
 .setrow-head { min-height: 56px; }
 

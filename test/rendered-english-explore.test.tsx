@@ -158,3 +158,24 @@ describe("the scanner itself", () => {
     expect(found.join("\n")).not.toMatch(/ZKAS|GET|api/);
   });
 });
+
+// Owner, 1.0.53 desktop: "too much space" between the live view and the figures. "Full view"
+// had a band of its own under the frame (~56 px of empty dark box); it sits in the heading now,
+// beside the status pill, and the live box ends where the frame ends.
+describe("the live view's Full view link", () => {
+  it("is in the page heading, and nothing of the app sits under the frame", async () => {
+    mount("/explore");
+    await screen.findByRole("tablist");
+    await settle();
+    const side = document.querySelector(".control-heading .control-heading-side");
+    expect(side).not.toBeNull();
+    const full = side!.querySelector("a.explorer-live-full") as HTMLAnchorElement | null;
+    expect(full?.textContent).toBe("Full view ↗");
+    expect(full?.getAttribute("href")).toBe("https://explorer.zkas.info/live");
+    expect(full?.getAttribute("target")).toBe("_blank");
+    expect(side!.querySelector(".status-pill")).not.toBeNull();
+    const hero = document.querySelector("section.explorer-live-hero")!;
+    expect(hero.querySelector("a.explorer-live-full")).toBeNull();
+    expect([...hero.children].map((c) => c.className)).toEqual([expect.stringContaining("explorer-live-box")]);
+  });
+});

@@ -285,7 +285,12 @@ function DashboardView() {
           <h1>{t("dashboardView.title")}</h1>
           <p>{t("dashboardView.intro")}</p>
         </div>
-        <span className={`status-pill ${data && !stale ? "good" : "warm"}`}>{pill}</span>
+        {/* Full view sits up here, not in a band of its own under the frame: that band was ~56 px
+            of empty dark box between the live view and the figures (owner, 1.0.53 desktop). */}
+        <div className="control-heading-side">
+          {clearnetAllowed() && <a className="explorer-live-full" href={`${EXPLORER_SITE}/live`} target="_blank" rel="noreferrer">{t("dashboardView.fullView")}</a>}
+          <span className={`status-pill ${data && !stale ? "good" : "warm"}`}>{pill}</span>
+        </div>
       </div>
 
       {/* An <iframe> is a request from the user's IP made with no user action, so it
@@ -293,7 +298,6 @@ function DashboardView() {
       {clearnetAllowed() ? (
         <section className="explorer-live-hero" aria-label={t("dashboardView.heroAria")}>
           <LiveFrame title={t("dashboardView.heroTitle")} />
-          <a className="explorer-live-full" href={`${EXPLORER_SITE}/live`} target="_blank" rel="noreferrer">{t("dashboardView.fullView")}</a>
         </section>
       ) : (
         <section className="control-card" aria-label={t("dashboardView.heroAria")}>
